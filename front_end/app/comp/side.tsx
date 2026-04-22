@@ -15,13 +15,13 @@ function side() {
                 {/* <Nav/> */}
                 {/* Page content here */}
                 {/* <div className="p-4 flex flex-nowrap overflow-hidden"> */}
-                <div className="flex p-4 flex-nowrap overflow-hidden h-svh w-svh">
+                <div className="flex p-4 flex-nowrap overflow-hidden columns-2">
                     <Bord/>
-                    {/* <Chat_move/> */}
+                    <Chat_move/>
                 </div>
             </div>
 
-            <div className="drawer-side is-drawer-close:overflow-visible">
+            <div className="default-sidebar is-drawer-close:overflow-visible">
                 <label htmlFor="my-drawer-4" aria-label="close sidebar" className="drawer-overlay"></label>
                 <div className="flex min-h-full flex-col items-start bg-base-200 is-drawer-close:w-14 is-drawer-open:w-64">
                     {/* Sidebar content here */}
