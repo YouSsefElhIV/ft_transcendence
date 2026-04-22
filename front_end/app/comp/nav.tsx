@@ -79,7 +79,7 @@ function  calulat_nots() {
 function nav() {
   return (
     <>
-      <div className="navbar bg-error-content shadow-sm text-neutral-content">
+      <div className="navbar bg-error-content shadow-sm text-neutral-content h-0 m-0">
         <div className="flex-1">
             <label htmlFor="my-drawer-4" aria-label="open sidebar" className="btn btn-square btn-ghost m-4">
               <a className="btn btn-ghost text-xl" htmlFor="my-drawer-4" aria-label="open sidebar">CHESS</a>

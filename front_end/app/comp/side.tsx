@@ -12,11 +12,12 @@ function side() {
             <input id="my-drawer-4" type="checkbox" className="drawer-toggle" />
             <div className="drawer-content">
 
-                {<Nav/>}
+                {/* <Nav/> */}
                 {/* Page content here */}
-                <div className="p-4 flex flex-nowrap">
+                {/* <div className="p-4 flex flex-nowrap overflow-hidden"> */}
+                <div className="flex p-4 flex-nowrap overflow-hidden h-svh w-svh">
                     <Bord/>
-                    <Chat_move/>
+                    {/* <Chat_move/> */}
                 </div>
             </div>
 

@@ -8,8 +8,8 @@
 
 
 :root {
-  --background: #000000;
-  --foreground: #ffffff;
+  --background: #131B2E;
+  --foreground: #131B2E;
 }
 
 @theme inline {
@@ -21,8 +21,8 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #eceaea;
-    --foreground: #000000;
+    --background: #131B2E;
+    --foreground: #131B2E;
   }
 }
 
@@ -30,4 +30,6 @@ body {
   background: var(--background);
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
+  margin: 0;
+  background-color: #131B2E;
 }
