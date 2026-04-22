@@ -68,9 +68,14 @@ function    bord()
         for (let j = virtical.length - 1; j >= 0; j--)
         {
             if (is_white(i + j + 2))
-                board.push(<div className="bg-amber-100 place-content-center grid">{put_image(i, j)}</div>)
+                board.push(<div className="bg-[#131B2E] place-content-center grid">{put_image(i, j)}</div>)
             else
                 board.push(<div className="bg-indigo-900 place-content-center grid">{put_image(i, j)}</div>)
+
+            // if (is_white(i + j + 2))
+            //     board.push(<div className="bg-[url(/obsedin.jpg)] bg-cover bg-center place-content-center grid">{put_image(i, j)}</div>)
+            // else
+            //     board.push(<div className="bg-[url(/oak.jpg)] bg-cover bg-center place-content-center grid">{put_image(i, j)}</div>)
 
         }
     }
@@ -78,9 +83,13 @@ function    bord()
 
     return (
         <>
-        <div className="border bg-black w-full h-full p-2 collapse  flex-wrap grid-cols-8 grid-rows-8">
+        <div className="grid border bg-black border-white/10 rounded-sm overflow-hidden p-2 flex-wrap grid-cols-8 grid-rows-8">
                 {board}
         </div>
+
+        {/* <div className="grid grid-cols-8 grid-rows-8 w-[600px] h-[600px] border border-white/10 rounded-sm overflow-hidden shadow-[0_0_40px_rgba(0,0,0,0.5)]">
+            {board}
+        </div> */}
         </>
     )
 }

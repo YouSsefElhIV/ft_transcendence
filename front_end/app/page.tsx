@@ -6,7 +6,7 @@ import Side from "./comp/side";
 
 export default function Home() {
   return (
-    <main>
+    <main className="h-screen m-0">
 
       {/* <Nav/> */}
       <Side/>
