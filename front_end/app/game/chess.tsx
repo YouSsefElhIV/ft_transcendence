@@ -15,24 +15,25 @@ function    is_white(i: number)
 }
 
 
+
 function	get_id(x: number, y: number, check: number)
 {
 	let res;
 	if (y === 7 && check === 0)
-		res = <span className="absolute font-bold text-[#0f1728] text-3xl top-0 left-0 p-2">{8 - x}</span>;
+		res = <span className="absolute font-bold text-[#0f1728] flex items-center justify-center text-[1.2vw] top-0 left-0 p-2">{8 - x}</span>;
 	if (x === 7 && check === 0)
-		res = <span className="absolute font-bold text-[#0f1728] text-3xl bottom-0 right-0 p-2">{horizontal[7 - y]}</span>;
+		res = <span className="absolute font-bold text-[#0f1728] flex items-center justify-center text-[1.2vw] bottom-0 right-0 p-2">{horizontal[7 - y]}</span>;
 
 	if (y === 7 && check === 1)
-		res = <span className="absolute font-bold text-indigo-500 text-3xl top-0 left-0 p-2">{8 - x}</span>;
+		res = <span className="absolute font-bold text-indigo-500 flex items-center justify-center text-[1.2vw] top-0 left-0 p-2">{8 - x}</span>;
 	if (x === 7 && check === 1)
-		res = <span className="absolute font-bold text-indigo-500 text-3xl bottom-0 right-0 p-2">{horizontal[7 - y]}</span>;
+		res = <span className="absolute font-bold text-indigo-500 flex items-center justify-center text-[1.2vw] bottom-0 right-0 p-2">{horizontal[7 - y]}</span>;
 	if (x === 7 && y === 7)
 		res = (<>
-					<span className="absolute font-bold text-indigo-500 text-3xl top-0 left-0 p-2">
+					<span className="absolute font-bold text-indigo-500 flex items-center justify-center text-[1.2vw] top-0 left-0 p-2">
 						{8 - x}
 					</span>
-					<span className="absolute font-bold text-indigo-500 text-3xl bottom-0 right-0 p-2">
+					<span className="absolute font-bold text-indigo-500 flex items-center justify-center text-[1.2vw] bottom-0 right-0 p-2">
 						{horizontal[7 - y]}
 					</span>
 				</>);
@@ -43,42 +44,42 @@ function	get_id(x: number, y: number, check: number)
 function    put_image(x: number, y: number)
 {
 	if (x === 1)
-		return (<img src="game/black/b_pon.png" className=""></img>)
+		return (<img src="game/black/b_pon.png" className="cursor-pointer"></img>)
 	else if (x === 6)
-		return (<img src="game/white/w_pon.png" className=""></img>)
+		return (<img src="game/white/w_pon.png" className="cursor-pointer"></img>)
 	else if (x === 7 && y === 0)
-		return (<img src="game/white/w_rook.png"></img>)
+		return (<img src="game/white/w_rook.png" className="cursor-pointer"></img>)
 	else if (x === 7 && y === 7)
-		return (<img src="game/white/w_rook.png"></img>)
+		return (<img src="game/white/w_rook.png" className="cursor-pointer"></img>)
 	else if (x === 7 && y === 6)
-		return (<img src="game/white/w_knight.png"></img>)
+		return (<img src="game/white/w_knight.png" className="cursor-pointer"></img>)
 	else if (x === 7 && y === 1)
-		return (<img src="game/white/w_knight.png"></img>)
+		return (<img src="game/white/w_knight.png" className="cursor-pointer"></img>)
 	else if (x === 7 && y === 2)
-		return (<img src="game/white/w_bishop.png"></img>)
+		return (<img src="game/white/w_bishop.png" className="cursor-pointer"></img>)
 	else if (x === 7 && y === 3)
-		return (<img src="game/white/w_king.png"></img>)
+		return (<img src="game/white/w_king.png" className="cursor-pointer"></img>)
 	else if (x === 7 && y === 4)
-		return (<img src="game/white/w_qween.png"></img>)
+		return (<img src="game/white/w_qween.png" className="cursor-pointer"></img>)
 	else if (x === 7 && y === 5)
-		return (<img src="game/white/w_bishop.png"></img>)
+		return (<img src="game/white/w_bishop.png" className="cursor-pointer"></img>)
 
 	else if (x === 0 && y === 0)
-		return (<img src="game/black/b_rook.png"></img>)
+		return (<img src="game/black/b_rook.png" className="cursor-pointer"></img>)
 	else if (x === 0 && y === 7)
-		return (<img src="game/black/b_rook.png"></img>)
+		return (<img src="game/black/b_rook.png" className="cursor-pointer"></img>)
 	else if (x === 0 && y === 6)
-		return (<img src="game/black/b_knight.png"></img>)
+		return (<img src="game/black/b_knight.png" className="cursor-pointer"></img>)
 	else if (x === 0 && y === 1)
-		return (<img src="game/black/b_knight.png"></img>)
+		return (<img src="game/black/b_knight.png" className="cursor-pointer"></img>)
 	else if (x === 0 && y === 2)
-		return (<img src="game/black/b_bishop.png"></img>)
+		return (<img src="game/black/b_bishop.png" className="cursor-pointer"></img>)
 	else if (x === 0 && y === 3)
-		return (<img src="game/black/b_king.png"></img>)
+		return (<img src="game/black/b_king.png" className="cursor-pointer"></img>)
 	else if (x === 0 && y === 4)
-		return (<img src="game/black/b_qween.png"></img>)
+		return (<img src="game/black/b_qween.png" className="cursor-pointer"></img>)
 	else if (x === 0 && y === 5)
-		return (<img src="game/black/b_bishop.png"></img>)
+		return (<img src="game/black/b_bishop.png" className="cursor-pointer"></img>)
 	return ;
 }
 
@@ -94,22 +95,17 @@ function    bord()
 		for (let j = virtical.length - 1; j >= 0; j--)
 		{
 			if (is_white(i + j + 2))
-				board.push(<div className="relative bg-[#131B2E] place-content-center grid" key={k}> {get_id(i, j, 1)} {put_image(i, j)}</div>)
+				board.push(<div className="relative bg-[#131B2E] place-content-center flex items-center justify-center aspect-square" key={k} id="box"> {get_id(i, j, 1)} {put_image(i, j)}</div>)
 			else
-				board.push(<div className="relative bg-indigo-700 place-content-center grid" key={k}> {get_id(i, j, 0)} {put_image(i, j)}</div>)
+				board.push(<div className="relative bg-indigo-700 place-content-center flex items-center justify-center aspect-square" key={k} id="box"> {get_id(i, j, 0)} {put_image(i, j)}</div>)
 			k++;
-			// if (is_white(i + j + 2))
-			//     board.push(<div className="bg-[url(/obsedin.jpg)] bg-cover bg-center place-content-center grid">{put_image(i, j)}</div>)
-			// else
-			//     board.push(<div className="bg-[url(/oak.jpg)] bg-cover bg-center place-content-center grid">{put_image(i, j)}</div>)
-
 		}
 	}
 
 
 	return (
 		<>
-		<div className="grid border bg-black border-white/10 rounded-sm overflow-hidden p-2 flex-wrap grid-cols-8 grid-rows-8 w-full h-full aspect-square">
+		<div className="grid bg-black border-white/10 p-2 flex-wrap grid-cols-8 grid-rows-8 aspect-square">
 				{board}
 		</div>
 
