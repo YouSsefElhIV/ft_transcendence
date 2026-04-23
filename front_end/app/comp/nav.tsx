@@ -81,7 +81,7 @@ import React from 'react'
 function nav() {
   return (
     <>
-      <div className="flex-1 bg-[#0e121d]">
+      <div className="flex-1 bg-[#0e121d] hidden lg:block">
         <div className="p-4">
             <h4 className="text-cyan-100 text-3xl">Ft_Chess</h4>
         </div>
