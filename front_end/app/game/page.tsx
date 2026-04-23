@@ -1,8 +1,10 @@
 import React from 'react'
+import Side from '../comp/side'
 
 function page() {
   return (
-    <div>page</div>
+    // <div>page</div>
+    <Side/>
   )
 }
 
