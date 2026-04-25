@@ -9,6 +9,13 @@ import Image from "next/image";
 //     )
 // }
 
+interface PlayerData {
+    img: string;
+    name: string;
+    elo: number;
+    color: number;
+  }
+
 
 function    Elo()
 {
@@ -16,16 +23,19 @@ function    Elo()
 }
 
 
-function PlayerInfo({ player_id, color }: { player_id: any, color: string }) {
-    const img_src = color === "black"
-        ? "players/black_player.png"
-        : "players/white_player.png";
+function PlayerInfo({data}: {data: PlayerData}) {
+    let img_src;
+
+    if (data.color)
+        img_src = "players/black_player.png";
+    else
+        img_src = "players/white_player.png";
 
     return (
         <>
             <img src={img_src} className="h-[5%] w-[5%]" />
             <div className="flex p-1">
-                <p className="font-mono font-black">Player {player_id} ELO {Elo()}</p>
+                <p className="font-mono font-black">Player {data.name} ELO {data.elo}</p>
             </div>
 
             {/* pacices here */}
@@ -37,15 +47,18 @@ function PlayerInfo({ player_id, color }: { player_id: any, color: string }) {
     );
 }
 
-function Player({ player_id, color }: { player_id: any, color: string }) {
+
+
+function Player({pac}: {pac: any}) {
     return (
         <div>
             <div className="bg-blue-200 flex">
                 {/* Call PlayerInfo as a JSX component */}
-                <PlayerInfo player_id={player_id} color={color} />
+                <PlayerInfo data={pac.data}/>
             </div>
         </div>
     );
 }
+
 
 export default Player;
