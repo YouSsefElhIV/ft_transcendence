@@ -6,19 +6,23 @@ import Chat_move from "../game/chat_move";
 import Player from './player';
 
 
-function side() {
+function side(data : any) {
+
     return (
         <>
             <div className="drawer lg:drawer-open">
                 <div className="drawer-content">
-                    <div className="h-screen flex flex-nowrap">
+                    <div className="h-[100dvh] flex-row flex overflow-hidden">
                         <Nav></Nav>
-                        <div className="flex-1"></div>
-                        <div className="flex-4 p-4 m-5 grid">
-                            <Player player_id="1" color="black"></Player>
-                            <Bord />
-                            <Player player_id="2" color="white"></Player>
-                            {/* {/* <Chat_move/> */}
+                        <div className="flex-1 hidden lg:block"></div>
+                        <div className="flex-4 flex items-center ">
+                            <div className=" flex gap-1 flex-col p-1 m-5 aspect-square">
+
+                                <Player pac={data}/>
+                                <Bord p={data}/>
+                                <Player pac={data} />
+
+                            </div>
                         </div>
                         <div className="flex-2 bg-yellow-200">Chat</div>
                         <div className="flex-1">Box 4</div>
