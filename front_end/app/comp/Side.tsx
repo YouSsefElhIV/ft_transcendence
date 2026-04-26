@@ -16,8 +16,8 @@ function side(data : any) {
                     <div className="h-[100dvh] flex-row flex overflow-hidden">
                         <Nav></Nav>
                         <div className="flex-1 hidden lg:block"></div>
-                        <div className="flex-4 flex items-center ">
-                            <div className=" flex gap-1 flex-col p-1 m-5 aspect-square">
+                        <div className="flex-4 flex items-center justify-center">
+                            <div className="flex gap-1 flex-col p-1 m-5 aspect-square w-full h-full overflow-hidden">
 
                                 <Player pac={data}/>
                                 <Bord p={data}/>
