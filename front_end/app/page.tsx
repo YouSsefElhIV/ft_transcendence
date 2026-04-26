@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 
 import Nav from "./comp/nav";
-import Side from "./comp/side";
+import Side from "./comp/Side";
 import { redirect } from "next/dist/server/api-utils";
 
 

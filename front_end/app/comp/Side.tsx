@@ -6,6 +6,7 @@ import Chat_move from "../game/chat_move";
 import Player from './player';
 
 
+
 function side(data : any) {
 
     return (
@@ -24,7 +25,7 @@ function side(data : any) {
 
                             </div>
                         </div>
-                        <div className="flex-2 bg-yellow-200">Chat</div>
+                        <div className="flex-2 bg-yellow-200 mt-5 mb-5 overflow-hidden"><Chat_move></Chat_move></div>
                         <div className="flex-1">Box 4</div>
                     </div>
                 </div>

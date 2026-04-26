@@ -44,3 +44,5 @@ next-env.d.ts
 # My
 
 next.config.ts
+
+*.tldr

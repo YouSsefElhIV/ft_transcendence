@@ -155,12 +155,14 @@ function    bord(p: any)
 				board.push(<div className="relative bg-[#131B2E] place-content-center flex items-center justify-center aspect-square"
 								key={k}
 								id={horizontal[7 - j] + virtical[7 - i] + " black"}
-								onClick={client.changeBackground}> {get_id(i, j, 1, p.p.data.color)} {put_image(i, j)}</div>)
+								onContextMenu={client.changeBackground}
+								onClick={client.hints}> {get_id(i, j, 1, p.p.data.color)} {put_image(i, j)}</div>)
 			else
 				board.push(<div className="relative bg-indigo-700 place-content-center flex items-center justify-center aspect-square"
 								key={k}
 								id={horizontal[7 - j] + virtical[7 - i] + " white"}
-								onClick={client.changeBackground}> {get_id(i, j, 0, p.p.data.color)} {put_image(i, j)}</div>)
+								onContextMenu={client.changeBackground}
+								onClick={client.hints}> {get_id(i, j, 0, p.p.data.color)} {put_image(i, j)}</div>)
 			k++;
 		}
 	}
@@ -169,7 +171,7 @@ function    bord(p: any)
 		board.reverse();
 	return (
 		<>
-		<div className="grid bg-black border-white/10 p-2 grid-cols-8 grid-rows-8 aspect-square">
+		<div className="grid bg-black border-white/10 p-2 grid-cols-8 grid-rows-8 aspect-square" id="bord">
 				{board}
 		</div>
 
