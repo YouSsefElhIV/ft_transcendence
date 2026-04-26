@@ -1,12 +1,12 @@
 import React from 'react'
 import Side from '../comp/Side'
-import  fack from '../../db/fak'
+import  * as fak from '../../db/mockData'
 
 function page() {
   return (
     // <div>page</div>
 
-    <Side data={fack[0]}/>
+    <Side data={fak.mockUserInfo[0]}/>
   )
 }
 
