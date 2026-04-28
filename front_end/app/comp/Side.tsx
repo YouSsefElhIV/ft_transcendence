@@ -4,10 +4,12 @@ import Nav from "./nav";
 import Bord from "../game/chess";
 import Chat_move from "../game/chat_move";
 import Player from './player';
+import * as fik from '../../db/mockData';
 
 
 
 function side(data : any) {
+
 
     return (
         <>
@@ -20,7 +22,7 @@ function side(data : any) {
                             <div className="flex gap-1 flex-col p-1 m-5 aspect-square w-full h-full overflow-hidden">
 
                                 <Player pac={data}/>
-                                <Bord p={data}/>
+                                <Bord p={data} status={fik.game[0]}/>
                                 <Player pac={data} />
 
                             </div>
