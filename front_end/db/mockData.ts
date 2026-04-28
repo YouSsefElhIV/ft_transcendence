@@ -11,6 +11,13 @@ export interface PlayerInfo {
     name: string;
     msg: string;
   }
+
+  export  interface GameStatus {
+    status: string;
+    OldPostion: string;
+    NewPostion: string;
+    player: string;
+  }
   
   // 2. Export as immutable constants
   export const mockUserInfo: PlayerInfo[] = [
@@ -27,5 +34,14 @@ export interface PlayerInfo {
       img: "https://img.daisyui.com/images/profile/demo/anakeen@192.webp",
       name: "Ahmed",
       msg: "Hi ZAKARIA"
+    }
+  ];
+
+  export const  game: GameStatus[] = [
+    {
+      status : "middel",
+      NewPostion: "d4",
+      OldPostion: "d2",
+      player: "null"
     }
   ];
