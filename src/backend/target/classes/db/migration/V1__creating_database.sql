@@ -53,3 +53,8 @@ CREATE TABLE friends
     FOREIGN KEY (player2_id) REFERENCES player(player_id),
     PRIMARY KEY (player1_id, player2_id)
 );
+
+CREATE INDEX white_player_index ON games (white_id);
+CREATE INDEX black_player_index ON games (black_id);
+CREATE INDEX player1_id_index ON friends (player1_id);
+CREATE INDEX game_move_index ON moves (game_id);
