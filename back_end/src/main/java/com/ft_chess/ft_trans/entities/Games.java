@@ -1,6 +1,7 @@
 package com.ft_chess.ft_trans.entities;
 
 import java.time.LocalDateTime;
+import java.util.UUID;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -35,4 +36,7 @@ public class Games {
 
     @Column(name="result")
     private String result;
+
+    @Column(name="uuid", columnDefinition="UUID")
+    private UUID uId;
 }
