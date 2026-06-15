@@ -77,14 +77,18 @@ public class UserControler {
         System.out.println("User Id => " + user.getUserId());
         System.out.println("UserName => " + user.getUsername());
 
+        Player player = playerRepo.findByPlayerId(user.getUserId()).get();
+        player.setToPlaye(true);
+        playerRepo.save(player);
+
         String Rtype = "rapid";
         // Elo player = eloRepo.findByKeyPlayerId(user.getUserId());
-        Elo player = eloRepo.findByKeyPlayerIdAndKeyRatingType(user.getUserId(), Rtype)
+        Elo bestplayer = eloRepo.findByKeyPlayerIdAndKeyRatingType(user.getUserId(), Rtype)
             .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "No user available"));
 
         // eloRepo.
 
-        Optional<Player> bestMatch = match.findMatch(user.getUserId(), player.getRatingValue(), Rtype);
+        Optional<Player> bestMatch = match.findMatch(user.getUserId(), bestplayer.getRatingValue(), Rtype);
         if (bestMatch.isEmpty())
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body("No user available");
         else

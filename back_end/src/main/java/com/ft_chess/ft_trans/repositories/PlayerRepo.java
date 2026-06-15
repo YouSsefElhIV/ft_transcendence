@@ -13,4 +13,5 @@ public interface PlayerRepo extends JpaRepository<Player, Long>{
 
     @Query("SELECT u FROM Player u WHERE u.playerId = :id AND u.toPlaye != false AND u.inGame = false")
     List<Player> findAvailablePlayer(Long id);
+
 }
