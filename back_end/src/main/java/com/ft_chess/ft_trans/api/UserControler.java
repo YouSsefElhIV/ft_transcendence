@@ -67,7 +67,7 @@ public class UserControler {
     // }
 
     @GetMapping("/matchmaking")
-    public ResponseEntity<Player> getBestPlayer() {
+    public ResponseEntity<?> getBestPlayer() {
 
         String username = SecurityContextHolder.getContext().getAuthentication().getName();
 
@@ -84,10 +84,15 @@ public class UserControler {
 
         // eloRepo.
 
+        Optional<Player> bestMatch = match.findMatch(user.getUserId(), player.getRatingValue(), Rtype);
+        if (bestMatch.isEmpty())
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("No user available");
+        else
+            return ResponseEntity.ok(bestMatch.get());
 
-        return match.findMatch(user.getUserId(), player.getRatingValue(), Rtype)
-        .map(ResponseEntity::ok)
-        .orElseGet(() -> ResponseEntity.notFound().build());
+        // return match.findMatch(user.getUserId(), player.getRatingValue(), Rtype)
+        // .map(ResponseEntity::ok)
+        // .orElseGet(() -> );
     }
     
 
