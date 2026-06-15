@@ -45,7 +45,8 @@ CREATE TABLE games
     black_id bigint NOT NULL REFERENCES "users"(user_id) ON DELETE CASCADE,
     game_type varchar(20) NOT NULL check (game_type IN ('blitz', 'rapid', 'bullet')),
     time_stamp TIMESTAMP NOT NULL DEFAULT NOW(),
-    result varchar(20) check (result IN ('black win', 'white win', 'draw', 'stalemate'))
+    result varchar(20) check (result IN ('black win', 'white win', 'draw', 'stalemate')),
+    uuid UUID NOT NULL DEFAULT gen_random_uuid()
 );
 
 CREATE TABLE moves
