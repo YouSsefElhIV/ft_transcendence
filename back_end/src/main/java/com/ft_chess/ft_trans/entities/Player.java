@@ -23,4 +23,58 @@ public class Player {
  
     @Column(name="joining_date")
     private Date joiningDate;
+
+    @Column(name="in_game")
+
+    public Long getPlayerId() {
+        return this.playerId;
+    }
+
+    public void setPlayerId(Long playerId) {
+        this.playerId = playerId;
+    }
+
+    public Date getUsernameLastUpdate() {
+        return this.usernameLastUpdate;
+    }
+
+    public void setUsernameLastUpdate(Date usernameLastUpdate) {
+        this.usernameLastUpdate = usernameLastUpdate;
+    }
+
+    public Date getJoiningDate() {
+        return this.joiningDate;
+    }
+
+    public void setJoiningDate(Date joiningDate) {
+        this.joiningDate = joiningDate;
+    }
+
+    public boolean isInGame() {
+        return this.inGame;
+    }
+
+    public boolean getInGame() {
+        return this.inGame;
+    }
+
+    public void setInGame(boolean inGame) {
+        this.inGame = inGame;
+    }
+
+    public boolean isToPlaye() {
+        return this.toPlaye;
+    }
+
+    public boolean getToPlaye() {
+        return this.toPlaye;
+    }
+
+    public void setToPlaye(boolean toPlaye) {
+        this.toPlaye = toPlaye;
+    }
+    private boolean inGame;
+
+    @Column(name="to_playe")
+    private boolean toPlaye;
 }

@@ -33,7 +33,7 @@ public class SecurityConfig {
         return http
         .csrf(c -> c.disable())
         .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-        .authorizeHttpRequests(auth -> auth.requestMatchers("/login", "/register", "/refresh").permitAll()
+        .authorizeHttpRequests(auth -> auth.requestMatchers("/login", "/register", "/refresh", "/ws/**").permitAll()
                                             .anyRequest().authenticated())
         .addFilterBefore(jwtFilter(), UsernamePasswordAuthenticationFilter.class)
         .logout(logout -> logout.disable())
