@@ -7,19 +7,16 @@ import java.util.Random;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-// import com.Chess.ChessWeb.api.repository.PlayerRepository;
-// import com.Chess.ChessWeb.entities.Player;
-
-import com.ft_chess.ft_trans.api.repo.EloRepository;
 import com.ft_chess.ft_trans.entities.Elo;
 import com.ft_chess.ft_trans.entities.Player;
+import com.ft_chess.ft_trans.repositories.EloRepo;
 import com.ft_chess.ft_trans.repositories.PlayerRepo;
 
 @Service
 public class MatchMakingService {
 
     @Autowired
-    private EloRepository playerRepository;
+    private EloRepo playerRepository;
     @Autowired
     private PlayerRepo    playerRepo;
 

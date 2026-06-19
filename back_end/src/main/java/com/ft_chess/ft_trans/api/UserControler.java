@@ -1,29 +1,22 @@
 package com.ft_chess.ft_trans.api;
 
-import java.util.List;
 import java.util.Optional;
 
 import org.springframework.http.HttpStatus;
-import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 
 import com.ft_chess.ft_trans.entities.Elo;
 import com.ft_chess.ft_trans.entities.Player;
-import com.ft_chess.ft_trans.repositories.PlayerRepo;
-import com.ft_chess.ft_trans.repositories.UserRepo;
-import com.ft_chess.ft_trans.api.MatchMakingService;
-import com.ft_chess.ft_trans.api.dto.MatchmakingRequest;
-import com.ft_chess.ft_trans.api.repo.UserApiRepo;
 import com.ft_chess.ft_trans.entities.Users;
 import com.ft_chess.ft_trans.repositories.EloRepo;
+import com.ft_chess.ft_trans.repositories.PlayerRepo;
+import com.ft_chess.ft_trans.repositories.UserRepo;
 
 
 // import lombok.AllArgsConstructor;
@@ -35,12 +28,12 @@ public class UserControler {
 
     private final PlayerRepo playerRepo;
     private final MatchMakingService match;
-    private final UserApiRepo userRepo;
+    private final UserRepo userRepo;
     private final EloRepo eloRepo;
 
 
     public UserControler(PlayerRepo playerRepository, MatchMakingService match,
-            UserApiRepo userRepo, EloRepo eloRepo
+        UserRepo userRepo, EloRepo eloRepo
     ) {
         this.playerRepo = playerRepository;
         this.match = match;
