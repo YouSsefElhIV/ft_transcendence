@@ -23,12 +23,4 @@ public class Player {
  
     @Column(name="joining_date")
     private Date joiningDate;
-
-    @Column(name="in_game")
-    private boolean inGame;
-
-    @Column(name="to_playe")
-    private boolean toPlaye;
-
-
 }
