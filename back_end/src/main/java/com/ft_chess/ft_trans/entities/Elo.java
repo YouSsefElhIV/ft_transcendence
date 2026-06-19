@@ -16,5 +16,21 @@ public class Elo {
     private EloPrivateKey key;
 
     @Column(name="rating_value")
+
+    public EloPrivateKey getKey() {
+        return this.key;
+    }
+
+    public void setKey(EloPrivateKey key) {
+        this.key = key;
+    }
+
+    public int getRatingValue() {
+        return this.ratingValue;
+    }
+
+    public void setRatingValue(int ratingValue) {
+        this.ratingValue = ratingValue;
+    }
     private int ratingValue;
 }
