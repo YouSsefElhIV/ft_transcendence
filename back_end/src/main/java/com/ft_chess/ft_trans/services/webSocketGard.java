@@ -1,5 +1,6 @@
 package com.ft_chess.ft_trans.services;
 
+import java.net.Authenticator;
 import java.util.List;
 
 import org.springframework.messaging.Message;
@@ -9,6 +10,9 @@ import org.springframework.messaging.simp.stomp.StompCommand;
 import org.springframework.messaging.simp.stomp.StompHeaderAccessor;
 import org.springframework.messaging.support.ChannelInterceptor;
 import org.springframework.messaging.support.MessageHeaderAccessor;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Component;
 
 import com.ft_chess.ft_trans.config.JwtUtils;
@@ -40,8 +44,15 @@ public class webSocketGard implements ChannelInterceptor {
                     System.out.println(token);
                     if (token.startsWith("Bearer "))
                         token = token.substring(7);
-                    if (jwt.validatToken(token))
+                    if (jwt.validatToken(token)) {
                         System.out.println("Token Has been vlidati !!!!!@@@@@#####");
+                        System.out.println(jwt.extractUsername(token));
+                        String username = jwt.extractUsername(token);
+                        UserDetails user = userDetailsService.loadUserByUsername(username);
+                        Authentication  auth = new UsernamePasswordAuthenticationToken(user,
+                                null, user.getAuthorities());
+                        accessor.setUser(auth);
+                    }
                     else
                         return null;
                 }

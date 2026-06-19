@@ -1,4 +1,4 @@
-package com.ft_chess.ft_trans.api.dto;
+package com.ft_chess.ft_trans.DTO;
 
 public class MatchmakingRequest {
     private Long id;
