@@ -8,6 +8,7 @@ import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.web.filter.OncePerRequestFilter;
 
+
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -37,9 +38,8 @@ public class JwtFilter extends OncePerRequestFilter {
                 SecurityContextHolder.getContext().setAuthentication(autheToken);
             }
         } catch(Exception e){
-            log.error("Caanot authenticate user {" + e + "}");
+            log.error("Cannot authenticate user {" + e + "}");
         }
         filterChain.doFilter(request, response);
     }
-    
 }

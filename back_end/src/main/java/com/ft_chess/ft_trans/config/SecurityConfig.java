@@ -36,6 +36,7 @@ public class SecurityConfig {
         .authorizeHttpRequests(auth -> auth.requestMatchers("/login", "/register", "/refresh").permitAll()
                                             .anyRequest().authenticated())
         .addFilterBefore(jwtFilter(), UsernamePasswordAuthenticationFilter.class)
+        .logout(logout -> logout.disable())
         .build();
     }
 

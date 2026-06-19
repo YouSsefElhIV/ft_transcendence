@@ -17,6 +17,4 @@ public class Elo {
 
     @Column(name="rating_value")
     private int ratingValue;
-
-
 }
