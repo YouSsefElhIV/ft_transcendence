@@ -11,6 +11,6 @@ import com.ft_chess.ft_trans.entities.Player;
 public interface PlayerRepo extends JpaRepository<Player, Long>{
     Optional<Player> findByPlayerId(Long playerId);
 
-    @Query("SELECT u FROM Player u WHERE u.playerId = :id AND u.toPlaye != false AND u.inGame = false")
-    List<Player> findAvailablePlayer(Long id);
+    // @Query("SELECT u FROM Player u WHERE u.playerId = :id AND u.toPlaye != false AND u.inGame = false")
+    // List<Player> findAvailablePlayer(Long id);
 }

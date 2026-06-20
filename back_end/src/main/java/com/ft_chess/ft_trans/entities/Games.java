@@ -36,6 +36,8 @@ public class Games {
 
     @Column(name="result")
     private String result;
+    @Column(name = "status")
+    private String status;
 
     @Column(name="uuid", columnDefinition="UUID")
     private UUID uId;

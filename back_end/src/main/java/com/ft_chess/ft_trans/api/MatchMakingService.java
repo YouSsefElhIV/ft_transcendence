@@ -20,40 +20,43 @@ public class MatchMakingService {
     @Autowired
     private PlayerRepo    playerRepo;
 
-    public Optional<Player> findMatch(Long currentUserId, int currentElo, String ratingType) {
+    // public Optional<Player> findMatch(Long currentUserId, int currentElo, String ratingType) {
 
-        int delta = 20;
+        // int delta = 20;
 
-        while (delta <= 3500 && delta > 0) {
+    //     while (delta <= 3500 && delta > 0) {
 
-            int minElo = currentElo - delta;
-            int maxElo = currentElo + delta;
+            
+    //         int minElo = currentElo - delta;
+    //         int maxElo = currentElo + delta;
 
-            System.out.println("Searching with ratingType: " + ratingType + ", currentElo: " + currentElo);
-            System.out.println("Searching for elo between : " + minElo + " and " + maxElo);
+    //         System.out.println("Searching with ratingType: " + ratingType + ", currentElo: " + currentElo);
+    //         System.out.println("Searching for elo between : " + minElo + " and " + maxElo);
 
-            List<Elo> candidates =
-                    playerRepository.findAvailableInRange(minElo, maxElo, currentUserId, ratingType);
+    //         List<Elo> candidates =
+    //                 playerRepository.findAvailableInRange(minElo, maxElo, currentUserId, ratingType);
 
-            if (!candidates.isEmpty()) {
+    //         if (!candidates.isEmpty()) {
 
-                System.out.println("Candidates found user Id : " + currentUserId);
-                candidates.forEach(p -> System.out.println("Player id => " + p.getKey().getPlayerId()));
+    //             System.out.println("Candidates found user Id : " + currentUserId);
+    //             candidates.forEach(p -> System.out.println("Player id => " + p.getKey().getPlayerId()));
 
-                Random rundom = new Random();
+    //             Random rundom = new Random();
 
-                Elo pla = candidates.get(rundom.nextInt(candidates.size()));
+    //             Elo pla = candidates.get(rundom.nextInt(candidates.size()));
 
-                List<Player> playerList = playerRepo.findAvailablePlayer(pla.getKey().getPlayerId());
+    //             List<Player> playerList = playerRepo.findAvailablePlayer(pla.getKey().getPlayerId());
+                
+                
 
-                if (!playerList.isEmpty())
-                    return (Optional.of(playerList.get(0)));
+    //             if (!playerList.isEmpty())
+    //                 return (Optional.of(playerList.get(0)));
 
-            }
+    //         }
 
-            delta += 20;
-        }
+    //         delta += 20;
+    //     }
 
-        return Optional.empty();
-    }
+    //     return Optional.empty();
+    // }
 }
