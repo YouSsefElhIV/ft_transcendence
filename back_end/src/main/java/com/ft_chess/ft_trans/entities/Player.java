@@ -62,19 +62,19 @@ public class Player {
         this.inGame = inGame;
     }
 
-    public boolean isToPlaye() {
-        return this.toPlaye;
-    }
+    // public boolean isToPlaye() {
+    //     return this.toPlaye;
+    // }
 
-    public boolean getToPlaye() {
-        return this.toPlaye;
-    }
+    // public boolean getToPlaye() {
+    //     return this.toPlaye;
+    // }
 
-    public void setToPlaye(boolean toPlaye) {
-        this.toPlaye = toPlaye;
-    }
+    // public void setToPlaye(boolean toPlaye) {
+    //     this.toPlaye = toPlaye;
+    // }
     private boolean inGame;
 
-    @Column(name="to_playe")
-    private boolean toPlaye;
+    // @Column(name="to_playe")
+    // private boolean toPlaye;
 }

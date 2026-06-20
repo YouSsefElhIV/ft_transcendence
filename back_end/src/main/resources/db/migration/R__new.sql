@@ -9,14 +9,23 @@ CREATE TABLE users
     -- version big int NOT NULL   needed if i am gonna use the versioning method for log out for instatnt log out.
 );
 
+CREATE TABLE tokens
+(
+    jti UUID    primary key,
+    user_id  bigint REFERENCES "users"(user_id) ON DELETE CASCADE,
+    revoked boolean NOT NULL,
+    created_at timestamp NOT NULL,
+    expires_at timestamp NOT NULL
+);
+
 CREATE TABLE player
 (
     player_id  bigint   primary key REFERENCES "users"(user_id) ON DELETE CASCADE,
     -- pfp         bytea DEFAULT 'something'...  to be config later
     username_last_update timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
     joining_date timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    in_game     boolean NOT NULL DEFAULT false,
-    to_playe    boolean NOT NULL DEFAULT false
+    in_game     boolean NOT NULL DEFAULT false
+    -- to_playe    boolean NOT NULL DEFAULT false
 );
 
 CREATE TABLE account_status
@@ -38,6 +47,17 @@ CREATE TABLE elo
     PRIMARY KEY (player_id, rating_type)
 );
 
+CREATE TABLE matchmaking
+(
+    id BIGSERIAL PRIMARY KEY,
+    player_id   bigint UNIQUE,
+    elo int NOT NULL,
+    game_type varchar(20) check (game_type IN ('blitz', 'rapid', 'bullet')),
+    join_at TIMESTAMP DEFAULT NOW(),
+    status varchar(20) DEFAULT 'WAITING',
+    FOREIGN KEY(player_id) REFERENCES player(player_id) ON DELETE CASCADE
+);
+
 CREATE TABLE games
 (
     game_id bigserial primary key,
@@ -46,6 +66,7 @@ CREATE TABLE games
     game_type varchar(20) NOT NULL check (game_type IN ('blitz', 'rapid', 'bullet')),
     time_stamp TIMESTAMP NOT NULL DEFAULT NOW(),
     result varchar(20) check (result IN ('black win', 'white win', 'draw', 'stalemate')),
+    status varchar(20) CHECK(status IN ('WAITING','PLAYING','FINISHED')),
     uuid UUID NOT NULL DEFAULT gen_random_uuid()
 );
 
@@ -65,7 +86,7 @@ CREATE TABLE moves
 
 INSERT INTO users (username, email, password, email_verified) VALUES ('YouSsefElhIV', 
 'YouSsefElhIV@gmail.com', '$2a$10$aSE1K4154NesqURZzPXoFeKHzBVx8pLc4UeXQMSPD5U8hiAYfvdtG', true);
-INSERT INTO player (player_id, to_playe) VALUES (1, true);
+INSERT INTO player (player_id) VALUES (1);
 INSERT INTO account_status (account_id, roles) VALUES (1, 'ADMIN');
 INSERT INTO elo (player_id, rating_type, rating_value) VALUES (1, 'blitz', 2500);
 INSERT INTO elo (player_id, rating_type, rating_value) VALUES (1, 'rapid', 2534);
@@ -119,7 +140,7 @@ INSERT INTO elo (player_id, rating_type, rating_value) VALUES (6, 'bullet', 100)
 
 INSERT INTO users (username, email, password) VALUES ('client20', 
 'client20@gmail.com', '$2a$10$TRCRqJ/oNFLQSuHZuAXKGuqqc1Nyuy/gO2qX11pXn1uxRX.hbpX1.');--password = {client19123} without {}, for testing to be removed later
-INSERT INTO player (player_id, to_playe) VALUES (7, true);
+INSERT INTO player (player_id) VALUES (7);
 INSERT INTO account_status (account_id, roles) VALUES (7, 'USER');
 INSERT INTO elo (player_id, rating_type, rating_value) VALUES (7, 'blitz', 2030);
 INSERT INTO elo (player_id, rating_type, rating_value) VALUES (7, 'rapid', 1345);
