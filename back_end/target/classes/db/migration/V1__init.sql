@@ -5,8 +5,6 @@ CREATE TABLE users
     email       varchar(70) NOT NULL UNIQUE,
     password    varchar(120) NOT NULL,
     email_verified boolean NOT NULL DEFAULT false
-    -- refresh_token    varchar(100) NOT NULL  needed if i am gonna use refresh token revoking for log out.
-    -- version big int NOT NULL   needed if i am gonna use the versioning method for log out for instatnt log out.
 );
 
 CREATE TABLE player
