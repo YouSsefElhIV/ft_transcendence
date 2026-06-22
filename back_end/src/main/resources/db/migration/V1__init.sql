@@ -42,6 +42,40 @@ CREATE TABLE elo
     PRIMARY KEY (player_id, rating_type)
 );
 
+CREATE TABLE matchmaking
+(
+    id BIGSERIAL PRIMARY KEY,
+    player_id   bigint UNIQUE,
+    elo int NOT NULL,
+    game_type varchar(20) check (game_type IN ('blitz', 'rapid', 'bullet')),
+    join_at TIMESTAMP DEFAULT NOW(),
+    status varchar(20) DEFAULT 'WAITING',
+    FOREIGN KEY(player_id) REFERENCES player(player_id) ON DELETE CASCADE
+);
+
+CREATE TABLE games
+(
+    game_id bigserial primary key,
+    white_id bigint NOT NULL REFERENCES "users"(user_id) ON DELETE CASCADE,
+    black_id bigint NOT NULL REFERENCES "users"(user_id) ON DELETE CASCADE,
+    game_type varchar(20) NOT NULL check (game_type IN ('blitz', 'rapid', 'bullet')),
+    time_stamp TIMESTAMP NOT NULL DEFAULT NOW(),
+    result varchar(20) check (result IN ('black win', 'white win', 'draw', 'stalemate')),
+    status varchar(20) CHECK(status IN ('WAITING','PLAYING','FINISHED')),
+    uuid UUID NOT NULL DEFAULT gen_random_uuid()
+);
+
+CREATE TABLE moves
+(
+    move_id bigserial primary key,
+    game_id bigint NOT NULL REFERENCES "games"(game_id) on DELETE CASCADE,
+    move_number bigint NOT NULL,
+    time_stamp  TIMESTAMP NOT NULL DEFAULT NOW(),
+    move_value  varchar(20) NOT NULL,
+    move_from   varchar(20) NOT NULL,
+    move_to     varchar(20) NOT NULL
+);
+
 -- password for admins  = login%Password1234
 
 
@@ -49,9 +83,9 @@ INSERT INTO users (username, email, password, email_verified) VALUES ('YouSsefEl
 'YouSsefElhIV@gmail.com', '$2a$10$aSE1K4154NesqURZzPXoFeKHzBVx8pLc4UeXQMSPD5U8hiAYfvdtG', true);
 INSERT INTO player (player_id) VALUES (1);
 INSERT INTO account_status (account_id, roles) VALUES (1, 'ADMIN');
-INSERT INTO elo (player_id, rating_type, rating_value) VALUES (1, 'blitz', 9999);
-INSERT INTO elo (player_id, rating_type, rating_value) VALUES (1, 'rapid', 9999);
-INSERT INTO elo (player_id, rating_type, rating_value) VALUES (1, 'bullet', 9999);
+INSERT INTO elo (player_id, rating_type, rating_value) VALUES (1, 'blitz', 2500);
+INSERT INTO elo (player_id, rating_type, rating_value) VALUES (1, 'rapid', 2534);
+INSERT INTO elo (player_id, rating_type, rating_value) VALUES (1, 'bullet', 2322);
 
 
 INSERT INTO users (username, email, password, email_verified) VALUES ('Zkhourba', 
@@ -63,14 +97,13 @@ INSERT INTO elo (player_id, rating_type, rating_value) VALUES (2, 'rapid', 9999)
 INSERT INTO elo (player_id, rating_type, rating_value) VALUES (2, 'bullet', 9999);
 
 
-
 INSERT INTO users (username, email, password, email_verified) VALUES ('zaissi', 
 'zaissi@gmail.com', '$2a$10$KrddFLK0sBg87AZ1i1Fbne.MMSEu7Wkwuznmv8PLc.DjyxKAMSMRK', true);
 INSERT INTO player (player_id) VALUES (3);
 INSERT INTO account_status (account_id, roles) VALUES (3, 'ADMIN');
-INSERT INTO elo (player_id, rating_type, rating_value) VALUES (3, 'blitz', 9999);
-INSERT INTO elo (player_id, rating_type, rating_value) VALUES (3, 'rapid', 9999);
-INSERT INTO elo (player_id, rating_type, rating_value) VALUES (3, 'bullet', 9999);
+INSERT INTO elo (player_id, rating_type, rating_value) VALUES (3, 'blitz', 2664);
+INSERT INTO elo (player_id, rating_type, rating_value) VALUES (3, 'rapid', 2033);
+INSERT INTO elo (player_id, rating_type, rating_value) VALUES (3, 'bullet', 2839);
 
 
 INSERT INTO users (username, email, password, email_verified) VALUES ('aouanni', 
