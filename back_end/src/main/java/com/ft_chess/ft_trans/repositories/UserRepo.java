@@ -17,7 +17,4 @@ public interface UserRepo extends JpaRepository<Users, Long>{
 
     Optional<Users> getUsersByUserId(Long userId);
     
-
-    Users findFirstByUsername(String username);
-    
 }
