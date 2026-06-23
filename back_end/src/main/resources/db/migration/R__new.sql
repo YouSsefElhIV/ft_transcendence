@@ -47,16 +47,16 @@ CREATE TABLE elo
     PRIMARY KEY (player_id, rating_type)
 );
 
-CREATE TABLE matchmaking
-(
-    id BIGSERIAL PRIMARY KEY,
-    player_id   bigint UNIQUE,
-    elo int NOT NULL,
-    game_type varchar(20) check (game_type IN ('blitz', 'rapid', 'bullet')),
-    join_at TIMESTAMP DEFAULT NOW(),
-    status varchar(20) DEFAULT 'WAITING',
-    FOREIGN KEY(player_id) REFERENCES player(player_id) ON DELETE CASCADE
-);
+-- CREATE TABLE matchmaking
+-- (
+--     id BIGSERIAL PRIMARY KEY,
+--     player_id   bigint UNIQUE,
+--     elo int NOT NULL,
+--     game_type varchar(20) check (game_type IN ('blitz', 'rapid', 'bullet')),
+--     join_at TIMESTAMP DEFAULT NOW(),
+--     status varchar(20) DEFAULT 'WAITING',
+--     FOREIGN KEY(player_id) REFERENCES player(player_id) ON DELETE CASCADE
+-- );
 
 CREATE TABLE games
 (
