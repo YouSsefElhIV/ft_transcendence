@@ -18,7 +18,6 @@ import com.ft_chess.ft_trans.entities.Matchmaking;
 import com.ft_chess.ft_trans.entities.Player;
 import com.ft_chess.ft_trans.entities.Users;
 import com.ft_chess.ft_trans.repositories.EloRepo;
-import com.ft_chess.ft_trans.repositories.MatchmakingRepo;
 import com.ft_chess.ft_trans.repositories.PlayerRepo;
 import com.ft_chess.ft_trans.repositories.UserRepo;
 import com.ft_chess.ft_trans.services.MatchmakingService;
@@ -36,17 +35,15 @@ public class UserControler {
     private final UserRepo userRepo;
     private final EloRepo eloRepo;
     private final MatchmakingService match;
-    private final MatchmakingRepo matchRepo;
 
 
     public UserControler(PlayerRepo playerRepository, MatchmakingService match,
-        UserRepo userRepo, EloRepo eloRepo, MatchmakingRepo matchRepo
+        UserRepo userRepo, EloRepo eloRepo
     ) {
         this.playerRepo = playerRepository;
         this.match = match;
         this.userRepo = userRepo;
         this.eloRepo = eloRepo;
-        this.matchRepo = matchRepo;
     }
 
     @GetMapping("/{id}")
@@ -67,58 +64,6 @@ public class UserControler {
     //     .orElseGet(() -> ResponseEntity.notFound().build());
     // }
 
-    @GetMapping("/matchmaking")
-    public ResponseEntity<?> getBestPlayer() {
-
-        // String username = SecurityContextHolder.getContext().getAuthentication().getName();
-
-        // // Users user = userRepo.findByUserName(username);
-        // Users user = userRepo.findFirstByUsername(username);
-
-        // System.out.println("User Id => " + user.getUserId());
-        // System.out.println("UserName => " + user.getUsername());
-
-        // Player player = playerRepo.findByPlayerId(user.getUserId()).get();
-        // player.setToPlaye(true);
-        // playerRepo.save(player);
-
-        // String Rtype = "rapid";
-        // // Elo player = eloRepo.findByKeyPlayerId(user.getUserId());
-        // Elo bestplayer = eloRepo.findByKeyPlayerIdAndKeyRatingType(user.getUserId(), Rtype)
-        //     .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "No user available"));
-
-        // // eloRepo.
-
-        // Optional<Player> bestMatch = match.findMatch(user.getUserId(), bestplayer.getRatingValue(), Rtype);
-        // if (bestMatch.isEmpty())
-        //     return ResponseEntity.status(HttpStatus.NOT_FOUND).body("No user available");
-        // else
-        //     return ResponseEntity.ok(bestMatch.get());
-
-        // // return match.findMatch(user.getUserId(), player.getRatingValue(), Rtype)
-        // // .map(ResponseEntity::ok)
-        // // .orElseGet(() -> );
-
-        String username = SecurityContextHolder.getContext().getAuthentication().getName();
-
-        Player player = playerRepo.findByPlayerId(userRepo.findFirstByUsername(username).getUserId()).get();
-
-        Optional<Matchmaking> exist = matchRepo.findByPlayer(player);
-
-        if (!exist.isEmpty()) {
-            Matchmaking m = exist.get();
-
-            if (m.getStatus().equals("WAITING"))
-                return ResponseEntity.ok("User already waiting.....");
-        }
-
-        Games game = match.search(player, "rapid");
-
-        if (game == null) {
-            return ResponseEntity.ok("Searching for Players.....");
-        }
-        return ResponseEntity.ok(game);
-    }
     
 
 }

@@ -1,8 +1,11 @@
 package com.ft_chess.ft_trans.controllers;
 
 import java.security.Principal;
-import java.util.Optional;
+import java.util.HashMap;
+import java.util.Map;
 
+import org.springframework.data.redis.core.StringRedisTemplate;
+import org.springframework.messaging.handler.annotation.DestinationVariable;
 import org.springframework.messaging.handler.annotation.MessageMapping;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.stereotype.Controller;
@@ -10,12 +13,11 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.ft_chess.ft_trans.DTO.Chat;
 import com.ft_chess.ft_trans.DTO.Moves;
-import com.ft_chess.ft_trans.repositories.MatchmakingRepo;
+import com.ft_chess.ft_trans.repositories.EloRepo;
+import com.ft_chess.ft_trans.repositories.GameRepo;
 import com.ft_chess.ft_trans.repositories.PlayerRepo;
 import com.ft_chess.ft_trans.repositories.UserRepo;
 import com.ft_chess.ft_trans.services.MatchmakingService;
-import com.ft_chess.ft_trans.entities.Games;
-import com.ft_chess.ft_trans.entities.Matchmaking;
 import com.ft_chess.ft_trans.entities.Player;
 
 @Controller
@@ -24,78 +26,102 @@ public class WebSocketController {
     private final SimpMessagingTemplate message;
     private final PlayerRepo playerRepo;
     private final UserRepo userRepo;
-    private final MatchmakingRepo match;
     private final MatchmakingService matchServ;
+    private final GameRepo gameRepo;
+    private final StringRedisTemplate   redis;
+    private final EloRepo eloRepo;
 
     // @Autowired
     public WebSocketController(SimpMessagingTemplate msg, PlayerRepo playerRepo, UserRepo userRepo,
-            MatchmakingRepo match, MatchmakingService matchS) {
+                MatchmakingService matchS, GameRepo game, StringRedisTemplate redis,
+            EloRepo elo) {
         this.message = msg;
         this.playerRepo = playerRepo;
         this.userRepo = userRepo;
-        this.match = match;
         this.matchServ = matchS;
+        this.gameRepo = game;
+        this.redis = redis;
+        this.eloRepo = elo;
     }
 
     @MessageMapping("/game")
-    public void handlerGame(Moves msg, Principal principal) {
-        System.out.println(msg);
-        message.convertAndSend("/topic/game", msg);
+    public Moves handlerGame(Moves msg, Principal principal) {
+        // System.out.println(msg);
+        // message.convertAndSend("/topic/game", msg);
+        // I don't need to use message.convertAndSend if I have the same endpoint in /app and /topic
+        // the STOMP automaticaly do that for me if I return some value.
         System.out.println("data send it to /topic/game => " + msg.getGameID() + " " + msg.getMoveFrom() + " => " + msg.getMoveTo());
         System.out.println("from player Colore => " + msg.getPlayerColor());
         System.out.println(principal);
         System.out.println(principal.getName());
+        return msg;
     }
     
     @MessageMapping("/chat/{chatId}")
-    public void chatHandler(Chat msg) {
+    public void chatHandler(Chat msg, @DestinationVariable String charId) {
 
 
     }
 
-    @MessageMapping("/matchmaking/join")
-    @Transactional
-    public void join(Principal principal) {
+
         // String username = principal.getName();
 
-        // Player player = playerRepo.findByPlayerId(userRepo.findFirstByUsername(username).getUserId()).orElseThrow();
+        // Player player =
+        //     playerRepo.findByPlayerId(
+        //         userRepo.findFirstByUsername(username).getUserId()
+        //     ).orElseThrow();
 
+        // Games game = matchServ.joinAndMatch(player, "rapid");
 
-        // Optional<Matchmaking> exist = match.findByPlayer(player);
-        // if (exist.isPresent()) {
-        //     Matchmaking m = exist.get();
-        //     if (m.getStatus().equals("WAITING")) {
-        //         message.convertAndSendToUser(username, "/queue/matchmaking", "WAITING...");
-        //         return ;
-        //     }
-        // }
-        // Games game = matchServ.search(player, "rapid");
         // if (game == null) {
-        //     message.convertAndSendToUser(username, "/queue/matchmaking", "SEARCHING....");
-        //     return ;
+        //     message.convertAndSendToUser(
+        //         username,
+        //         "/queue/matchmaking",
+        //         "WAITING"
+        //     );
+        //     return;
         // }
-        // message.convertAndSend("/topic/game/" + game.getUId(), game);
+
+        // String white = userRepo.findById(game.getWhiteId()).get().getUsername();
+        // String black = userRepo.findById(game.getBlackId()).get().getUsername();
+        // message.convertAndSendToUser(white, "/queue/game", game);
+        // message.convertAndSendToUser(black, "/queue/game", game);
+        // message.convertAndSend(
+        //     "/topic/game/" + game.getUId(),
+        //     game
+        // );
+
+    @MessageMapping("/matchmaking/join")
+    public void join(Principal principal) {
         String username = principal.getName();
 
-        Player player =
-            playerRepo.findByPlayerId(
+        Player player = playerRepo.findByPlayerId(
                 userRepo.findFirstByUsername(username).getUserId()
             ).orElseThrow();
+        
+        int playerElo = eloRepo.findByKeyPlayerIdAndKeyRatingType(player.getPlayerId(), "rapid").get().getRatingValue();
 
-        Games game = matchServ.joinAndMatch(player, "rapid");
+        redis.opsForZSet().add("Matchmaking:rapid", player.getPlayerId().toString(), playerElo);
+        Map<String, String> response = new HashMap<>();
+        response.put("status", "SEARCHING");
+        response.put("messgae", "WAITING FOR PLAYERS.....");
+        message.convertAndSendToUser(username, "/queue/matchmaking", response);
 
-        if (game == null) {
-            message.convertAndSendToUser(
-                username,
-                "/queue/matchmaking",
-                "WAITING"
-            );
-            return;
+        // Games game = matchServ.joinAndMatch(player, "rapid");
+    }
+
+    @MessageMapping("/matchmaking/cancel")
+    public void cancel(Principal principal) {
+        String username = principal.getName();
+
+        Player player = playerRepo.findByPlayerId(userRepo.findFirstByUsername(username).getUserId()).orElseThrow();
+
+        if (redis.opsForZSet().remove("Matchmaking:rapid", player.getPlayerId().toString()) == 1) {
+
+            Map<String, String> response = new HashMap<>();
+            response.put("status", "CANCEL");
+            response.put("messgae", "CANCELED");
+            message.convertAndSendToUser(username, "/queue/matchmaking", response);
         }
-
-        message.convertAndSend(
-            "/topic/game/" + game.getUId(),
-            game
-        );
     }
 }
