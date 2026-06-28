@@ -1,0 +1,44 @@
+package com.ft_chess.ft_trans.entities;
+
+import java.time.LocalDateTime;
+import java.util.UUID;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+import lombok.Getter;
+import lombok.Setter;
+
+@Entity
+@Getter
+@Setter
+@Table(name="games")
+public class Games {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name="game_id")
+    private Long gameId;
+
+    @Column(name="white_id")
+    private Long whiteId;
+
+    @Column(name="black_id")
+    private Long blackId;
+
+    @Column(name="game_type")
+    private String gameType;
+
+    @Column(name="time_stamp")
+    private LocalDateTime timeStamp;
+
+    @Column(name="result")
+    private String result;
+    @Column(name = "status")
+    private String status;
+
+    @Column(name="uuid", columnDefinition="UUID")
+    private UUID uId;
+}
