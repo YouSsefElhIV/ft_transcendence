@@ -3,7 +3,8 @@
 function CardTitle(props){
     return (
         <>
-            <div className="flex justify-center font-inter font-bold text-[#BCC4BF] text-[clamp(30px,2.5vw,40px)] text-center">
+            <div className="flex justify-start font-inter font-bold text-[#F5F5F5]
+            text-[clamp(30px,2.5vw,40px)] text-center">
                 {props.title}
             </div>
         </>
