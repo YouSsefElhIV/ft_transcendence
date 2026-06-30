@@ -16,7 +16,7 @@ function App() {
 
       <LeftSide/>
       
-      <div className="w-full bg-[#10182B] pl-10 pr-10 lg:pl-30 lg:pr-30 2xl:pl-30 2xl:pr-30 flex justify-center flex-col">
+      <div className="w-full bg-[#10182B] pl-10 pr-10 lg:pl-30 lg:pr-30 2xl:pl-36 2xl:pr-36 flex justify-center flex-col">
         <VerifyEmail title="Check your E-mail" />
         {/* <VerifyEmail title="Confirm your E-mail" /> */}
         {/* <LevelInit /> */}
