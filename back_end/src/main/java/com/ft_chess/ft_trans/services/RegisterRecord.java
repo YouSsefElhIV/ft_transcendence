@@ -1,5 +1,10 @@
 package com.ft_chess.ft_trans.services;
 
+
+
+import com.ft_chess.ft_trans.annotation.StrongPassword;
+import com.ft_chess.ft_trans.exceptions.SimilarPasswordException;
+
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
@@ -7,7 +12,11 @@ import jakarta.validation.constraints.Size;
 public record RegisterRecord(
     @NotBlank @Size(min=3, max=40) String username,
     @NotBlank @Email String email,
-    @NotBlank @Size(min=8, max=120) String password,
+    @NotBlank @StrongPassword String password,
     @NotBlank @Size(min=8, max=120) String confirmPassword)
-{}
-
+{
+    public RegisterRecord {
+        if (password.equals(username) || password.equals(email))
+            throw new SimilarPasswordException();
+    }
+}
