@@ -48,12 +48,14 @@ public class MyAuthenticationService {
     private final TokenRepo tokenRepo;
 
     public ResponseEntity<Map<String, String>> login(LoginRecord req){
+        System.out.println("I HAVE THAT REMEMBER ME ======= " + req.rememberMe() + "\n\n\n\n\n");
         Authentication auth = authManager.authenticate(new UsernamePasswordAuthenticationToken(req.username(), req.password()));
         final UserDetails userDetails = (UserDetails) auth.getPrincipal();
         Users user = userRepo.getUsersByUsername(userDetails.getUsername()).get();
+        
         String token = jwtUtils.generateToken(userDetails.getUsername());
         String refreshToken = jwtUtils.generateRefreshToken(userDetails.getUsername(), req.rememberMe());
-        
+
         Tokens refresh = new Tokens();
         refresh.setCreatedAt(jwtUtils.extractIssueDate(refreshToken));
         refresh.setExpiresAt(jwtUtils.extractExpireDate(refreshToken));
@@ -65,15 +67,13 @@ public class MyAuthenticationService {
         Map<String, String> tokens = new HashMap<>();
         tokens.put("ACCESS TOKEN", token);
         tokens.put("REFRESH TOKEN", refreshToken);
-        return ResponseEntity.status(HttpStatus.OK).body(tokens);
+        return ResponseEntity.ok(tokens);
     }
 
     @Transactional
     public ResponseEntity<String> register(RegisterRecord req){
-        if (userRepo.existsByUsername(req.username()))
-            return ResponseEntity.status(HttpStatus.CONFLICT).body("Username already exist");
-        if (userRepo.existsByEmail(req.email()))
-            return ResponseEntity.status(HttpStatus.CONFLICT).body("Email already exist");
+        if (userRepo.existsByUsername(req.username()) || userRepo.existsByEmail(req.email()))
+            return ResponseEntity.status(HttpStatus.CONFLICT).body("Account already exist");
         if (!req.password().equals(req.confirmPassword()))
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Passwords does not match");
         Users user = new Users();
@@ -108,7 +108,7 @@ public class MyAuthenticationService {
         eloKey.setRatingType("bullet");
         eloRepo.save(elo);
 
-        return ResponseEntity.status(HttpStatus.OK).body("User created successfully");
+        return ResponseEntity.status(HttpStatus.CREATED).body("User created successfully");
     }
 
     public String logout(RefreshRecord req){
@@ -154,6 +154,6 @@ public class MyAuthenticationService {
         tokens.put("ACCESS TOKEN", token);
         tokens.put("REFRESH TOKEN", refreshToken);
 
-        return ResponseEntity.status(HttpStatus.OK).body(tokens);
+        return ResponseEntity.ok(tokens);
     }
 }

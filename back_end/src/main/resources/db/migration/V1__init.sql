@@ -5,8 +5,14 @@ CREATE TABLE users
     email       varchar(70) NOT NULL UNIQUE,
     password    varchar(120) NOT NULL,
     email_verified boolean NOT NULL DEFAULT false
-    -- refresh_token    varchar(100) NOT NULL  needed if i am gonna use refresh token revoking for log out.
-    -- version big int NOT NULL   needed if i am gonna use the versioning method for log out for instatnt log out.
+);
+
+CREATE TABLE player
+(
+    player_id  bigint   primary key REFERENCES "users"(user_id) ON DELETE CASCADE,
+    -- pfp         bytea DEFAULT 'something'...  to be config later
+    username_last_update timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    joining_date timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
 CREATE TABLE tokens
@@ -16,16 +22,6 @@ CREATE TABLE tokens
     revoked boolean NOT NULL,
     created_at timestamp NOT NULL,
     expires_at timestamp NOT NULL
-);
-
-CREATE TABLE player
-(
-    player_id  bigint   primary key REFERENCES "users"(user_id) ON DELETE CASCADE,
-    -- pfp         bytea DEFAULT 'something'...  to be config later
-    username_last_update timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    joining_date timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    in_game     boolean NOT NULL DEFAULT false
-    -- to_playe    boolean NOT NULL DEFAULT false
 );
 
 CREATE TABLE account_status
@@ -43,7 +39,6 @@ CREATE TABLE elo
     player_id  bigint REFERENCES "player"(player_id) ON DELETE CASCADE,
     rating_type varchar(20) check (rating_type IN ('blitz', 'rapid', 'bullet')),
     rating_value bigint CHECK (rating_value > 0),
-    -- elo_history integer[] NOT NULL,
     PRIMARY KEY (player_id, rating_type)
 );
 
@@ -102,7 +97,6 @@ INSERT INTO elo (player_id, rating_type, rating_value) VALUES (2, 'rapid', 9999)
 INSERT INTO elo (player_id, rating_type, rating_value) VALUES (2, 'bullet', 9999);
 
 
-
 INSERT INTO users (username, email, password, email_verified) VALUES ('zaissi', 
 'zaissi@gmail.com', '$2a$10$KrddFLK0sBg87AZ1i1Fbne.MMSEu7Wkwuznmv8PLc.DjyxKAMSMRK', true);
 INSERT INTO player (player_id) VALUES (3);
@@ -137,11 +131,3 @@ INSERT INTO account_status (account_id, roles) VALUES (6, 'USER');
 INSERT INTO elo (player_id, rating_type, rating_value) VALUES (6, 'blitz', 1500);
 INSERT INTO elo (player_id, rating_type, rating_value) VALUES (6, 'rapid', 1600);
 INSERT INTO elo (player_id, rating_type, rating_value) VALUES (6, 'bullet', 100);
-
-INSERT INTO users (username, email, password) VALUES ('client20', 
-'client20@gmail.com', '$2a$10$TRCRqJ/oNFLQSuHZuAXKGuqqc1Nyuy/gO2qX11pXn1uxRX.hbpX1.');--password = {client19123} without {}, for testing to be removed later
-INSERT INTO player (player_id) VALUES (7);
-INSERT INTO account_status (account_id, roles) VALUES (7, 'USER');
-INSERT INTO elo (player_id, rating_type, rating_value) VALUES (7, 'blitz', 2030);
-INSERT INTO elo (player_id, rating_type, rating_value) VALUES (7, 'rapid', 1345);
-INSERT INTO elo (player_id, rating_type, rating_value) VALUES (7, 'bullet', 757);
