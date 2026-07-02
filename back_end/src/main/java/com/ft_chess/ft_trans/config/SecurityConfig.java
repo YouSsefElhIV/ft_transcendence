@@ -23,6 +23,7 @@ public class SecurityConfig {
 
     private final JwtUtils jwtUtils;
     private final UserDetailsService userDetailsService;
+    // private final JwtExceptions jwtExceptions;
     @Bean
     public JwtFilter jwtFilter(){
         return new JwtFilter(jwtUtils, userDetailsService);
@@ -33,10 +34,11 @@ public class SecurityConfig {
         return http
         .csrf(c -> c.disable())
         .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-        .authorizeHttpRequests(auth -> auth.requestMatchers("/login", "/register", "/refresh", "/ws/**").permitAll()
+        .authorizeHttpRequests(auth -> auth.requestMatchers("/login", "/register", "/refresh").permitAll()
                                             .anyRequest().authenticated())
         .addFilterBefore(jwtFilter(), UsernamePasswordAuthenticationFilter.class)
         .logout(logout -> logout.disable())
+        // .exceptionHandling(ex -> ex.authenticationEntryPoint(jwtExceptions))
         .build();
     }
 
