@@ -55,3 +55,5 @@ logs/
 
 ### Generated Files ###
 generated/
+
+back_end/bin/
