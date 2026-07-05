@@ -1,4 +1,5 @@
 # ft_transcendence
+<<<<<<< HEAD
 Youssef APIs:
 /login: for login needs a json body ex:
 {
@@ -20,4 +21,6 @@ Youssef APIs:
   "token":"the.refresh.token"
 }
 
+=======
+>>>>>>> origin/Youssef
 ![Screenshot](chess.png)
