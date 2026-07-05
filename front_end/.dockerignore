@@ -1,9 +1,0 @@
-.gitignore
-dockerfile
-README.md
-image.png
-test.html
-tldraw.tldr
-node_modules
-.next
-.git

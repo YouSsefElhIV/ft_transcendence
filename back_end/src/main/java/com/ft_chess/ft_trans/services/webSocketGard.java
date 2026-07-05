@@ -31,21 +31,21 @@ public class webSocketGard implements ChannelInterceptor {
         StompHeaderAccessor accessor = MessageHeaderAccessor.getAccessor(message, StompHeaderAccessor.class);
 
         if (accessor != null) {
-            System.out.println(accessor.getCommand());
-            System.out.println(accessor);
-            System.out.println();
+            // System.out.println(accessor.getCommand());
+            // System.out.println(accessor);
+            // System.out.println();
             if (StompCommand.CONNECT.equals(accessor.getCommand())) {
 
                 List<String> authHeader = accessor.getNativeHeader("Authorization");
                 if (authHeader != null && !authHeader.isEmpty()) {
                     String token = authHeader.get(0);
 
-                    System.out.println(token);
+                    // System.out.println(token);
                     if (token.startsWith("Bearer "))
                         token = token.substring(7);
                     if (jwt.validatToken(token)) {
-                        System.out.println("Token Has been vlidati !!!!!@@@@@#####");
-                        System.out.println(jwt.extractUsername(token));
+                        // System.out.println("Token Has been vlidati !!!!!@@@@@#####");
+                        // System.out.println(jwt.extractUsername(token));
                         String username = jwt.extractUsername(token);
                         UserDetails user = userDetailsService.loadUserByUsername(username);
                         Authentication  auth = new UsernamePasswordAuthenticationToken(user,
@@ -53,7 +53,7 @@ public class webSocketGard implements ChannelInterceptor {
                         accessor.setUser(auth);
                     }
                     else
-                        return null;
+                        throw new MessagingException("Invalid or expired JWT token!");
                 }
                 else
                     throw new MessagingException("You need Authorization header in CONNECT command !!!!");
