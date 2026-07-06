@@ -12,13 +12,25 @@ export default function Board({moveTo, moveFrom}) {
     const [squareStyle, setSquareStyle] = useState({});
 
     // function onSquareClick() { setSquareStyle(squareStyle);}
+    function updateStyle(from, to) {
+        const style = {};
+        style[from] = {
+            backgroundColor: "rgba(255, 238, 140, 0.5)"
+        }
+        style[to] = {
+            // backgroundColor: "#d7a726"
+            backgroundColor: "rgba(255, 238, 140, 0.5)"
+        }
+        if (board.inCheck()) {
 
-    console.log(" IIIIIIIII => " + moveTo + moveFrom);
+        }
+        setSquareStyle(style);
+    }
 
     try {
         board.move(moveFrom + moveTo);
         SetFen(board.fen());
-        setSquareStyle({});
+        updateStyle(moveFrom, moveTo);
     } catch (error) {
         
     }
@@ -30,7 +42,8 @@ export default function Board({moveTo, moveFrom}) {
         try {
             board.move(sourceSquare + targetSquare);
             SetFen(board.fen());
-            setSquareStyle({});
+            // setSquareStyle({});
+            updateStyle(sourceSquare, targetSquare);
         } catch (error) {}
 
 

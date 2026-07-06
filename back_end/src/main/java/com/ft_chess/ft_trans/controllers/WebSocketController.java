@@ -44,8 +44,10 @@ public class WebSocketController {
         this.eloRepo = elo;
     }
 
-    @MessageMapping("/game")
-    public Moves handlerGame(Moves msg, Principal principal) {
+    @MessageMapping("/game/{gameId}")
+    public Moves handlerGame(Moves msg, Principal principal, @DestinationVariable String gameId) {
+        // /app/game/wej22323 where the user send data
+        // /topic/game/wej22323 where the user reseve data
         // System.out.println(msg);
         // message.convertAndSend("/topic/game", msg);
         // I don't need to use message.convertAndSend if I have the same endpoint in /app and /topic
@@ -54,6 +56,22 @@ public class WebSocketController {
         System.out.println("from player Colore => " + msg.getPlayerColor());
         System.out.println(principal);
         System.out.println(principal.getName());
+        return msg;
+    }
+
+
+    @MessageMapping("/game")
+    public Moves handlerGame(Moves msg, Principal principal) {
+        // /app/game/wej22323 where the user send data
+        // /topic/game/wej22323 where the user reseve data
+        // System.out.println(msg);
+        // message.convertAndSend("/topic/game", msg);
+        // I don't need to use message.convertAndSend if I have the same endpoint in /app and /topic
+        // the STOMP automaticaly do that for me if I return some value.
+        // System.out.println("data send it to /topic/game => " + msg.getGameID() + " " + msg.getMoveFrom() + " => " + msg.getMoveTo());
+        // System.out.println("from player Colore => " + msg.getPlayerColor());
+        // System.out.println(principal);
+        // System.out.println(principal.getName());
         return msg;
     }
     
