@@ -6,7 +6,7 @@ const data = new Date();
 export default function Players({name, elo, color, img, turn}) {
 
   const [offline, setOffline] = useState(30);
-  const isOnline = false;
+  const isOnline = true;
 
   useEffect(() => {
     if (isOnline) return;
