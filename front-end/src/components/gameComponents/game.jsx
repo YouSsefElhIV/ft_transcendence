@@ -42,7 +42,7 @@ export default function Game() {
 
   const [moves, setMoves] = useState({movefrom: "", moveto: ""})
 
-  const token = "eyJhbGciOiJIUzI1NiJ9.eyJUWVBFIjoiQUNDRVNTX1RPS0VOIiwiaWF0IjoxNzgzMjY0MTg1LCJzdWIiOiJjbGllbnQxOSIsImV4cCI6MTc4MzI2NDQ4NX0.2xU_8zYWypU3Y_KcE85ARyVCAve1MyoOn9R8m45DMTc";
+  const token = "***REMOVED***";
 
 
   const client = new Client({
