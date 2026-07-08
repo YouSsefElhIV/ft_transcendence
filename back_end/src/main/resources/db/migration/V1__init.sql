@@ -4,6 +4,7 @@ CREATE TABLE users
     username    varchar(40) NOT NULL UNIQUE,
     email       varchar(70) NOT NULL UNIQUE,
     password    varchar(120) NOT NULL,
+    image       TEXT NOT NULL DEFAULT 'https://png.pngtree.com/png-clipart/20250710/original/pngtree-black-chess-pawn-png-image_21303644.png',
     email_verified boolean NOT NULL DEFAULT false
 );
 
@@ -34,25 +35,6 @@ CREATE TABLE account_status
     --is_banned       boolean DEFAULT false
 );
 
-CREATE TABLE elo
-(
-    player_id  bigint REFERENCES "player"(player_id) ON DELETE CASCADE,
-    rating_type varchar(20) check (rating_type IN ('blitz', 'rapid', 'bullet')),
-    rating_value bigint CHECK (rating_value > 0),
-    PRIMARY KEY (player_id, rating_type)
-);
-
-CREATE TABLE matchmaking
-(
-    id BIGSERIAL PRIMARY KEY,
-    player_id   bigint UNIQUE,
-    elo int NOT NULL,
-    game_type varchar(20) check (game_type IN ('blitz', 'rapid', 'bullet')),
-    join_at TIMESTAMP DEFAULT NOW(),
-    status varchar(20) DEFAULT 'WAITING',
-    FOREIGN KEY(player_id) REFERENCES player(player_id) ON DELETE CASCADE
-);
-
 CREATE TABLE games
 (
     game_id bigserial primary key,
@@ -73,7 +55,22 @@ CREATE TABLE moves
     time_stamp  TIMESTAMP NOT NULL DEFAULT NOW(),
     move_value  varchar(20) NOT NULL,
     move_from   varchar(20) NOT NULL,
-    move_to     varchar(20) NOT NULL
+    move_to     varchar(20) NOT NULL,
+    player_id   bigint NOT NULL REFERENCES "users"(user_id) ON DELETE CASCADE,
+    white_time  bigint NOT NULL,
+    black_time  bigint NOT NULL,
+    fen         TEXT NOT NULL,
+    san         varchar(10) NOT NULL,
+    uci         varchar(10) NOT NULL
+
+);
+
+CREATE TABLE elo
+(
+    player_id  bigint REFERENCES "player"(player_id) ON DELETE CASCADE,
+    rating_type varchar(20) check (rating_type IN ('blitz', 'rapid', 'bullet')),
+    rating_value bigint CHECK (rating_value > 0),
+    PRIMARY KEY (player_id, rating_type)
 );
 
 -- password for admins  = login%Password1234

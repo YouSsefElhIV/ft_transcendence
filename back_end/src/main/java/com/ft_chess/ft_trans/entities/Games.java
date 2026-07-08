@@ -31,7 +31,7 @@ public class Games {
     @Column(name="game_type")
     private String gameType;
 
-    @Column(name="time_stamp")
+    @Column(name="time_stamp", insertable = false, updatable = false)
     private LocalDateTime timeStamp;
 
     @Column(name="result")
@@ -39,6 +39,6 @@ public class Games {
     @Column(name = "status")
     private String status;
 
-    @Column(name="uuid", columnDefinition="UUID")
+    @Column(name="uuid", columnDefinition="UUID", insertable = false, updatable = false)
     private UUID uId;
 }
