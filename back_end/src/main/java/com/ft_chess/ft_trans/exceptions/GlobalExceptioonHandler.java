@@ -1,5 +1,7 @@
 package com.ft_chess.ft_trans.exceptions;
 
+// import java.util.List;
+
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.authentication.ott.InvalidOneTimeTokenException;
@@ -14,10 +16,20 @@ public class GlobalExceptioonHandler {
 
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
+    // public ResponseEntity<List<String>> MethodArgumentNotValidException(MethodArgumentNotValidException e){
     public ResponseEntity<String> MethodArgumentNotValidException(MethodArgumentNotValidException e){
-        return ResponseEntity.badRequest().body("Missing field");
+        //????????????????????????????????????????
+        // List<String> errors = e.getBindingResult()
+        //         .getFieldErrors()
+        //         .stream()
+        //         .map(fieldError -> fieldError.getDefaultMessage())
+        //         .toList();
+        //     return ResponseEntity.badRequest().body(errors);
+        return ResponseEntity.badRequest().body("Error to be handled later since here 3 errors apply.");
     }
 
+    
+//the missing check from terms of use is handled here need to custom the error message later.
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public ResponseEntity<String> HttpMessageNotReadableException(HttpMessageNotReadableException e){
         return ResponseEntity.badRequest().body("Something is worong with the JSON provided");

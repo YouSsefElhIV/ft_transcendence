@@ -10,11 +10,11 @@ import org.springframework.web.socket.messaging.SessionDisconnectEvent;
 public class websocketEvents {
     @EventListener
     public void disconnectEvent(SessionDisconnectEvent disconnect) {
-        // System.out.println("Player Disconnecting .... IIIIIIIIIIIIIIIIIIIIIIIIII");
+        System.out.println("Player Disconnecting .... IIIIIIIIIIIIIIIIIIIIIIIIII");
 
-        // Principal user = disconnect.getUser();
-        // String sessionid = disconnect.getSessionId();
-        // System.out.println(user.getName());
-        // System.out.println(sessionid);
+        Principal user = disconnect.getUser();
+        String sessionid = disconnect.getSessionId();
+        System.out.println(user.getName());
+        System.out.println(sessionid);
     }
 }

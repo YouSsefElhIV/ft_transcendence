@@ -38,4 +38,22 @@ public class Moves {
 
     @Column(name="move_to")
     private String moveTo;
+
+    @Column(name="player_id")
+    private Long playerId;
+
+    @Column(name="white_time")
+    private Long whiteTime;
+
+    @Column(name="black_time")
+    private Long blackTime;
+
+    @Column(name="fen")
+    private String fen;
+
+    @Column(name="san")
+    private String san;
+
+    @Column(name="uci")
+    private String uci;
 }
