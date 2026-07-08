@@ -1,12 +1,61 @@
-import { useEffect, useState } from "react";
+import { useContext, useEffect, useState } from "react";
+import { gameContext } from './game';
 
 let time = 10;
-const data = new Date();
 
-export default function Players({name, elo, color, img, turn}) {
+export default function Players({color , turn, time}) {
+
+  const data = useContext(gameContext);
 
   const [offline, setOffline] = useState(30);
+
+
   const isOnline = true;
+
+  let playerdata = {
+    username: "",
+    elo: "",
+    image: "",
+    color: ""
+    };
+
+    if (color === "white") {
+        playerdata = {
+            username: data.wusername,
+            elo: data.welo,
+            image: data.wimage,
+            color: color
+        };
+    }
+
+    if (color === "black") {
+        playerdata = {
+            username: data.busername,
+            elo: data.belo,
+            image: data.bimage,
+            color: color
+        };
+    }
+
+
+    // useEffect(() => {
+
+    //   if (time <= 0 || playerdata.color !== turn)
+    //     return;
+    //   const intervalid = setInterval(() => {
+    //     setTime((prev) => prev - 1);
+    //   }, 1000);
+
+    //   return () => {clearInterval(intervalid)};
+
+    // }, [turn, time]);
+
+    const format = (mytime) => {
+      const min = Math.floor(mytime / 60);
+      const sec = mytime % 60;
+      return `${String(min).padStart(2, '0')}:${String(sec).padStart(2, '0')}`;
+    }
+  
 
   useEffect(() => {
     if (isOnline) return;
@@ -24,8 +73,15 @@ export default function Players({name, elo, color, img, turn}) {
     return () => clearInterval(interval);
   }, [isOnline]);
 
-  const timeColor = turn === 1 ? "bg-[#7a6932]" : "";
-    return (
+  // const timeColor = turn === 1 ? "bg-[#7a6932]" : "";
+
+  let timeColor = "";
+
+  if (turn == "w" && color == "white")
+    timeColor = "bg-[#7a6932]";
+  else if (turn == "b" && color == "black")
+    timeColor = "bg-[#7a6932]";
+  return (
         <div className="flex justify-between items-center p-3 overflow-clip">
             <div className="flex p-2 gap-1">
               {/* <div className="relative"> */}
@@ -37,8 +93,8 @@ export default function Players({name, elo, color, img, turn}) {
               <div className="relative inline-block">
                     <img
                       className="w-12 h-12 rounded-full object-cover ring-2 ring-gray-500"
-                      src={img}
-                      alt={name}
+                      src={playerdata.image}
+                      alt={playerdata.username}
                     />
                     <span
                       className={`absolute bottom-0 right-0 block h-2.5 w-2.5 rounded-full ring-1 ring-gray-500 ${
@@ -52,8 +108,8 @@ export default function Players({name, elo, color, img, turn}) {
               {/* </div> */}
               <div className="flex flex-col">
                 <div className="flex flex-row gap-2">
-                  <p className="font-bold text-white">{name}</p>
-                  <p className="font-sans text-gray-400">{elo}</p>
+                  <p className="font-bold text-white">{playerdata.username}</p>
+                  <p className="font-sans text-gray-400">{playerdata.elo}</p>
                   <p className="font-sans text-yellow-700">{!isOnline && `Auto resign in ${offline}s`}</p>
                 </div>
                 {/* <div className="">pieces</div> */}
@@ -64,7 +120,7 @@ export default function Players({name, elo, color, img, turn}) {
             </div>
             <div className={`h-14 w-24 ${timeColor} border-2 border-gray-500 rounded-xl flex items-center flex-col justify-center`}>
               <p className="text-white text-2xl font-semibold"> {/* try to change font to mono */}
-                10:00
+                {format(time)}
               </p>
             </div>
           </div>

@@ -2,12 +2,13 @@ package com.ft_chess.ft_trans.services;
 
 import org.springframework.security.core.Authentication;
 
-import java.sql.Date;
-import java.util.HashMap;
+import org.springframework.http.HttpHeaders;
+import java.util.Date;
 import java.util.Map;
 import java.util.UUID;
 
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseCookie;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -31,6 +32,8 @@ import com.ft_chess.ft_trans.repositories.TokenRepo;
 import com.ft_chess.ft_trans.repositories.UserRepo;
 
 import jakarta.persistence.EntityNotFoundException;
+import jakarta.servlet.http.Cookie;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.transaction.Transactional;
 import lombok.AllArgsConstructor;
 
@@ -47,8 +50,7 @@ public class MyAuthenticationService {
     private final AuthenticationManager authManager;
     private final TokenRepo tokenRepo;
 
-    public ResponseEntity<Map<String, String>> login(LoginRecord req){
-        System.out.println("I HAVE THAT REMEMBER ME ======= " + req.rememberMe() + "\n\n\n\n\n");
+    public ResponseEntity<?> login(LoginRecord req){
         Authentication auth = authManager.authenticate(new UsernamePasswordAuthenticationToken(req.username(), req.password()));
         final UserDetails userDetails = (UserDetails) auth.getPrincipal();
         Users user = userRepo.getUsersByUsername(userDetails.getUsername()).get();
@@ -64,10 +66,27 @@ public class MyAuthenticationService {
         refresh.setJti(UUID.fromString(jwtUtils.extractJti(refreshToken)));
         tokenRepo.save(refresh);
         
-        Map<String, String> tokens = new HashMap<>();
-        tokens.put("ACCESS TOKEN", token);
-        tokens.put("REFRESH TOKEN", refreshToken);
-        return ResponseEntity.ok(tokens);
+
+    ResponseCookie accessCookie = ResponseCookie.from("accessToken", token)
+            .httpOnly(true)
+            .secure(false)      // true in production (HTTPS)
+            .path("/")
+            .maxAge((jwtUtils.extractExpireDate(token).getTime() - System.currentTimeMillis()) / 1000)
+            .sameSite("Lax")
+            .build();
+
+    ResponseCookie refreshCookie = ResponseCookie.from("refreshToken", refreshToken)
+            .httpOnly(true)
+            .secure(false)      // true in production
+            .path("/")
+            .maxAge((jwtUtils.extractExpireDate(refreshToken).getTime() - System.currentTimeMillis()) / 1000)
+            .sameSite("Lax")
+            .build();
+
+        return ResponseEntity.ok()
+            .header(HttpHeaders.SET_COOKIE, accessCookie.toString())
+            .header(HttpHeaders.SET_COOKIE, refreshCookie.toString())
+            .body(Map.of("message", "Login successful"));
     }
 
     @Transactional
@@ -111,24 +130,63 @@ public class MyAuthenticationService {
         return ResponseEntity.status(HttpStatus.CREATED).body("User created successfully");
     }
 
-    public String logout(RefreshRecord req){
-        String username = jwtUtils.extractUsername(req.token());
-        Users user = userRepo.getUsersByUsername(username).orElseThrow(() -> new UsernameNotFoundException("Username not found"));
-        Tokens refresh = tokenRepo.getTokensByJti(UUID.fromString(jwtUtils.extractJti(req.token())))
-                                    .orElseThrow(() -> new InvalidOneTimeTokenException("Token does not exist"));
-
-        if (jwtUtils.validatRefreshToken(req.token()) && user.getUserId().equals(refresh.getUserId()))
-        {
-            refresh.setRevoked(true);
-            tokenRepo.save(refresh);
-            return "Logout success";
+    public ResponseEntity<?> logout(HttpServletRequest request){
+        Cookie[] cookies = request.getCookies();
+        String refreshToken = null;
+        if (cookies != null){
+            for (Cookie c: cookies){
+                if (c.getName().equals("refreshToken")){
+                    refreshToken = c.getValue();
+                    break;
+                }
+            }
+            String username = jwtUtils.extractUsername(refreshToken);
+            Users user = userRepo.getUsersByUsername(username).orElseThrow(() -> new UsernameNotFoundException("Username not found"));
+            Tokens refresh = tokenRepo.getTokensByJti(UUID.fromString(jwtUtils.extractJti(refreshToken)))
+                                        .orElseThrow(() -> new InvalidOneTimeTokenException("Token does not exist"));
+    
+            if (jwtUtils.validatRefreshToken(refreshToken) && user.getUserId().equals(refresh.getUserId()))
+            {
+                refresh.setRevoked(true);
+                tokenRepo.save(refresh);
+                ResponseCookie accessCookie = ResponseCookie.from("accessToken", "")
+                .httpOnly(true)
+                .secure(false)      // true in production (HTTPS)
+                .path("/")
+                .maxAge(0)
+                .sameSite("Lax")
+                .build();
+    
+                ResponseCookie refreshCookie = ResponseCookie.from("refreshToken", "")
+                .httpOnly(true)
+                .secure(false)      // true in production
+                .path("/")
+                .maxAge(0)
+                .sameSite("Lax")
+                .build();    
+            return ResponseEntity.ok()
+                .header(HttpHeaders.SET_COOKIE, accessCookie.toString())
+                .header(HttpHeaders.SET_COOKIE, refreshCookie.toString())
+                .body("Logout successful");
+            }
         }
-        return ("Logout failed");
+        return ResponseEntity.badRequest()
+            .body("Logout failed");
     }
 
+    //to be re checked......
     @Transactional
-    public ResponseEntity<Map<String, String>> refreshToken(RefreshRecord req){
-        String reqToken = req.token();
+    public ResponseEntity<?> refreshToken(HttpServletRequest request){
+        String reqToken = null;
+        Cookie[] cookies = request.getCookies();
+        if (cookies != null){
+            for (Cookie c: cookies){
+                if (c.getName().equals("refreshToken")){
+                    reqToken = c.getValue();
+                    break;
+                }
+            }
+        }
         if (!jwtUtils.validatRefreshToken(reqToken))
             throw new InvalidOneTimeTokenException("Invalid Token");
         Tokens refresh = tokenRepo.getTokensByJti(UUID.fromString(jwtUtils.extractJti(reqToken))).orElseThrow(() -> new EntityNotFoundException("Invalid Token"));
@@ -150,10 +208,25 @@ public class MyAuthenticationService {
         newRefresh.setRevoked(false);
         tokenRepo.save(newRefresh);
 
-        Map<String, String> tokens = new HashMap<>();
-        tokens.put("ACCESS TOKEN", token);
-        tokens.put("REFRESH TOKEN", refreshToken);
+    ResponseCookie accessCookie = ResponseCookie.from("accessToken", token)
+            .httpOnly(true)
+            .secure(false)      // true in production (HTTPS)
+            .path("/")
+            .maxAge((jwtUtils.extractExpireDate(token).getTime() - System.currentTimeMillis()) / 1000)
+            .sameSite("Lax")
+            .build();
 
-        return ResponseEntity.ok(tokens);
+    ResponseCookie refreshCookie = ResponseCookie.from("refreshToken", refreshToken)
+            .httpOnly(true)
+            .secure(false)      // true in production
+            .path("/")
+            .maxAge((jwtUtils.extractExpireDate(refreshToken).getTime() - System.currentTimeMillis()) / 1000)
+            .sameSite("Lax")
+            .build();
+
+        return ResponseEntity.ok()
+            .header(HttpHeaders.SET_COOKIE, accessCookie.toString())
+            .header(HttpHeaders.SET_COOKIE, refreshCookie.toString())
+            .body(Map.of("message", "Login successful"));
     }
 }

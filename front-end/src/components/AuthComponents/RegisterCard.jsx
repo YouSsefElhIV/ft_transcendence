@@ -7,7 +7,7 @@ import LoginAlternative from '../ui-components/LoginAlternative'
 import Otp from '../ui-components/Otp'
 import googleImg from '../../assets/images/google.png'
 import intraImg from '../../assets/images/intra.svg'
-import { KeySquare, User, Eye, EyeClosed, Mail, CircleChevronRight} from "lucide-react"
+import { KeySquare, User, Eye, EyeClosed, Mail, ArrowRight} from "lucide-react"
 import { useState } from 'react'
 
 function RegisterCard(){
@@ -52,7 +52,7 @@ function RegisterCard(){
                          <label className='text-[#B8C0CC] font-medium text-[clamp(12px,1.2vw,16px)]'> I have read and accept <strong>Terms of use</strong> and <strong>Privacy notice</strong></label>
                      </div>
                 <div className='flex justify-center mt-3 mb-5 lg:mb-16'>
-                     <GoldenButton image={CircleChevronRight} placeholder="Register"></GoldenButton>
+                     <GoldenButton  image={ArrowRight} placeholder="Register"></GoldenButton>
                 </div>
             </div>
                 <div className='flex justify-center text-[#BCC4BF] mt-5'>

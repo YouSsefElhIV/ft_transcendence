@@ -28,4 +28,7 @@ public class Users {
     @Column(name="email_verified")
     private boolean emailVerified;
 
+    @Column(name="image")
+    private String image;
+
 }

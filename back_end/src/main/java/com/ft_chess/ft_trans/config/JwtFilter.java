@@ -11,6 +11,7 @@ import org.springframework.web.filter.OncePerRequestFilter;
 
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
+import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.AllArgsConstructor;
@@ -20,16 +21,20 @@ import lombok.extern.slf4j.Slf4j;
 @Slf4j
 public class JwtFilter extends OncePerRequestFilter {
 
-    private final String BEARER = "Bearer ";
     private final JwtUtils jwtUtils;
     private final UserDetailsService userDetailsService;
     
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain) throws ServletException, IOException {
-        String header = request.getHeader("Authorization");
+        Cookie[] cookies = request.getCookies();
         String jwt = null;
-        if (header != null && header.startsWith(BEARER)){
-            jwt = header.substring(BEARER.length());
+        if (cookies != null){
+            for (Cookie c: cookies){
+                if (c.getName().equals("accessToken")){
+                    jwt = c.getValue();
+                    break;
+                }
+            }
         }
         try{
             if (jwt != null && jwtUtils.validatToken(jwt)){

@@ -31,7 +31,7 @@ function NewPasswordCard(){
                     </div>
 
                 <div className='flex justify-center w-full'>
-                    <GoldenButton placeholder="Set password"></GoldenButton>
+                    <GoldenButton disable={5} placeholder="Set password"></GoldenButton>
                 </div>
             </div>
     </>);
