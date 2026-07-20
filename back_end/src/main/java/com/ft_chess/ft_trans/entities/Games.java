@@ -39,6 +39,6 @@ public class Games {
     @Column(name = "status")
     private String status;
 
-    @Column(name="uuid", columnDefinition="UUID", insertable = false, updatable = false)
-    private UUID uId;
+    // @Column(name="uuid", columnDefinition="UUID", insertable = false, updatable = false)
+    // private UUID uId;
 }

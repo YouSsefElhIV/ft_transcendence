@@ -48,6 +48,12 @@ public class Moves {
     @Column(name="black_time")
     private Long blackTime;
 
+    @Column(name="white_capture")
+    private String[] WhiteCapture;
+
+    @Column(name="black_capture")
+    private String[] BlackCapture;
+
     @Column(name="fen")
     private String fen;
 

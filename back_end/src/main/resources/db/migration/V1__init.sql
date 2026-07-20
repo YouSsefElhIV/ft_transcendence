@@ -44,7 +44,7 @@ CREATE TABLE games
     time_stamp TIMESTAMP NOT NULL DEFAULT NOW(),
     result varchar(20) check (result IN ('black win', 'white win', 'draw', 'stalemate')),
     status varchar(20) CHECK(status IN ('WAITING','PLAYING','FINISHED')),
-    uuid UUID NOT NULL DEFAULT gen_random_uuid()
+    reason varchar(20) CHECK(reason IN ('checkmate', 'time', 'resign'))
 );
 
 CREATE TABLE moves
@@ -59,10 +59,11 @@ CREATE TABLE moves
     player_id   bigint NOT NULL REFERENCES "users"(user_id) ON DELETE CASCADE,
     white_time  bigint NOT NULL,
     black_time  bigint NOT NULL,
+    white_capture TEXT[],
+    black_capture TEXT[],
     fen         TEXT NOT NULL,
     san         varchar(10) NOT NULL,
     uci         varchar(10) NOT NULL
-
 );
 
 CREATE TABLE elo
@@ -117,7 +118,7 @@ INSERT INTO users (username, email, password, email_verified) VALUES ('admin',
 INSERT INTO player (player_id) VALUES (5);
 INSERT INTO account_status (account_id) VALUES (5);
 INSERT INTO elo (player_id, rating_type, rating_value) VALUES (5, 'blitz', 1);
-INSERT INTO elo (player_id, rating_type, rating_value) VALUES (5, 'rapid', 1);
+INSERT INTO elo (player_id, rating_type, rating_value) VALUES (5, 'rapid', 1630);
 INSERT INTO elo (player_id, rating_type, rating_value) VALUES (5, 'bullet', 1);
 
 
