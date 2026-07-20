@@ -19,15 +19,20 @@ public class startGame {
     private String to;
     private String Btime;
     private String Wtime;
-
-
+    private String[] whiteCapture;
+    private String[] blackCapture;
+    private String winner;
+    private MovesHistory[] moves;
+    private String username;
 
 
 
     public startGame() {
     }
 
-    public startGame(String id, String white_id, String black_id, String game_type, String time, String status, String you, String Wimage, String Wusername, String Welo, String Bimage, String Busername, String Belo, String fen, String from, String to, String Btime, String Wtime) {
+    
+
+    public startGame(String id, String white_id, String black_id, String game_type, String time, String status, String you, String Wimage, String Wusername, String Welo, String Bimage, String Busername, String Belo, String fen, String from, String to, String Btime, String Wtime, String[] whiteCapture, String[] blackCapture, String winner, MovesHistory[] moves, String username) {
         this.id = id;
         this.white_id = white_id;
         this.black_id = black_id;
@@ -46,8 +51,13 @@ public class startGame {
         this.to = to;
         this.Btime = Btime;
         this.Wtime = Wtime;
+        this.whiteCapture = whiteCapture;
+        this.blackCapture = blackCapture;
+        this.winner = winner;
+        this.moves = moves;
+        this.username = username;
     }
-    
+
 
     public String getId() {
         return this.id;
@@ -192,6 +202,47 @@ public class startGame {
     public void setWtime(String Wtime) {
         this.Wtime = Wtime;
     }
+
+    public String[] getWhiteCapture() {
+        return this.whiteCapture;
+    }
+
+    public void setWhiteCapture(String[] whiteCapture) {
+        this.whiteCapture = whiteCapture;
+    }
+
+    public String[] getBlackCapture() {
+        return this.blackCapture;
+    }
+
+    public void setBlackCapture(String[] blackCapture) {
+        this.blackCapture = blackCapture;
+    }
+
+    public String getWinner() {
+        return this.winner;
+    }
+
+    public void setWinner(String winner) {
+        this.winner = winner;
+    }
+
+    public MovesHistory[] getMoves() {
+        return this.moves;
+    }
+
+    public void setMoves(MovesHistory[] moves) {
+        this.moves = moves;
+    }
+
+    public String getUsername() {
+        return this.username;
+    }
+
+    public void setUsername(String username) {
+        this.username = username;
+    }
+
 
 }
 

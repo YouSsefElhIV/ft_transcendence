@@ -1,30 +1,25 @@
-import Board from "./board";
+import Board from "./board/board";
 import Players from "./players";
-import Moves from "./moves";
+import { Moves } from "./moves";
 import Chat from "./chat";
 
 import { Client } from "@stomp/stompjs";
-import { useEffect, useState, useContext, createContext } from "react";
+import {
+  useEffect,
+  useState,
+  useContext,
+  createContext,
+  useRef,
+  use,
+} from "react";
+import { useWebsocket } from "../../WebSocket/websocketContext";
 
 import { useParams, useNavigate } from "react-router-dom";
-import axios  from "axios";
+import axios from "axios";
+import drawDialog from "./dialog/drawDialog";
 
-
-//   <!-- White Pieces -->
-  // <span class="text-stone-100 select-none">♔</span>
-  // <span class="text-stone-100 select-none">♕</span>
-  // <span class="text-stone-100 select-none">♖</span>
-  // <span class="text-stone-100 select-none">♗</span>
-  // <span class="text-stone-100 select-none">♘</span>
-  // <span class="text-stone-100 select-none">♙</span>
-
-  // <!-- Black Pieces -->
-  // <span class="text-stone-900 select-none">♚</span>
-  // <span class="text-stone-900 select-none">♛</span>
-  // <span class="text-stone-900 select-none">♜</span>
-  // <span class="text-stone-900 select-none">♝</span>
-  // <span class="text-stone-900 select-none">♞</span>
-  // <span class="text-stone-900 select-none">♟</span>
+import { Toaster, toast } from "sonner";
+import EndDialog from "./dialog/endDialog";
 
 
 export const data = {
@@ -43,8 +38,24 @@ export const data = {
   from: "",
   to: "",
   btime: "",
-  wtime: ""
-}
+  wtime: "",
+  whiteCapture: [],
+  blackCapture: [],
+  player: "",
+  time: "",
+  winner: "",
+  san: "",
+  moves: [],
+  username: "",
+  spectators: 0
+};
+
+export const stat = {
+  status: "",
+  player: "", // "w" or "b"
+  time: "",
+  winner: "",
+};
 
 export const gameContext = createContext();
 
@@ -52,24 +63,29 @@ export default function Game() {
   const nav = useNavigate();
 
   const gameId = useParams();
-  const [moves, setMoves] = useState({movefrom: "", moveto: ""})
+  // const [data, setData] = useState(data);
+
 
   const [player, setPlayer] = useState(data);
   const [turn, setTurn] = useState("w");
 
-  const [Wtime, setWTime] = useState(0);
-  const [Btime, setBTime] = useState(0);
+  const [Wtime, setWTime] = useState(player.wtime);
+  const [Btime, setBTime] = useState(player.btime);
+  const [timeout, setTimeout] = useState(stat);
+  const { Websocket, connect } = useWebsocket();
 
-
-  console.log(player);
+  const endRef = useRef(null);
 
   useEffect(() => {
+    // console.log(player);
+    // if (initialized.current)
+    //   return;
     if (!player.wtime || !player.btime) return;
 
-    setWTime(parseInt(player.wtime, 10));
-    setBTime(parseInt(player.btime, 10));
-  }, [player]);
-
+    setWTime(Number(player.wtime, 10));
+    setBTime(Number(player.btime, 10));
+    // initialized.current = true;
+  }, [player.wtime, player.btime]);
 
   useEffect(() => {
     const login = async () => {
@@ -77,52 +93,129 @@ export default function Game() {
         const response = await axios.post(
           "http://localhost:8080/api/v1/game/start",
           {
-            id: gameId.gameid
+            id: gameId.gameid,
           },
           {
             withCredentials: true,
           }
         );
         // const data = JSON.parse(response.data);
-        setPlayer(response.data);
+        // if (!response.data.id) {
+        //   nav("/home");
+        // }
+        // setPlayer(response.data);
 
+        const gameData = {
+          ...response.data,
+          whiteCapture: response.data.whiteCapture || [],
+          blackCapture: response.data.blackCapture || [],
+          winner: response.data.winner,
+          moves: response.data.moves,
+        };
+
+        setPlayer(gameData);
       } catch (error) {
-        if (axios.isAxiosError(error)) {
-          nav("/login");
-        }
+        // if (axios.isAxiosError(error)) {
+        //   nav("/login");
+        // }
       }
     };
-  
+
     login();
   }, [gameId.gameid]);
 
+  useEffect(() => {
+    if (
+      (player.status === "FINISHED" || player.status === "DRAW") &&
+      endRef.current &&
+      !endRef.current.open
+    ) {
+      endRef.current.showModal();
+    }
+  }, [player.status]);
 
   useEffect(() => {
-    const client = new Client({
-      brokerURL: "ws://localhost:8080/ws",
-      reconnectDelay: 10000,
-    
-      heartbeatIncoming: 10000,
-      heartbeatOutgoing: 10000,
-    });
-    
-    client.onConnect = () => {
-    
-      client.subscribe("/topic/game", (message) => {
-  
-  
-        const data = JSON.parse(message.body);
-  
-        console.log(data);
-  
-  
-        setMoves({movefrom: data.moveFrom, moveto: data.moveTo})
-  
-      });
+    if (!connect || !player.id)
+      return;
+    const subStatus = Websocket.subscribe(
+      `/topic/game/${player.id}/status`,
+      (msg) => {
+        const body = JSON.parse(msg.body);
+        if (body.status == "spectators") {
+          console.log( body)
+          setPlayer((prev) => ({
+            ...prev,
+            spectators : body.count
+          }))
+        }
+        if (body.status == "FINISHED") {
+          let newstat = {
+            winner: body.winner,
+            status: body.status,
+          };
+          setPlayer((prev) => ({
+            ...prev,
+            status: body.status,
+            winner: body.winner,
+            btime: body.btime,
+            wtime: body.wtime,
+            san: body.san,
+          }));
+          setTimeout(newstat);
+          endRef.current.open
+            ? endRef.current.close()
+            : endRef.current.showModal();
+        }
+        if (body.status == "DRAW") {
+          let newstat = {
+            status: body.status,
+          };
+          setPlayer((prev) => ({
+            ...prev,
+            status: body.status,
+            btime: body.btime,
+            wtime: body.wtime,
+            san: body.san,
+          }));
+          setTimeout(newstat);
+        }
+        if (body.status == "disconnect") {
+          let newstat = {
+            player: body.player,
+            status: body.status,
+            time: body.time,
+          };
+          setTimeout(newstat);
+        }
+        if (body.status == "connected") {
+          let newstat = {
+            player: body.player,
+            status: body.status,
+          };
+          setTimeout(newstat);
+        }
+      }
+    );
+    const subprivet = Websocket.subscribe(
+      `/private/topic/game/${player.id}/status`,
+      (msg) => {
+        const body = JSON.parse(msg.body);
+        console.log(body);
+        if (body.status == "draw") {
+          drawDialog(Websocket, connect, player);
+        }
+        if (body.status == "reject") {
+          console.log("############");
+          toast.error("Your opponent refused a draw");
+        }
+      }
+    );
+    return () => {
+      subStatus.unsubscribe();
+      subprivet.unsubscribe();
     };
-    client.activate();
+  }, [connect, player.id]);
 
-  }, [gameId.gameid]);
 
   const color = player.you;
   let opponent;
@@ -132,56 +225,58 @@ export default function Game() {
     opponent = "white";
     opTime = Wtime;
     myTime = Btime;
-  }
-  else {
+  } else {
     opponent = "black";
     opTime = Btime;
     myTime = Wtime;
   }
 
+  // console.log(player);
   useEffect(() => {
     const interval = setInterval(() => {
-
-        if (turn === "w") {
-            setWTime(prev => Math.max(0, prev - 1));
+      if (player.status != "FINISHED") {
+        if (turn === "w" && timeout.status != "FINISHED") {
+          setWTime((prev) => Math.max(0, prev - 1000));
         }
 
-        if (turn === "b") {
-            setBTime(prev => Math.max(0, prev - 1));
+        if (turn === "b" && timeout.status != "FINISHED") {
+          setBTime((prev) => Math.max(0, prev - 1000));
         }
-
+      }
     }, 1000);
     return () => clearInterval(interval);
-  }, [turn])
-
-  console.log(Wtime);
-  console.log(Btime);
+  }, [turn, player]);
 
   return (
     <>
-
-    <gameContext.Provider value={player}>
-      <div className="lg:grid lg:grid-cols-2 md:flex md:flex-row bg-gradient-to-tr from-[#222e4a] to-[#121829] w-screen h-screen">
-        <div className="flex justify-center items-center">
-          <div className="w-10/12 flex flex-col border-2 border-gray-700 rounded-xl p-12 pt-2 pb-2">
-            <Players color={opponent} turn={turn} time={opTime}/>
-            <div className="flex">
-              <Board turn={turn} setTurn={setTurn}/>
+      <Toaster theme="dark" />
+      <gameContext.Provider value={{ player, timeout, setPlayer }}>
+        <div className="grid xl:grid-cols-3 bg-gradient-to-tr from-[#222e4a] to-[#121829] w-full min-h-screen xl:h-full xl:gap-1">
+          <div className="flex justify-center items-center h-full col-span-2 ">
+            <div className="border-2 border-gray-700 rounded-xl max-h-full max-w-fit">
+              <Players color={opponent} turn={turn} time={opTime} />
+              <div className="aspect-square max-h-[80svh]">
+                <Board
+                  turn={turn}
+                  setTurn={setTurn}
+                  setPlayer={setPlayer}
+                  setBtime={setBTime}
+                  setWtime={setWTime}
+                />
+              </div>
+              <Players color={color} turn={turn} time={myTime} />
             </div>
-            <Players color={color} turn={turn} time={myTime}/>
+          </div>
+
+          <div className="w-screen xl:w-full grid xl:grid-rows-2 h-screen xl:pr-5 xl:gap-2 overflow-hidden">
+            <Moves setBTime={setBTime} setWTime={setWTime} />
+
+            <Chat setBTime={setBTime} setWTime={setWTime}/>
           </div>
         </div>
 
-        <div className="flex justify-center items-center w-full h-full ">
-          <div className=" w-3/5 h-full p-5 grid gap-12 ">
-
-            <Moves/>
-
-            <Chat/>
-          </div>
-        </div>
-      </div>
-
+        {/* <DrawDialog dialogRef={dialogRef}></DrawDialog> */}
+        <EndDialog endRef={endRef}></EndDialog>
       </gameContext.Provider>
     </>
   );

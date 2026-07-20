@@ -3,6 +3,7 @@ package com.ft_chess.ft_trans.services;
 import org.springframework.stereotype.Service;
 
 import com.github.bhlangonijr.chesslib.Board;
+import com.github.bhlangonijr.chesslib.Piece;
 import com.github.bhlangonijr.chesslib.Side;
 import com.github.bhlangonijr.chesslib.Square;
 import com.github.bhlangonijr.chesslib.move.Move;
@@ -14,9 +15,6 @@ public class chessRules {
         Move move = new Move(Square.fromValue(moveFrom.toUpperCase()), Square.fromValue(moveTo.toUpperCase()));
         Board board = new Board();
         board.loadFromFen(fen);
-
-        // board.getSideToMove()
-
 
         if (board.isMoveLegal(move, true))
             return true;
@@ -54,5 +52,12 @@ public class chessRules {
         board.loadFromFen(fen);
         return board.isDraw();
     }
+
+    public Piece getPiece(Square sq, String fen) {
+        Board board = new Board();
+        board.loadFromFen(fen);
+        return board.getPiece(sq);
+    }
+    
 
 }

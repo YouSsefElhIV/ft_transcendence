@@ -11,8 +11,6 @@ import org.springframework.web.socket.server.HandshakeInterceptor;
 import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 
-// I need to understand this part more !!!!!!!
-
 public class socketHandsheckInterceptor implements HandshakeInterceptor{
     @Override
     public boolean beforeHandshake(ServerHttpRequest request, ServerHttpResponse response, WebSocketHandler wsHandler, Map<String, Object> attributes) {
@@ -20,6 +18,7 @@ public class socketHandsheckInterceptor implements HandshakeInterceptor{
         if (request instanceof ServletServerHttpRequest sRequest) {
             HttpServletRequest req = sRequest.getServletRequest();
             Cookie[] cookies = req.getCookies();
+
 
             if (cookies != null) {
                 for (Cookie cookie : cookies) {

@@ -11,33 +11,15 @@ public class MovesData {
     private String playerId;
     private String whiteTime;
     private String blackTime;
+    private String[] whiteCapture;
+    private String[] BlackCapture;
     private String oldfen;
     private String newfen;
     private String san;
     private String uci;
 
-
-
     public MovesData() {
     }
-
-    public MovesData(String moveId, String gameId, String moveNumber, String timeStamp, String moveValue, String moveFrom, String moveTo, String playerId, String whiteTime, String blackTime, String oldfen, String newfen, String san, String uci) {
-        this.moveId = moveId;
-        this.gameId = gameId;
-        this.moveNumber = moveNumber;
-        this.timeStamp = timeStamp;
-        this.moveValue = moveValue;
-        this.moveFrom = moveFrom;
-        this.moveTo = moveTo;
-        this.playerId = playerId;
-        this.whiteTime = whiteTime;
-        this.blackTime = blackTime;
-        this.oldfen = oldfen;
-        this.newfen = newfen;
-        this.san = san;
-        this.uci = uci;
-    }
-
 
     public String getMoveId() {
         return this.moveId;
@@ -119,6 +101,22 @@ public class MovesData {
         this.blackTime = blackTime;
     }
 
+    public String[] getWhiteCapture() {
+        return this.whiteCapture;
+    }
+
+    public void setWhiteCapture(String[] whiteCapture) {
+        this.whiteCapture = whiteCapture;
+    }
+
+    public String[] getBlackCapture() {
+        return this.BlackCapture;
+    }
+
+    public void setBlackCapture(String[] BlackCapture) {
+        this.BlackCapture = BlackCapture;
+    }
+
     public String getOldfen() {
         return this.oldfen;
     }
@@ -150,6 +148,7 @@ public class MovesData {
     public void setUci(String uci) {
         this.uci = uci;
     }
+    
 
 
 }
