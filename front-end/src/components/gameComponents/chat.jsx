@@ -1,37 +1,64 @@
-import { useEffect, useState } from "react"
+import { useContext, useEffect, useRef, useState } from "react"
+import { MoveList} from "./moves";
+import { gameContext } from "./game";
+import MovesAction from "./Moves/MovesAction";
+import ResignDialog from "./dialog/resignDialog";
+import { useMovesHook } from "./hooks/useMoves";
+
+import Input from "./chat/Input";
+import useInput from "./hooks/useInput";
 
 
-export default function Chat() {
+export default function Chat({setBTime, setWTime}) {
 
-    const [input, setInput] = useState("");
     // const [msg, setMsg] = useState([]);
     const [msg, setMsg] = useState([]);
     const [pmsg, setPmsg] = useState([]);
+    const [show, setShow] = useState(0);
+    const {player, setPlayer} = useContext(gameContext);
 
-    function changeStat(evnt) {
-        setInput(evnt.target.value);
-    }
+    const {message} = useInput("/topic/" + player.id + "/chat");
 
-    function handelSubmit(e) {
-        e.preventDefault();
+    useEffect(() => {
+      setMsg(prev => [...prev, message]);
 
-        // first we need to send data to spring boot to store and send it to another clients
+    }, [message])
 
-        setMsg(prev => [...prev, {username: "ziyos", msg: input, time: new Date()}]);
+    const {moves, go, goFirst, goEnd, goLeft, goRghit} = useMovesHook(setBTime, setWTime);
 
-        setInput('');
-    }
+    let showPrivate = false;
+
+    if (player.wusername == player.username || player.busername == player.username)
+      showPrivate = true;
+
+
+    
+    const resignRef = useRef(null);
 
 
     function getMsgs() {
-        msg.forEach(it => console.log(it.msg));
+        if (msg == null)
+          return null;
+        // msg.forEach(it => console.log(it.msg));
         const result = msg.map((value, index) => {
+          if (value == null)
+            return null;
+
+          let position = ""
+          let round = "rounded-r-xl"
+
+          if (value.username == player?.username)
+          {
+            position = "items-end"
+            round = "rounded-l-xl rounded-br-xl"
+            console.log(player.username);
+          }
 
             return (
-                <div key={index} className="text-cyan-50 flex flex-col gap-2">
+                <div key={index} className={`text-cyan-50 flex flex-col gap-2 ${position}`}>
                     <h5>{value.username}</h5>
-                    <p className="p-2 bg-gray-600 rounded-r-xl rounded-bl-xl w-fit pr-4 ">{value.msg}</p>
-                    <small className="text-[10px] text-gray-400">{value.time.toLocaleTimeString()}</small>
+                    <p className={`p-2 bg-gray-600 ${round} rounded-bl-xl w-fit pr-4 `}>{value.message}</p>
+                    <small className="text-[10px] text-gray-400">{value.time}</small>
                 </div>
             )
         })
@@ -43,43 +70,82 @@ export default function Chat() {
     useEffect(() => {
         const chatBox = document.getElementById("chat");
         chatBox.scrollTop = chatBox.scrollHeight;
-
     })
 
 
+    useEffect(() => {
+        const media = window.matchMedia("(min-width: 1280px)");
+      
+        function handleChange(e) {
+          if (e.matches) {
+            // xl and larger
+            setShow(0);
+          }
+        }
+      
+        handleChange(media);
+      
+        media.addEventListener("change", handleChange);
+      
+        return () => {
+          media.removeEventListener("change", handleChange);
+        };
+      }, []);
+
+      console.log(player.spectators);
+
+
     return (
-        <div className="w-full row-span-3 border-2 border-gray-700 rounded-xl flex flex-col text-white h-[650px]">
+        <div className="w-full row-span-3 border-2 border-gray-700 rounded-xl flex flex-col text-white h-screen xl:max-h-full">
 
               <div className="w-full h-10 flex items-center justify-evenly overflow-hidden p-5 border-2 border-gray-700 rounded-xl">
                 <div className="w-full flex flex-1 justify-around">
-                  <button className="w-10 h-8">Chat</button>
-                  <button className="h-8 overflow-hidden">Private Chat</button>
+                  <button className={`w-10 h-8 ${show === 0 ? "font-bold text-[#B8C0CC]": ""}`} onClick={() => {setShow(0)}}>Chat</button>
+                  <button className={`h-8 overflow-hidden ${show === 1 ? "font-bold text-[#B8C0CC]": ""} ${showPrivate ? "": "hidden"}`} onClick={() => { setShow(1)}}>Private Chat</button>
+                  <button className={`xl:hidden ${show === 2 ? "font-bold text-[#B8C0CC]": ""}`} onClick={() => {setShow(2)}}>Moves</button>
                 </div>
                 <div className="h-8 w-14 flex justify-between">
                   <svg className="w-fit"xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></svg>
-                  <p className="font-light">54</p>
+                  <p className="font-light">{player.spectators ? player.spectators: "0"}</p>
                 </div>
                 <br></br>
               </div>
 
-              <div id="chat" className=" w-full h-min flex-1 p-8 overflow-y-scroll overflow-x-hidden scroll-m-6 flex flex-col gap-2 min-h-0 scroll-smooth">
-                {getMsgs()}
+              
+
+              <div id="chat" className="w-full min-h-0 flex-1 p-8 overflow-y-scroll flex flex-col gap-2">
+                {/* {getMsgs()} */}
+                {show === 0 ? (
+                        getMsgs()
+                    ) : (
+                        ""
+                    )}
+                {
+                  show === 1 ? (
+                    getMsgs()
+                  ) : ("")
+                }
+                {
+                  show === 2 ? (
+                    <MoveList moves={moves} go={go} />
+                  ) : ("")
+                }
               </div>
 
-              <div className="w-full h-14 p-2 border-2 border-gray-500 rounded-lg">
-                <form onSubmit={handelSubmit} className="flex justify-between gap-4 w-full">
-                    <input className="flex-1 rounded-lg border-2 border-gray-400 text-gray-300 bg-gray-500 pl-2" type="text"
-                        onChange={changeStat} value={input}></input>
-                    <button className="pl-2 pb-2 pr-2 border-2  border-gray-400 w-16 rounded-xl bg-gray-500" type="submit">
-                        <div className="flex justify-center text-center">
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 18" width={24} height={24}>
-                            <path fill="none" d="M0 0h24v24H0z" />
-                            <path fill="currentColor" d="M1.946 9.315c-.522-.174-.527-.455.01-.634l19.087-6.362c.529-.176.832.12.684.638l-5.454 19.086c-.15.529-.455.547-.679.045L12 14l6-8-8 6-8.054-2.685z" />
-                        </svg>
-                        </div>
-                    </button>
-                </form>
-              </div>
+              {show === 0 ? (
+
+              <Input setMsg={setMsg} destination={"/topic/" + player.id + "/chat"} source={"/app/" + player.id + "/chat"}/>
+                    ) : ("")}
+              {show === 1 ? (<Input setMsg={setMsg} destination={"/private/topic/" + player.id + "/chat"} source={"/app/" + player.id + "/privet/chat"}/>): ("")}
+              {show === 2 ? (<MovesAction
+                        resignRef={resignRef}
+                        goFirst={goFirst}
+                        goEnd={goEnd}
+                        goLeft={goLeft}
+                        goRghit={goRghit}
+                    />) : ("")}
+
+              <ResignDialog resignRef={resignRef}></ResignDialog>
             </div>
     )
 }
