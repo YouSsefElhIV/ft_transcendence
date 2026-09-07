@@ -1,6 +1,7 @@
 package com.ft_chess.ft_trans.services;
 
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.ft_chess.ft_trans.entities.Games;
 import com.ft_chess.ft_trans.entities.Moves;
@@ -21,7 +22,7 @@ import java.util.Map;
 import java.util.Map.Entry;
 import java.util.Set;
 import java.time.LocalDateTime;
-
+import java.time.temporal.Temporal;
 import java.time.Duration;
 
 import javax.swing.text.html.parser.Entity;
@@ -48,6 +49,7 @@ public class traceGame {
     private Map<String, Integer> lastCount = new HashMap<String, Integer>();
 
     @Scheduled(fixedDelay = 1000)
+    @Transactional
     public void tracePlayers() {
         // Cursor<String> offline =
         // redis.scan(ScanOptions.scanOptions().match("Offline:users:*")
@@ -91,68 +93,39 @@ public class traceGame {
                             }
 
 
-                            redis.opsForHash().delete(key, fild);
                             Map<String, String> res = new HashMap<>();
                             res.put("status", "FINISHED");
-                            if (colore.equals("white"))
-                                res.put("winner", "black");
-                            else
-                                res.put("winner", "white");
+                            String winner;
+                            Map<Object, Object> gameRedis = redis.opsForHash().entries("Moves:rapid:" + gameId);
+                            Long diff = Duration.between(LocalDateTime.parse(gameRedis.get("time").toString()),
+                                    LocalDateTime.now()).toMillis();
+                            Long remind;
+                            if (colore.equals("white")) {
+                                winner = "black";
+                                remind = Long.parseLong(gameRedis.get("whiteTime").toString()) - diff;
+                                res.put("btime", gameRedis.get("blackTime").toString());
+                                res.put("wtime", remind.toString());
+                            }
+                            else {
+                                winner = "white";
+                                remind = Long.parseLong(gameRedis.get("blackTime").toString()) - diff;
+                                res.put("wtime", gameRedis.get("whiteTime").toString());
+                                res.put("btime", remind.toString());
+                            }
+                            res.put("winner", winner);
+                            res.put("message", winner + " Win by Resignation");
                             message.convertAndSend("/topic/game/" + gameId + "/status", res);
+                            redis.opsForHash().delete(key, fild);
                         }
 
                     });
                 }
-                // // usersId.add(Long.parseLong(userId));
-                // List<Games> blackGames =
-                // gameRepo.findByBlackIdAndStatus(Long.parseLong(userId), "PLAYING");
-                // List<Games> whiteGames =
-                // gameRepo.findByWhiteIdAndStatus(Long.parseLong(userId), "PLAYING");
-                // if (blackGames != null && !blackGames.isEmpty()) {
-                // Games black = blackGames.get(0);
-                // String sTimeout = redis.opsForValue().get(key);
-                // long timeout = Long.parseLong(sTimeout) - 1;
-                // redis.opsForValue().set(key, Long.toString(timeout));
-
-                // Map<String, String> response = new HashMap<>();
-                // response.put("status", "disconnect");
-                // response.put("player", "black");
-                // response.put("time", Long.toString(timeout));
-
-                // message.convertAndSend("/topic/game/" + black.getGameId() + "/status",
-                // response);
-                // continue;
-                // }
-                // if (whiteGames != null && !whiteGames.isEmpty()) {
-                // Games white = whiteGames.get(0);
-                // String stimeout = redis.opsForValue().get(key);
-                // long timeout = Long.parseLong(stimeout) - 1;
-                // redis.opsForValue().set(key, Long.toString(timeout));
-
-                // Map<String, String> response = new HashMap<>();
-                // response.put("status", "disconnect");
-                // response.put("player", "white");
-                // response.put("time", Long.toString(timeout));
-
-                // message.convertAndSend("/topic/game/" + white.getGameId() + "/status",
-                // response);
-                // continue;
-                // }
             }
         }
-
-        // for (Long id : usersId) {
-        // List<Games> blackGames = gameRepo.findByBlackIdAndStatus(id, "PLAYING");
-        // List<Games> whiteGames = gameRepo.findByWhiteIdAndStatus(id, "PLAYING");
-        // if (blackGames != null && !blackGames.isEmpty()) {
-        // Games black = blackGames.get(0);
-
-        // }
-
-        // }
     }
 
     @Scheduled(fixedDelay = 1000)
+    @Transactional
     public void gameStatus() {
         List<Games> allGames = gameRepo.findByStatus("PLAYING");
         if (allGames == null || allGames.isEmpty())
@@ -203,7 +176,7 @@ public class traceGame {
                 response.put("status", "FINISHED");
                 response.put("id", game.getGameId().toString());
                 response.put("winner", Winner);
-                response.put("reason", "time");
+                response.put("message", Winner + " Win by Time");
                 
                 if (Winner.equals("white")) {
                     response.put("wtime", lastMove.getWhiteTime().toString());
@@ -224,6 +197,7 @@ public class traceGame {
     }
 
     @Scheduled(fixedDelay = 1000)
+    @Transactional
     public void traceSpectators() {
         List<Games> allGames = gameRepo.findByStatus("PLAYING");
 
@@ -261,43 +235,39 @@ public class traceGame {
 
     }
 
-    // I should to send time afer every move note as 
-    // schedule task !!!!!!!!
+    @Scheduled(fixedDelay = 1000)
+    @Transactional
+    public void endGameIfNoMove() {
 
-    // @Scheduled(fixedDelay = 500)
-    // public void playerTime() {
-    //     List<Games> allGames = gameRepo.findByStatus("PLAYING");
-    //     if (allGames == null || allGames.isEmpty())
-    //         return ;
-    //     for (int i = 0; i < allGames.size(); i++) {
-    //         Games game = allGames.get(i);
-    //         List<Moves> allMoves = moveRepo.findByGameId(game.getGameId());
-    //         if (allMoves == null || allMoves.isEmpty())
-    //             continue ;
-    //         Moves LastMove = allMoves.get(allMoves.size() - 1);
-    //         Side lastPlayer = chess.getSideMove(LastMove.getFen());
-    //         Long diff = Duration.between(LastMove.getTimeStamp(), LocalDateTime.now()).toMillis();
-    //         Long blackTime = LastMove.getBlackTime();
-    //         Long whiteTime = LastMove.getWhiteTime();
-    //         String player;
-    //         String time;
-    //         if (lastPlayer == Side.WHITE) {
-    //             whiteTime = whiteTime - diff;
-    //             player = "w";
-    //             time = whiteTime.toString();
-    //         }
-    //         else {
-    //             blackTime = blackTime - diff;
-    //             player = "b";
-    //             time = blackTime.toString();
-    //         }
-    //         Map<String, String> response = new HashMap<>();
-    //         response.put("Status", "PLAYING");
-    //         response.put("id", game.getGameId().toString());
-    //         response.put("player", player);
-    //         response.put("time", time);
-    //         message.convertAndSend("/topic/game/" + game.getGameId() + "/status", response);
-    //     }
-    // }
+        List<Games> allWiatingGames = gameRepo.findByStatus("WAITING");
+        if (allWiatingGames != null && !allWiatingGames.isEmpty()) {
+            for (int i = 0; i < allWiatingGames.size(); i++) {
+                Games wiatingGame = allWiatingGames.get(i);
+                Long gameId = wiatingGame.getGameId();
+                LocalDateTime starTime = wiatingGame.getTimeStamp();
+                Long timout = Duration.between(starTime, LocalDateTime.now()).toSeconds();
+
+                System.out.println("the game start for now by scound => " + timout);
+
+                if (timout >= 10) {
+                    Map<String, String> res = new HashMap<>();
+                    Long resTime = Math.abs(timout - 40);
+
+
+                    res.put("status", "autoAbort");
+                    res.put("time", resTime.toString());
+                    message.convertAndSend("/topic/game/" + gameId + "/status", res);
+                }
+                if (timout >= 40) {
+                    Map<String, String> res = new HashMap<>();
+                    res.put("status", "ABORTED");
+                    res.put("message", "The game is Aborted");
+                    message.convertAndSend("/topic/game/" + gameId + "/status", res);
+                    gameRepo.deleteById(gameId);
+                    redis.unlink("Games:rapid:" + gameId);
+                }
+            }
+        }
+    }
     
 }

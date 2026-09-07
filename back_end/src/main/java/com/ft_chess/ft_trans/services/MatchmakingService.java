@@ -1,6 +1,7 @@
 package com.ft_chess.ft_trans.services;
 
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.ft_chess.ft_trans.entities.Games;
 import com.ft_chess.ft_trans.entities.Users;
@@ -54,6 +55,7 @@ public class MatchmakingService {
     private chessRules chess;
 
     @Scheduled(fixedDelay = 1000)
+    @Transactional
     public void findMatch() {
 
         Set<TypedTuple<String>> queue = redisClient.opsForZSet().rangeWithScores("Matchmaking:rapid", 0, -1);
@@ -98,13 +100,13 @@ public class MatchmakingService {
                     Instant timeWhite = Instant.parse(whaitingList.get(opponentList.get(k).getValue()).toString());
                     Duration duration = Duration.between(timeWhite, timeNow);
                     Long waiteScound = duration.toSeconds();
-                    if (waiteScound >= 15 && waiteScound > diffTime) {
+                    if (waiteScound >= 10 && waiteScound > diffTime) {
                         diffTime = waiteScound;
                         bestEnemy = opponentList.get(k).getValue();
                         opponentElo = opponentList.get(k).getScore();
                     }
                 }
-                if (bestEnemy == null) {
+                if (bestEnemy == null && opponentList.size() > 1) {
                     String liftOpponet = opponentList.get((opponentList.size() / 2) - 1).getValue();
                     double liftElo = opponentList.get((opponentList.size() / 2) - 1).getScore();
                     String rightOpponet = opponentList.get(opponentList.size() / 2).getValue();
@@ -122,6 +124,15 @@ public class MatchmakingService {
                             bestEnemy = liftOpponet;
                             opponentElo = liftElo;
                         }
+                    }
+                }
+                else if (bestEnemy == null && opponentList.size() == 1) {
+                    String possibleOpponet = opponentList.get(0).getValue();
+                    double oppoElo = opponentList.get(0).getScore();
+
+                    if (Math.abs(oppoElo - playerElo) <= 50) {
+                        bestEnemy = possibleOpponet;
+                        opponentElo = oppoElo;
                     }
                 }
             }
@@ -176,10 +187,14 @@ public class MatchmakingService {
                 
 
                 game.setGameType("rapid");
-                game.setStatus("PLAYING");
+                // game.setStatus("PLAYING");
+                game.setStatus("WAITING");
                 game.setTimeStamp(LocalDateTime.now());
                 // game.setUId(null);
                 Games save = gameRepo.save(game);
+
+                double div = 1.0 + Math.pow(10, (BlackElo - WhiteElo)/ 400.0); // (1 + 10 ^ (R2 - R1) / 400)
+                double ExSc = 1.0 / div;
 
 
                 Map<String, String> values = new HashMap<>();
@@ -201,6 +216,8 @@ public class MatchmakingService {
                 values.put("whiteCapture", "");
                 values.put("blackImage", userRepo.findFirstByUserId(save.getBlackId()).getImage());
                 values.put("whiteImage", userRepo.findFirstByUserId(save.getWhiteId()).getImage());
+                values.put("whiteExSc", String.valueOf(ExSc));
+                values.put("blackExSc", String.valueOf(1 - ExSc));
 
                 redisClient.opsForHash().putAll("Games:rapid:" + save.getGameId().toString(), values);
 

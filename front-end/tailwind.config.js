@@ -7,8 +7,11 @@ module.exports = {
     extend: {
       fontFamily:{
         inter: ["Inter", "sans-serif"],
+        chess: ['"Noto Sans Symbols 2"', 'sans-serif'],
       }
     },
   },
-  plugins: [],
+  plugins: [
+    require("tailwind-scrollbar"),
+  ],
 }

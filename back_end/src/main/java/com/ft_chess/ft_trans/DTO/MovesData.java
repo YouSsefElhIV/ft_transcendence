@@ -17,9 +17,20 @@ public class MovesData {
     private String newfen;
     private String san;
     private String uci;
+    private MovesHistory[] moves;
+    private String promotion;
 
     public MovesData() {
     }
+
+
+    public String getPromotion() {
+        return promotion;
+    }
+    public void setPromotion(String piece) {
+        this.promotion = piece;
+    }
+    
 
     public String getMoveId() {
         return this.moveId;
@@ -148,6 +159,16 @@ public class MovesData {
     public void setUci(String uci) {
         this.uci = uci;
     }
+
+    public MovesHistory[] getMoves() {
+        return this.moves;
+    }
+
+    public void setMoves(MovesHistory[] moves) {
+        this.moves = moves;
+    }
+
+    
     
 
 
