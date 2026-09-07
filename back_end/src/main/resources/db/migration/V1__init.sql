@@ -14,6 +14,7 @@ CREATE TABLE player
     -- pfp         bytea DEFAULT 'something'...  to be config later
     username_last_update timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
     joining_date timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP
+    -- games   FLOAT DEFAULT 0,
 );
 
 CREATE TABLE tokens
