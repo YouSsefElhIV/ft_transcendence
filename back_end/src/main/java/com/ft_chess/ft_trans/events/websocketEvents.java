@@ -148,7 +148,6 @@ public class websocketEvents {
 
     @EventListener
     public void subscribeEvent(SessionSubscribeEvent event) {
-        System.out.println("[[[[[]]]]]]]]]]]]]]]]][[][][][]");
         // System.out.println(event.getSource().toString());
         // System.out.println(event.getMessage().toString());
         // System.out.println(event.getUser().toString());
@@ -159,7 +158,6 @@ public class websocketEvents {
         String prefix = "/topic/game/";
 
         System.out.println(destination);
-        System.out.println(accessor.getSubscriptionId());
 
         List<Games> games = gameRepo.findByStatus("PLAYING");
         if (games == null || games.isEmpty())

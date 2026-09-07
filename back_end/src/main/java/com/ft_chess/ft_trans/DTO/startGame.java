@@ -1,5 +1,8 @@
 package com.ft_chess.ft_trans.DTO;
 
+import lombok.AllArgsConstructor;
+
+@AllArgsConstructor
 public class startGame {
     private String id;
     private String white_id;
@@ -24,40 +27,12 @@ public class startGame {
     private String winner;
     private MovesHistory[] moves;
     private String username;
+    private String message;
 
 
 
     public startGame() {
     }
-
-    
-
-    public startGame(String id, String white_id, String black_id, String game_type, String time, String status, String you, String Wimage, String Wusername, String Welo, String Bimage, String Busername, String Belo, String fen, String from, String to, String Btime, String Wtime, String[] whiteCapture, String[] blackCapture, String winner, MovesHistory[] moves, String username) {
-        this.id = id;
-        this.white_id = white_id;
-        this.black_id = black_id;
-        this.game_type = game_type;
-        this.time = time;
-        this.status = status;
-        this.you = you;
-        this.Wimage = Wimage;
-        this.Wusername = Wusername;
-        this.Welo = Welo;
-        this.Bimage = Bimage;
-        this.Busername = Busername;
-        this.Belo = Belo;
-        this.fen = fen;
-        this.from = from;
-        this.to = to;
-        this.Btime = Btime;
-        this.Wtime = Wtime;
-        this.whiteCapture = whiteCapture;
-        this.blackCapture = blackCapture;
-        this.winner = winner;
-        this.moves = moves;
-        this.username = username;
-    }
-
 
     public String getId() {
         return this.id;
@@ -242,6 +217,15 @@ public class startGame {
     public void setUsername(String username) {
         this.username = username;
     }
+
+    public String getMessage() {
+        return this.message;
+    }
+
+    public void setMessage(String message) {
+        this.message = message;
+    }
+
 
 
 }
