@@ -1,7 +1,18 @@
-import { BLACK, KING, WHITE } from "chess.js";
+import { BLACK, Chess, KING, WHITE } from "chess.js";
+import { useBoardStore } from "../../../store/boardStore";
 
-export function updateStyle(chess, from, to, setSquareStyle, setTurn) {
+export function updateStyle(setSquareStyle) {
     const style = {};
+
+    const from = useBoardStore.getState().from;
+    const to = useBoardStore.getState().to;
+    const board = new Chess(useBoardStore.getState().fen);
+    const turn =  useBoardStore.getState().turn;
+
+    if (!from || !to) {
+        setSquareStyle({});
+        return;
+    }
 
     style[from] = {
         backgroundColor: "rgba(255,238,140,.5)"
@@ -11,11 +22,11 @@ export function updateStyle(chess, from, to, setSquareStyle, setTurn) {
         backgroundColor: "rgba(255,238,140,.5)"
     };
 
-    if (chess.isCheck()) {
+    if (board.isCheck()) {
         const king =
-            chess.turn() === "w"
-                ? chess.findPiece({ type: KING, color: WHITE })
-                : chess.findPiece({ type: KING, color: BLACK });
+        board.turn() === "w"
+                ? board.findPiece({ type: KING, color: WHITE })
+                : board.findPiece({ type: KING, color: BLACK });
 
         style[king[0]] = {
             backgroundColor: "#A52A2A"
@@ -23,9 +34,13 @@ export function updateStyle(chess, from, to, setSquareStyle, setTurn) {
     }
 
     setSquareStyle(style);
-    setTurn(chess.turn());
+    // setTurn(board.turn());
+    // if (chess.turn() == "w")
+    //     setTurn("w");
+    // else
+    //     setTurn("b");
 
-    if (chess.isCheckmate()) {
-        alert(chess.turn() === "w" ? "Black wins" : "White wins");
+    if (board.isCheckmate()) {
+        // alert(chess.turn() === "w" ? "Black wins" : "White wins");
     }
 }

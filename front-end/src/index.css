@@ -2,9 +2,108 @@
 @tailwind components;
 @tailwind utilities;
 @plugin "daisyui";
+/* @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Symbols+2&display=swap'); */
+
+
+/* @theme {
+  --font-chess: "Noto Sans Symbols 2", sans-serif;
+} */
+
+/* @keyframes tremble {
+  0%, 100% {
+    transform: translate(0, 0) rotate(0deg);
+  }
+  25% {
+    transform: translate(-2px, 1px) rotate(-1deg);
+  }
+  50% {
+    transform: translate(2px, -1px) rotate(1deg);
+  }
+  75% {
+    transform: translate(-1px, 2px) rotate(-0.5deg);
+  }
+} */
+
+@keyframes scared-shiver {
+  0% { 
+      transform: translate(0, 0) scale(1) rotate(0deg); 
+      filter: drop-shadow(0 0 0px ); 
+  }
+  15% { 
+      transform: translate(-1px, 1px) scale(0.92) rotate(-3deg); 
+  }
+  30% { 
+      transform: translate(1px, -1px) scale(0.95) rotate(2deg); 
+      filter: drop-shadow(0 0 16px rgb(255, 26, 1));
+  }
+  45% { 
+      transform: translate(-2px, 0px) scale(0.88) rotate(-1deg);
+  }
+  60% { 
+      transform: translate(2px, 1px) scale(0.94) rotate(3deg); 
+      filter: drop-shadow(0 0 16px rgb(255, 25, 0));
+  }
+  75% { 
+      transform: translate(0px, -1px) scale(0.90) rotate(-2deg); 
+  }
+  100% { 
+      transform: translate(0, 0) scale(1) rotate(0deg); 
+      filter: drop-shadow(0 0 0px ); 
+  }
+}
 
 *{
   padding: 0px;
   margin: 0px;
   font-family: Inter, sans-serif;
 }
+/* 
+.promotion-overlay {
+    position: fixed;
+    inset: 0;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    background: rgba(0, 0, 0, 0.5);
+
+    z-index: 1000;
+}
+
+.promotion-dialog {
+    background: white;
+    padding: 20px;
+    border-radius: 12px;
+
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+}
+
+.promotion-pieces {
+    display: flex;
+    gap: 10px;
+}
+
+.promotion-pieces button {
+    width: 90px;
+    height: 100px;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    border: none;
+    border-radius: 8px;
+
+    background: #eee;
+    cursor: pointer;
+}
+
+.promotion-pieces button:hover {
+    background: #ddd;
+}
+
+.piece {
+    font-size: 50px;
+} */

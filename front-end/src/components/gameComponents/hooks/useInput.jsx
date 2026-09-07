@@ -1,18 +1,17 @@
 import { useContext, useEffect, useState } from "react";
 import { useWebsocket } from "../../../WebSocket/websocketContext";
 import { gameContext } from "../game";
+import { useGameStore } from "../../../store/gameStore";
 
 export default function useInput(url) {
     const { Websocket, connect } = useWebsocket();
     const [message, setMessage] = useState(null);
-
-    const {player } = useContext(gameContext);
+    const id = useGameStore(state => state.id);
 
     useEffect(() => {
-        if (!connect)
+        if (!connect || id == 0)
             return ;
         const sub = Websocket.subscribe(url, (msg) => {
-            console.log(msg.body);
             setMessage(JSON.parse(msg.body));
         });
 
@@ -20,7 +19,7 @@ export default function useInput(url) {
             sub.unsubscribe();
         }
 
-    }, [player.id, connect, url])
+    }, [connect, url])
 
     function sendMessge(destination, msg) {
         Websocket.publish(destination, msg);

@@ -1,13 +1,17 @@
 import { useState } from "react";
 import useInput from "../hooks/useInput";
 import { useWebsocket } from "../../../WebSocket/websocketContext";
+import { usePlayer } from "../../../store/playerStore";
+import { Send } from "lucide-react";
 
 export default function Input({setMsg, destination, source}) {
 
 
     const [input, setInput] = useState("");
     // const {sendMessge} = useInput(destination);
-    const {Websocket, connect} = useWebsocket()
+    const {Websocket, connect} = useWebsocket();
+    const isBanned = usePlayer(state => state.isBanned);
+
 
     function changeStat(evnt) {
         setInput(evnt.target.value);
@@ -28,7 +32,6 @@ export default function Input({setMsg, destination, source}) {
         }
 
         // sendMessge(source, data);
-        console.log(connect)
         if (!connect)
             return;
         Websocket.publish(source, data);
@@ -46,14 +49,16 @@ export default function Input({setMsg, destination, source}) {
           type="text"
           onChange={changeStat}
           value={input}
+          disabled={isBanned}
         />
 
         <button
-          className="pl-2 pb-2 pr-2 border-2 border-gray-400 w-16 rounded-xl bg-gray-500"
+          className="flex justify-center items-center p-1 border-2 border-gray-400 w-16 rounded-xl bg-gray-500 disabled:cursor-not-allowed"
           type="submit"
+          disabled={isBanned}
         >
-          <div className="flex justify-center text-center">
-            <svg
+          {/* <div className=""> */}
+            {/* <svg
               xmlns="http://www.w3.org/2000/svg"
               viewBox="0 0 24 18"
               width={24}
@@ -64,8 +69,9 @@ export default function Input({setMsg, destination, source}) {
                 fill="currentColor"
                 d="M1.946 9.315c-.522-.174-.527-.455.01-.634l19.087-6.362c.529-.176.832.12.684.638l-5.454 19.086c-.15.529-.455.547-.679.045L12 14l6-8-8 6-8.054-2.685z"
               />
-            </svg>
-          </div>
+            </svg> */}
+            <Send className=" size-6"/>
+          {/* </div> */}
         </button>
       </form>
     </div>
