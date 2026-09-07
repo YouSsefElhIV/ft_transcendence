@@ -1,11 +1,12 @@
 import { useWebsocket } from "../../../WebSocket/websocketContext";
-import { useContext } from "react";
-import { gameContext } from "../game";
 import { toast } from 'sonner'
+import { useGameStore } from "../../../store/gameStore";
 
-export default function drawDialog(Websocket, connect, player) {
-  // const { Websocket, connect } = useWebsocket();
+export default function drawDialog() {
+  const { Websocket, connect } = useWebsocket();
   // const { player } = useContext(gameContext);
+
+  const id = useGameStore(state => state.id);
 
   toast.custom(() => (
     <div className="flex flex-col justify-center items-center bg-[#222e4a] text-white rounded-xl p-6">
@@ -37,7 +38,7 @@ export default function drawDialog(Websocket, connect, player) {
     const msg = {
       status: "accept",
     };
-    Websocket.publish("/app/game/" + player.id + "/draw", msg);
+    Websocket.publish("/app/game/" + id + "/draw", msg);
     dialogRef.current?.close();
   }
 
@@ -47,6 +48,6 @@ export default function drawDialog(Websocket, connect, player) {
     const msg = {
       status: "reject"
     };
-    Websocket.publish("/app/game/" + player.id + "/draw", msg);
+    Websocket.publish("/app/game/" + id + "/draw", msg);
   }
 }

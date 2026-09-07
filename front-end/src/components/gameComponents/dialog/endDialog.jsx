@@ -3,17 +3,22 @@ import { gameContext } from "../game";
 import matchMicking from "../../../WebSocket/matchMaking";
 import { useWebsocket } from "../../../WebSocket/websocketContext";
 import { useNavigate } from "react-router-dom";
+import { useStatusStore } from "../../../store/StatusStore";
 
 export default function EndDialog({endRef}) {
-    const { player } = useContext(gameContext);
 
     const { Websocket, connect } = useWebsocket();
+    const status = useStatusStore(state => state.status);
+    const message = useStatusStore(state => state.message);
     const nav = useNavigate();
 
     let Winner;
 
-    if (player.status == "FINISHED") {
-        Winner = player.winner;
+    // if (player.status == "FINISHED") {
+    //     Winner = player.winner;
+    // }
+    if (status == "ABORTED" || status == "FINISHED") {
+      Winner = message;
     }
   
     function review() {
@@ -28,7 +33,7 @@ export default function EndDialog({endRef}) {
           <div className="flex flex-col justify-center items-center">
             <h2 className="text-xl">THE GAME END</h2>
     
-            <p>{`${Winner} Wins!... By... CheckMate!`}</p>
+            <p>{`${message}`}</p>
     
             <div className="flex gap-4">
               <button

@@ -8,6 +8,9 @@ import SettingsDialog from "./dialog/settingsDialog";
 import MovesAction from "./Moves/MovesAction";
 
 import { useMovesHook } from "./hooks/useMoves";
+import { useBoard } from "./board/hookes";
+import { useBoardStore } from "../../store/boardStore";
+import { Settings } from "lucide-react";
 
 const movesDto = [
   {
@@ -16,11 +19,14 @@ const movesDto = [
   },
 ];
 
-export function MoveList({ moves, go }) {
+export function MoveList({ go }) {
   let j = 0;
   const allMoves = [];
 
-  for (let i = 0; i < moves.length; i++) {
+  const moves = useBoardStore(state => state.moves);
+
+
+  for (let i = 0; moves && i < moves.length; i++) {
     allMoves.push(
       <div
         key={j}
@@ -29,10 +35,10 @@ export function MoveList({ moves, go }) {
         }`}
       >
         <span className="pl-5">{j + 1}.</span>
-        <span className={go === i ? " font-bold text-[#F5F5F5] w-fit" : ""}>
-          {moves[i].san}
+        <span className={go === i ? " font-bold text-[#cfff4b] w-fit" : ""}>
+          {moves[i]?.san || ""}
         </span>
-        <span className={go === i + 1 ? "font-bold text-[#F5F5F5] w-fit" : ""}>
+        <span className={go === i + 1 ? "font-bold text-[#cfff4b] w-fit" : ""}>
           {moves[i + 1]?.san || ""}
         </span>
       </div>
@@ -44,11 +50,8 @@ export function MoveList({ moves, go }) {
   return <>{allMoves}</>;
 }
 
-export function Moves({ setBTime, setWTime }) {
-  const { moves, go, goFirst, goEnd, goLeft, goRghit } = useMovesHook(
-    setBTime,
-    setWTime
-  );
+export function Moves() {
+  const { moves, go, goFirst, goEnd, goLeft, goRghit } = useMovesHook();
 
   const resignRef = useRef(null);
   const settingRef = useRef(null);
@@ -61,30 +64,14 @@ export function Moves({ setBTime, setWTime }) {
   }
 
   return (
-    <div className=" row-span-1 w-full border-2 border-gray-700 rounded-xl text-white  flex-col gap-4 hidden xl:flex">
-      <div className="flex w-full items-center justify-between p-4 border border-gray-700 rounded-xl">
+    <div className="xl:flex flex-col border-2 border-gray-700 rounded-xl text-white h-full overflow-hidden gap-4 hidden">
+      <div className="flex flex-shrink-0 w-full items-center justify-between p-2 border border-gray-700 rounded-xl">
         <button className="grid"> MOVES </button>
         <button className="grid" onClick={setting}>
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            width="30"
-            height="30"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.25"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            <path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915" />
-            <circle cx="12" cy="12" r="3" />
-          </svg>
+          <Settings />
         </button>
       </div>
-      <div className="w-full h-full flex flex-col p-2 overflow-y-auto">
-        {/* moves here */}
-
-        {/* {allMoves} */}
+      <div className="w-full h-full flex flex-col p-1 overflow-y-auto scrollbar scrollbar-thumb-sky-700 scrollbar-track-sky-100">
 
         <MoveList moves={moves} go={go} />
       </div>
@@ -94,6 +81,8 @@ export function Moves({ setBTime, setWTime }) {
         goEnd={goEnd}
         goLeft={goLeft}
         goRghit={goRghit}
+        go={go}
+        length={moves.length}
       ></MovesAction>
       <ResignDialog resignRef={resignRef}></ResignDialog>
       <SettingsDialog settingRef={settingRef}></SettingsDialog>

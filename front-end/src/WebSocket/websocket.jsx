@@ -39,6 +39,7 @@ class WebsocketClient {
     }
 
     publish(destination, body) {
+        console.log("LSJDKLJFDKLSJFLDKSFJ");
         if (this.client.connected) {
             const serBody = JSON.stringify(body);
             this.client.publish({ destination: destination, body: serBody});

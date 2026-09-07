@@ -1,63 +1,61 @@
 import { Chess } from "chess.js";
-import { useEffect } from "react";
+import { useContext, useEffect } from "react";
 import { updateStyle } from "./style";
+import { setBoard, useBoardStore } from "../../../store/boardStore";
+import { useGameStore } from "../../../store/gameStore";
+import { useWebsocket } from "../../../WebSocket/websocketContext";
 
 
-export function useBoard({player, SetBoard, SetFen, setSquareStyle, setTurn}) {
+export function useBoard({setSquareStyle}) {
+    const fen = useBoardStore(state => state.fen);
     useEffect(() => {
-        if (player.fen) {
-            const chess = new Chess(player.fen);
-            SetBoard(chess);
-            SetFen(player.fen);
-            if (player.from && player.to) {
-                const chessnew = new Chess(player.fen);
-
-                updateStyle(chessnew, player.from, player.to, setSquareStyle, setTurn);
-            }
+        if (fen) {
+            updateStyle(setSquareStyle);
         }
 
-    }, [player.fen]);
+    }, [fen]);
 }
 
 
-export function useWebsocketHook({connect, player, Websocket, SetBoard, setSquareStyle, setTurn, setPlayer, setWtime, setBtime, board, SetFen}) {
+export function useWebsocketHook({setSquareStyle}) {
+    const id = useGameStore(state => state.id);
+    const { Websocket, connect} = useWebsocket();
+
     useEffect(() => {
 
-        if (!connect || !player.id)
+        if (!connect || id == 0)
             return;
     
         const subMove = Websocket.subscribe(
-            `/topic/game/${player.id}/move`,
+            `/topic/game/${id}/move`,
             (msg) => {
                 const body = JSON.parse(msg.body);
     
                 const chess = new Chess(body.newfen);
 
-    
-                SetBoard(chess);
-                updateStyle(board, body.moveFrom, body.moveTo, setSquareStyle, setTurn);
-                SetFen(body.newfen);
-                setPlayer(prv => ({
-                    ...prv,
+                updateStyle(setSquareStyle);
+                // addMove(body.moves);
+                const newBoard = {
                     fen : body.newfen,
                     from : body.moveFrom,
                     to: body.moveTo,
                     whiteCapture: body.whiteCapture,
                     blackCapture: body.blackCapture,
-                    btime: body.blackTime,
-                    wtime: body.whiteTime,
-                    san: body.san
-                }));
-                setWtime(Number(body.whiteTime));
-                setBtime(Number(body.blackTime));
+                    whiteTime: Number(body.whiteTime),
+                    blackTime: Number(body.blackTime),
+                    san: body.san,
+                    moves: body.moves,
+                    turn: chess.turn(),
+                    isGhost: false,
+                }
+                setBoard(newBoard);
+                // setTime("black", Number(body.blackTime))
+                // setTime("white", Number(body.whiteTime));
             }
         );
-    
-        
-    
         return () => {
             subMove.unsubscribe();
         };
     
-    }, [connect, player.id]);
+    }, [connect, id]);
 }

@@ -1,97 +1,121 @@
-import { useContext, useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 
-import { gameContext } from "../game";
+import { resetBoard, setBoard, useBoardStore } from "../../../store/boardStore";
+import { useGameStore } from "../../../store/gameStore";
+import { Chess } from "chess.js";
 
-export function useMovesHook(setBTime, setWTime) {
-    const { player, setPlayer } = useContext(gameContext);
+export function useMovesHook() {
     const [go, setGo] = useState(-1);
-    const allMoves = [];
-    const [moves, setMoves] = useState([]);
+    const moves = useBoardStore(state => state.moves);
+    const gameStatus = useGameStore(state => state.status);
+    // const [moves, setMoves] = useState([]);
+
   
     useEffect(() => {
-      if (player.moves && player.moves.length) {
-        setMoves(player.moves);
-        setGo(player.moves.length - 1);
-        setBTime(player.moves[player.moves.length - 1].btime);
-        setWTime(player.moves[player.moves.length - 1].wtime);
+      if (moves && moves.length != 0) {
+        setGo(moves.length - 1);
       }
-    }, [player.moves]);
-  
-    useEffect(() => {
-      if (!player.san) return;
-      setMoves((prev) => [
-        ...prev,
-        {
-          san: player.san,
-          fen: player.fen,
-        },
-      ]);
-      setGo(go + 1);
-    }, [player.san]);
-  
-    let j = 0;
-    for (let i = 0; i < moves.length; i++) {
-      allMoves.push(
-        <div
-          key={j}
-          className={`grid grid-cols-3 py-1 border-b border-gray-700 ${
-            j % 2 === 0 ? "bg-slate-400" : "bg-[#2f406c]"
-          }`}
-        >
-          <span>{j + 1} . </span>
-          <span className={`${go === i ? "border-red-600 border-4 w-fit" : ""}`}>
-            {moves[i].san}
-          </span>
-          <span
-            className={`${go === i + 1 ? "border-red-600 border-4 w-fit" : ""}`}
-          >
-            {moves[i + 1]?.san || ""}
-          </span>
-        </div>
-      );
-      i++;
-      j++;
-    }
+    }, [moves]);
   
     function goFirst() {
       setGo(-1);
-      setPlayer((prev) => ({
-        ...prev,
-        fen: "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
-      }));
-      setBTime(moves[0].btime);
-      setWTime(moves[0].wtime);
+      if (gameStatus == "FINISH") {
+        resetBoard();
+      }
+      else if (gameStatus == "PLAYING") {
+        setBoard({
+          fen: "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+          from: "",
+          to: "",
+          isGhost: true,
+        })
+      }
     }
   
     function goEnd() {
       setGo(moves.length - 1);
-      setPlayer((prev) => ({
-        ...prev,
-        fen: moves[moves.length - 1].fen,
-      }));
-      setBTime(moves[moves.length - 1].btime);
-      setWTime(moves[moves.length - 1].wtime);
+      if (gameStatus == "FINISH") {
+        board = new Chess(moves[moves.length - 1].fen);
+        setBoard({
+          fen: moves[moves.length - 1].fen,
+          from: moves[moves.length - 1].from,
+          to: moves[moves.length - 1].to,
+          whiteCapture: moves[moves.length - 1].whiteCapture,
+          blackCapture: moves[moves.length - 1].blackCapture,
+          blackTime: moves[moves.length - 1].blackTime,
+          whiteTime: moves[moves.length - 1].whiteTime,
+          turn: board.turn(),
+          isGhost: false,
+        })
+      }
+      if (gameStatus == "PLAYING") {
+        setBoard({
+          fen: moves[moves.length - 1].fen,
+          from: moves[moves.length - 1].from,
+          to: moves[moves.length - 1].to,
+          isGhost: false,
+        })
+      }
+
     }
   
     function goLeft() {
-      if (go <= 0) return;
+      if (go <= 0)
+        return;
       setGo((prev) => prev - 1);
-      setPlayer((prev) => ({
-        ...prev,
-        fen: moves[go - 1].fen,
-      }));
-      setBTime(moves[go - 1].btime);
-      setWTime(moves[go - 1].wtime);
+      if (gameStatus == "PLAYING") {
+        setBoard({
+          fen: moves[go - 1].fen,
+          from: moves[go - 1].from,
+          to: moves[go - 1].to,
+          isGhost: true,
+        });
+      }
+      if (gameStatus == "FINISH") {
+        const board = Chess(moves[go - 1].fen);
+        setBoard({
+          fen: moves[go - 1].fen,
+          from: moves[go - 1].from,
+          to: moves[go - 1].to,
+          whiteCapture: moves[go - 1].whiteCapture,
+          blackCapture: moves[go - 1].blackCapture,
+          blackTime: moves[go - 1].blackTime,
+          whiteTime: moves[go - 1].whiteTime,
+          turn: board.turn(),
+          isGhost: true,
+        })
+      }
     }
+
     function goRghit() {
-      if (go >= moves.length - 1) return;
+      let ghost = true;
+      if (go >= moves.length - 1)
+        return;
+      if (go == moves.length - 2)
+        ghost = false;
       setGo((prev) => prev + 1);
-      setPlayer((prev) => ({
-        ...prev,
-        fen: moves[go + 1].fen,
-      }));
-      setBTime(moves[go + 1].btime);
-      setWTime(moves[go + 1].wtime);
+      if (gameStatus == "PLAYING") {
+        setBoard({
+          fen: moves[go + 1].fen,
+          from: moves[go + 1].from,
+          to: moves[go + 1].to,
+          isGhost: ghost
+        });
+      }
+      if (gameStatus == "FINISH") {
+        const board = new Chess(moves[go + 1].fen);
+        setBoard({
+          fen: moves[go + 1].fen,
+          from: moves[go + 1].from,
+          to: moves[go + 1].to,
+          whiteCapture: moves[go + 1].whiteCapture,
+          blackCapture: moves[go + 1].blackCapture,
+          blackTime: moves[go + 1].blackTime,
+          whiteTime: moves[go + 1].whiteTime,
+          turn: board.turn(),
+          isGhost: true,
+        })
+      }
     }
   
     return {
