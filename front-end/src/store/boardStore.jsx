@@ -11,7 +11,11 @@ export const useBoardStore = create((set) => ({
     blackTime: 600000,
     whiteTime: 600000,
     turn: "w",
+    // -------- for style --------
     isGhost: false,
+    isPremove: false,
+    premoveTo: [],
+    premoveFrom: [],
 }))
 
 export function setBoard(newBoard) {
@@ -49,7 +53,38 @@ export function setGhost(value) {
     useBoardStore.setState({ isGhost: value});
 }
 
-// export function setTurn(turn) {
-//     useBoardStore.setState({turn: turn});
+// export function setPremoveTo(value) {
+//     useBoardStore.setState((state) => ({
+//         premoveTo: [...(state.premoveTo ?? []), value]
+//     }))
+// }
+// export function setPremoveFrom(value) {
+//     useBoardStore.setState((state) => ({
+//         premoveFrom: [...(state.premoveFrom ?? []), value]
+//     }))
 // }
 
+export function setPremoveTo(value) {
+    if (value)
+        useBoardStore.setState((state) => ({
+            premoveTo: [...(state.premoveTo ?? []), value]
+        }))
+    else
+        useBoardStore.setState((state) => ({
+        premoveTo: null
+    }))
+}
+
+export function setPremoveFrom(value) {
+    if (value)
+        useBoardStore.setState((state) => ({
+            premoveFrom: [...(state.premoveFrom ?? []), value]
+        }))
+    else 
+        useBoardStore.setState((state) => ({
+            premoveFrom: null,
+        }))
+}
+export function setPremove(value) {
+    useBoardStore.setState({isPremove: value});
+}

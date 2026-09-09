@@ -8,7 +8,7 @@ import { onPieceDrop, onPieceClick, OnSquareClick } from "./boardActions";
 import { useWebsocketHook, useBoard } from "./hookes";
 import { boardOptions } from "./boardOptions";
 
-import { useBoardStore } from "../../../store/boardStore";
+import { useBoardStore, setBoard } from "../../../store/boardStore";
 import { useGameStore } from "../../../store/gameStore";
 
 
@@ -21,42 +21,25 @@ function PromotionMenu({ onSelect }) {
     ];
 
     // return (
-    //     <div className="fixed flex justify-center items-center">
-    //         <div className="bg-slate-300 p-5 border-spacing-5">
-    //             <h3>Promote pawn</h3>
+    //     <div className=" bg-red-600 fixed h-3 w-3 z-50 flex items-center justify-center left-[20%]">
+    //         <div className="w-fit rounded-xl bg-red-600 p-5 shadow-lg">
 
-    //             <div className="flex gap-3">
-    //                 {pieces.map(piece => (
-    //                     <button
-    //                         key={piece.value}
-    //                         onClick={() => onSelect(piece.value)}
-    //                     >
-    //                         <span className="piece">
-    //                             {piece.symbol}
-    //                         </span>
-
-    //                         <span>
-    //                             {piece.name}
-    //                         </span>
-    //                     </button>
-    //                 ))}
-    //             </div>
     //         </div>
     //     </div>
     // );
     return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
-        <div className="w-fit rounded-xl bg-slate-100 p-5 shadow-2xl">
-            <h3 className="mb-4 text-center text-lg font-semibold text-slate-800">
-                Promote pawn
-            </h3>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
+            <div className="w-fit rounded-xl bg-slate-100 p-5 shadow-2xl">
+                <h3 className="mb-4 text-center text-lg font-semibold text-slate-800">
+                    Promote pawn
+                </h3>
 
-            <div className="flex gap-3">
-                {pieces.map(piece => (
-                    <button
-                        key={piece.value}
-                        onClick={() => onSelect(piece.value)}
-                        className="
+                <div className="flex gap-3">
+                    {pieces.map(piece => (
+                        <button
+                            key={piece.value}
+                            onClick={() => onSelect(piece.value)}
+                            className="
                             flex h-24 w-20
                             flex-col items-center justify-center
                             rounded-lg
@@ -72,20 +55,20 @@ function PromotionMenu({ onSelect }) {
                             focus:ring-2
                             focus:ring-slate-500
                         "
-                    >
-                        <span className="text-5xl leading-none">
-                            {piece.symbol}
-                        </span>
+                        >
+                            <span className="text-5xl leading-none">
+                                {piece.symbol}
+                            </span>
 
-                        <span className="mt-2 text-xs font-medium">
-                            {piece.name}
-                        </span>
-                    </button>
-                ))}
+                            <span className="mt-2 text-xs font-medium">
+                                {piece.name}
+                            </span>
+                        </button>
+                    ))}
+                </div>
             </div>
         </div>
-    </div>
-);
+    );
 }
 
 
@@ -99,6 +82,7 @@ export default function Board() {
     const fen = useBoardStore.getState().fen;
     const chess = new Chess(fen);
     const id = useGameStore.getState().id;
+    const ghost = useBoardStore.getState().isGhost;
 
 
     useBoard({ setSquareStyle });
@@ -123,7 +107,7 @@ export default function Board() {
     function squarClick(args) {
         if (OnSquareClick({ ...args, piece, setSquareStyle, setPiece })) {
 
-            setSquareStyle({});
+            // setSquareStyle({});
 
             setPiece(null);
             onPieceDrop({ sourceSquare: piece, targetSquare: args.square, Websocket });
@@ -135,45 +119,56 @@ export default function Board() {
                 if (key == args.square)
                     isExist = true;
             }
-            if (isExist) {
-                setSquareStyle(prev => {
-                    const next = { ...prev };
-                    delete next[args.square];
-                    return next;
-                });
-            }
+            // if (isExist) {
+            //     setSquareStyle(prev => {
+            //         const next = { ...prev };
+            //         delete next[args.square];
+            //         return next;
+            //     });
+            // }
             onPieceClick({ ...args, setSquareStyle, setPiece });
         }
     }
 
     function handlePromotion(piece) {
         if (!promotionPiece)
-            return ;
+            return;
         try {
-        const {from, to} = promotionPiece;
-        const move = chess.move({
-            from,
-            to,
-            promotion: piece
-        });
-        const moves = {
-            oldfen: fen,
-            newfen: chess.fen(),
-            gameId: id,
-            moveFrom: from,
-            moveTo: to,
-            moveValue: from + to + piece,
-            playerId: 1,
-            san: move.san,
-            uci: from + to + piece,
-            promotion: piece
+
+            const { from, to } = promotionPiece;
+            const move = chess.move({
+                from,
+                to,
+                promotion: piece
+            });
+            if (ghost) {
+                setBoard({
+                    fen: chess.fen(),
+                    from: from,
+                    to: to,
+                    isGhost: true
+                });
+            }
+            else {
+                const moves = {
+                    oldfen: fen,
+                    newfen: chess.fen(),
+                    gameId: id,
+                    moveFrom: from,
+                    moveTo: to,
+                    moveValue: from + to + piece,
+                    playerId: 1,
+                    san: move.san,
+                    uci: from + to + piece,
+                    promotion: piece
+                }
+                Websocket.publish("/app/game/" + id + "/move", moves);
+            }
+            setPromotionPiece(null);
         }
-        Websocket.publish("/app/game/" + id + "/move", moves);
-        setPromotionPiece(null);
+        catch (e) {
+            console.log(e);
         }
-    catch (e) {
-        console.log(e);
-    }
     }
 
     return (
