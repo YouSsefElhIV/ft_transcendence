@@ -3,7 +3,7 @@
 import { Chess } from "chess.js";
 import { usePlayer } from "../../../store/playerStore";
 import { useGameStore } from "../../../store/gameStore";
-import { useBoardStore, setBoard } from "../../../store/boardStore";
+import { useBoardStore, setBoard, setPremoveFrom, setPremoveTo } from "../../../store/boardStore";
 import { updateStyle } from "./style";
 import { useState } from "react";
 
@@ -37,14 +37,52 @@ export function onPieceDrop({sourceSquare, targetSquare, Websocket}) {
 
     const board = new Chess(fen);
 
-
+    const color = board.get(sourceSquare).color;
     if (turn == "w" && blackPlayer.isYou) {
-        // if (!isGhost)
-        //     return ;
-        isGhost = true;
+        if (color == "b") {
+            try {
+                const piec = board.remove(sourceSquare);
+                if (piec) {
+                    board.put({type: piec.type, color: piec.color}, targetSquare);
+                    setPremoveFrom(sourceSquare);
+                    setPremoveTo(targetSquare);
+                    setBoard({
+                        fen: board.fen(),
+                        from: sourceSquare,
+                        to: targetSquare,
+                        isPremove: true,
+                        // isGhost: true
+                    })
+                }
+            } catch {
+
+            }
+        }
+        else
+            isGhost = true;
     }
     else if (turn == "b" && whitePlayer.isYou) {
-        isGhost = true;
+        if (color == "w") {
+            try {
+                const piec = board.remove(sourceSquare);
+                if (piec) {
+                    board.put({type: piec.type, color: piec.color}, targetSquare);
+                    setPremoveFrom(sourceSquare);
+                    setPremoveTo(targetSquare);
+                    setBoard({
+                        fen: board.fen(),
+                        from: sourceSquare,
+                        to: targetSquare,
+                        isPremove: true,
+                        isGhost: true,
+                    })
+                }
+            } catch {
+
+            }
+        }
+        else
+            isGhost = true;
     }
 
 
@@ -59,7 +97,7 @@ export function onPieceDrop({sourceSquare, targetSquare, Websocket}) {
                     fen: board.fen(),
                     from: sourceSquare,
                     to: targetSquare,
-                    isGhost: isGhost,
+                    isGhost: true,
                 });
             }
             else {
@@ -108,7 +146,8 @@ export function OnSquareClick({square, piece, setSquareStyle, setPiece}) {
 
 
 export function onPieceClick({square, setSquareStyle, setPiece, piece}) {
-    // const validMoves = board.moves({ square: square, verbose: true });
+    if (!piece)
+        return;
 
 
     const board = new Chess(useBoardStore.getState().fen);
@@ -135,14 +174,12 @@ export function onPieceClick({square, setSquareStyle, setPiece, piece}) {
         if (sqPiec.color === "b") {
             const char = sqPiec.color + sqPiec.type.toUpperCase(sqPiec.type);
             if (piece.pieceType == char) {
-                console.log("IIIIIIIIIIIIIII")
                 setPiece(null);
                 updateStyle(setSquareStyle);
                 return ;
             }
         }
     }
-
     const validMoves = board.moves({ square: square, verbose: true});
 
     const from = useBoardStore.getState().from;

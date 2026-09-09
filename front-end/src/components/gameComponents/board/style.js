@@ -8,6 +8,9 @@ export function updateStyle(setSquareStyle) {
     const to = useBoardStore.getState().to;
     const board = new Chess(useBoardStore.getState().fen);
     const turn =  useBoardStore.getState().turn;
+    const isPremove = useBoardStore.getState().isPremove;
+    const premoveTo = useBoardStore.getState().premoveTo;
+    const premoveFrom = useBoardStore.getState().premoveFrom;
 
     if (!from || !to) {
         setSquareStyle({});
@@ -21,7 +24,20 @@ export function updateStyle(setSquareStyle) {
     style[to] = {
         backgroundColor: "rgba(255,238,140,.5)"
     };
-
+    if (isPremove) {
+        // style[from] = {
+        //     backgroundColor: "rgba(255, 0, 0, 0.62)"
+        // };
+        // style[to] = {
+        //     backgroundColor: "rgba(255, 0, 0, 0.62)"
+        // }
+        console.log(premoveFrom.length)
+        for (let i = 0; i < premoveFrom.length && i < premoveTo.length ; i++) {
+            style[premoveFrom[i]] = { backgroundColor: "rgba(255, 0, 0, 0.62)"};
+            style[premoveTo[i]] = { backgroundColor: "rgba(255, 0, 0, 0.62)"};
+            
+        }
+    }
     if (board.isCheck()) {
         const king =
         board.turn() === "w"
