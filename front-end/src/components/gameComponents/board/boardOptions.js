@@ -1,6 +1,6 @@
 
 import { Chess } from "chess.js";
-import { useBoardStore } from "../../../store/boardStore";
+import { setBoard, setGhost, setPremove, setPremoveFrom, setPremoveTo, useBoardStore } from "../../../store/boardStore";
 import { usePlayer } from "../../../store/playerStore";
 import { onPieceDrop } from "./boardActions";
 import { updateStyle } from "./style";
@@ -9,7 +9,22 @@ import { updateStyle } from "./style";
 function onSquareRightClick(square, piece, setSquareStyle, squareStyle) {
     const from = useBoardStore.getState().from;
     const to = useBoardStore.getState().to;
+    const isPremove = useBoardStore.getState().isPremove;
+    const moves = useBoardStore.getState().moves;
     // updateStyle(setSquareStyle);
+
+    if (isPremove) {
+        setPremove(false);
+        setGhost(false);
+        setPremoveTo(null);
+        setPremoveFrom(null);
+        setBoard({
+            fen: moves[moves.length - 1].fen,
+            to: moves[moves.length - 1].to,
+            from: moves[moves.length - 1].from
+        })
+    }
+
     setSquareStyle(prev => {
         
         if (prev[square.square]) {
@@ -40,9 +55,9 @@ function onSquareRightClick(square, piece, setSquareStyle, squareStyle) {
         else {
             return {
                 ...prev,
-                [square.square]: {
-                    backgroundColor: "rgba(255, 0, 0, 0.6)",
-                }
+                // [square.square]: {
+                //     backgroundColor: "rgba(5, 5, 5, 0.6)",
+                // }
             }
         }
     })
@@ -60,6 +75,7 @@ export function boardOptions({onDrop, onClick, squareStyle, setSquareStyle, squa
     // console.log("colore is ==> " + colore + "is you => " + whitePlayer.isYou);
 
     const GohstStyleD = isGhost ? "rgba(147, 167, 194, 1)" : "rgba(29, 56, 111, 1)"
+    // const GohstStyleD = isGhost ? "rgba(147, 167, 194, 1)" : "#16233e85"
     const GohstStyleW = isGhost ? "white" : "rgba(255, 255, 157, 0.57)"
 
     const chessboardOptions = {
@@ -71,9 +87,10 @@ export function boardOptions({onDrop, onClick, squareStyle, setSquareStyle, squa
         },
         lightSquareStyle: {
             backgroundColor : "white"
+            // backgroundColor: "#997E25"
         },
         lightSquareNotationStyle: {
-            color: '#2f406c'
+            color: GohstStyleD
         },
         onPieceDrop: onDrop,
         onPieceClick: onClick,
