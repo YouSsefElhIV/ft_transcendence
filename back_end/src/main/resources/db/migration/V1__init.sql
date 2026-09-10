@@ -3,8 +3,7 @@ CREATE TABLE users
     user_id  bigserial   primary key,
     username    varchar(40) NOT NULL UNIQUE,
     email       varchar(70) NOT NULL UNIQUE,
-    password    varchar(120) NOT NULL,
-    email_verified boolean NOT NULL DEFAULT false
+    password    varchar(120) NOT NULL
 );
 
 CREATE TABLE player
@@ -27,7 +26,8 @@ CREATE TABLE tokens
 CREATE TABLE account_status
 (
     account_id  bigint   primary key REFERENCES "users"(user_id) ON DELETE CASCADE,
-    roles        varchar(10) NOT NULL DEFAULT 'USER' CHECK (roles IN ('USER', 'ADMIN'))
+    roles        varchar(10) NOT NULL DEFAULT 'USER' CHECK (roles IN ('USER', 'ADMIN')),
+    is_setup boolean DEFAULT false
     --is_active   boolean,
     --is_suspended boolean DEFAULT false,
     --suspend_time timestamp,
@@ -45,8 +45,8 @@ CREATE TABLE elo
 -- password for admins  = login%Password1234
 
 
-INSERT INTO users (username, email, password, email_verified) VALUES ('YouSsefElhIV', 
-'YouSsefElhIV@gmail.com', '$2a$10$aSE1K4154NesqURZzPXoFeKHzBVx8pLc4UeXQMSPD5U8hiAYfvdtG', true);
+INSERT INTO users (username, email, password) VALUES ('YouSsefElhIV', 
+'YouSsefElhIV@gmail.com', '$2a$10$aSE1K4154NesqURZzPXoFeKHzBVx8pLc4UeXQMSPD5U8hiAYfvdtG');
 INSERT INTO player (player_id) VALUES (1);
 INSERT INTO account_status (account_id, roles) VALUES (1, 'ADMIN');
 INSERT INTO elo (player_id, rating_type, rating_value) VALUES (1, 'blitz', 2500);
@@ -54,8 +54,8 @@ INSERT INTO elo (player_id, rating_type, rating_value) VALUES (1, 'rapid', 2534)
 INSERT INTO elo (player_id, rating_type, rating_value) VALUES (1, 'bullet', 2322);
 
 
-INSERT INTO users (username, email, password, email_verified) VALUES ('Zkhourba', 
-'Zkhourba@gmail.com', '$2a$10$sKGyI60iu4HSfkGyAZ2iMeNKMC1A8AoMMUFSX/PbBmxVLqDMkWu4C', true);
+INSERT INTO users (username, email, password) VALUES ('Zkhourba', 
+'Zkhourba@gmail.com', '$2a$10$sKGyI60iu4HSfkGyAZ2iMeNKMC1A8AoMMUFSX/PbBmxVLqDMkWu4C');
 INSERT INTO player (player_id) VALUES (2);
 INSERT INTO account_status (account_id, roles) VALUES (2, 'ADMIN');
 INSERT INTO elo (player_id, rating_type, rating_value) VALUES (2, 'blitz', 9999);
@@ -63,8 +63,8 @@ INSERT INTO elo (player_id, rating_type, rating_value) VALUES (2, 'rapid', 9999)
 INSERT INTO elo (player_id, rating_type, rating_value) VALUES (2, 'bullet', 9999);
 
 
-INSERT INTO users (username, email, password, email_verified) VALUES ('zaissi', 
-'zaissi@gmail.com', '$2a$10$KrddFLK0sBg87AZ1i1Fbne.MMSEu7Wkwuznmv8PLc.DjyxKAMSMRK', true);
+INSERT INTO users (username, email, password) VALUES ('zaissi', 
+'zaissi@gmail.com', '$2a$10$KrddFLK0sBg87AZ1i1Fbne.MMSEu7Wkwuznmv8PLc.DjyxKAMSMRK');
 INSERT INTO player (player_id) VALUES (3);
 INSERT INTO account_status (account_id, roles) VALUES (3, 'ADMIN');
 INSERT INTO elo (player_id, rating_type, rating_value) VALUES (3, 'blitz', 2664);
@@ -72,8 +72,8 @@ INSERT INTO elo (player_id, rating_type, rating_value) VALUES (3, 'rapid', 2033)
 INSERT INTO elo (player_id, rating_type, rating_value) VALUES (3, 'bullet', 2839);
 
 
-INSERT INTO users (username, email, password, email_verified) VALUES ('aouanni', 
-'aouanni@gmail.com', '$2a$10$u7DhrJ0vXLg2W.AqE65fX.YG/5OLk13pe3KG9qBP0.E6XrwZSHwCG', true);
+INSERT INTO users (username, email, password) VALUES ('aouanni', 
+'aouanni@gmail.com', '$2a$10$u7DhrJ0vXLg2W.AqE65fX.YG/5OLk13pe3KG9qBP0.E6XrwZSHwCG');
 INSERT INTO player (player_id) VALUES (4);
 INSERT INTO account_status (account_id, roles) VALUES (4, 'ADMIN');
 INSERT INTO elo (player_id, rating_type, rating_value) VALUES (4, 'blitz', 9999);
@@ -81,8 +81,8 @@ INSERT INTO elo (player_id, rating_type, rating_value) VALUES (4, 'rapid', 9999)
 INSERT INTO elo (player_id, rating_type, rating_value) VALUES (4, 'bullet', 9999);
 
 
-INSERT INTO users (username, email, password, email_verified) VALUES ('admin', 
-'admin@gmail.com', '$2a$10$lwzaQYpjnleYOyRGCohrOe0utts1VySPtdQPyBlPL36h8.rk/zQhK', true); --password = {admin123} without {}, for testing to be removed later
+INSERT INTO users (username, email, password) VALUES ('admin', 
+'admin@gmail.com', '$2a$10$lwzaQYpjnleYOyRGCohrOe0utts1VySPtdQPyBlPL36h8.rk/zQhK'); --password = {admin123} without {}, for testing to be removed later
 INSERT INTO player (player_id) VALUES (5);
 INSERT INTO account_status (account_id) VALUES (5);
 INSERT INTO elo (player_id, rating_type, rating_value) VALUES (5, 'blitz', 1);

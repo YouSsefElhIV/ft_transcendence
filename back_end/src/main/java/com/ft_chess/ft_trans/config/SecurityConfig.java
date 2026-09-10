@@ -11,15 +11,18 @@ import org.springframework.security.config.annotation.authentication.configurati
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
-import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
+import com.ft_chess.ft_trans.services.MyUserDetailsService;
+
+import jakarta.servlet.http.HttpServletResponse;
 import lombok.AllArgsConstructor;
 
 
@@ -29,7 +32,8 @@ import lombok.AllArgsConstructor;
 public class SecurityConfig {
 
     private final JwtUtils jwtUtils;
-    private final UserDetailsService userDetailsService;
+    private final MyUserDetailsService userDetailsService;
+    private final SetUpAuthorization setUpAuthorization;
     // private final JwtExceptions jwtExceptions;
     @Bean
     public JwtFilter jwtFilter(){
@@ -42,11 +46,26 @@ public class SecurityConfig {
         .csrf(c -> c.disable())
         .cors(co -> co.configurationSource(corsConfigurationSource()))
         .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-        .authorizeHttpRequests(auth -> auth.requestMatchers("/login", "/register", "/refresh").permitAll()
-                                            .anyRequest().authenticated())
+        .authorizeHttpRequests(auth -> auth.requestMatchers("/login", "/refresh", 
+                                                        "/register/generate-otp", "/register/verify-otp",
+                                                        "/otp-status","/forgot", "/forgot/verify", "/resend-otp", "/error").permitAll()
+                                            .requestMatchers("/verify").authenticated()
+                                            .requestMatchers("/reset", "/verify-reset").hasAuthority("RESET_AUTHORITY")
+                                            .requestMatchers("/register/setup").access(
+                                                (authentication, context) -> setUpAuthorization.noSetup(authentication, context))
+                                            .anyRequest().access(
+                                                (authentication, context) -> setUpAuthorization.setup(authentication, context)
+                                            ))
         .addFilterBefore(jwtFilter(), UsernamePasswordAuthenticationFilter.class)
         .logout(logout -> logout.disable())
         // .exceptionHandling(ex -> ex.authenticationEntryPoint(jwtExceptions))
+        
+        .exceptionHandling(exception -> exception // a config to custom handle error in spring security.
+        .authenticationEntryPoint( // the place responsible for 401 that why we are exactly using authenticationEntryPoint
+            (request, response, authException) -> // these are the parameters that the method uses/need. (method: commence)
+                response.sendError(HttpServletResponse.SC_UNAUTHORIZED) // setting the http status as 401, just construction, not returning anything yet.
+        ))
+
         .build();
     }
 
