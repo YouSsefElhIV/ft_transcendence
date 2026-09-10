@@ -1,41 +1,121 @@
 package com.ft_chess.ft_trans.config;
 
 
+import java.util.Map;
+
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.ft_chess.ft_trans.services.LoginRecord;
+import com.ft_chess.ft_trans.records.ForgotRecord;
+import com.ft_chess.ft_trans.records.LoginRecord;
+import com.ft_chess.ft_trans.records.OtpRecord;
+import com.ft_chess.ft_trans.records.RegisterRecord;
+import com.ft_chess.ft_trans.records.ResetPasswordRecord;
+import com.ft_chess.ft_trans.records.SetupRecord;
 import com.ft_chess.ft_trans.services.MyAuthenticationService;
-import com.ft_chess.ft_trans.services.RegisterRecord;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
 
+
+// * 100% open.
+// ** 50% semi open jwt + setUp==true.
+// *** 0% open jwt + setUp=true.
+
+
+
+// in redis there are:....
+//      register:email&&username        for the data.
+//      resend:time                     time ofr the resend code.
+//      attempts:count                  num of attempts on that otp code.
+//      reseting:RESET_TOKEN            to make the reset token one time use, store it in redis and delete on first use OR expire.
+
+// these two needs to be added, didnt push them as they we were the last change to fix otp for 2 diff pages bug.
+// for that i need to:
+    //  add an arg for generateOtpCode, 
+
+
+//      register-verefication:email     store the email for registering otp.
+//      forgot-verefication:email       store the email for forgot password otp verification.
+
 @AllArgsConstructor
 @RestController
 public class MyAuthentication {
+    
     MyAuthenticationService myAuthenticationService;
 
-    @PostMapping("/login")
+    @GetMapping("/verify")
+    public ResponseEntity<?> verifyPage(HttpServletRequest req){
+        return myAuthenticationService.verifyPage(req);
+    }
+
+    @GetMapping("/otp-status")
+    public ResponseEntity<?> otpStatus(@Valid @RequestParam String email, String type){
+        return myAuthenticationService.otpStatus(email, type);
+    }
+
+    @PostMapping("/login") // *
     public ResponseEntity<?> login(@Valid @RequestBody LoginRecord req){
         return myAuthenticationService.login(req);
     }
 
-    @PostMapping("/register")
-    public ResponseEntity<String> register(@Valid @RequestBody RegisterRecord req){
-        return myAuthenticationService.register(req);
+    // check the data, store it in redis, generate otp, store it in redis, send it to the email
+    @PostMapping("/register/generate-otp") // *
+    public ResponseEntity<?> sendOtpCode(@Valid @RequestBody RegisterRecord req){
+        return myAuthenticationService.sendOtpCode(req);
     }
 
-    @PostMapping("/logout")
+    @PostMapping("/resend-otp")
+    public ResponseEntity<?> resendOtp(@Valid @RequestBody Map<String, String> data){
+        return myAuthenticationService.resendOtp(data.get("username"), data.get("email"), data.get("type"));
+    }
+
+    @PostMapping("/refresh") // *
+    public ResponseEntity<?> refreshToken(HttpServletRequest request){
+        return myAuthenticationService.refreshToken(request);
+    }
+
+    // check the otp, store the user in the db.
+    @PostMapping("/register/verify-otp") // *
+    public ResponseEntity<?> verifyOtpCode(@Valid @RequestBody OtpRecord req){
+        return myAuthenticationService.verifyOtpCode(req, "register");
+    }
+
+
+    // set up the level of the user, cant use anything until he pass this page.
+    @PostMapping("/register/setup") // **
+    public ResponseEntity<Void> setup(@Valid @RequestBody SetupRecord req, HttpServletRequest request){
+        myAuthenticationService.setup(req, request);
+        return  ResponseEntity.noContent().build();
+    }
+
+    @PostMapping("/logout") // ***
     public ResponseEntity<?> logout(HttpServletRequest request){
         return myAuthenticationService.logout(request);
     }
 
-    @PostMapping("/refresh")
-    public ResponseEntity<?> refreshToken(HttpServletRequest request){
-        return myAuthenticationService.refreshToken(request);
+
+    @PostMapping("/forgot") // ***
+    public ResponseEntity<?> forgotPassword (@RequestBody ForgotRecord email){
+        return myAuthenticationService.forgotPassword(email.email());
     }
+
+    @PostMapping("/forgot/verify") // ***
+    public ResponseEntity<?> verifyOtp (@Valid @RequestBody OtpRecord req){
+        return myAuthenticationService.verifyOtpCode(req, "forgot");
+    }
+
+    // this is the api for reseting the password, it would be protected by a jwt.
+    @PostMapping("/reset") // ***
+    public ResponseEntity<?> resetPassword (@RequestBody ResetPasswordRecord newPassword, HttpServletRequest request){
+        return myAuthenticationService.resetPassword(request, newPassword);
+    }
+
+    // ** /forgot/reset special jwt + setUp=true/false doesnt matter (case: user logout at the setting up stage, then forgot password).
+    // *** every api i will use later
 }

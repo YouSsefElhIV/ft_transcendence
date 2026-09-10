@@ -25,7 +25,4 @@ public class Users {
 
     private String password;
 
-    @Column(name="email_verified")
-    private boolean emailVerified;
-
 }

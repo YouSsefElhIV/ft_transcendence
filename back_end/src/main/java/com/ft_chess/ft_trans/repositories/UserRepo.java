@@ -7,6 +7,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import com.ft_chess.ft_trans.entities.Users;
 
 
+
 public interface UserRepo extends JpaRepository<Users, Long>{
 
     Optional<Users> getUsersByUsername(String username);
@@ -16,5 +17,7 @@ public interface UserRepo extends JpaRepository<Users, Long>{
     boolean existsByUsername(String username);
 
     Optional<Users> getUsersByUserId(Long userId);
+
+    Optional<Users> getUsersByEmail(String email);
     
 }

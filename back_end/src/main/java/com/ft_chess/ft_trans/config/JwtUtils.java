@@ -52,7 +52,9 @@ public class JwtUtils {
         this.key = Keys.hmacShaKeyFor(jwtKey.getBytes(StandardCharsets.UTF_8));
     }
 
-    public String generateToken(String username){
+// changed here the username --> userId.
+    
+    public String generateToken(Long userId){
         Map<String, Object> claims = new HashMap<>();
 
         claims.put("TYPE", "ACCESS_TOKEN");
@@ -61,7 +63,7 @@ public class JwtUtils {
         .builder()
         .setClaims(claims)
         .setIssuedAt(new Date(System.currentTimeMillis()))
-        .setSubject(username)
+        .setSubject(userId.toString())
         .setExpiration(new Date(System.currentTimeMillis() + jwtExpiration))
         .signWith(key)
         .compact();
@@ -71,7 +73,7 @@ public class JwtUtils {
         try{
             Jwts.parserBuilder().setSigningKey(key).build().parseClaimsJws(token);
             if (!extractType(token).equals("ACCESS_TOKEN"))
-                    return false;
+                return false;
             return true;
         } catch(Exception e){
             log.error("Something is wrong with the jwt {" + e + "}");
@@ -129,6 +131,17 @@ public class JwtUtils {
         .getId();
     }
 
+    public Long extractUserId(String token){
+        String userId = Jwts.parserBuilder()
+        .setSigningKey(key)
+        .build()
+        .parseClaimsJws(token)
+        .getBody()
+        .getSubject();
+
+        return Long.parseLong(userId);
+    }
+
     public String extractUsername(String token){
         return Jwts.parserBuilder()
         .setSigningKey(key)
@@ -161,4 +174,32 @@ public class JwtUtils {
         return (boolean)(claims.get("REMEMBER_ME"));
     }
 
+    public String generateResetToken(Long userId){
+        Map<String, Object> claims = new HashMap<>();
+
+        claims.put("TYPE", "RESET_TOKEN");
+
+        return Jwts
+        .builder()
+        .setClaims(claims)
+        .setIssuedAt(new Date(System.currentTimeMillis()))
+        .setSubject(userId.toString())
+        .setExpiration(new Date(System.currentTimeMillis() + 180000)) // 3 minutes.
+        .signWith(key)
+        .compact();
+    }
+
+    public boolean validatResetToken(String token){
+        try{
+            Jwts.parserBuilder().setSigningKey(key).build().parseClaimsJws(token);
+            if (!extractType(token).equals("RESET_TOKEN"))
+                return false;
+            return true;
+        } catch(Exception e){
+            log.error("3Something is wrong with the jwt {" + e + "}");
+        }
+        return false;
+    }
+
 }
+
