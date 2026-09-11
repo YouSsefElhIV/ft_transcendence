@@ -34,12 +34,6 @@ import lombok.AllArgsConstructor;
 //      resend:time                     time ofr the resend code.
 //      attempts:count                  num of attempts on that otp code.
 //      reseting:RESET_TOKEN            to make the reset token one time use, store it in redis and delete on first use OR expire.
-
-// these two needs to be added, didnt push them as they we were the last change to fix otp for 2 diff pages bug.
-// for that i need to:
-    //  add an arg for generateOtpCode, 
-
-
 //      register-verefication:email     store the email for registering otp.
 //      forgot-verefication:email       store the email for forgot password otp verification.
 
@@ -54,9 +48,14 @@ public class MyAuthentication {
         return myAuthenticationService.verifyPage(req);
     }
 
-    @GetMapping("/otp-status")
-    public ResponseEntity<?> otpStatus(@Valid @RequestParam String email, String type){
-        return myAuthenticationService.otpStatus(email, type);
+    @GetMapping("/register/otp-status")
+    public ResponseEntity<?> registerOtpStatus(@Valid @RequestParam String email){
+        return myAuthenticationService.otpStatus(email, "register-verification:");
+    }
+
+    @GetMapping("/forgot/otp-status")
+    public ResponseEntity<?> forgotOtpStatus(@Valid @RequestParam String email){
+        return myAuthenticationService.otpStatus(email, "forgot-verification:");
     }
 
     @PostMapping("/login") // *
@@ -70,9 +69,14 @@ public class MyAuthentication {
         return myAuthenticationService.sendOtpCode(req);
     }
 
-    @PostMapping("/resend-otp")
-    public ResponseEntity<?> resendOtp(@Valid @RequestBody Map<String, String> data){
-        return myAuthenticationService.resendOtp(data.get("username"), data.get("email"), data.get("type"));
+    @PostMapping("/forgot/resend-otp")
+    public ResponseEntity<?> forgotResendOtp(@Valid @RequestBody Map<String, String> data){
+        return myAuthenticationService.resendOtp(data.get("username"), data.get("email"), "forgot-verification:");
+    }
+
+    @PostMapping("/register/resend-otp")
+    public ResponseEntity<?> registerResendOtp(@Valid @RequestBody Map<String, String> data){
+        return myAuthenticationService.resendOtp(data.get("username"), data.get("email"), "register-verification:");
     }
 
     @PostMapping("/refresh") // *
@@ -80,10 +84,9 @@ public class MyAuthentication {
         return myAuthenticationService.refreshToken(request);
     }
 
-    // check the otp, store the user in the db.
     @PostMapping("/register/verify-otp") // *
     public ResponseEntity<?> verifyOtpCode(@Valid @RequestBody OtpRecord req){
-        return myAuthenticationService.verifyOtpCode(req, "register");
+        return myAuthenticationService.verifyOtpCode(req, "register-verification:");
     }
 
 
@@ -105,9 +108,9 @@ public class MyAuthentication {
         return myAuthenticationService.forgotPassword(email.email());
     }
 
-    @PostMapping("/forgot/verify") // ***
+    @PostMapping("/forgot/verify-otp") // ***
     public ResponseEntity<?> verifyOtp (@Valid @RequestBody OtpRecord req){
-        return myAuthenticationService.verifyOtpCode(req, "forgot");
+        return myAuthenticationService.verifyOtpCode(req, "forgot-verification:");
     }
 
     // this is the api for reseting the password, it would be protected by a jwt.
@@ -115,7 +118,4 @@ public class MyAuthentication {
     public ResponseEntity<?> resetPassword (@RequestBody ResetPasswordRecord newPassword, HttpServletRequest request){
         return myAuthenticationService.resetPassword(request, newPassword);
     }
-
-    // ** /forgot/reset special jwt + setUp=true/false doesnt matter (case: user logout at the setting up stage, then forgot password).
-    // *** every api i will use later
 }

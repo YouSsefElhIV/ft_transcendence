@@ -8,7 +8,7 @@ import LoginAlternative from '../ui-components/LoginAlternative'
 import googleImg from '../../assets/images/google.png'
 import intraImg from '../../assets/images/intra.svg'
 import { KeySquare, User, Eye, EyeClosed, ArrowRight, LoaderCircle} from "lucide-react"
-import { useContext, useState } from 'react'
+import { useContext, useEffect, useEffectEvent, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { AuthContext, ErrorContext  } from '../../App'
 import ErrorComponent from '../ui-components/ErrorComponent'
@@ -39,6 +39,7 @@ function LoginCard(){
 
 
     const login = async () => {
+        console.log("got in with: username = " + username + " and password == " + password)
       try {
         setEmptyUsername(false)
         setEmptyPassword(false)
@@ -87,6 +88,7 @@ function LoginCard(){
             setLoading(false)
         }
     };
+
 
     return( <>
             <TopCard title="Welcome back" subtitle="Sign in to continue"/>

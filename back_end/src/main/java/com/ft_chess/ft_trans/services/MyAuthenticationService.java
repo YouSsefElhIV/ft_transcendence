@@ -165,12 +165,7 @@ public class MyAuthenticationService {
 
     public ResponseEntity<?> verifyOtpCode(OtpRecord req, String type){
 
-        String redisKey = null;
-
-        if (type.equals("register"))
-            redisKey = "register-verification:" + req.email();
-        else if (type.equals("forgot"))
-            redisKey = "forgot-verification:" + req.email();
+        String redisKey = type + req.email();
 
         String otp = template.opsForValue().get(redisKey);
 
@@ -180,9 +175,9 @@ public class MyAuthenticationService {
         else if (otp.equals(String.valueOf(req.code()))){
             template.opsForValue().getAndDelete(redisKey);
             template.opsForValue().getAndDelete("attempts:" + redisKey);
-            if (type.equals("register"))
+            if (type.equals("register-verification:"))
                 return register(req);
-            else if (type.equals("forgot")){
+            else if (type.equals("forgot-verification:")){
                 // get the user id from the email to give to to the gen token method.
                 Users user = userRepo.getUsersByEmail(req.email()).orElseThrow(() -> new UsernameNotFoundException("User does not exist"));
                 
@@ -221,35 +216,28 @@ public class MyAuthenticationService {
         return ResponseEntity.badRequest().body("Invalid otp");
     }
 
-    // BIG ISSUE HERE, need a way to know if its for register or for forgot
     public ResponseEntity<?> resendOtp(String username, String email, String type) {
-        if (type.equals("register")){
+
+        String redisKey = null;
+
+        if (type.equals("register-verification:")){
             if (userRepo.existsByUsername(username))
                 return ResponseEntity.status(HttpStatus.CONFLICT).body("Username already used");
             if (userRepo.existsByEmail(email))
                 return ResponseEntity.status(HttpStatus.CONFLICT).body("Email already used");
+            
         }
 
-        String redisKey = null;
-
-        if (type.equals("register"))
-            redisKey = "register-verification:" + email;
-        else if (type.equals("forgot"))
-            redisKey = "forgot-verification:" + email;
-
-        if (redisKey == null)
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("You can't request for another code right now.");
+        redisKey = type + email;
         
         Long ttl = template.getExpire("resend:" + redisKey);
 
         if (ttl > 60)
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("You can't request for a new code yet.");
-        if (type.equals("register"))
+        if (type.equals("register-verification:"))
             generateOtpCode(username, email);
-        else if (type.equals("forgot"))
+        else if (type.equals("forgot-verification:"))
             generateForgotOtpCode(email);
-        else
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("You can't request for another code right now.");
 
         return ResponseEntity.status(HttpStatus.OK).body(Map.of("otpExpiration", template.getExpire(redisKey, TimeUnit.SECONDS),
                                                                 "resendTimer", template.getExpire("resend:" + redisKey)));
@@ -469,7 +457,7 @@ public class MyAuthenticationService {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         String username = auth.getName();
         Users user = userRepo.getUsersByUsername(username).orElseThrow(() -> new UsernameNotFoundException("Username not found"));
-    
+
         AccountStatus acc = accountStatusRepo.getAccountStatusByAccountId(user.getUserId()).orElseThrow(() -> new UsernameNotFoundException("User not found"));
         boolean isSetUp = acc.isSetup();
 
@@ -480,16 +468,8 @@ public class MyAuthenticationService {
 
     public ResponseEntity<?> otpStatus( String email, String type ) {
 
-        System.out.println("i have emai == " + email + " and the type == " + type);
-        String redisKey = null;
+        String redisKey = type + email;
 
-        if (type.equals("register"))
-            redisKey = "register-verification:" + email;
-        else if (type.equals("forgot"))
-            redisKey = "forgot-verification:" + email;
-        if (redisKey == null)
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Invalid otp");
-        
         return ResponseEntity.status(HttpStatus.OK)
             .body( Map.of( "otpExpiration", template.getExpire(redisKey, TimeUnit.SECONDS), 
                             "resendTimer", template.getExpire("resend:" + redisKey)) );
@@ -550,14 +530,11 @@ public class MyAuthenticationService {
     public ResponseEntity<?> resetPassword(HttpServletRequest request, ResetPasswordRecord newPassword) {
 
         Cookie[] cookies = request.getCookies();
-        System.out.println("got the cookies: " + cookies);
         String resetToken = null;
         if (cookies != null){
             for (Cookie c: cookies){
-                System.err.println("Looking for te damn cookie...");
                 if (c.getName().equals("resetToken")){
                     resetToken = c.getValue();
-                    System.err.println("Got the damn cookie...");
                     break;
                 }
             }
@@ -590,23 +567,18 @@ public class MyAuthenticationService {
     }
 
     private boolean resetStatus(HttpServletRequest request) {
-        System.out.println("great i am indeed inside verifying...");
+
         Cookie[] cookies = request.getCookies();
-        System.out.println("got the cookies: " + cookies);
         String resetToken = null;
         if (cookies != null){
             for (Cookie c: cookies){
-                System.err.println("Looking for te damn cookie...");
                 if (c.getName().equals("resetToken")){
                     resetToken = c.getValue();
-                    System.err.println("Got the damn cookie...");
                     break;
                 }
             }
             if (resetToken != null){
-                System.out.println("reset token found and all good");
                 Long userId = jwtUtils.extractUserId(resetToken);
-                System.out.println("found the username from the jwt which is : " + userId);
                 userRepo.getUsersByUserId(userId).orElseThrow(() -> new UsernameNotFoundException("User not found"));
                 
                 // now use that email and jwt to check redis and see if that token has been used before or not
@@ -614,14 +586,12 @@ public class MyAuthenticationService {
                 
                 if (template.opsForValue().get(redisKey) != null)
                     return true;
-                return false;
+                // return false;
             }
-            else{
-                System.out.println("error in the else statment with jwt == " + resetToken + "\n");
-                return false;
-            }
+            // else{
+            //     return false;
+            // }
         }
-        System.out.println("error at the end with jwt == " + resetToken + "/n");
         return false;
     }
 }
