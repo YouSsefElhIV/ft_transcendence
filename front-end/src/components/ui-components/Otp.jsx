@@ -23,7 +23,7 @@ function Otp({ code, setCode, wrongOtp, setWrongOtp, disable }){
                 
                 {
                     code.map( ( num, index ) => {
-                        return <input  placeholder="_" type="text" inputMode="numeric" maxLength={1} key={ index }
+                        return <input disabled={disable === 5} placeholder="_" type="text" inputMode="numeric" maxLength={1} key={ index }
                         className={`w-[clamp(47px,5vw,60px)] h-[clamp(50px,5vw,60px)] bg-primary text-center rounded-2xl
                         text-[clamp(18px,1.5vw,20px)] font-semibold text-text_secondary border-2 ${disable === 5 ? "opacity-50" : "opacity-100"}
                         ${wrongOtp === true ? `border-1 border-error_border animate-[spin_750ms_linear_1] duration-75 ease-in-out`: "border-[#997e25c6]"}

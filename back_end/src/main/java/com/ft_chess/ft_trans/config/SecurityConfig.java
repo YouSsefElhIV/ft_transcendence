@@ -48,7 +48,7 @@ public class SecurityConfig {
         .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
         .authorizeHttpRequests(auth -> auth.requestMatchers("/login", "/refresh", 
                                                         "/register/generate-otp", "/register/verify-otp",
-                                                        "/otp-status","/forgot", "/forgot/verify", "/resend-otp", "/error").permitAll()
+                                                        "/register/otp-status", "/forgot/otp-status", "/forgot", "/forgot/verify-otp", "/register/resend-otp", "/forgot/resend-otp", "/error").permitAll()
                                             .requestMatchers("/verify").authenticated()
                                             .requestMatchers("/reset", "/verify-reset").hasAuthority("RESET_AUTHORITY")
                                             .requestMatchers("/register/setup").access(
@@ -59,13 +59,12 @@ public class SecurityConfig {
         .addFilterBefore(jwtFilter(), UsernamePasswordAuthenticationFilter.class)
         .logout(logout -> logout.disable())
         // .exceptionHandling(ex -> ex.authenticationEntryPoint(jwtExceptions))
-        
+
         .exceptionHandling(exception -> exception // a config to custom handle error in spring security.
         .authenticationEntryPoint( // the place responsible for 401 that why we are exactly using authenticationEntryPoint
             (request, response, authException) -> // these are the parameters that the method uses/need. (method: commence)
                 response.sendError(HttpServletResponse.SC_UNAUTHORIZED) // setting the http status as 401, just construction, not returning anything yet.
         ))
-
         .build();
     }
 
@@ -82,7 +81,6 @@ public class SecurityConfig {
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
         source.registerCorsConfiguration("/**", config);
         return source;
-
     }
 
     @Bean

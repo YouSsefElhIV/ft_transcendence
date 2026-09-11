@@ -49,7 +49,7 @@ function VerifyEmail(props){
             console.log("and the code i am sending is:  " + code.join(""))
             setLoading(true)
             try{
-                const response = await api.post("/forgot/verify",
+                const response = await api.post("/forgot/verify-otp",
                 {
                     code: code.join(""),
                     email: sessionStorage.getItem("email")
@@ -139,11 +139,10 @@ function VerifyEmail(props){
 
         setResendLoading(true)
         try{
-            const response = await api.post("/resend-otp",
+            const response = await api.post(`${props.type}/resend-otp`,
                 {
                     email: sessionStorage.getItem("email"),
-                    username: sessionStorage.getItem("username"),
-                    type: props.type
+                    username: sessionStorage.getItem("username")
                 })
 
             setOtpTimer(response?.data?.otpExpiration)
@@ -190,11 +189,10 @@ function VerifyEmail(props){
 
         const getOtpStatus = async () => {
                 try{
-                    const response = await api.get("/otp-status", 
+                    const response = await api.get(`${props.type}/otp-status`, 
                     {
                         params: {
-                            email: sessionStorage.getItem("email"),
-                            type: props.type
+                            email: sessionStorage.getItem("email")
                         }
                     })
                     console.log("i get in otp status: " + response?.data?.otpExpiration)
