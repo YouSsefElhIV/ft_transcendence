@@ -14,8 +14,7 @@ export const useBoardStore = create((set) => ({
     // -------- for style --------
     isGhost: false,
     isPremove: false,
-    premoveTo: [],
-    premoveFrom: [],
+    premoves: []
 }))
 
 export function setBoard(newBoard) {
@@ -64,27 +63,23 @@ export function setGhost(value) {
 //     }))
 // }
 
-export function setPremoveTo(value) {
-    if (value)
-        useBoardStore.setState((state) => ({
-            premoveTo: [...(state.premoveTo ?? []), value]
-        }))
-    else
-        useBoardStore.setState((state) => ({
-        premoveTo: null
-    }))
-}
 
-export function setPremoveFrom(value) {
+export function addPremove(value) {
     if (value)
         useBoardStore.setState((state) => ({
-            premoveFrom: [...(state.premoveFrom ?? []), value]
+            premoves: [...(state.premoves ?? []), value]
         }))
     else 
-        useBoardStore.setState((state) => ({
-            premoveFrom: null,
+        useBoardStore.setState(() => ({
+            premoves: null,
         }))
 }
 export function setPremove(value) {
     useBoardStore.setState({isPremove: value});
+}
+
+export function removeFirstPremove() {
+    useBoardStore.setState((state) => ({
+        premoves: state.premoves.slice(1)
+    }))
 }

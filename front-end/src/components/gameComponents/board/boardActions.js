@@ -3,7 +3,7 @@
 import { Chess } from "chess.js";
 import { usePlayer } from "../../../store/playerStore";
 import { useGameStore } from "../../../store/gameStore";
-import { useBoardStore, setBoard, setPremoveFrom, setPremoveTo } from "../../../store/boardStore";
+import { useBoardStore, setBoard, setPremove, addPremove } from "../../../store/boardStore";
 import { updateStyle } from "./style";
 import { useState } from "react";
 
@@ -39,19 +39,25 @@ export function onPieceDrop({sourceSquare, targetSquare, Websocket}) {
 
     const color = board.get(sourceSquare).color;
     if (turn == "w" && blackPlayer.isYou) {
-        if (color == "b") {
+        if (color == "b" && !isGhost) {
             try {
+                console.log(board.fen());
                 const piec = board.remove(sourceSquare);
                 if (piec) {
                     board.put({type: piec.type, color: piec.color}, targetSquare);
-                    setPremoveFrom(sourceSquare);
-                    setPremoveTo(targetSquare);
+                    console.log("New fen is =>");
+                    console.log(board.fen());
+                    const premove = {
+                        fen: board.fen(),
+                        from: sourceSquare,
+                        to: targetSquare
+                    }
+                    addPremove(premove);
                     setBoard({
                         fen: board.fen(),
                         from: sourceSquare,
                         to: targetSquare,
                         isPremove: true,
-                        // isGhost: true
                     })
                 }
             } catch {
@@ -62,19 +68,25 @@ export function onPieceDrop({sourceSquare, targetSquare, Websocket}) {
             isGhost = true;
     }
     else if (turn == "b" && whitePlayer.isYou) {
-        if (color == "w") {
+        if (color == "w" && !isGhost) {
             try {
+                console.log(board.fen());
                 const piec = board.remove(sourceSquare);
                 if (piec) {
                     board.put({type: piec.type, color: piec.color}, targetSquare);
-                    setPremoveFrom(sourceSquare);
-                    setPremoveTo(targetSquare);
+                    console.log("New fen is =>");
+                    console.log(board.fen());
+                    const premove = {
+                        fen: board.fen(),
+                        from: sourceSquare,
+                        to: targetSquare
+                    }
+                    addPremove(premove);
                     setBoard({
                         fen: board.fen(),
                         from: sourceSquare,
                         to: targetSquare,
                         isPremove: true,
-                        isGhost: true,
                     })
                 }
             } catch {
