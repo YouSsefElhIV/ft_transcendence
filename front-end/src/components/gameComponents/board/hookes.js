@@ -4,6 +4,7 @@ import { updateStyle } from "./style";
 import { setBoard, useBoardStore } from "../../../store/boardStore";
 import { useGameStore } from "../../../store/gameStore";
 import { useWebsocket } from "../../../WebSocket/websocketContext";
+import { sendPremove } from "./piecePromotion";
 
 
 export function useBoard({setSquareStyle}) {
@@ -51,6 +52,8 @@ export function useWebsocketHook({setSquareStyle}) {
                 setBoard(newBoard);
                 // setTime("black", Number(body.blackTime))
                 // setTime("white", Number(body.whiteTime));
+                // ------ send premoves ----------
+                sendPremove(Websocket);
             }
         );
         return () => {
