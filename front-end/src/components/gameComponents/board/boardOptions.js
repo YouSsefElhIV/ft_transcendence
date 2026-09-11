@@ -1,6 +1,6 @@
 
 import { Chess } from "chess.js";
-import { setBoard, setGhost, setPremove, setPremoveFrom, setPremoveTo, useBoardStore } from "../../../store/boardStore";
+import { addPremove, setBoard, setGhost, setPremove, useBoardStore } from "../../../store/boardStore";
 import { usePlayer } from "../../../store/playerStore";
 import { onPieceDrop } from "./boardActions";
 import { updateStyle } from "./style";
@@ -11,13 +11,15 @@ function onSquareRightClick(square, piece, setSquareStyle, squareStyle) {
     const to = useBoardStore.getState().to;
     const isPremove = useBoardStore.getState().isPremove;
     const moves = useBoardStore.getState().moves;
+    const isGhost = useBoardStore.getState().isGhost;
     // updateStyle(setSquareStyle);
 
-    if (isPremove) {
+    if (isPremove || isGhost) {
         setPremove(false);
         setGhost(false);
-        setPremoveTo(null);
-        setPremoveFrom(null);
+        // setPremoveTo(null);
+        // setPremoveFrom(null);
+        addPremove(null);
         setBoard({
             fen: moves[moves.length - 1].fen,
             to: moves[moves.length - 1].to,
