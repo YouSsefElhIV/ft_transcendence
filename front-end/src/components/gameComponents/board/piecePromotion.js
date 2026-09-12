@@ -1,11 +1,11 @@
 import { Chess } from "chess.js";
-import { addPremove, removeFirstPremove, setPremove, useBoardStore } from "../../../store/boardStore";
+import { addPremove, removeFirstPremove, setPremove, useBoardStore, getFirstPremove } from "../../../store/boardStore";
 import { useGameStore } from "../../../store/gameStore";
 // import { useWebsocket } from "../../../WebSocket/websocketContext";
 
 
 
-export function sendPremove(Websocket)
+export function sendPremove(Websocket, boardFen)
 {
     const isPremove = useBoardStore.getState().isPremove;
     // const { Websocket } = useWebsocket();
@@ -15,18 +15,17 @@ export function sendPremove(Websocket)
 
     // console.log(Premoves.length);
     console.log("PREMOOOOOOOOOVE");
-    console.log(isPremove);
-    console.log(Premoves.length);
+    console.log(boardFen);
+    console.log("=====================");
+    console.log(Premoves);
 
     if (isPremove && Premoves.length > 0) {
-        // for (let i = 0; i < Premoves.length ; i++) {
-            // console.log(Premoves[i].fen + " : " + Premoves[i].from + " => " + Premoves[i].to);
-            const { from, to } = Premoves[0];
+            const { from, to} = Premoves[0];
             try {
-                const board = new Chess(fen);
+                const board = new Chess(boardFen);
                 const move = board.move(from + to);
                 const sendMove = {
-                    oldfen: fen,
+                    oldfen: boardFen,
                     newfen: board.fen(),
                     gameId: id,
                     moveFrom: from,
@@ -38,10 +37,21 @@ export function sendPremove(Websocket)
                 }
                 Websocket.publish("/app/game/" + id + "/move", sendMove);
                 removeFirstPremove();
-            } catch {
+                if (Premoves.length == 1) {
+                    setPremove(false);
+                    addPremove(null);
+                }
+            } catch (e) {
+                console.log("-------------------[ DEBUG PREMOVES ]-------------------")
+                console.log(fen);
+                const board = new Chess(fen);
+                console.log(board.ascii());
+                console.log("Prmove doesn't send because => " + e);
+                console.log("-------------------[ END DEBUG PREMOVES ]-------------------")
                 setPremove(false);
                 addPremove(null);
                 return ;
             }
+
     }
 }
