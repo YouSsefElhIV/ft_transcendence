@@ -5,6 +5,7 @@ import { setBoard, useBoardStore } from "../../../store/boardStore";
 import { useGameStore } from "../../../store/gameStore";
 import { useWebsocket } from "../../../WebSocket/websocketContext";
 import { sendPremove } from "./piecePromotion";
+import { usePlayer } from "../../../store/playerStore";
 
 
 export function useBoard({setSquareStyle}) {
@@ -21,6 +22,8 @@ export function useBoard({setSquareStyle}) {
 export function useWebsocketHook({setSquareStyle}) {
     const id = useGameStore(state => state.id);
     const { Websocket, connect} = useWebsocket();
+    const prmoves = useBoardStore(state => state.prmoves);
+    const isBlack = usePlayer(state => state.blackPlayer.isYou);
 
     useEffect(() => {
 
@@ -48,12 +51,14 @@ export function useWebsocketHook({setSquareStyle}) {
                     moves: body.moves,
                     turn: chess.turn(),
                     isGhost: false,
+                    // premove: prmoves
                 }
                 setBoard(newBoard);
                 // setTime("black", Number(body.blackTime))
                 // setTime("white", Number(body.whiteTime));
                 // ------ send premoves ----------
-                sendPremove(Websocket);
+                if (isBlack && chess.turn() == "b" || !isBlack && chess.turn() == "w")
+                    sendPremove(Websocket, body.newfen);
             }
         );
         return () => {

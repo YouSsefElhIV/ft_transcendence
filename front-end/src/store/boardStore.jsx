@@ -83,3 +83,7 @@ export function removeFirstPremove() {
         premoves: state.premoves.slice(1)
     }))
 }
+
+export function getFirstPremove() {
+    return useBoardStore.getState((state) => state.premoves);
+}
