@@ -82,7 +82,9 @@ function getPoint(pieces, color) {
 }
 
 export default function Players({color}) {
-  const turn = new Chess(useBoardStore.getState().fen).turn();
+  const turn = new Chess(useBoardStore.getState().fen, {skipValidation: true}).turn();
+  // const chess = new Chess()
+  // const turn = 
 
   // const turn = useBoardStore(status => status.turn);
 
@@ -162,7 +164,7 @@ export default function Players({color}) {
     }
 
     // {
-      const chess = new Chess(useBoardStore.getState().fen);
+      const chess = new Chess(useBoardStore.getState().fen, {skipValidation: true});
     // }
 
 

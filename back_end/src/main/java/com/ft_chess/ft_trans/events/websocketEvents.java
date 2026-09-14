@@ -45,12 +45,9 @@ public class websocketEvents {
 
     @EventListener
     public void disconnectEvent(SessionDisconnectEvent disconnect) {
-        System.out.println("Player Disconnecting .... IIIIIIIIIIIIIIIIIIIIIIIIII");
 
         Principal username = disconnect.getUser();
         String sessionid = disconnect.getSessionId();
-        System.out.println(username.getName());
-        System.out.println(sessionid);
 
 
         // for (Map.Entry<String, String> subscribe: subscriptionId.entrySet()) {
@@ -112,7 +109,6 @@ public class websocketEvents {
     @EventListener
     public void connectEvent(SessionConnectEvent event) {
         Principal username = event.getUser();
-        System.out.println(username.getName());
 
         Users user = userRepo.findFirstByUsername(username.getName());
         if (user != null) {
@@ -148,16 +144,12 @@ public class websocketEvents {
 
     @EventListener
     public void subscribeEvent(SessionSubscribeEvent event) {
-        // System.out.println(event.getSource().toString());
-        // System.out.println(event.getMessage().toString());
-        // System.out.println(event.getUser().toString());
 
         StompHeaderAccessor accessor = StompHeaderAccessor.wrap(event.getMessage());
         Principal principal = event.getUser();
         String destination = accessor.getDestination();
         String prefix = "/topic/game/";
 
-        System.out.println(destination);
 
         List<Games> games = gameRepo.findByStatus("PLAYING");
         if (games == null || games.isEmpty())
@@ -181,9 +173,6 @@ public class websocketEvents {
         //     count.merge(destination, 1, Integer::sum);
         //     subscriptionId.put(accessor.getSessionId() + ":" + accessor.getSubscriptionId() + ":" + principal.getName() , destination);
 
-            System.out.println("destination => " + destination + " | have => " + count.get(destination) + " user");
-
-            System.out.println("username is ===> " + principal.getName());
         // }
 
     }
@@ -192,16 +181,11 @@ public class websocketEvents {
     public void unsubscribeEvent(SessionUnsubscribeEvent event) {
         StompHeaderAccessor accessor = StompHeaderAccessor.wrap(event.getMessage());
 
-        System.out.println("[[[[[]]]]]]]] UNSUBSCRIBE ]]]]]]]]][[][][][]");
-
-        System.out.println(accessor.getSubscriptionId());
         String destination = subscriptionId.remove(accessor.getSessionId() + ":" + accessor.getSubscriptionId());
 
-        System.out.println(destination);
         if (destination != null)
             count.merge(destination, 1, (oldValue, newValue) -> oldValue - 1);
 
         
-        System.out.println("[[[[[]]]]]]]] !@#$%^&*() ]]]]]]]]][[][][][]");
     }
 }

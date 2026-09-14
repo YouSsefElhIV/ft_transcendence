@@ -8,6 +8,7 @@ export const useBoardStore = create((set) => ({
     blackCapture: [],
     san: "",
     moves: [],
+    go: -1,
     blackTime: 600000,
     whiteTime: 600000,
     turn: "w",
@@ -86,4 +87,8 @@ export function removeFirstPremove() {
 
 export function getFirstPremove() {
     return useBoardStore.getState((state) => state.premoves);
+}
+
+export function setGo(value) {
+    return useBoardStore.setState({go: value});
 }

@@ -34,6 +34,8 @@ export function useWebsocketHook({setSquareStyle}) {
             `/topic/game/${id}/move`,
             (msg) => {
                 const body = JSON.parse(msg.body);
+
+                console.log("the new fen is ==> " + body.newfen);
     
                 const chess = new Chess(body.newfen);
 
@@ -51,7 +53,6 @@ export function useWebsocketHook({setSquareStyle}) {
                     moves: body.moves,
                     turn: chess.turn(),
                     isGhost: false,
-                    // premove: prmoves
                 }
                 setBoard(newBoard);
                 // setTime("black", Number(body.blackTime))

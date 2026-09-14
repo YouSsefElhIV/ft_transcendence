@@ -57,6 +57,7 @@ logs/
 generated/
 
 back_end/bin/
+back_end/target
 front-end/node_modules/
 front-end/package-lock.json
 front-end/tsconfig.json

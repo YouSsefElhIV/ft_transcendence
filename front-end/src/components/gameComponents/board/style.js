@@ -6,7 +6,7 @@ export function updateStyle(setSquareStyle) {
 
     const from = useBoardStore.getState().from;
     const to = useBoardStore.getState().to;
-    const board = new Chess(useBoardStore.getState().fen);
+    const board = new Chess(useBoardStore.getState().fen, {skipValidation: true});
     const turn =  useBoardStore.getState().turn;
     const isPremove = useBoardStore.getState().isPremove;
     // const premoveTo = useBoardStore.getState().premoveTo;

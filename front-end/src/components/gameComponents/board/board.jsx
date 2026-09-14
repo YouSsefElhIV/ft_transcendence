@@ -8,8 +8,10 @@ import { onPieceDrop, onPieceClick, OnSquareClick } from "./boardActions";
 import { useWebsocketHook, useBoard } from "./hookes";
 import { boardOptions } from "./boardOptions";
 
-import { useBoardStore, setBoard } from "../../../store/boardStore";
+import { useBoardStore, setBoard, addPremove } from "../../../store/boardStore";
 import { useGameStore } from "../../../store/gameStore";
+import { X, CircleX } from "lucide-react";
+{/* <CircleX /> */ }
 
 
 function PromotionMenu({ onSelect }) {
@@ -28,27 +30,31 @@ function PromotionMenu({ onSelect }) {
     //     </div>
     // );
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
-            <div className="w-fit rounded-xl bg-slate-100 p-5 shadow-2xl">
-                <h3 className="mb-4 text-center text-lg font-semibold text-slate-800">
+        <div className="fixed inset-0 z-10 grid items-center justify-center bg-black/50">
+            {/* <button className=" bg-red-600 h-fit w-fit rounded-md bottom-8" onClick={() => onSelect()}><X/></button> */}
+            <div className="rounded-xl bg-[#10182B] text-white border-[3px] border-[#997E25] w-32 md:w-fit">
+                {/* <div className="p-2"> */}
+                <button className="h-fit w-fit rounded-md bottom-8 mt-3 ml-3 hover:bg-red-500" onClick={() => onSelect()}><X /></button>
+                <h3 className=" text-center text-lg font-semibold hidden">
                     Promote pawn
                 </h3>
+                {/* </div> */}
 
-                <div className="flex gap-3">
+                <div className="grid gap-3 p-5 md:flex">
                     {pieces.map(piece => (
                         <button
                             key={piece.value}
                             onClick={() => onSelect(piece.value)}
                             className="
-                            flex h-24 w-20
+                            flex h-24 w-20 text-sm md:text-6xl
                             flex-col items-center justify-center
                             rounded-lg
-                            bg-white
-                            text-slate-800
+                            bg-[#997E25]
+                            text-white
                             shadow-md
                             transition
                             hover:-translate-y-1
-                            hover:bg-slate-200
+                            hover:bg-black
                             hover:shadow-lg
                             active:translate-y-0
                             focus:outline-none
@@ -80,9 +86,11 @@ export default function Board() {
     const [promotionPiece, setPromotionPiece] = useState(null);
 
     const fen = useBoardStore.getState().fen;
-    const chess = new Chess(fen);
+    const chess = new Chess(fen, { skipValidation: true });
     const id = useGameStore.getState().id;
     const ghost = useBoardStore.getState().isGhost;
+    const isPremove = useBoardStore(state => state.isPremove);
+    const turn = useBoardStore(state => state.turn);
 
 
     useBoard({ setSquareStyle });
@@ -133,9 +141,38 @@ export default function Board() {
     function handlePromotion(piece) {
         if (!promotionPiece)
             return;
+        if (!piece) {
+            setPromotionPiece(null);
+            return;
+        }
+        const { from, to } = promotionPiece;
+
+
+        if (isPremove) {
+            try {
+                chess.remove(from);
+                chess.put({ type: piece, color: turn === 'w' ? 'b' : 'w' }, to);
+                console.log(chess.ascii());
+                setBoard({
+                    fen: chess.fen(),
+                    from: from,
+                    to: to,
+                    isPremove: true
+                })
+            } catch (e) {
+                console.log("ERROR => " + e);
+            }
+            const premove = {
+                from: from,
+                to: to,
+                Promotion: piece
+            }
+            addPremove(premove);
+            setPromotionPiece(null);
+            return;
+        }
         try {
 
-            const { from, to } = promotionPiece;
             const move = chess.move({
                 from,
                 to,

@@ -1,11 +1,12 @@
 import { useState, useEffect } from "react";
 
-import { resetBoard, setBoard, useBoardStore } from "../../../store/boardStore";
+import { resetBoard, setBoard, useBoardStore, setGo } from "../../../store/boardStore";
 import { useGameStore } from "../../../store/gameStore";
 import { Chess } from "chess.js";
 
 export function useMovesHook() {
-    const [go, setGo] = useState(-1);
+    // const [go, setGo] = useState(-1);
+    const go = useBoardStore(state => state.go);
     const moves = useBoardStore(state => state.moves);
     const gameStatus = useGameStore(state => state.status);
     // const [moves, setMoves] = useState([]);
@@ -62,7 +63,7 @@ export function useMovesHook() {
     function goLeft() {
       if (go <= 0)
         return;
-      setGo((prev) => prev - 1);
+      setGo(go - 1);
       if (gameStatus == "PLAYING") {
         setBoard({
           fen: moves[go - 1].fen,
@@ -93,7 +94,7 @@ export function useMovesHook() {
         return;
       if (go == moves.length - 2)
         ghost = false;
-      setGo((prev) => prev + 1);
+      setGo(go + 1);
       if (gameStatus == "PLAYING") {
         setBoard({
           fen: moves[go + 1].fen,
@@ -120,7 +121,6 @@ export function useMovesHook() {
   
     return {
       moves,
-      go,
       goFirst,
       goEnd,
       goLeft,
