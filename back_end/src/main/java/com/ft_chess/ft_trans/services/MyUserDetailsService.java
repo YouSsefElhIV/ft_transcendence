@@ -23,4 +23,9 @@ public class MyUserDetailsService implements UserDetailsService {
         return users.map(MyUserDetails::new).orElseThrow(() -> new UsernameNotFoundException("Username was not found"));
         // return users.map((u) -> new MyUserDetails(u)).orElseThrow(() -> new UsernameNotFoundException("Username was not found"));   same as the return above.
     }
+
+    public UserDetails loadUserByUserId(Long userId) {
+        Optional<Users> users = userRepo.getUsersByUserId(userId);
+        return users.map(MyUserDetails::new).orElseThrow(() -> new UsernameNotFoundException("Username was not found"));
+    }
 }
