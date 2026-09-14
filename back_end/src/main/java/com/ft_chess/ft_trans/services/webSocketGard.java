@@ -44,8 +44,8 @@ public class webSocketGard implements ChannelInterceptor {
                     if (jwt.validatToken(token)) {
                         // System.out.println("Token Has been vlidati !!!!!@@@@@#####");
                         // System.out.println(jwt.extractUsername(token));
-                        String username = jwt.extractUsername(token);
-                        UserDetails user = userDetailsService.loadUserByUsername(username);
+                        Long username = jwt.extractUserId(token);
+                        UserDetails user = userDetailsService.loadUserByUserId(username);
                         Authentication  auth = new UsernamePasswordAuthenticationToken(user,
                                 null, user.getAuthorities());
                         accessor.setUser(auth);
