@@ -31,13 +31,9 @@ public class webSocketGard implements ChannelInterceptor {
         StompHeaderAccessor accessor = MessageHeaderAccessor.getAccessor(message, StompHeaderAccessor.class);
 
         if (accessor != null) {
-            // System.out.println(accessor.getCommand());
-            // System.out.println(accessor);
-            // System.out.println();
             if (StompCommand.CONNECT.equals(accessor.getCommand())) {
 
                 // List<String> authHeader = accessor.getNativeHeader("Cookie");
-                // System.out.println(accessor.getUser());
 
                 String token = (String) accessor.getSessionAttributes().get("accessToken");
                 if (token != null && !token.isEmpty()) {

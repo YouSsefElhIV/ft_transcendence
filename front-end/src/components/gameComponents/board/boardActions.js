@@ -12,19 +12,22 @@ export function onPieceDrop({sourceSquare, targetSquare, Websocket}) {
 
     const id = useGameStore.getState().id;
     const fen = useBoardStore.getState().fen;
-    const turn = new Chess(useBoardStore.getState().fen).turn();;
+    const turn = new Chess(useBoardStore.getState().fen, {skipValidation: true}).turn();;
     let isGhost = useBoardStore.getState().isGhost;
 
 
-    // --------- Piece promotion logic ---------
+    // ---------[ Piece promotion logic ]---------
     // const [promotion, setPromotion] = useState(null);
-    const chess = new Chess(fen);
+    const chess = new Chess(fen, {skipValidation: true});
     const moves = chess.moves({
         square: sourceSquare
     })
+    //////////////
     const promotionMove = moves.find(move =>
         move.startsWith(`${targetSquare}=`) || move.at(-2) === '='
+            && (targetSquare[1] === '8' && whitePlayer.isYou) || (targetSquare[1]  === '1' && blackPlayer.isYou)
     );
+    console.log(promotionMove);
     if (promotionMove) {
         return({
             from: sourceSquare,
@@ -32,19 +35,33 @@ export function onPieceDrop({sourceSquare, targetSquare, Websocket}) {
         });
     }
 
+    // ----------[ End piece promotion logic ]-------------
 
 
+    // ----------[ Start premoves logic ]---------------
 
-    const board = new Chess(fen);
+    const board = new Chess(fen, {skipValidation: true});
 
     const color = board.get(sourceSquare).color;
     if (turn == "w" && blackPlayer.isYou) {
-        if (color == "b" && !isGhost) {
+        if (color == "b" && !isGhost && sourceSquare != targetSquare) {
             try {
-                console.log(board.fen());
                 const piec = board.remove(sourceSquare);
                 if (piec) {
-                    board.put({type: piec.type, color: piec.color}, targetSquare);
+                    console.log(targetSquare);
+                    // if ()
+
+                    console.log("the piece type is => " + piec.type);
+                    if ((targetSquare[1] === '8' || targetSquare[1] === '1') && (piec.type === 'p' || piec.type === 'P')) {
+
+                        setPremove(true);
+                        return({
+                            from: sourceSquare,
+                            to: targetSquare
+                        });
+                    }
+                    else
+                        board.put({type: piec.type, color: piec.color}, targetSquare);
                     console.log("New fen is =>");
                     console.log(board.fen());
                     const premove = {
@@ -68,13 +85,23 @@ export function onPieceDrop({sourceSquare, targetSquare, Websocket}) {
             isGhost = true;
     }
     else if (turn == "b" && whitePlayer.isYou) {
-        if (color == "w" && !isGhost) {
+        if (color == "w" && !isGhost && sourceSquare != targetSquare) {
             try {
                 console.log(board.fen());
                 const piec = board.remove(sourceSquare);
                 if (piec) {
-                    board.put({type: piec.type, color: piec.color}, targetSquare);
-                    console.log("New fen is =>");
+
+                    console.log("the piece type is => " + piec.type);
+                    if ((targetSquare[1] === '8' || targetSquare[1] === '1') && (piec.type === 'p' || piec.type === 'P')) {
+                        setPremove(true);
+
+                        return({
+                            from: sourceSquare,
+                            to: targetSquare
+                        });
+                    }
+                    else
+                        board.put({type: piec.type, color: piec.color}, targetSquare);
                     console.log(board.fen());
                     const premove = {
                         fen: board.fen(),
@@ -97,6 +124,7 @@ export function onPieceDrop({sourceSquare, targetSquare, Websocket}) {
             isGhost = true;
     }
 
+    // ----------------[ End premove logic ]----------------
 
 
     try {
@@ -145,7 +173,7 @@ export function OnSquareClick({square, piece, setSquareStyle, setPiece}) {
         return false;
     }
     updateStyle(setSquareStyle);
-    const board = new Chess(fen);
+    const board = new Chess(fen, {skipValidation: true});
 
     try {
         board.move({from: piece, to: square});
@@ -158,11 +186,12 @@ export function OnSquareClick({square, piece, setSquareStyle, setPiece}) {
 
 
 export function onPieceClick({square, setSquareStyle, setPiece, piece}) {
-    if (!piece)
+    if (!piece || !piece.pieceType[0])
         return;
 
+    const isWhite = usePlayer.getState().whitePlayer.isYou;
 
-    const board = new Chess(useBoardStore.getState().fen);
+    const board = new Chess(useBoardStore.getState().fen, {skipValidation: true});
     // const turn = useBoardStore.getState().turn;
 
 
@@ -181,16 +210,20 @@ export function onPieceClick({square, setSquareStyle, setPiece, piece}) {
     // }
 
     // console.log(piece.pieceType);
-    if (board.get(square) && piece) {
-        const sqPiec = board.get(square);
-        if (sqPiec.color === "b") {
-            const char = sqPiec.color + sqPiec.type.toUpperCase(sqPiec.type);
-            if (piece.pieceType == char) {
-                setPiece(null);
-                updateStyle(setSquareStyle);
-                return ;
-            }
-        }
+    // if (board.get(square) && piece) {
+    //     const sqPiec = board.get(square);
+    //     if (sqPiec.color === "b") {
+    //         const char = sqPiec.color + sqPiec.type.toUpperCase(sqPiec.type);
+    //         if (piece.pieceType == char) {
+    //             setPiece(null);
+    //             updateStyle(setSquareStyle);
+    //             return ;
+    //         }
+    //     }
+    // }
+    if (!isWhite && piece.pieceType[0] === 'w' || isWhite && piece.pieceType[0] === 'b') {
+        // setPiece(null);
+        return;
     }
     const validMoves = board.moves({ square: square, verbose: true});
 

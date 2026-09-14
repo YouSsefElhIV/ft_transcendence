@@ -23,7 +23,9 @@ public class chessRules {
     // }
     private Piece getPromotionPiece(String promotion, Side side) {
 
+
     return switch (promotion.toLowerCase()) {
+
         case "q" -> side == Side.WHITE
                 ? Piece.WHITE_QUEEN
                 : Piece.BLACK_QUEEN;
@@ -40,7 +42,7 @@ public class chessRules {
                 ? Piece.WHITE_KNIGHT
                 : Piece.BLACK_KNIGHT;
 
-        default -> Piece.NONE;
+        default -> side == Side.WHITE ? Piece.WHITE_QUEEN : Piece.BLACK_QUEEN;
     };
 }
     public boolean checkMove(
@@ -57,12 +59,12 @@ public class chessRules {
 
     Side side = board.getSideToMove();
 
-    
-
     Move move;
 
     if (promotion != null) {
         Piece promotionPiece = getPromotionPiece(promotion, side);
+
+
         move = new Move(
             fromSquare,
             toSquare,

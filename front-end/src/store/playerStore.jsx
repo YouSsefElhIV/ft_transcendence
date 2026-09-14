@@ -21,6 +21,7 @@ export const usePlayer = create((set) => ({
     message: "",
     isBanned: false,
     // setPlayer: (player) => set(player),
+    color: 'w'
 }))
 
 export function setWhitePlayer(player) {

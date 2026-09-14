@@ -151,8 +151,6 @@ public class WebSocketController {
                     wtime = prevWTime;
                 }
 
-                System.out.println(wtime + ":" + btime);
-
 
 
                 dataMove.setBlackTime(btime);
@@ -236,7 +234,6 @@ public class WebSocketController {
             // redis.opsForList().rightPush(MoveKey + ":SAN", redisListValue);
             List<String> allMoves = redis.opsForList().range(MoveHistoryKey, 0, -1);
 
-            System.out.println("The moves number is ==> " + allMoves.size());
             if (allMoves.size() > 0) {
 
                 try {
@@ -252,7 +249,6 @@ public class WebSocketController {
                         // if (ListValue.length == 6) {
                         //     moves[i] = new MovesHistory(ListValue[0], ListValue[1], ListValue[2], ListValue[3], ListValue[4], ListValue[5]);
                         // }
-                        System.out.println(moves[i]);
                     }
 
                     msg.setMoves(moves);
@@ -264,7 +260,6 @@ public class WebSocketController {
             }
 
             
-            System.out.println(dataMove.getWhiteTime().toString());
 
             Map<String, String> redisData = new HashMap<>();
 

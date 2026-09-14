@@ -20,49 +20,51 @@ function onSquareRightClick(square, piece, setSquareStyle, squareStyle) {
         // setPremoveTo(null);
         // setPremoveFrom(null);
         addPremove(null);
+        // console.log
         setBoard({
             fen: moves[moves.length - 1].fen,
             to: moves[moves.length - 1].to,
-            from: moves[moves.length - 1].from
+            from: moves[moves.length - 1].from,
+            go: moves.length - 1
         })
     }
 
-    setSquareStyle(prev => {
+    // setSquareStyle(prev => {
         
-        if (prev[square.square]) {
-            if (square.square == from || square.square == to) {
-                if (prev[square.square].backgroundColor == "rgba(255,238,140,.5)") {
-                    return {
-                        ...prev,
-                        [square.square]: {
-                            backgroundColor: "rgba(255, 0, 0, 0.6)",
-                        }
-                    }
-                }
-                else {
-                    return {
-                        ...prev,
-                        [square.square]: {
-                            backgroundColor: "rgba(255,238,140,.5)",
-                        }
-                    }
-                }
-            }
-            else {
-                const newStyle = {...prev};
-                delete newStyle[square.square];
-                return newStyle;
-            }
-        }
-        else {
-            return {
-                ...prev,
-                // [square.square]: {
-                //     backgroundColor: "rgba(5, 5, 5, 0.6)",
-                // }
-            }
-        }
-    })
+    //     if (prev[square.square]) {
+    //         if (square.square == from || square.square == to) {
+    //             if (prev[square.square].backgroundColor == "rgba(255,238,140,.5)") {
+    //                 return {
+    //                     ...prev,
+    //                     [square.square]: {
+    //                         backgroundColor: "rgba(255, 0, 0, 0.6)",
+    //                     }
+    //                 }
+    //             }
+    //             else {
+    //                 return {
+    //                     ...prev,
+    //                     [square.square]: {
+    //                         backgroundColor: "rgba(255,238,140,.5)",
+    //                     }
+    //                 }
+    //             }
+    //         }
+    //         else {
+    //             const newStyle = {...prev};
+    //             delete newStyle[square.square];
+    //             return newStyle;
+    //         }
+    //     }
+    //     else {
+    //         return {
+    //             ...prev,
+    //             // [square.square]: {
+    //             //     backgroundColor: "rgba(5, 5, 5, 0.6)",
+    //             // }
+    //         }
+    //     }
+    // })
 }
 
 
@@ -101,7 +103,7 @@ export function boardOptions({onDrop, onClick, squareStyle, setSquareStyle, squa
         boardOrientation: colore,
         onSquareRightClick: (square, piece) => onSquareRightClick(square, piece, setSquareStyle, squareStyle),
         onSquareClick: squarClick,
-        showAnimations: false
+        showAnimations: true // I need to add this to settings !!!!!
     }
     return chessboardOptions;
 }

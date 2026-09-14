@@ -31,14 +31,11 @@ public class socketHandsheckInterceptor implements HandshakeInterceptor{
                 }
             }
         }
-        // System.out.println(request.getHeaders().getCoo);
-        // System.out.println(response.getHeaders());
-        // System.out.println(wsHandler.);
         return true;
     }
 
     @Override
     public void afterHandshake(ServerHttpRequest request, ServerHttpResponse response, WebSocketHandler wsHandler, Exception exception) {
-        // System.out.println(response);
+        
     }
 }
