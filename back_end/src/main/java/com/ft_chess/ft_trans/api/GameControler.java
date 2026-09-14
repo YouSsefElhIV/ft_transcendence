@@ -248,11 +248,6 @@ public class GameControler {
 
         game.setUsername(user);
 
-        // if (thegame.getStatus().equals("FINISHED")) {
-        //     game.setWinner(thegame.getResult().split(" ")[0]);
-
-        //     System.out.println("the Winner is ====> " + thegame.getResult().split(" ")[0]);
-        // }
         game.setWimage((String) GameRedis.get("whiteImage"));
         game.setWusername((String) GameRedis.get("white"));
         String elo;

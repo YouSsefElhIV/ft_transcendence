@@ -20,10 +20,11 @@ export function sendPremove(Websocket, boardFen)
     console.log(Premoves);
 
     if (isPremove && Premoves.length > 0) {
-            const { from, to} = Premoves[0];
+            const { from, to, Promotion} = Premoves[0];
+            console.log(Promotion);
             try {
                 const board = new Chess(boardFen);
-                const move = board.move(from + to);
+                const move = Promotion ? board.move({from, to, promotion: Promotion}): board.move({from, to});
                 const sendMove = {
                     oldfen: boardFen,
                     newfen: board.fen(),
@@ -33,7 +34,8 @@ export function sendPremove(Websocket, boardFen)
                     moveValue: from + to,
                     playerId: 1,
                     san: move.san,
-                    uci: from + to
+                    uci: from + to,
+                    promotion: Promotion
                 }
                 Websocket.publish("/app/game/" + id + "/move", sendMove);
                 removeFirstPremove();
@@ -42,12 +44,12 @@ export function sendPremove(Websocket, boardFen)
                     addPremove(null);
                 }
             } catch (e) {
-                console.log("-------------------[ DEBUG PREMOVES ]-------------------")
-                console.log(fen);
-                const board = new Chess(fen);
-                console.log(board.ascii());
-                console.log("Prmove doesn't send because => " + e);
-                console.log("-------------------[ END DEBUG PREMOVES ]-------------------")
+                // console.log("-------------------[ DEBUG PREMOVES ]-------------------")
+                // console.log(fen);
+                // const board = new Chess(fen);
+                // console.log(board.ascii());
+                // console.log("Prmove doesn't send because => " + e);
+                // console.log("-------------------[ END DEBUG PREMOVES ]-------------------")
                 setPremove(false);
                 addPremove(null);
                 return ;

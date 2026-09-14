@@ -59,7 +59,6 @@ public class MatchmakingService {
     public void findMatch() {
 
         Set<TypedTuple<String>> queue = redisClient.opsForZSet().rangeWithScores("Matchmaking:rapid", 0, -1);
-        // System.out.println(queue);
         if (queue == null || queue.isEmpty())
                 return ;
 
@@ -141,15 +140,6 @@ public class MatchmakingService {
                 match.add(playerId);
                 match.add(bestEnemy);
 
-                // System.out.println(playerId + " : " + bestEnemy);
-                System.out.printf(
-                    "%s (%.0f) -> %s (%.0f) diff=%.0f%n",
-                    playerId,
-                    playerElo,
-                    bestEnemy,
-                    opponentElo,
-                    Math.abs(playerElo - opponentElo)
-                );
 
                 redisClient.opsForZSet().remove("Matchmaking:rapid", playerId, bestEnemy);
                 redisClient.opsForHash().delete("Matchmaking:rapid:Time", playerId, bestEnemy);
@@ -183,7 +173,6 @@ public class MatchmakingService {
                     BlackElo = playerElo;
                 }
 
-                // System.out.println(WhiteElo + " : " + BlackElo);
                 
 
                 game.setGameType("rapid");

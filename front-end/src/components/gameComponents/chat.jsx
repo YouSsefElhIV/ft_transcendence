@@ -38,9 +38,8 @@ export default function Chat() {
     if (whitePlayer.isYou || blackPlayer.isYou)
       showPrivate = true;
 
-
-    
     const resignRef = useRef(null);
+    const scrollRef = useRef(null);
 
 
     function getMsgs() {
@@ -71,9 +70,8 @@ export default function Chat() {
     }
 
     useEffect(() => {
-        const chatBox = document.getElementById("chat");
-        chatBox.scrollTop = chatBox.scrollHeight;
-    })
+      scrollRef.current?.lastElementChild?.scrollIntoView();
+    }, [msg])
 
 
     useEffect(() => {
@@ -117,7 +115,7 @@ export default function Chat() {
 
               
 
-              <div id="chat" className="w-full min-h-0 flex-1 p-8 overflow-y-scroll flex flex-col gap-2 scrollbar scrollbar-thumb-sky-700 scrollbar-track-sky-100">
+              <div ref={scrollRef} className="w-full min-h-0 flex-1 p-8 overflow-y-scroll flex flex-col gap-2 scrollbar scrollbar-thumb-sky-700 scrollbar-track-sky-100">
                 {/* {getMsgs()} */}
                 <h5 className=" font-semibold"> New Game Start</h5>
                 {Message}

@@ -139,7 +139,6 @@ public class traceGame {
             Side sideMove = chess.getSideMove(lastMove.getFen());
             
             Long diff = Duration.between(lastMove.getTimeStamp(), LocalDateTime.now()).toMillis();
-            System.out.println(sideMove);
             String Winner = null;
             Long remind;
 
@@ -151,7 +150,6 @@ public class traceGame {
                 Winner = "black";
                 remind = lastMove.getWhiteTime() - diff;
             }
-            System.out.println("the remind is ==> " + remind);
             if (remind <= 0) {
                 remind = (long) 0;
                 game.setStatus("FINISHED");
@@ -189,8 +187,6 @@ public class traceGame {
                     response.put("wtime", remind.toString()); // replace it !!!!!!
                 }
 
-                System.out.println("I send the message to front end ==>");
-                System.out.println(game.getGameId());
                 message.convertAndSend("/topic/game/" + game.getGameId() + "/status", response);
             }
         }
@@ -209,7 +205,6 @@ public class traceGame {
 
             for (Games game : allGames) {
                 Integer count = event.getCount("/topic/game/" + game.getGameId() + "/move");
-                System.out.println("===============" + lastCount);
                 if (count == null)
                     count = 0;
                 // if (count != 0) {
@@ -247,7 +242,6 @@ public class traceGame {
                 LocalDateTime starTime = wiatingGame.getTimeStamp();
                 Long timout = Duration.between(starTime, LocalDateTime.now()).toSeconds();
 
-                System.out.println("the game start for now by scound => " + timout);
 
                 if (timout >= 10) {
                     Map<String, String> res = new HashMap<>();
