@@ -1,9 +1,8 @@
 
 
-
 function MyLabel(props){
     return (
-    <label className='text-[#F5F5F5] text-[20px] font-medium ml-1'>{props.text}</label>
+        <label className={`text-text_primary text-[clamp(15px,1.2vw,20px)] font-medium ml-1`}>{props.text}</label>
     );
 }
 

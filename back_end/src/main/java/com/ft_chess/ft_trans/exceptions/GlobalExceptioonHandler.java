@@ -1,5 +1,7 @@
 package com.ft_chess.ft_trans.exceptions;
 
+import org.springframework.http.HttpStatus;
+
 // import java.util.List;
 
 import org.springframework.http.ResponseEntity;
@@ -25,6 +27,8 @@ public class GlobalExceptioonHandler {
         //         .map(fieldError -> fieldError.getDefaultMessage())
         //         .toList();
         //     return ResponseEntity.badRequest().body(errors);
+        System.out.println("1-- i have the message maybe is: " + e);
+        System.out.println("2-- i have the message maybe is: " + e.getDetailMessageCode());
         return ResponseEntity.badRequest().body("Error to be handled later since here 3 errors apply.");
     }
 
@@ -47,6 +51,6 @@ public class GlobalExceptioonHandler {
 
     @ExceptionHandler(InvalidOneTimeTokenException.class)
     public ResponseEntity<String> InvalidOneTimeTokenException(InvalidOneTimeTokenException e){
-        return ResponseEntity.badRequest().body("Invalid token");
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Invalid token");
     }
 }

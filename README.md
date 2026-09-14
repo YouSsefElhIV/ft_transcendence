@@ -23,6 +23,9 @@ Youssef APIs:
 ![Screenshot](chess.png)
 
 
+- basic OAuth Done (login, register, otp verification, forgot password, remember me).
+
+
 ### Elo Rating System
 
 E1 = 1/(1 + 10 ^ (R2 - R1)/400) = Expected Score for player 1 to win

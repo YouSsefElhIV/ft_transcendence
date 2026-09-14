@@ -21,5 +21,8 @@ public class AccountStatus {
 
     @Column(name="roles")
     private String role;
+
+    @Column(name="is_setup")
+    private boolean isSetup;
  
 }
