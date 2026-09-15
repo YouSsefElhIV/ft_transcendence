@@ -13,8 +13,11 @@ function SetupRoute(){
 
     if (!authenticated)
         return <Navigate to="/login" />
-    if (authenticated && setup)
+    if (authenticated && setup){
+        console.log("########going home")
+
         return <Navigate to="/home" />
+    }
     else if (authenticated && !setup)
         return <Outlet /> 
 }

@@ -27,7 +27,7 @@ public class Users {
 
     @Column(name="email_verified")
     private boolean emailVerified;
-
+    
     private String image;
 
 }

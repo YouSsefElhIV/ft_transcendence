@@ -103,7 +103,7 @@ export function boardOptions({onDrop, onClick, squareStyle, setSquareStyle, squa
         boardOrientation: colore,
         onSquareRightClick: (square, piece) => onSquareRightClick(square, piece, setSquareStyle, squareStyle),
         onSquareClick: squarClick,
-        showAnimations: true // I need to add this to settings !!!!!
+        showAnimations: false // I need to add this to settings !!!!!
     }
     return chessboardOptions;
 }

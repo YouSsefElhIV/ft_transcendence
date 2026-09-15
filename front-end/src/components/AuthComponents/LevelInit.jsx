@@ -48,8 +48,10 @@ function LevelInit(){
 
     if (!authenticated)
         return <Navigate to="/login"/>
-    else if (authenticated && setup)
+    else if (authenticated && setup){
+        console.log("########going home")
         return <Navigate to="/home" />
+    }
     else if (authenticated && !setup)
         return( <>
 

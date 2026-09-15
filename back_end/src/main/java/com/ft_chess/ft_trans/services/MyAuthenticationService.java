@@ -259,6 +259,7 @@ public class MyAuthenticationService {
         user.setEmail(req.email());
         user.setUsername(username);
         user.setPassword(passwordEncoder.encode(password));
+        user.setImage("https://png.pngtree.com/png-clipart/20250710/original/pngtree-black-chess-pawn-png-image_21303644.png");
         userRepo.save(user);
 
         player.setPlayerId(user.getUserId());
