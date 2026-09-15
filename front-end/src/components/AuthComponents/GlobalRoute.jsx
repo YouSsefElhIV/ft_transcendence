@@ -46,6 +46,7 @@ function GlobalRoute(){
     useEffect ( () => {
         async function verify(){
             console.log("RUNNING THE GLOBAL ROUTE=========================================================================")
+            setLoading(true)
             try{
                 const response = await api.get("/verify")
                 setAuthenticated(true)
@@ -63,6 +64,8 @@ function GlobalRoute(){
                 setAuthenticated(false)
                 setSetup(false)
                 setReseting(false)
+            }finally{
+                setLoading(false)
             }
         }
         verify()
@@ -73,7 +76,10 @@ function GlobalRoute(){
     console.log("I have auth in GLOBAL ROUTE ==================== " + authenticated)
     console.log("I have setup in GLOBAL ROUTE ==================== " + setup)
     console.log("I have reseting in GLOBAL ROUTE ==================== " + reseting)
-    return (<Outlet />)
+   if ((authenticated === undefined || setup === undefined || reseting === undefined))
+        return <div> sber t7awa </div>
+    else
+        return (<Outlet />)
 }
 
 export default GlobalRoute;

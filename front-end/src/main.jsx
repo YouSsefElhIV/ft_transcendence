@@ -7,10 +7,8 @@ import { WebsocketProvider } from "./WebSocket/websocketContext.jsx";
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>
-    <BrowserRouter>
       <WebsocketProvider>
         <App />
       </WebsocketProvider>
-    </BrowserRouter>
   </StrictMode>
 );

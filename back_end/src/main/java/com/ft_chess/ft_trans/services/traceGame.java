@@ -97,6 +97,8 @@ public class traceGame {
                             res.put("status", "FINISHED");
                             String winner;
                             Map<Object, Object> gameRedis = redis.opsForHash().entries("Moves:rapid:" + gameId);
+                            if (gameRedis.isEmpty())
+                                return;
                             Long diff = Duration.between(LocalDateTime.parse(gameRedis.get("time").toString()),
                                     LocalDateTime.now()).toMillis();
                             Long remind;

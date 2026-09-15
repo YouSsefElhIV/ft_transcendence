@@ -7,6 +7,7 @@ import {
   useState,
   createContext,
   useRef,
+  useContext,
 } from "react";
 
 import { useParams } from "react-router-dom";
@@ -17,6 +18,7 @@ import EndDialog from "./dialog/endDialog";
 
 import { usePlayer } from "../../store/playerStore"
 import useGame from "./hooks/useGame"
+import { AuthContext } from "../../App";
 
 
 export const data = {
@@ -53,9 +55,12 @@ export const gameContext = createContext();
 
 export default function Game() {
 
+
   const gameId = useParams();
   const [player, setPlayer] = useState(data);
   const [moves, setMoves] = useState(null);
+    const { authenticated, setup, reseting } = useContext(AuthContext)
+
 
   
 
@@ -78,6 +83,7 @@ export default function Game() {
   // }
 
   
+
 
   return (
     <>
