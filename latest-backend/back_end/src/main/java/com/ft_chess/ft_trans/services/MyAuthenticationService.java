@@ -66,10 +66,15 @@ public class MyAuthenticationService {
 
 
     public ResponseEntity<?> login(LoginRecord req){
+
         Authentication auth = authManager.authenticate(new UsernamePasswordAuthenticationToken(req.username(), req.password()));
         final UserDetails userDetails = (UserDetails) auth.getPrincipal();
         Users user = userRepo.getUsersByUsername(userDetails.getUsername()).get();
-        
+
+
+        if (!user.getOauthProvider().equals("2CHESS"))
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("wrong username or password");
+
         String token = jwtUtils.generateToken(user.getUserId());
         String refreshToken = jwtUtils.generateRefreshToken(userDetails.getUsername(), req.rememberMe());
 
@@ -259,6 +264,7 @@ public class MyAuthenticationService {
         user.setEmail(req.email());
         user.setUsername(username);
         user.setPassword(passwordEncoder.encode(password));
+        user.setOauthProvider("2CHESS");
         userRepo.save(user);
 
         player.setPlayerId(user.getUserId());
@@ -519,8 +525,14 @@ public class MyAuthenticationService {
     }
     
     public ResponseEntity<?> forgotPassword(String email) {
+
         if (!userRepo.existsByEmail(email))
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("User does not exist.");
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("User does not exist");
+
+        Users user = userRepo.getUsersByEmail(email).orElseThrow(() -> new UsernameNotFoundException("User does not exist."));
+  
+        if (!user.getOauthProvider().equals("2CHESS"))
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Can't reset password for this account.");
 
         generateForgotOtpCode(email);
 

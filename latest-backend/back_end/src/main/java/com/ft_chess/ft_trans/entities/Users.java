@@ -16,6 +16,7 @@ import lombok.Setter;
 public class Users {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
+    
     @Column(name="user_id")
     private Long userId;
 
@@ -24,5 +25,8 @@ public class Users {
     private String email;
 
     private String password;
+
+    @Column(name="oauth_provider")
+    private String oauthProvider;
 
 }

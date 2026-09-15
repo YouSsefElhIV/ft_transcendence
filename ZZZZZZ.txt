@@ -1,0 +1,45 @@
+1- Need to understand the exceptions in spring security.
+2- finish up OTP, timer and resend button, its api and timer.
+3- forgot password feature.
+
+------------with that simple authentication is finished---------------
+
+4- OAuth2.0
+
+------------adv auth is done------------
+
+5- profile management.
+
+
+
+
+
+
+
+
+
+
+
+OAUTH2 issues:
+    - username conflic if i used the google||intra username without checking or a safe guard. { this is for registering case } !!!!!!!!!!!!!!!!!!!1
+    - understand that Authentication authentication interface since i can get lot of shit from it....
+
+    
+    - in forgot password check if this email is oauth2 account or not before sending the otp and return to /login with error if it is.   -- DONE 
+
+
+
+
+
+
+
+
+
+
+
+
+TO DO:
+    Fix the exception and error on the backend ( finish up that Global exceptions class ) !!!
+
+    add an event listener for enter in most pages to do the job of the next button on that page.
+        { One event listener in one file that it takes a function as an arg, then import it and use it whenever, in login, register, otp components etc... }
