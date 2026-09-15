@@ -263,7 +263,6 @@ public class GameControler {
 
         String player = (String) GameRedis.get("white");
 
-        System.out.println(player);
 
         // Calculate Elo rating System
 
@@ -311,7 +310,6 @@ public class GameControler {
         elo = String.valueOf((long) Double.parseDouble((String) GameRedis.get("blackElo")));
         game.setBelo(elo);
 
-        System.out.println("WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW");
         // game.printGame();
         return game;
     }
