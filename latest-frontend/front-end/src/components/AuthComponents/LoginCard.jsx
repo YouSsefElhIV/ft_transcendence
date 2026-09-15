@@ -77,6 +77,7 @@ function LoginCard(){
         if (axios.isAxiosError(err)) {
             if (err.response?.status === 401){
                 errorFunc("Invalid credentials", "The Username or Password you  entered is wrong Please try again.")
+                console.log(err.response.data)
             }
             else{
                 errorFunc("Server unavailable", "Something went wrong Please try again later.")
@@ -87,7 +88,48 @@ function LoginCard(){
         }finally{
             setLoading(false)
         }
-    };
+    }
+
+
+    const loginWithGoogle = async () => {
+        console.log("logging in with OAUTH2............")
+      try {
+        setLoading(true)
+        window.href("/login/oath/authorization");
+        const response = await api.get("/verify")
+
+        console.log("*-*-*-*-**- its 200OK")
+
+        setAuthenticated(true)
+            
+        console.log("Status:", response?.status);
+        console.log(response?.data);
+        if (response?.data?.setup){
+            console.log("GOING TO HOME FROM LOGIN...")
+            console.log("AUTH AT LOGIN === " + authenticated)
+            console.log("SETUP AT LOGIN === " + setup)
+            console.log("LOADING AT LOGIN === " + loading)
+            setSetup(true)
+            }
+        else{
+            setSetup(false)
+            console.log("GOING TO SETUP FROM LOGIN...")
+        }
+    } catch (err) {
+                console.log("*-*-*-*-**- IDK AN ERROR OCCURED ")
+            if (axios.isAxiosError(err)) {
+                if (err.response?.status === 401){
+                    errorFunc("Invalid credentials", "The Username or Password you  entered is wrong Please try again.")
+                }
+                else{
+                    errorFunc("Server unavailable", "Something went wrong Please try again later.")
+                }
+            } else {
+                console.error(err);}
+    }finally{
+            setLoading(false)
+        }
+    }
 
 
     return( <>
@@ -118,7 +160,7 @@ function LoginCard(){
                 <div className='flex justify-center mt-3 mb-5 lg:mb-16'>
                     { loading ?
                       <GoldenButton loading="true" image={LoaderCircle} placeholder="Logging in"  ></GoldenButton>
-                    : <GoldenButton image={ArrowRight} placeholder="Log in" onClick={()=> login()}></GoldenButton>
+                    : <GoldenButton image={ArrowRight} placeholder="Log in" onClick={ () => login() }></GoldenButton>
                     }
                 </div>
             </div>
@@ -129,8 +171,8 @@ function LoginCard(){
                     <hr className="flex-1 border-gray-500" />
                 </div>
                 <div className='flex justify-around flex-row mb-5 lg:mb-16 gap-6' >
-                    <LoginAlternative source={googleImg} placeholder="Google"></LoginAlternative>
-                    <LoginAlternative source={intraImg} placeholder="Intra" ></LoginAlternative>
+                    <LoginAlternative source={googleImg} placeholder="Google" href="http://localhost:8080/oauth2/authorization/google"></LoginAlternative>
+                    <LoginAlternative source={intraImg} placeholder="Intra" href="http://localhost:8080/oauth2/authorization/intra" ></LoginAlternative>
                 </div>
                 <div className={`flex justify-center text-text_secondary`}>
                     <label>Don’t have an account ? <Link to='/register' className={`underline font-bold text-bright_golden`}> Sign up</Link></label>

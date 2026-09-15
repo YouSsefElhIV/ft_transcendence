@@ -52,6 +52,8 @@ const validateEmail = (x) => {
             }catch(e){
                 if (e?.status === 404)
                     errorFunc("Invalid input", "User does not exist")
+                else if (e?.status === 400)
+                    errorFunc("Invalid input", "Can't reset password for this account.")
                 else
                     errorFunc("Server unavailable", "Something went wrong Please try again later.")
                 console.log("HHHHHHHHHHHHHHHHH: " + e)
