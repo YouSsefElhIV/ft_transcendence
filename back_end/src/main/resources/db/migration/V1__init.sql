@@ -70,7 +70,7 @@ CREATE TABLE moves
 
 CREATE TABLE elo
 (
-    player_id  bigint PRIMARY KEY REFERENCES "player"(player_id) ON DELETE CASCADE,
+    player_id  bigint REFERENCES "player"(player_id) ON DELETE CASCADE,
     rating_type varchar(20) check (rating_type IN ('blitz', 'rapid', 'bullet')),
     rating_value bigint CHECK (rating_value > 0),
     PRIMARY KEY (player_id, rating_type)
@@ -82,7 +82,7 @@ CREATE TABLE game_setting
     auto_queen  BOOLEAN DEFAULT TRUE NOT NULL,
     pre_move    BOOLEAN DEFAULT TRUE NOT NULL,
     sound_effect BOOLEAN DEFAULT TRUE NOT NULL
-)
+);
 
 -- password for admins  = login%Password1234
 
