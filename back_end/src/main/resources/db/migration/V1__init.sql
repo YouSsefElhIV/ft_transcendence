@@ -4,7 +4,7 @@ CREATE TABLE users
     username    varchar(40) NOT NULL UNIQUE,
     email       varchar(70) NOT NULL UNIQUE,
     password    varchar(120) NOT NULL,
-    image       TEXT NOT NULL DEFAULT 'https://png.pngtree.com/png-clipart/20250710/original/pngtree-black-chess-pawn-png-image_21303644.png',
+    image       TEXT NOT NULL DEFAULT 'https://t4.ftcdn.net/jpg/09/87/21/59/360_F_987215948_e2K2zbgD1iEoq1BMCr0KFojEJKlPdmYE.jpg',
     email_verified boolean NOT NULL DEFAULT false
 );
 
@@ -70,11 +70,19 @@ CREATE TABLE moves
 
 CREATE TABLE elo
 (
-    player_id  bigint REFERENCES "player"(player_id) ON DELETE CASCADE,
+    player_id  bigint PRIMARY KEY REFERENCES "player"(player_id) ON DELETE CASCADE,
     rating_type varchar(20) check (rating_type IN ('blitz', 'rapid', 'bullet')),
     rating_value bigint CHECK (rating_value > 0),
     PRIMARY KEY (player_id, rating_type)
 );
+
+CREATE TABLE game_setting
+(
+    player_id   bigint PRIMARY KEY REFERENCES "player"(player_id) ON DELETE CASCADE,
+    auto_queen  BOOLEAN DEFAULT TRUE NOT NULL,
+    pre_move    BOOLEAN DEFAULT TRUE NOT NULL,
+    sound_effect BOOLEAN DEFAULT TRUE NOT NULL
+)
 
 -- password for admins  = login%Password1234
 

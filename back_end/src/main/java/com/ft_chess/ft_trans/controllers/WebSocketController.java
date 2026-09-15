@@ -484,11 +484,11 @@ public class WebSocketController {
         return msg;
     }
     
-    @MessageMapping("/chat/{chatId}")
-    public void chatHandler(Chat msg, @DestinationVariable String charId) {
+    // @MessageMapping("/chat/{chatId}")
+    // public void chatHandler(Chat msg, @DestinationVariable String charId) {
 
 
-    }
+    // }
 
     @MessageMapping("/{gameId}/chat")
     public void gameChat(Map<String, String> msg, @DestinationVariable String gameId, Principal principal) {

@@ -11,6 +11,7 @@ import { boardOptions } from "./boardOptions";
 import { useBoardStore, setBoard, addPremove } from "../../../store/boardStore";
 import { useGameStore } from "../../../store/gameStore";
 import { X, CircleX } from "lucide-react";
+import { usePlayer } from "../../../store/playerStore";
 {/* <CircleX /> */ }
 
 
@@ -91,6 +92,7 @@ export default function Board() {
     const ghost = useBoardStore.getState().isGhost;
     const isPremove = useBoardStore(state => state.isPremove);
     const turn = useBoardStore(state => state.turn);
+    const isWhite = usePlayer(state => state.whitePlayer.isYou);
 
 
     useBoard({ setSquareStyle });
@@ -150,8 +152,9 @@ export default function Board() {
 
         if (isPremove) {
             try {
+                console.log(turn);
                 chess.remove(from);
-                chess.put({ type: piece, color: turn === 'w' ? 'b' : 'w' }, to);
+                chess.put({ type: piece, color: isWhite ? 'w' : 'b' }, to);
                 console.log(chess.ascii());
                 setBoard({
                     fen: chess.fen(),

@@ -42,10 +42,10 @@ export function MoveList() {
               fen: moves[i - 1].fen,
               from: moves[i - 1].from,
               to: moves[i - 1].to,
-              whiteCapture: moves[i - 1].whiteCapture,
-              blackCapture: moves[i - 1].blackCapture,
-              blackTime: moves[i - 1].blackTime,
-              whiteTime: moves[i - 1].whiteTime,
+              // whiteCapture: moves[i - 1].whiteCapture,
+              // blackCapture: moves[i - 1].blackCapture,
+              // blackTime: moves[i - 1].blackTime,
+              // whiteTime: moves[i - 1].whiteTime,
               isGhost: i === moves.length ? false: true,
               go: i - 1
             })
@@ -57,10 +57,10 @@ export function MoveList() {
               fen: moves[i].fen,
               from: moves[i].from,
               to: moves[i].to,
-              whiteCapture: moves[i].whiteCapture,
-              blackCapture: moves[i].blackCapture,
-              blackTime: moves[i].blackTime,
-              whiteTime: moves[i].whiteTime,
+              // whiteCapture: moves[i].whiteCapture,
+              // blackCapture: moves[i].blackCapture,
+              // blackTime: moves[i].blackTime,
+              // whiteTime: moves[i].whiteTime,
               isGhost: i === moves.length - 1 ? false: true,
               go: i
             })

@@ -58,13 +58,13 @@ export default function useGame(gameId, endRef) {
 
                 const game = {
                   id: response.data.id,
-                  gameType: response.data.gameType,
+                  gameType: response.data.game_type,
                   time: "Null",
                   status: response.data.status,
                   winner: response.data.winner,
                   spectators: response.data.spectators,
                 }
-
+                console.log(response.data);
                 setGame(game);
                 setPlayerMessage(response.data.message);
 

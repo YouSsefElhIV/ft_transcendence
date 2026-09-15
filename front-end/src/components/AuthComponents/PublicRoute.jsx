@@ -13,8 +13,10 @@ export default function PublicRoute(){
 
     if (authenticated && !setup)
         return <Navigate to="/register/setup" />
-    else if (authenticated && setup)
+    else if (authenticated && setup){
+        console.log("############# going home tooo home")
         return <Navigate to="/home" />
+    }
     else
         return <Outlet /> 
 }

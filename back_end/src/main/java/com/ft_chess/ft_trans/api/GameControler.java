@@ -21,6 +21,8 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
+
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ft_chess.ft_trans.DTO.GameDto;
 import com.ft_chess.ft_trans.DTO.startGame;
@@ -83,7 +85,10 @@ public class GameControler {
         String MoveKey = "Moves:rapid:" + entity.getId();
 
         if (jwt.validatToken(cookie)) {
-            user = jwt.extractUsername(cookie);
+            // user = jwt.extractUsername(cookie);
+            Long userId = jwt.extractUserId(cookie);
+            Users x = userRepo.getUsersByUserId(userId).orElseThrow(() -> new UsernameNotFoundException("User not found!"));
+            user = x.getUsername();
         }
         else {
             res.put("status", "unauthorized!");
@@ -139,6 +144,7 @@ public class GameControler {
                     game.setWhite_id(String.valueOf(theGame.getWhiteId()));
                     game.setWimage(userRepo.findFirstByUserId(theGame.getWhiteId()).getImage());
                     game.setWusername(userRepo.findFirstByUserId(theGame.getWhiteId()).getUsername());
+                    
                     if (theGame.getResult().split(" ").length == 2) {
                         if (theGame.getResult().split(" ")[0].equals("white")) {
                             game.setWinner(game.getWusername());
@@ -163,7 +169,6 @@ public class GameControler {
         redis.opsForHash().get(GameKey, "white");
         startGame game = new startGame();
 
-        
 
 
         if (redis.opsForHash().hasKey(MoveKey, "SAN") && !MoveHistory.isEmpty()) {
@@ -258,6 +263,8 @@ public class GameControler {
 
         String player = (String) GameRedis.get("white");
 
+        System.out.println(player);
+
         // Calculate Elo rating System
 
         double whiteEx = Double.parseDouble(GameRedis.get("whiteExSc").toString());
@@ -304,7 +311,8 @@ public class GameControler {
         elo = String.valueOf((long) Double.parseDouble((String) GameRedis.get("blackElo")));
         game.setBelo(elo);
 
-
+        System.out.println("WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW");
+        // game.printGame();
         return game;
     }
     
