@@ -36,6 +36,7 @@ import lombok.AllArgsConstructor;
 //      reseting:RESET_TOKEN            to make the reset token one time use, store it in redis and delete on first use OR expire.
 //      register-verefication:email     store the email for registering otp.
 //      forgot-verefication:email       store the email for forgot password otp verification.
+//      oauth2-register:email           store the username, provider and pfp for OAuth2 name conflict case.
 
 @AllArgsConstructor
 @RestController
@@ -117,5 +118,11 @@ public class MyAuthentication {
     @PostMapping("/reset") // ***
     public ResponseEntity<?> resetPassword (@RequestBody ResetPasswordRecord newPassword, HttpServletRequest request){
         return myAuthenticationService.resetPassword(request, newPassword);
+    }
+
+    @PostMapping("/oauth/register")
+    public ResponseEntity<?> setOauthPassword (@RequestBody Map<String, String> data, HttpServletRequest request){
+        System.out.println("got inside oauth/register\n\n");
+        return myAuthenticationService.setOauthPassword(request, data.get("username"));
     }
 }

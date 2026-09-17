@@ -606,4 +606,117 @@ public class MyAuthenticationService {
         }
         return false;
     }
+
+    public ResponseEntity<?> setOauthPassword(HttpServletRequest request, String username) {
+        
+        // here i would need to take the cookie { refuse if no cookie}
+        // find the user on redis { refuse if no user in db and revoke that cookie meaning return that cookie name with ttl 0 }
+        // validate that username { return conflict if already there }
+        // if all good, store the user in the db, make the tokens and return them with 200 OK.
+                System.out.println("got insideeeeeeeeeeeeeee oauth/register");
+
+        Cookie[] cookies = request.getCookies();
+        String email = null;
+        if (cookies != null){
+            for (Cookie c: cookies){
+                if (c.getName().equals("oauth2Register")){
+                    email = c.getValue();
+                    break;
+                }
+            }
+            System.out.println("\n\nthe email: " + email);
+            if (email != null){
+                String redisKey = "oauth2-register:" + email;
+                // cookie is there and valid, i need to search for in the redis...
+                String pfp = (String) template.opsForHash().get(redisKey, "pfp"); // this for later to set the profile of the user.
+                String provider = (String) template.opsForHash().get(redisKey, "provider");
+
+
+                System.out.println("got the cookie, now i have the username == " + username + " the email == " + email + " the provider == " + provider + " the pic == " + pfp);
+                System.out.println("and lastely the cookie session == " + redisKey);
+
+                if (email == null || pfp == null || provider == null) // the user in redis doesnt exist or expired, either way that session cookie is usless so just send 401 and even better remove that cookie.
+                    return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Invalid request.");
+                
+                if (!userRepo.existsByUsername(username)){
+                    Users user = new Users();
+                    Player player = new Player();
+                    AccountStatus accountStatus = new AccountStatus();
+                    template.delete(redisKey);
+
+                    user.setEmail(email);
+                    user.setUsername(username);
+                    user.setOauthProvider(provider);
+                    userRepo.save(user);
+
+                    player.setPlayerId(user.getUserId());
+                    player.setJoiningDate(new Date(System.currentTimeMillis()));
+                    player.setUsernameLastUpdate(new Date(System.currentTimeMillis()));
+                    playerRepo.save(player);
+
+                    accountStatus.setAccountId(user.getUserId());
+                    accountStatus.setSetup(false);
+                    accountStatusRepo.save(accountStatus);
+                    String token = jwtUtils.generateToken(user.getUserId());
+                    String refreshToken = jwtUtils.generateRefreshToken(username, false);
+            
+                    Tokens refresh = new Tokens();
+                    refresh.setCreatedAt(jwtUtils.extractIssueDate(refreshToken));
+                    refresh.setExpiresAt(jwtUtils.extractExpireDate(refreshToken));
+                    refresh.setRevoked(false);
+                    refresh.setUserId(user.getUserId());
+                    refresh.setJti(UUID.fromString(jwtUtils.extractJti(refreshToken)));
+                    tokenRepo.save(refresh);
+                    
+            
+                    ResponseCookie accessCookie = ResponseCookie.from("accessToken", token)
+                            .httpOnly(true)
+                            .secure(false)      // true in production (HTTPS)
+                            .path("/")
+                            .maxAge((jwtUtils.extractExpireDate(token).getTime() - System.currentTimeMillis()) / 1000)
+                            .sameSite("Lax")
+                            .build();
+                
+                    ResponseCookie refreshCookie = ResponseCookie.from("refreshToken", refreshToken)
+                            .httpOnly(true)
+                            .secure(false)      // true in production
+                            .path("/")
+                            .maxAge((jwtUtils.extractExpireDate(refreshToken).getTime() - System.currentTimeMillis()) / 1000)
+                            .sameSite("Lax")
+                            .build();
+
+                    ResponseCookie emailCookie = ResponseCookie.from("oauth2Register", "")
+                            .httpOnly(true)
+                            .secure(false)      // true in production
+                            .path("/")
+                            .maxAge(0)
+                            .sameSite("Lax")
+                            .build();
+
+                    ResponseCookie sessionCookie = ResponseCookie.from("JSESSIONID", "")
+                            .httpOnly(true)
+                            .secure(false)      // true in production
+                            .path("/")
+                            .maxAge(0)
+                            .sameSite("Lax")
+                            .build();
+
+                            System.out.println("i have secured the user and stored him, now returning the cookies...");
+            
+                    return ResponseEntity.status(HttpStatus.OK)
+                        .header(HttpHeaders.SET_COOKIE, accessCookie.toString())
+                        .header(HttpHeaders.SET_COOKIE, refreshCookie.toString())
+                        .header(HttpHeaders.SET_COOKIE, emailCookie.toString())
+                        .header(HttpHeaders.SET_COOKIE, sessionCookie.toString())
+                        .body("User cretaed successfully.");
+                }else{
+                    return ResponseEntity.status(HttpStatus.CONFLICT).body("Username already used.");
+                }
+            }
+        }
+        // cookie not there
+        System.out.println("nahh cant be here...");
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Invalid request.");
+    }
+
 }

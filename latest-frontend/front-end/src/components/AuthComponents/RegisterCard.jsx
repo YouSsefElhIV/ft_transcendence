@@ -72,7 +72,7 @@ const validateUsername = (x) => {
     else if (x.length < 3 || x.length > 20){
         setEmptyUsername("Username length must be between 3-20")
     }
-    else if (!(/^[\w]+$/.test(x))){
+    else if (!(/^[\w]+-$/.test(x))){
         setEmptyUsername("Username must only contains letter, number or underscore")
     }
     else if (!((x[0] >= 'a' && x[0] <= 'z') || (x[0] >= 'A' && x[0] <= 'Z'))){
