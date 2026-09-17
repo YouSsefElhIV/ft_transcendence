@@ -9,7 +9,7 @@ import googleImg from '../../assets/images/google.png'
 import intraImg from '../../assets/images/intra.svg'
 import { KeySquare, User, Eye, EyeClosed, ArrowRight, LoaderCircle} from "lucide-react"
 import { useContext, useEffect, useEffectEvent, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { AuthContext, ErrorContext  } from '../../App'
 import ErrorComponent from '../ui-components/ErrorComponent'
 import api from './axiosInstance'
@@ -23,9 +23,12 @@ function LoginCard(){
     const [username, setUsername] = useState("");
     const [password, setPassword] = useState("");
     const [timerId, setTimerId] = useState(null)
+    const nav = useNavigate()
     
     const {setErrorTitle, setErrorMessage } = useContext(ErrorContext)
     const { setup, authenticated, loading, setAuthenticated, setSetup, setLoading } = useContext(AuthContext)
+
+    const oauthError = new URLSearchParams(window.location.search).get("error");
 
     const errorFunc = (title, msg) => {
                 setErrorTitle(title)
@@ -73,63 +76,30 @@ function LoginCard(){
                 console.log("GOING TO SETUP FROM LOGIN...")
             }
         }
-    } catch (err) {
-        if (axios.isAxiosError(err)) {
-            if (err.response?.status === 401){
-                errorFunc("Invalid credentials", "The Username or Password you  entered is wrong Please try again.")
-                console.log(err.response.data)
-            }
-            else{
-                errorFunc("Server unavailable", "Something went wrong Please try again later.")
-            }
-        } else {
-            console.error(err);
-        }
-        }finally{
-            setLoading(false)
-        }
-    }
-
-
-    const loginWithGoogle = async () => {
-        console.log("logging in with OAUTH2............")
-      try {
-        setLoading(true)
-        window.href("/login/oath/authorization");
-        const response = await api.get("/verify")
-
-        console.log("*-*-*-*-**- its 200OK")
-
-        setAuthenticated(true)
-            
-        console.log("Status:", response?.status);
-        console.log(response?.data);
-        if (response?.data?.setup){
-            console.log("GOING TO HOME FROM LOGIN...")
-            console.log("AUTH AT LOGIN === " + authenticated)
-            console.log("SETUP AT LOGIN === " + setup)
-            console.log("LOADING AT LOGIN === " + loading)
-            setSetup(true)
-            }
-        else{
-            setSetup(false)
-            console.log("GOING TO SETUP FROM LOGIN...")
-        }
-    } catch (err) {
-                console.log("*-*-*-*-**- IDK AN ERROR OCCURED ")
+        } catch (err) {
             if (axios.isAxiosError(err)) {
                 if (err.response?.status === 401){
                     errorFunc("Invalid credentials", "The Username or Password you  entered is wrong Please try again.")
+                    console.log(err.response.data)
                 }
                 else{
                     errorFunc("Server unavailable", "Something went wrong Please try again later.")
                 }
             } else {
-                console.error(err);}
-    }finally{
-            setLoading(false)
-        }
+                console.error(err);
+            }
+            }finally{
+                setLoading(false)
+            }
     }
+
+
+    useEffect( () => {
+        if (oauthError === "email_used"){
+            errorFunc("Invalid email", "The email is already used.")
+            nav("/login")
+        }
+    }, [oauthError] )
 
 
     return( <>

@@ -1,4 +1,4 @@
-import { useContext, useEffect } from "react";
+import { useContext, useEffect, useState } from "react";
 import { Outlet, Navigate } from "react-router-dom";
 import { AuthContext } from "../../App";
 import api from './axiosInstance'
@@ -41,7 +41,7 @@ import api from './axiosInstance'
 
 function GlobalRoute(){
 
-    const { setAuthenticated, authenticated, setSetup, loading, setLoading, setReseting, reseting, setup} = useContext(AuthContext)
+    const { setAuthenticated, authenticated, setSetup, setReseting, reseting, setup} = useContext(AuthContext)
 
     useEffect ( () => {
         async function verify(){
@@ -68,12 +68,13 @@ function GlobalRoute(){
         verify()
     }, [])
 
-    // if (loading === true)
-    //     return ( <div> Shit is loading... </div>)
     console.log("I have auth in GLOBAL ROUTE ==================== " + authenticated)
     console.log("I have setup in GLOBAL ROUTE ==================== " + setup)
     console.log("I have reseting in GLOBAL ROUTE ==================== " + reseting)
-    return (<Outlet />)
+    if (authenticated === undefined || setup === undefined || reseting === undefined)
+        return <div> Waiting... </div>
+    else
+        return (<Outlet />)
 }
 
 export default GlobalRoute;

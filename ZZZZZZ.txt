@@ -5,10 +5,11 @@
 ------------with that simple authentication is finished---------------
 
 4- OAuth2.0
+5- 2FA
 
 ------------adv auth is done------------
 
-5- profile management.
+5- Admin actions (backend) && panel (frontend).
 
 
 
@@ -16,20 +17,10 @@
 
 
 
-
-
-
-
-OAUTH2 issues:
-    - username conflic if i used the google||intra username without checking or a safe guard. { this is for registering case } !!!!!!!!!!!!!!!!!!!1
-    - understand that Authentication authentication interface since i can get lot of shit from it....
-
-    
-    - in forgot password check if this email is oauth2 account or not before sending the otp and return to /login with error if it is.   -- DONE 
-
-
-
-
+0- fix username annotation and uses it.
+1- Optimize and remove redundent code.
+2- learn how to merge shit, and merge OAuth2 into main 
+3- implement 2FA
 
 
 
@@ -40,6 +31,7 @@ OAUTH2 issues:
 
 TO DO:
     Fix the exception and error on the backend ( finish up that Global exceptions class ) !!!
+    Fix the username annotationa and checking....
 
     add an event listener for enter in most pages to do the job of the next button on that page.
         { One event listener in one file that it takes a function as an arg, then import it and use it whenever, in login, register, otp components etc... }
