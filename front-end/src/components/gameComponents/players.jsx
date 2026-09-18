@@ -82,7 +82,7 @@ function getPoint(pieces, color) {
 }
 
 export default function Players({color}) {
-  let turn = new Chess(useBoardStore.getState().fen, {skipValidation: true}).turn();
+  const turn = new Chess(useBoardStore.getState().fen, {skipValidation: true}).turn();
   // const chess = new Chess()
   // const turn = 
 
@@ -99,8 +99,6 @@ export default function Players({color}) {
   const remindToAbort = useStatusStore(state => state.time);
   const PlayerWinner = useGameStore(state => state.winner);
   const GameStatus = useGameStore(state => state.status);
-  const isGhost = useBoardStore(state => state.isGhost);
-  const moves = useBoardStore(state => state.moves);
   // const [aborTime, setAborTime] = useState(remindToAbort);
 
   let gameOver = false;
@@ -182,13 +180,47 @@ export default function Players({color}) {
       }
       return `${String(min).padStart(2, '0')}:${String(sec).padStart(2, '0')}`;
     }
+  
+
+  // useEffect(() => {
+  //   // if (isOnline) {
+  //   //   setOffline(30);
+  //   //   return;
+  //   // }
+
+  //   if (status == "PLAYING") {
+  //     // setAborTime(30);
+  //     setStatusStore({time: 30});
+  //     return;
+  //   }
+
+  //   if (status == "autoAbort") {
+  //     const interval = setInterval(() => {
+  //       // setAborTime(prev => {
+  //       //   if (prev <= 1) {
+  //       //     clearInterval(interval);
+  //       //     return 0;
+  //       //   }
+  //       //   return prev - 1;
+  //       // });
+  //       if (remindToAbort <= 1) {
+  //         clearInterval(interval);
+  //         setStatusStore({time: 0});
+  //       }
+  //       setStatusStore({
+  //         time: remindToAbort - 1,
+  //       })
+  //     }, 1000);
+  //     return () => clearInterval(interval);
+  //   }
+
+  // }, [isOnline, status]);
+  
+
+  // const timeColor = turn === 1 ? "bg-[#7a6932]" : "";
 
 
   let timeColor = "";
-
-  if (isGhost && moves.length > 0) {
-    turn = new Chess(moves[moves.length - 1].fen, {skipValidation: true}).turn();
-  }
 
   if (turn == "w" && color){
     if (time <= 0)
