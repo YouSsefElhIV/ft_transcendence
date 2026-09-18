@@ -9,11 +9,12 @@ import googleImg from '../../assets/images/google.png'
 import intraImg from '../../assets/images/intra.svg'
 import { KeySquare, User, Eye, EyeClosed, ArrowRight, LoaderCircle} from "lucide-react"
 import { useContext, useEffect, useEffectEvent, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { AuthContext, ErrorContext  } from '../../App'
 import ErrorComponent from '../ui-components/ErrorComponent'
 import api from './axiosInstance'
 import axios from 'axios'
+import { errorFunc } from '../functions/errorFunc'
 
 function LoginCard(){
 
@@ -23,23 +24,14 @@ function LoginCard(){
     const [username, setUsername] = useState("");
     const [password, setPassword] = useState("");
     const [timerId, setTimerId] = useState(null)
+    const nav = useNavigate()
     
     const {setErrorTitle, setErrorMessage } = useContext(ErrorContext)
     const { setup, authenticated, loading, setAuthenticated, setSetup, setLoading } = useContext(AuthContext)
-
-    const errorFunc = (title, msg) => {
-                setErrorTitle(title)
-                setErrorMessage(msg)
-                clearTimeout(timerId);
-                setTimerId(setTimeout(() => {
-                    setErrorTitle("");
-                    setErrorMessage("");
-                  }, 3000))
-                }
+    const oauthError = new URLSearchParams(window.location.search).get("error");
 
 
     const login = async () => {
-        console.log("got in with: username = " + username + " and password == " + password)
       try {
         setEmptyUsername(false)
         setEmptyPassword(false)
@@ -62,32 +54,36 @@ function LoginCard(){
             console.log("Status:", response?.status);
             console.log(response?.data);
             if (response?.data?.setup){
-                console.log("GOING TO HOME FROM LOGIN...")
-                console.log("AUTH AT LOGIN === " + authenticated)
-                console.log("SETUP AT LOGIN === " + setup)
-                console.log("LOADING AT LOGIN === " + loading)
                 setSetup(true)
                 }
             else{
                 setSetup(false)
-                console.log("GOING TO SETUP FROM LOGIN...")
             }
         }
-    } catch (err) {
-        if (axios.isAxiosError(err)) {
-            if (err.response?.status === 401){
-                errorFunc("Invalid credentials", "The Username or Password you  entered is wrong Please try again.")
+        } catch (err) {
+            if (axios.isAxiosError(err)) {
+                if (err.response?.status === 401){
+                    errorFunc("Invalid credentials", "The Username or Password you  entered is wrong Please try again.", setErrorTitle, setErrorMessage, timerId, setTimerId)
+                    console.log(err.response.data)
+                }
+                else{
+                    errorFunc("Server unavailable", "Something went wrong Please try again later.", setErrorTitle, setErrorMessage, timerId, setTimerId)
+                }
+            } else {
+                console.error(err);
             }
-            else{
-                errorFunc("Server unavailable", "Something went wrong Please try again later.")
+            }finally{
+                setLoading(false)
             }
-        } else {
-            console.error(err);
+    }
+
+
+    useEffect( () => {
+        if (oauthError === "email_used"){
+            errorFunc("Invalid email", "The email is already used.", setErrorTitle, setErrorMessage, timerId, setTimerId)
+            nav("/login")
         }
-        }finally{
-            setLoading(false)
-        }
-    };
+    }, [oauthError] )
 
 
     return( <>
@@ -129,8 +125,8 @@ function LoginCard(){
                     <hr className="flex-1 border-gray-500" />
                 </div>
                 <div className='flex justify-around flex-row mb-5 lg:mb-16 gap-6' >
-                    <LoginAlternative source={googleImg} placeholder="Google"></LoginAlternative>
-                    <LoginAlternative source={intraImg} placeholder="Intra" ></LoginAlternative>
+                    <LoginAlternative source={googleImg} placeholder="Google" href="http://localhost:8080/oauth2/authorization/google"></LoginAlternative>
+                    <LoginAlternative source={intraImg} placeholder="Intra" href="http://localhost:8080/oauth2/authorization/intra" ></LoginAlternative>
                 </div>
                 <div className={`flex justify-center text-text_secondary`}>
                     <label>Don’t have an account ? <Link to='/register' className={`underline font-bold text-bright_golden`}> Sign up</Link></label>

@@ -18,6 +18,7 @@ import GlobalRoute from './components/AuthComponents/GlobalRoute'
 import PublicRoute from './components/AuthComponents/PublicRoute'
 import ProtectedRoute from './components/AuthComponents/ProtectedRoute'
 import SetupRoute from './components/AuthComponents/SetupRoute'
+import NewUsername from './components/ui-components/NewUsername'
 
 export const ErrorContext = createContext()
 export const AuthContext = createContext()
@@ -51,6 +52,7 @@ function App() {
                         <Route path="/forgot" element={<ForgotPasswordCard/>} />
                         <Route path="/forgot/verify" element={<VerifyEmail  title="Check your E-mail" type="forgot" email={email} />}/>
                         <Route path="/register/verify" element={<VerifyEmail  title="Confirm your E-mail" type="register" email={email} />}/>
+                        <Route path="/oauth2/register/" element={<NewUsername />} />
                       </Route>
                     
                         <Route element={ <SetupRoute/> }>
