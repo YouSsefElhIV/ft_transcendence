@@ -1,6 +1,5 @@
 import { useState, useEffect, useRef, useContext } from "react";
 import axios  from "axios";
-import { useNavigate, Navigate } from "react-router-dom";
 import GoldenButton from "./GoldenButton";
 import api from '../AuthComponents/axiosInstance'
 import { AuthContext } from "../../App";
@@ -8,7 +7,6 @@ import { AuthContext } from "../../App";
 
 export default function HomePage(){
     const [data, setData] = useState(null)
-    const nav = useNavigate();
     const { setAuthenticated } = useContext(AuthContext)
 
     const logout = async () => {
@@ -27,12 +25,9 @@ export default function HomePage(){
     }
 
     useEffect (() => { const login = async () => {
-      console.log("----HOME RESPONSE---")
       try {
         const response = await api.get("/");
 
-        console.log("Status:", response?.status);
-        console.log(response?.data);
         setData(response?.data);
 
       } catch (err) {
@@ -44,7 +39,6 @@ export default function HomePage(){
 
         }
       }
-      console.log("----END OF HOME RESPONSE----")
     };
     login(); } , [])
 
