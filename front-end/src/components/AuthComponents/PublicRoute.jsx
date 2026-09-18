@@ -8,9 +8,6 @@ export default function PublicRoute(){
 
     const { authenticated, setup } = useContext(AuthContext)
 
-    console.log("I HAVE AUTH IN PUBLIC ROUTE === " + authenticated)
-    console.log("I HAVE SETUP IN PUBLIC ROUTE === " + setup)
-
     if (authenticated && !setup)
         return <Navigate to="/register/setup" />
     else if (authenticated && setup){

@@ -1,19 +1,20 @@
 import { useState, useEffect, useRef, useContext } from "react";
 import axios  from "axios";
-import { useNavigate, Navigate } from "react-router-dom";
 import GoldenButton from "./GoldenButton";
 import api from '../AuthComponents/axiosInstance'
 import { AuthContext } from "../../App";
 import { Client } from "@stomp/stompjs";
 import { useWebsocket } from "../../WebSocket/websocketContext";
 import matchMicking from "../../WebSocket/matchMaking";
+import { useNavigate } from "react-router-dom";
 
 
 
 export default function HomePage(){
     const [data, setData] = useState(null)
-    const nav = useNavigate();
     const { setAuthenticated } = useContext(AuthContext)
+    const nav = useNavigate()
+
 
     const logout = async () => {
       try{
@@ -33,12 +34,9 @@ export default function HomePage(){
     const {Websocket, connect} = useWebsocket();
 
     useEffect (() => { const login = async () => {
-      console.log("----HOME RESPONSE---")
       try {
         const response = await api.get("/");
 
-        console.log("Status:", response?.status);
-        console.log(response?.data);
         setData(response?.data);
 
       } catch (err) {
@@ -50,7 +48,6 @@ export default function HomePage(){
 
         }
       }
-      console.log("----END OF HOME RESPONSE----")
     };
     login(); } , [])
 
@@ -58,6 +55,7 @@ export default function HomePage(){
         <div className="bg-red-800 text-[50px] font-bold text-[#ffffff]">
             {data}
             <button onClick={() => {matchMicking(Websocket, connect, nav)}}>Start Game</button>
+            <GoldenButton placeholder="logout" onClick={ () => logout() }></GoldenButton>
         </div>
     );
 }
