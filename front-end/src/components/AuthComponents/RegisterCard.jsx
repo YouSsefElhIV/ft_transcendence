@@ -11,6 +11,7 @@ import { ErrorContext, AuthContext  } from '../../App'
 import { useContext } from 'react'
 import api from './axiosInstance'
 import axios from 'axios'
+import { errorFunc, validateEmail, validatePassword, validateUsername } from '../functions/errorFunc'
 
 function RegisterCard(props){
 
@@ -30,58 +31,6 @@ function RegisterCard(props){
     const [timer, setTimer] = useState(null)
     const nav = useNavigate();
 
-
-    const errorFunc = (title, msg) => {
-                setErrorTitle(title)
-                setErrorMessage(msg)
-                clearTimeout(timer);
-                setTimer(setTimeout(() => {
-                    setErrorTitle("");
-                    setErrorMessage("");
-                  }, 3000))    }
-
-const validatePassword = (x) => {
-    if (x.length === 0){
-        setEmptyPassword("Field should not be empty")
-    }
-    else if (x.length < 8 || x.length > 64){
-        setEmptyPassword("Password should be at least 8 chars and less than 64")
-    }
-    else if (!(/^(?=.*[A-Z])(?=.*[a-z])(?=.*\d)(?=.*[!@#$%^&()_+=?\/-])[A-Za-z\d!@#$%^&()_+=?\/-]+$/.test(x)))// what the fuck is this regex.....
-        setEmptyPassword("Password should conatain at least one number, upper case, lower case and one symbol")
-    else
-        setEmptyPassword("")
-}
-
-
-const validateEmail = (x) => {
-    if (x.currentTarget.value.length === 0){
-        setEmptyEmail("Field should not be empty")
-    }
-    else if (!x.currentTarget.validity.valid){
-        setEmptyEmail("Email is not valid")
-    }
-    else
-        setEmptyEmail("")
-}
-
-const validateUsername = (x) => {
-    if (x.length === 0){
-        setEmptyUsername("Field should not be empty")
-    }
-    else if (x.length < 3 || x.length > 20){
-        setEmptyUsername("Username length must be between 3-20")
-    }
-    else if (!(/^[\w]+$/.test(x))){
-        setEmptyUsername("Username must only contains letter, number or underscore")
-    }
-    else if (!((x[0] >= 'a' && x[0] <= 'z') || (x[0] >= 'A' && x[0] <= 'Z'))){
-        setEmptyUsername("Username must start with a letter")
-    }
-    else
-        setEmptyUsername("")
-}
-
     const register = async () => {
         if (props.email.length === 0)
             setEmptyEmail("Field should not be empty")
@@ -92,14 +41,10 @@ const validateUsername = (x) => {
         if (confirmPassword.length === 0)
             setEmptyConfirmPassword("Field should not be empty")
         if (!isChecked){
-            errorFunc("Error", "Please make sure to fill the form and agree to Terms of user")
+            errorFunc("Error", "Please make sure to fill the form and agree to Terms of user", setErrorTitle, setErrorMessage, timer, setTimer)
         }
         else if (props.email.length > 0 && username.length > 0 && password.length > 0 && confirmPassword.length > 0 &&
                 emptyUsername.length === 0 && emptyEmail.length === 0 && emptyPassword.length === 0 && emptyConfirmPassword.length === 0){
-            // setEmptyEmail("")
-            // setEmptyUsername("")
-            // setEmptyPassword("")
-            // setEmptyConfirmPassword("")
             setLoading(true)
             try{
                 const response = await api.post("/register/generate-otp", 
@@ -111,9 +56,6 @@ const validateUsername = (x) => {
                         accept: isChecked
                     }
                 )
-                console.log("i have data === ")
-                console.log(" i have repsonse == " + response)
-                console.log("i have data == " + response?.data?.otpExpiration)
                 setOtpTimer(response?.data?.otpExpiration)
                 sessionStorage.setItem("email", props.email)
                 sessionStorage.setItem("username", username)
@@ -125,7 +67,7 @@ const validateUsername = (x) => {
                     else if (e.response?.status === 409 && e.response?.data === "Username already used")
                         setEmptyUsername("Username already in use")
                     else
-                        errorFunc("Server unavailable", "Something went wrong Please try again later.")
+                        errorFunc("Server unavailable", "Something went wrong Please try again later.", setErrorTitle, setErrorMessage, timer, setTimer)
                 }
                 else{
                     console.log(e)
@@ -146,15 +88,14 @@ const validateUsername = (x) => {
             <div className='w-full'>
                     <MyLabel text="Email"/>
                     <div className='relative mt-1 w-full'>
-                        <Input empty={emptyEmail.length > 0} placeholder="YourEmail@gmail.com" type="email" onBlur={(e) => validateEmail(e)} onChange={(e) => {props.setEmail(e.currentTarget.value)}}></Input>
+                        <Input empty={emptyEmail.length > 0} placeholder="YourEmail@gmail.com" type="email" onBlur={(e) => validateEmail(e, setEmptyEmail)} onChange={(e) => {props.setEmail(e.currentTarget.value)}}></Input>
                         <Mail color="#F5F5F5" className='absolute left-7 lg:left-10 top-6 lg:top-7 -translate-y-1/2 h-[25%] lg:h-[35%]'/>
                         {emptyEmail.length > 0 && <ErrorComponent text={emptyEmail} />}
                     </div>
 
                     <MyLabel text="Username"/>
                     <div className='relative mt-1 w-full'>
-                        <Input empty={emptyUsername.length > 0} placeholder="Username" type="text" onChange={(e) =>{ setUsername(e.currentTarget.value),validateUsername(e.currentTarget.value)}}
-                        /*onBlur={() => validateUsername()}*/></Input>
+                        <Input empty={emptyUsername.length > 0} placeholder="Username" type="text" onChange={(e) =>{ setUsername(e.currentTarget.value),validateUsername(e.currentTarget.value, setEmptyUsername)}}></Input>
                         <User color="#F5F5F5" className='absolute left-7 lg:left-10 top-6 lg:top-7 -translate-y-1/2 h-[25%] lg:h-[35%]'/>
                         {emptyUsername.length > 0 && <ErrorComponent text={emptyUsername} />}
                     </div>
@@ -162,7 +103,7 @@ const validateUsername = (x) => {
                     <MyLabel text="Password"/>
                     <div className='relative mt-3 w-full'>
                         <Input empty={emptyPassword.length > 0} placeholder="Pasword" type={show ? "text" : "password"} 
-                        onChange={(e) =>{ setPassword(e.currentTarget.value), validatePassword(e.currentTarget.value)}}></Input>
+                        onChange={(e) =>{ setPassword(e.currentTarget.value), validatePassword(e.currentTarget.value, setEmptyPassword)}}></Input>
                         <KeySquare color="#F5F5F5" className='absolute left-7 lg:left-10 top-6 lg:top-7 -translate-y-1/2 h-[25%] lg:h-[35%]' />
                         {!show && <EyeClosed color="#F5F5F5" className='absolute right-7 lg:right-10 top-6 lg:top-7 -translate-y-1/2 h-[25%] lg:h-[35%]' onClick={()=> setShow(!show)}/>}
                         {show && <Eye color="#F5F5F5" className='absolute right-7 lg:right-10 top-6 lg:top-7 -translate-y-1/2 h-[25%] lg:h-[35%]' onClick={()=> setShow(!show)}/>}

@@ -118,4 +118,9 @@ public class MyAuthentication {
     public ResponseEntity<?> resetPassword (@RequestBody ResetPasswordRecord newPassword, HttpServletRequest request){
         return myAuthenticationService.resetPassword(request, newPassword);
     }
+
+    @PostMapping("/oauth/register")
+    public ResponseEntity<?> setOauthPassword (@RequestBody Map<String, String> data, HttpServletRequest request){
+        return myAuthenticationService.setOauthPassword(request, data.get("username"));
+    }
 }

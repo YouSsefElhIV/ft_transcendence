@@ -14,11 +14,6 @@ function LevelInit(){
     const { authenticated, setup, setSetup, setAuthenticated } = useContext(AuthContext)
 
     const setUpAccount = async () => {
-        // send request to /register/setup with the 1,2,3 or 4 to setup the elo and make is_setup = true.
-        // if there is any error stop here, issues like JWT issues, lvl cannot be wrong, header issue, missing lvl and shit. 
-        // if all good then redirect to the home page
-        console.log("AUTH IN SETUP === " + authenticated)
-        console.log("SETUP IN SETUP === " + setup)
         try{
 
             const response = await api.post("/register/setup",
@@ -42,9 +37,6 @@ function LevelInit(){
             }
         }
     }
-
-    console.log("I  HAVE AUTH IN SETUP == " + authenticated)
-    console.log("I  HAVE SETUP IN SETUP == " + setup)
 
     if (!authenticated)
         return <Navigate to="/login"/>
