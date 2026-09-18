@@ -8,17 +8,7 @@ import { useContext, useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { AuthContext, ErrorContext  } from '../../App'
 import api from './axiosInstance'
-
-// well both would check for the code in the backend and return OK, the difference is the behaviour after
-// if CHECK then redirect to change password, else redirect to /set-up then /home.
-
-
-// otp backend is good.
-
-// now i need to add the var that would hold the code and send it to the backend.
-// handle the wrong otp and error handling
-// add the timer for the otp expiration just in the front no need to fetch it from the backend.
-// add the timer and behavior for the resend code button, this needs to be checked from the backend to avoid spamming sending otp.
+import { errorFunc } from '../functions/errorFunc'
 
 
 function VerifyEmail(props){
@@ -32,21 +22,8 @@ function VerifyEmail(props){
     const [ resendTimer, setResendTimer ] = useState(0)
     const [ resendLoading, setResendLoading ] = useState(false)
 
-    // need to put it in a seperate file instead of duplicate func in each file.
-    const errorFunc = (title, msg) => {
-                setErrorTitle(title)
-                setErrorMessage(msg)
-                clearTimeout(refTimer);
-                setRefTimer(setTimeout(() => {
-                    setErrorTitle("");
-                    setErrorMessage("");
-                  }, 3000))
-                }
-
     const verify = async (type) => {
         if (type === "forgot"){
-            console.log("the email i an working on rn is: " + sessionStorage.getItem("email"))
-            console.log("and the code i am sending is:  " + code.join(""))
             setLoading(true)
             try{
                 const response = await api.post("/forgot/verify-otp",
@@ -55,25 +32,23 @@ function VerifyEmail(props){
                     email: sessionStorage.getItem("email")
                 })
 
-
                 sessionStorage.removeItem("email")
                 setReseting(true)
                 nav("/reset")
                 
             }catch(e){
-                console.log("Error message is: " + e?.response?.data)
                 if (axios.isAxiosError(e)) {
                     if (e.response?.status === 400 && (e?.response?.data) === ("Invalid otp")){
                         setWrongOtp(true);
-                        errorFunc("Invalid code", "The code entered is incorrect or expired, please try again or request a new code.")
+                        errorFunc("Invalid code", "The code entered is incorrect or expired, please try again or request a new code.", setErrorTitle, setErrorMessage, refTimer, setRefTimer)
                     }
                     else if (e.response?.status === 400 && (e?.response?.data) === ("Too many attempt")){
                         setOtpTimer(0);
                         setWrongOtp(true);
-                        errorFunc("Too many attempt", "Too many incorrect attempts. Please request a new verification code.")
+                        errorFunc("Too many attempt", "Too many incorrect attempts. Please request a new verification code.", setErrorTitle, setErrorMessage, refTimer, setRefTimer)
                     }
                     else{
-                        errorFunc("Server unavailable", "Something went wrong Please try again later.")
+                        errorFunc("Server unavailable", "Something went wrong Please try again later.", setErrorTitle, setErrorMessage, refTimer, setRefTimer)
                     }
                 } else {
                     console.error(e);
@@ -83,8 +58,6 @@ function VerifyEmail(props){
             }
         }else{
             //this is for /register to verify the email.
-            console.log("i have email == " + props.email)
-            console.log("i have otp code == " + code.join(""))
             setLoading(true)
             try{
                 const response = await api.post("/register/verify-otp",
@@ -103,15 +76,15 @@ function VerifyEmail(props){
                 if (axios.isAxiosError(e)) {
                     if (e.response?.status === 400 && (e?.response?.data) === ("Invalid otp")){
                         setWrongOtp(true);
-                        errorFunc("Invalid code", "The code entered is incorrect or expired, please try again or request a new code.")
+                        errorFunc("Invalid code", "The code entered is incorrect or expired, please try again or request a new code.", setErrorTitle, setErrorMessage, refTimer, setRefTimer)
                     }
                     else if (e.response?.status === 400 && (e?.response?.data) === ("Too many attempt")){
                         setOtpTimer(0);
                         setWrongOtp(true);
-                        errorFunc("Too many attempt", "Too many incorrect attempts. Please request a new verification code.")
+                        errorFunc("Too many attempt", "Too many incorrect attempts. Please request a new verification code.", setErrorTitle, setErrorMessage, refTimer, setRefTimer)
                     }
                     else{
-                        errorFunc("Server unavailable", "Something went wrong Please try again later.")
+                        errorFunc("Server unavailable", "Something went wrong Please try again later.", setErrorTitle, setErrorMessage, refTimer, setRefTimer)
                     }
                 } else {
                     console.error(e);
@@ -124,11 +97,6 @@ function VerifyEmail(props){
 
     const resendCode = async () => {
 
-        const uu = sessionStorage.getItem("username")
-        const ee = sessionStorage.getItem("email")
-
-        console.log("i have the username ===== " + uu)
-        console.log("i have the email  ===== " + ee)
         if (!sessionStorage.getItem("email")){
             errorFunc("Error", "Please retry")
             if (props.type === "register")
@@ -155,14 +123,14 @@ function VerifyEmail(props){
                 if (axios.isAxiosError(e)) {
                     if (e.response?.status === 400 && (e?.response?.data) === ("You can't request for a new code yet.")){
                         setWrongOtp(true);
-                        errorFunc("Error", "You can't request for a new code yet.")
+                        errorFunc("Error", "You can't request for a new code yet.", setErrorTitle, setErrorMessage, refTimer, setRefTimer)
                     }
                     else if (e.response?.status === 400 && (e?.response?.data) !== ("You can't request for a new code yet.")){
                         setWrongOtp(true);
-                        errorFunc("Invalid code", "The code entered is incorrect or expired, please try again or request a new code.")
+                        errorFunc("Invalid code", "The code entered is incorrect or expired, please try again or request a new code.", setErrorTitle, setErrorMessage, refTimer, setRefTimer)
                     }
                     else{
-                        errorFunc("Server unavailable", "Something went wrong Please try again later.")
+                        errorFunc("Server unavailable", "Something went wrong Please try again later.", setErrorTitle, setErrorMessage, refTimer, setRefTimer)
                     }
                 } else {
                     console.error(e);
@@ -195,8 +163,6 @@ function VerifyEmail(props){
                             email: sessionStorage.getItem("email")
                         }
                     })
-                    console.log("i get in otp status: " + response?.data?.otpExpiration)
-                    console.log("i get in otp status: " + response?.data?.resendTimer)
                     setOtpTimer(response?.data?.otpExpiration)
                     setResendTimer(response?.data?.resendTimer - 60)
                 }catch(e){

@@ -122,7 +122,6 @@ public class MyAuthentication {
 
     @PostMapping("/oauth/register")
     public ResponseEntity<?> setOauthPassword (@RequestBody Map<String, String> data, HttpServletRequest request){
-        System.out.println("got inside oauth/register\n\n");
         return myAuthenticationService.setOauthPassword(request, data.get("username"));
     }
 }

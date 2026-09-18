@@ -14,6 +14,7 @@ import { AuthContext, ErrorContext  } from '../../App'
 import ErrorComponent from '../ui-components/ErrorComponent'
 import api from './axiosInstance'
 import axios from 'axios'
+import { errorFunc } from '../functions/errorFunc'
 
 function LoginCard(){
 
@@ -27,22 +28,10 @@ function LoginCard(){
     
     const {setErrorTitle, setErrorMessage } = useContext(ErrorContext)
     const { setup, authenticated, loading, setAuthenticated, setSetup, setLoading } = useContext(AuthContext)
-
     const oauthError = new URLSearchParams(window.location.search).get("error");
-
-    const errorFunc = (title, msg) => {
-                setErrorTitle(title)
-                setErrorMessage(msg)
-                clearTimeout(timerId);
-                setTimerId(setTimeout(() => {
-                    setErrorTitle("");
-                    setErrorMessage("");
-                  }, 3000))
-                }
 
 
     const login = async () => {
-        console.log("got in with: username = " + username + " and password == " + password)
       try {
         setEmptyUsername(false)
         setEmptyPassword(false)
@@ -65,25 +54,20 @@ function LoginCard(){
             console.log("Status:", response?.status);
             console.log(response?.data);
             if (response?.data?.setup){
-                console.log("GOING TO HOME FROM LOGIN...")
-                console.log("AUTH AT LOGIN === " + authenticated)
-                console.log("SETUP AT LOGIN === " + setup)
-                console.log("LOADING AT LOGIN === " + loading)
                 setSetup(true)
                 }
             else{
                 setSetup(false)
-                console.log("GOING TO SETUP FROM LOGIN...")
             }
         }
         } catch (err) {
             if (axios.isAxiosError(err)) {
                 if (err.response?.status === 401){
-                    errorFunc("Invalid credentials", "The Username or Password you  entered is wrong Please try again.")
+                    errorFunc("Invalid credentials", "The Username or Password you  entered is wrong Please try again.", setErrorTitle, setErrorMessage, timerId, setTimerId)
                     console.log(err.response.data)
                 }
                 else{
-                    errorFunc("Server unavailable", "Something went wrong Please try again later.")
+                    errorFunc("Server unavailable", "Something went wrong Please try again later.", setErrorTitle, setErrorMessage, timerId, setTimerId)
                 }
             } else {
                 console.error(err);
@@ -96,7 +80,7 @@ function LoginCard(){
 
     useEffect( () => {
         if (oauthError === "email_used"){
-            errorFunc("Invalid email", "The email is already used.")
+            errorFunc("Invalid email", "The email is already used.", setErrorTitle, setErrorMessage, timerId, setTimerId)
             nav("/login")
         }
     }, [oauthError] )

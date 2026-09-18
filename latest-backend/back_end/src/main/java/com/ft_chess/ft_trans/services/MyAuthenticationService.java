@@ -608,13 +608,6 @@ public class MyAuthenticationService {
     }
 
     public ResponseEntity<?> setOauthPassword(HttpServletRequest request, String username) {
-        
-        // here i would need to take the cookie { refuse if no cookie}
-        // find the user on redis { refuse if no user in db and revoke that cookie meaning return that cookie name with ttl 0 }
-        // validate that username { return conflict if already there }
-        // if all good, store the user in the db, make the tokens and return them with 200 OK.
-                System.out.println("got insideeeeeeeeeeeeeee oauth/register");
-
         Cookie[] cookies = request.getCookies();
         String email = null;
         if (cookies != null){
@@ -624,11 +617,9 @@ public class MyAuthenticationService {
                     break;
                 }
             }
-            System.out.println("\n\nthe email: " + email);
             if (email != null){
                 String redisKey = "oauth2-register:" + email;
-                // cookie is there and valid, i need to search for in the redis...
-                String pfp = (String) template.opsForHash().get(redisKey, "pfp"); // this for later to set the profile of the user.
+                String pfp = (String) template.opsForHash().get(redisKey, "pfp");
                 String provider = (String) template.opsForHash().get(redisKey, "provider");
 
 
