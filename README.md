@@ -1,6 +1,6 @@
 # ft_transcendence
 
-Youssed: 
+Youssef: 
   - basic authentications
   - Oauth2.0
   - 2FA
@@ -11,7 +11,7 @@ Zakaria:
   - 2v2 chess mode. 
   - friends system (send, accept, refuse, and its notifications).
 
-Outhman:
+Othman:
   - profile managment. (display user data, game history, progress chart...)
   - game history with advance search (filter by win/loss/draw, search by username, search by piece color, by date...)
   - general settings (change username, change password, change profile picture...).
