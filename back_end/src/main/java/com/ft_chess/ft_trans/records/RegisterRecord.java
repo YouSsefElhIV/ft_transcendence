@@ -1,7 +1,5 @@
 package com.ft_chess.ft_trans.records;
 
-
-
 import com.ft_chess.ft_trans.annotation.StrongPassword;
 import com.ft_chess.ft_trans.annotation.ValidUsername;
 import com.ft_chess.ft_trans.exceptions.RefusingTermsException;
@@ -13,7 +11,7 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
 public record RegisterRecord(
-    @NotBlank   String username,
+    @NotBlank @ValidUsername  String username,
     @NotNull boolean accept,
     @NotBlank @Email String email,
     @NotBlank @StrongPassword String password,
