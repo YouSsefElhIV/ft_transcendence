@@ -16,7 +16,6 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 @RestControllerAdvice
 public class GlobalExceptioonHandler {
 
-
     @ExceptionHandler(MethodArgumentNotValidException.class)
     // public ResponseEntity<List<String>> MethodArgumentNotValidException(MethodArgumentNotValidException e){
     public ResponseEntity<String> MethodArgumentNotValidException(MethodArgumentNotValidException e){
@@ -27,8 +26,10 @@ public class GlobalExceptioonHandler {
         //         .map(fieldError -> fieldError.getDefaultMessage())
         //         .toList();
         //     return ResponseEntity.badRequest().body(errors);
-        System.out.println("1-- i have the message maybe is: " + e);
-        System.out.println("2-- i have the message maybe is: " + e.getDetailMessageCode());
+        System.out.println("1-- i have the message maybe is: " + e + "\n");
+        System.out.println("2-- i have the message maybe is: " + e.getBindingResult().getFieldError().getDefaultMessage());
+        if (e.getBindingResult().getFieldError().getDefaultMessage().equals("Invalid Username"))
+            return ResponseEntity.badRequest().body("Invalid username");
         return ResponseEntity.badRequest().body("Error to be handled later since here 3 errors apply.");
     }
 
