@@ -125,6 +125,8 @@ public class MyAuthenticationService {
         template.opsForValue().set("attempts:" + redisKey, String.valueOf(0), Duration.ofSeconds(90));
         template.opsForValue().set("resend:" + redisKey, String.valueOf(0), Duration.ofSeconds(90));
 
+
+
         // now i need ot send it to the email.
         try{
             SimpleMailMessage message = new SimpleMailMessage();
@@ -230,7 +232,6 @@ public class MyAuthenticationService {
                 return ResponseEntity.status(HttpStatus.CONFLICT).body("Username already used");
             if (userRepo.existsByEmail(email))
                 return ResponseEntity.status(HttpStatus.CONFLICT).body("Email already used");
-            
         }
 
         redisKey = type + email;

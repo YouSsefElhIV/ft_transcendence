@@ -56,7 +56,7 @@ function VerifyEmail(props){
             }finally{
                 setLoading(false)
             }
-        }else{
+        }else if (type == "register"){
             //this is for /register to verify the email.
             console.log(" the fucking code is: " + code.join(""))
             setLoading(true)
@@ -93,6 +93,8 @@ function VerifyEmail(props){
             }finally{
                 setLoading(false)
             }
+        }else if (type == "2fa"){
+            // 2fa flow....
         }
     }
 
@@ -125,6 +127,12 @@ function VerifyEmail(props){
                     if (e.response?.status === 400 && (e?.response?.data) === ("You can't request for a new code yet.")){
                         setWrongOtp(true);
                         errorFunc("Error", "You can't request for a new code yet.", setErrorTitle, setErrorMessage, refTimer, setRefTimer)
+                    }
+                    else if (e.response?.status === 400 && (e?.response?.data) === ("Invalid username")){
+                        errorFunc("Invalid username", "The username you entered is not valid please try again.", setErrorTitle, setErrorMessage, refTimer, setRefTimer)
+                        sessionStorage.removeItem("email")
+                        sessionStorage.removeItem("username")
+                        nav("/register")
                     }
                     else if (e.response?.status === 400 && (e?.response?.data) !== ("You can't request for a new code yet.")){
                         setWrongOtp(true);
