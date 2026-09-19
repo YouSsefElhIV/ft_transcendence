@@ -8,11 +8,12 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.ft_chess.ft_trans.records.ForgotRecord;
+import com.ft_chess.ft_trans.records.ForgotResendOtpRecord;
 import com.ft_chess.ft_trans.records.LoginRecord;
 import com.ft_chess.ft_trans.records.NewUsernameRecord;
 import com.ft_chess.ft_trans.records.OtpRecord;
 import com.ft_chess.ft_trans.records.RegisterRecord;
-import com.ft_chess.ft_trans.records.ResendOtpRecord;
+import com.ft_chess.ft_trans.records.RegisterResendOtpRecord;
 import com.ft_chess.ft_trans.records.ResetPasswordRecord;
 import com.ft_chess.ft_trans.records.SetupRecord;
 import com.ft_chess.ft_trans.services.MyAuthenticationService;
@@ -68,13 +69,18 @@ public class MyAuthentication {
         return myAuthenticationService.sendOtpCode(req);
     }
 
+    @PostMapping("/forgot") // ***
+    public ResponseEntity<?> forgotPassword (@RequestBody ForgotRecord email){
+        return myAuthenticationService.forgotPassword(email.email());
+    }
+
     @PostMapping("/forgot/resend-otp")
-    public ResponseEntity<?> forgotResendOtp(@Valid @RequestBody ResendOtpRecord req){
-        return myAuthenticationService.resendOtp(req.username(), req.email(), "forgot-verification:");
+    public ResponseEntity<?> forgotResendOtp(@Valid @RequestBody ForgotResendOtpRecord req){
+        return myAuthenticationService.resendOtp("", req.email(), "forgot-verification:");
     }
 
     @PostMapping("/register/resend-otp")
-    public ResponseEntity<?> registerResendOtp(@Valid @RequestBody ResendOtpRecord req){
+    public ResponseEntity<?> registerResendOtp(@Valid @RequestBody RegisterResendOtpRecord req){
         return myAuthenticationService.resendOtp(req.username(), req.email(), "register-verification:");
     }
 
@@ -88,6 +94,10 @@ public class MyAuthentication {
         return myAuthenticationService.verifyOtpCode(req, "register-verification:");
     }
 
+    @PostMapping("/forgot/verify-otp") // ***
+    public ResponseEntity<?> verifyOtp (@Valid @RequestBody OtpRecord req){
+        return myAuthenticationService.verifyOtpCode(req, "forgot-verification:");
+    }
 
     // set up the level of the user, cant use anything until he pass this page.
     @PostMapping("/register/setup") // **
@@ -99,17 +109,6 @@ public class MyAuthentication {
     @PostMapping("/logout") // ***
     public ResponseEntity<?> logout(HttpServletRequest request){
         return myAuthenticationService.logout(request);
-    }
-
-
-    @PostMapping("/forgot") // ***
-    public ResponseEntity<?> forgotPassword (@RequestBody ForgotRecord email){
-        return myAuthenticationService.forgotPassword(email.email());
-    }
-
-    @PostMapping("/forgot/verify-otp") // ***
-    public ResponseEntity<?> verifyOtp (@Valid @RequestBody OtpRecord req){
-        return myAuthenticationService.verifyOtpCode(req, "forgot-verification:");
     }
 
     // this is the api for reseting the password, it would be protected by a jwt.
