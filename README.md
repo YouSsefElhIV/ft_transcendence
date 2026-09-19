@@ -36,15 +36,3 @@ S = Actual Score [ 1 if the player win / 0 if the player lose / 0.5 if the playe
 E = Expected Score
 
 
-
-
-
-
-
-
-# Youssef section:
-  - update errors for like when the token is not in redis ( mainly when the exception Username not found is triggered... ) !!!!!
-  - update that global exception class to better handle errors.
-
-  - start 2FA flow.
-    -- the otp for 2fa indeed needs a protecting using a special token ==> authority.
