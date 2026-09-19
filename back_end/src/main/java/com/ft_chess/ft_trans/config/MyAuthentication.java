@@ -1,8 +1,5 @@
 package com.ft_chess.ft_trans.config;
 
-
-import java.util.Map;
-
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -12,8 +9,10 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.ft_chess.ft_trans.records.ForgotRecord;
 import com.ft_chess.ft_trans.records.LoginRecord;
+import com.ft_chess.ft_trans.records.NewUsernameRecord;
 import com.ft_chess.ft_trans.records.OtpRecord;
 import com.ft_chess.ft_trans.records.RegisterRecord;
+import com.ft_chess.ft_trans.records.ResendOtpRecord;
 import com.ft_chess.ft_trans.records.ResetPasswordRecord;
 import com.ft_chess.ft_trans.records.SetupRecord;
 import com.ft_chess.ft_trans.services.MyAuthenticationService;
@@ -70,13 +69,13 @@ public class MyAuthentication {
     }
 
     @PostMapping("/forgot/resend-otp")
-    public ResponseEntity<?> forgotResendOtp(@Valid @RequestBody Map<String, String> data){
-        return myAuthenticationService.resendOtp(data.get("username"), data.get("email"), "forgot-verification:");
+    public ResponseEntity<?> forgotResendOtp(@Valid @RequestBody ResendOtpRecord req){
+        return myAuthenticationService.resendOtp(req.username(), req.email(), "forgot-verification:");
     }
 
     @PostMapping("/register/resend-otp")
-    public ResponseEntity<?> registerResendOtp(@Valid @RequestBody Map<String, String> data){
-        return myAuthenticationService.resendOtp(data.get("username"), data.get("email"), "register-verification:");
+    public ResponseEntity<?> registerResendOtp(@Valid @RequestBody ResendOtpRecord req){
+        return myAuthenticationService.resendOtp(req.username(), req.email(), "register-verification:");
     }
 
     @PostMapping("/refresh") // *
@@ -120,7 +119,7 @@ public class MyAuthentication {
     }
 
     @PostMapping("/oauth/register")
-    public ResponseEntity<?> setOauthPassword (@RequestBody Map<String, String> data, HttpServletRequest request){
-        return myAuthenticationService.setOauthPassword(request, data.get("username"));
+    public ResponseEntity<?> setOauthPassword (@RequestBody NewUsernameRecord req, HttpServletRequest request){
+        return myAuthenticationService.setOauthPassword(request, req.username());
     }
 }
