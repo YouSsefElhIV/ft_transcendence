@@ -5,7 +5,8 @@ CREATE TABLE users
     email       varchar(70) NOT NULL UNIQUE,
     password    varchar(120),
     oauth_provider varchar(20) NOT NULL DEFAULT '2CHESS' CHECK ( (oauth_provider = '2CHESS' AND password IS NOT NULL) OR (oauth_provider IN ('2CHESS', 'google', 'intra')) ),
-    image       TEXT NOT NULL DEFAULT 'https://t4.ftcdn.net/jpg/09/87/21/59/360_F_987215948_e2K2zbgD1iEoq1BMCr0KFojEJKlPdmYE.jpg'
+    image       TEXT NOT NULL DEFAULT 'https://t4.ftcdn.net/jpg/09/87/21/59/360_F_987215948_e2K2zbgD1iEoq1BMCr0KFojEJKlPdmYE.jpg',
+    two_fa      boolean DEFAULT false
 );
 
 CREATE TABLE player

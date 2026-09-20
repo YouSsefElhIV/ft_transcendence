@@ -16,6 +16,7 @@ import com.ft_chess.ft_trans.records.RegisterRecord;
 import com.ft_chess.ft_trans.records.RegisterResendOtpRecord;
 import com.ft_chess.ft_trans.records.ResetPasswordRecord;
 import com.ft_chess.ft_trans.records.SetupRecord;
+import com.ft_chess.ft_trans.records.TwoFaOtpRecord;
 import com.ft_chess.ft_trans.services.MyAuthenticationService;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -90,7 +91,7 @@ public class MyAuthentication {
     }
 
     @PostMapping("/register/verify-otp") // *
-    public ResponseEntity<?> verifyOtpCode(@Valid @RequestBody OtpRecord req){
+    public ResponseEntity<?> sendOtpCode2Fa(@Valid @RequestBody OtpRecord req){
         return myAuthenticationService.verifyOtpCode(req, "register-verification:");
     }
 
@@ -121,4 +122,25 @@ public class MyAuthentication {
     public ResponseEntity<?> setOauthPassword (@RequestBody NewUsernameRecord req, HttpServletRequest request){
         return myAuthenticationService.setOauthPassword(request, req.username());
     }
+
+    @PostMapping("/login/generate-otp") // *
+    public ResponseEntity<?> sendOtpCode2Fa(HttpServletRequest request){
+        return myAuthenticationService.sendOtpCode2Fa(request);
+    }
+
+    @PostMapping("/login/verify-otp") // *
+    public ResponseEntity<?> verifyOtpCode2Fa(@Valid @RequestBody TwoFaOtpRecord req, HttpServletRequest request){
+        return myAuthenticationService.verifyOtpCode2Fa(req, request);
+    }
+
+    @PostMapping("/register/resend-otp") // *
+    public ResponseEntity<?> resendOtpCode(HttpServletRequest request){
+        return myAuthenticationService.resendOtpCode(request);
+    }
+
+    @PostMapping("/register/otp-status") // *
+    public ResponseEntity<?> twoFaotpStatus(HttpServletRequest request){
+        return myAuthenticationService.twoFaotpStatus(request);
+    }
+
 }
