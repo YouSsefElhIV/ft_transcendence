@@ -30,4 +30,7 @@ public class Users {
     @Column(name="oauth_provider")
     private String oauthProvider;
 
+    @Column(name="two_fa")
+    private boolean twoFa;
+
 }

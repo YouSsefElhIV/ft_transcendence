@@ -24,12 +24,6 @@ import com.ft_chess.ft_trans.services.MyUserDetailsService;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.AllArgsConstructor;
 
-
-    // public void onAuthenticationSuccess(
-            // HttpServletRequest request,
-            // HttpServletResponse response,
-            // Authentication authentication) throws IOException
-
 @Configuration
 @EnableWebSecurity
 @AllArgsConstructor
@@ -58,6 +52,7 @@ public class SecurityConfig {
                                                         "/forgot/verify-otp", "/register/resend-otp", "/forgot/resend-otp", "/error", "/oauth/register").permitAll()
                                             .requestMatchers("/verify").authenticated()
                                             .requestMatchers("/reset", "/verify-reset").hasAuthority("RESET_AUTHORITY")
+                                            .requestMatchers("/login/generate-otp", "/login/otp-status", "/login/verify-otp", "/login/resend-otp").hasAuthority("2FA_AUTHORITY")
                                             .requestMatchers("/register/setup").access(
                                                 (authentication, context) -> setUpAuthorization.noSetup(authentication, context))
                                             .anyRequest().access(
