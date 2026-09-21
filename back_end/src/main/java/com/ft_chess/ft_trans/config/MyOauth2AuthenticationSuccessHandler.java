@@ -170,6 +170,7 @@ public class MyOauth2AuthenticationSuccessHandler implements AuthenticationSucce
                     user.setUsername(username);
                     user.setOauthProvider(provider.getAuthorizedClientRegistrationId());
                     user.setImage(image);
+                    user.setTwoFa(false);
                     userRepo.save(user);
 
                     player.setPlayerId(user.getUserId());

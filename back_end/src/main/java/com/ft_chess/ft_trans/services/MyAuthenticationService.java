@@ -37,6 +37,7 @@ import com.ft_chess.ft_trans.records.OtpRecord;
 import com.ft_chess.ft_trans.records.RegisterRecord;
 import com.ft_chess.ft_trans.records.ResetPasswordRecord;
 import com.ft_chess.ft_trans.records.SetupRecord;
+import com.ft_chess.ft_trans.records.TwoFaOtpRecord;
 import com.ft_chess.ft_trans.repositories.AccountStatusRepo;
 import com.ft_chess.ft_trans.repositories.EloRepo;
 import com.ft_chess.ft_trans.repositories.PlayerRepo;
@@ -75,38 +76,59 @@ public class MyAuthenticationService {
         if (!user.getOauthProvider().equals("2CHESS"))
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("wrong username or password");
 
-        String token = jwtUtils.generateToken(user.getUserId());
-        String refreshToken = jwtUtils.generateRefreshToken(userDetails.getUsername(), req.rememberMe());
+        if (user.isTwoFa() == true){
 
-        Tokens refresh = new Tokens();
-        refresh.setCreatedAt(jwtUtils.extractIssueDate(refreshToken));
-        refresh.setExpiresAt(jwtUtils.extractExpireDate(refreshToken));
-        refresh.setRevoked(false);
-        refresh.setUserId(user.getUserId());
-        refresh.setJti(UUID.fromString(jwtUtils.extractJti(refreshToken)));
-        tokenRepo.save(refresh);
-        
+            String token = jwtUtils.generate2FaToken(user.getUserId());
+            ResponseCookie twoFaCookie = ResponseCookie.from("2faToken", token)
+                .httpOnly(true)
+                .secure(false)      // true in production (HTTPS)
+                .path("/")
+                .maxAge((jwtUtils.extractExpireDate(token).getTime() - System.currentTimeMillis()) / 1000)
+                .sameSite("Lax")
+                .build();
 
-    ResponseCookie accessCookie = ResponseCookie.from("accessToken", token)
-            .httpOnly(true)
-            .secure(false)      // true in production (HTTPS)
-            .path("/")
-            .maxAge((jwtUtils.extractExpireDate(token).getTime() - System.currentTimeMillis()) / 1000)
-            .sameSite("Lax")
-            .build();
+                generate2FaOtpCode(user.getUsername(), user.getEmail());
+                String redisKey = "2fa-verification:" + user.getEmail();
 
-    ResponseCookie refreshCookie = ResponseCookie.from("refreshToken", refreshToken)
-            .httpOnly(true)
-            .secure(false)      // true in production
-            .path("/")
-            .maxAge((jwtUtils.extractExpireDate(refreshToken).getTime() - System.currentTimeMillis()) / 1000)
-            .sameSite("Lax")
-            .build();
-
-        return ResponseEntity.ok()
-            .header(HttpHeaders.SET_COOKIE, accessCookie.toString())
-            .header(HttpHeaders.SET_COOKIE, refreshCookie.toString())
-            .body(Map.of("message", "Login successful"));
+            return ResponseEntity.ok()
+                .header(HttpHeaders.SET_COOKIE, twoFaCookie.toString())
+                .body( Map.of( "otpExpiration", template.getExpire(redisKey, TimeUnit.SECONDS), 
+                    "resendTimer", template.getExpire("resend:" + redisKey)) );
+        }
+        else{
+            String token = jwtUtils.generateToken(user.getUserId());
+            String refreshToken = jwtUtils.generateRefreshToken(userDetails.getUsername(), req.rememberMe());
+    
+            Tokens refresh = new Tokens();
+            refresh.setCreatedAt(jwtUtils.extractIssueDate(refreshToken));
+            refresh.setExpiresAt(jwtUtils.extractExpireDate(refreshToken));
+            refresh.setRevoked(false);
+            refresh.setUserId(user.getUserId());
+            refresh.setJti(UUID.fromString(jwtUtils.extractJti(refreshToken)));
+            tokenRepo.save(refresh);
+            
+    
+        ResponseCookie accessCookie = ResponseCookie.from("accessToken", token)
+                .httpOnly(true)
+                .secure(false)      // true in production (HTTPS)
+                .path("/")
+                .maxAge((jwtUtils.extractExpireDate(token).getTime() - System.currentTimeMillis()) / 1000)
+                .sameSite("Lax")
+                .build();
+    
+        ResponseCookie refreshCookie = ResponseCookie.from("refreshToken", refreshToken)
+                .httpOnly(true)
+                .secure(false)      // true in production
+                .path("/")
+                .maxAge((jwtUtils.extractExpireDate(refreshToken).getTime() - System.currentTimeMillis()) / 1000)
+                .sameSite("Lax")
+                .build();
+    
+            return ResponseEntity.ok()
+                .header(HttpHeaders.SET_COOKIE, accessCookie.toString())
+                .header(HttpHeaders.SET_COOKIE, refreshCookie.toString())
+                .body(Map.of("message", "Login successful"));
+        }
     }
 
     // generate code + store it in redis + send it to the email.
@@ -125,6 +147,8 @@ public class MyAuthenticationService {
         template.opsForValue().set("attempts:" + redisKey, String.valueOf(0), Duration.ofSeconds(90));
         template.opsForValue().set("resend:" + redisKey, String.valueOf(0), Duration.ofSeconds(90));
 
+
+
         // now i need ot send it to the email.
         try{
             SimpleMailMessage message = new SimpleMailMessage();
@@ -133,7 +157,7 @@ public class MyAuthenticationService {
             message.setTo(email);
             message.setSubject("Please verify your account");
             message.setText("Hello " + username + "\nWelcome! To ensure the safety and security of your account, we need to verify your email address.\n\nHere's your code (OTP):"
-            + otpCode + "\n\nThis code will expire within 3 minutesof receiving this email to complete your registering, please make sure to enter it in time, if you fail to do so no worries, you can just request for another code.\n" + 
+            + otpCode + "\n\nThis code will expire within 3 minute sof receiving this email to complete your registering, please make sure to enter it in time, if you fail to do so no worries, you can just request for another code.\n" + 
             "\nThank you for your cooperation and welcome to 2Chess.\n" + "\n2Chess support\n");
 
             mail.send(message);
@@ -230,7 +254,6 @@ public class MyAuthenticationService {
                 return ResponseEntity.status(HttpStatus.CONFLICT).body("Username already used");
             if (userRepo.existsByEmail(email))
                 return ResponseEntity.status(HttpStatus.CONFLICT).body("Email already used");
-            
         }
 
         redisKey = type + email;
@@ -266,6 +289,7 @@ public class MyAuthenticationService {
         user.setPassword(passwordEncoder.encode(password));
         user.setOauthProvider("2CHESS");
         user.setImage("https://t4.ftcdn.net/jpg/09/87/21/59/360_F_987215948_e2K2zbgD1iEoq1BMCr0KFojEJKlPdmYE.jpg");
+        user.setTwoFa(false);
         userRepo.save(user);
 
         player.setPlayerId(user.getUserId());
@@ -460,6 +484,24 @@ public class MyAuthenticationService {
             .body(Map.of("message", "Tokens have been refreshed."));
     }
 
+    private boolean twoFaStatus(HttpServletRequest request) {
+
+        Cookie[] cookies = request.getCookies();
+        String twoFaToken = null;
+        if (cookies != null){
+            for (Cookie c: cookies){
+                if (c.getName().equals("2faToken")){
+                    twoFaToken = c.getValue();
+                    break;
+                }
+            }
+            if (twoFaToken != null && jwtUtils.validat2FaToken(twoFaToken)){
+                return true;
+            }
+        }
+        return false;
+    }
+
     public ResponseEntity<?> verifyPage(HttpServletRequest req) {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         String username = auth.getName();
@@ -470,7 +512,9 @@ public class MyAuthenticationService {
 
         boolean reseting = resetStatus(req);
 
-        return ResponseEntity.status(200).body(Map.of("authenticed", true, "setup", isSetUp, "reseting", reseting));
+        boolean twoFa = twoFaStatus(req);
+
+        return ResponseEntity.status(200).body(Map.of("authenticed", true, "setup", isSetUp, "reseting", reseting, "twoFa", twoFa));
     }
 
     public ResponseEntity<?> otpStatus( String email, String type ) {
@@ -649,6 +693,7 @@ public class MyAuthenticationService {
                     user.setUsername(username);
                     user.setOauthProvider(provider);
                     user.setImage(pfp);
+                    user.setTwoFa(false);
                     userRepo.save(user);
 
                     player.setPlayerId(user.getUserId());
@@ -719,6 +764,210 @@ public class MyAuthenticationService {
         // cookie not there
         System.out.println("nahh cant be here...");
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Invalid request.");
+    }
+
+    private void generate2FaOtpCode(String username, String email){
+        SecureRandom rand = new SecureRandom();
+        int otpCode = 100000 + rand.nextInt(900000);
+        // deleting the old otp for this email so that only one otp exist per email. 
+        System.out.println("OTP = " + otpCode);
+        String redisKey = "2fa-verification:" + email;
+        template.opsForValue().getAndDelete(redisKey);
+        template.opsForValue().getAndDelete("attempts:" + redisKey);
+
+        // now i need to store it in redis so i can later compair it.
+
+        template.opsForValue().set(redisKey, String.valueOf(otpCode), Duration.ofSeconds(90));
+        template.opsForValue().set("attempts:" + redisKey, String.valueOf(0), Duration.ofSeconds(90));
+        template.opsForValue().set("resend:" + redisKey, String.valueOf(0), Duration.ofSeconds(90));
+
+
+
+        // now i need ot send it to the email.
+        try{
+            SimpleMailMessage message = new SimpleMailMessage();
+
+            message.setFrom("2chess.support@gmail.com");
+            message.setTo(email);
+            message.setSubject("Please verify to login");
+            message.setText("Hello " + username + ",\n\n" +
+                                    "We received a request to verify your identity for your 2Chess account.\n\n" +
+                                    "Your verification code is:\n\n" +
+                                    otpCode + "\n\n" +
+                                    "This code will expire in 3 minutes. Please enter it promptly to complete the verification process.\n\n" +
+                                    "If you did not request this code, you can safely ignore this email. " +
+                                    "For your security, never share your verification code with anyone.\n\n" +
+                                    "Thank you,\n" +
+                                    "2Chess Support");
+
+            mail.send(message);
+
+        }catch(Exception e){
+            System.out.println(e);
+        }
+    }
+
+    public ResponseEntity<?> sendOtpCode2Fa(HttpServletRequest request) {
+
+        Cookie[] cookies = request.getCookies();
+        String token = null;
+        if (cookies != null){
+            for (Cookie c: cookies){
+                if (c.getName().equals("2faToken")){
+                    token = c.getValue();
+                    break;
+                }
+            }
+            if (token != null){
+                Users user = userRepo.getUsersByEmail(jwtUtils.extractEmail(token)).orElseThrow( () -> new UsernameNotFoundException("User not found."));
+
+                if (user.isTwoFa() == false)
+                    return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Invalid request");
+
+                generate2FaOtpCode(user.getUsername(), user.getEmail());
+
+                return ResponseEntity.status(HttpStatus.OK).body(Map.of("otpExpiration", template.getExpire(user.getEmail(), TimeUnit.SECONDS)));
+            }
+        }
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Unauthorized request");
+    }
+
+    public ResponseEntity<?> verifyOtpCode2Fa(TwoFaOtpRecord req, HttpServletRequest request) {
+
+        Cookie[] cookies = request.getCookies();
+        String token = null;
+        if (cookies != null){
+            for (Cookie c: cookies){
+                if (c.getName().equals("2faToken")){
+                    token = c.getValue();
+                    break;
+                }
+            }
+            if (token != null){
+                Users user = userRepo.getUsersByEmail(jwtUtils.extractEmail(token)).orElseThrow( () -> new UsernameNotFoundException("User not found"));
+
+                    String redisKey = "2fa-verification:" + user.getEmail();
+
+                    String otp = template.opsForValue().get(redisKey);
+
+                    
+                    if (otp == null)
+                        return ResponseEntity.badRequest().body("otp expired");
+                    else if (otp.equals(String.valueOf(req.code()))){
+                        template.opsForValue().getAndDelete(redisKey);
+                        template.opsForValue().getAndDelete("attempts:" + redisKey);
+                        // get the user id from the email to give to to the gen token method.
+                        
+                        // generate the jwt, store it in redis with a ttl to make it one time use, then return it.
+                        String accessToken = jwtUtils.generateToken(user.getUserId());
+                        String refreshToken = jwtUtils.generateRefreshToken(user.getUsername(), false);
+
+                        Tokens refresh = new Tokens();
+                        refresh.setCreatedAt(jwtUtils.extractIssueDate(refreshToken));
+                        refresh.setExpiresAt(jwtUtils.extractExpireDate(refreshToken));
+                        refresh.setRevoked(false);
+                        refresh.setUserId(user.getUserId());
+                        refresh.setJti(UUID.fromString(jwtUtils.extractJti(refreshToken)));
+                        tokenRepo.save(refresh);
+
+                        // make a cookie and return it.
+                        ResponseCookie accessCookie = ResponseCookie.from("accessToken", accessToken)
+                                .httpOnly(true)
+                                .secure(false)      // true in production (HTTPS)
+                                .path("/")
+                                .maxAge((jwtUtils.extractExpireDate(accessToken).getTime() - System.currentTimeMillis()) / 1000)
+                                .sameSite("Lax")
+                                .build();
+                        ResponseCookie refreshCookie = ResponseCookie.from("refreshToken", refreshToken)
+                                .httpOnly(true)
+                                .secure(false)      // true in production (HTTPS)
+                                .path("/")
+                                .maxAge((jwtUtils.extractExpireDate(refreshToken).getTime() - System.currentTimeMillis()) / 1000)
+                                .sameSite("Lax")
+                                .build();
+                        ResponseCookie twoFaCookie = ResponseCookie.from("2faToken", "")
+                                .httpOnly(true)
+                                .secure(false)      // true in production (HTTPS)
+                                .path("/")
+                                .maxAge(0)
+                                .sameSite("Lax")
+                                .build();
+
+                        template.delete(redisKey);
+                        return ResponseEntity.status(HttpStatus.OK)
+                        .header(HttpHeaders.SET_COOKIE, accessCookie.toString())
+                        .header(HttpHeaders.SET_COOKIE, refreshCookie.toString())
+                        .header(HttpHeaders.SET_COOKIE, twoFaCookie.toString())
+                        .body(Map.of("message", "token generated successfully"));
+                    }
+                    else if (!otp.equals(String.valueOf(req.code()))){
+                        int attempts = Integer.parseInt(template.opsForValue().get("attempts:" + redisKey));
+                        attempts++;
+                        if (attempts > 3){
+                            template.opsForValue().getAndDelete(redisKey);
+                            template.opsForValue().getAndDelete("attempts:" + redisKey);
+                            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Too many attempt");
+                        }else{
+                            template.opsForValue().increment("attempts:" + redisKey);
+                        }
+                    }
+            }
+        }
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Unauthorized request");
+    }
+
+    public ResponseEntity<?> twoFaotpStatus(HttpServletRequest request) {
+        Cookie[] cookies = request.getCookies();
+        String token = null;
+        if (cookies != null){
+            for (Cookie c: cookies){
+                if (c.getName().equals("2faToken")){
+                    token = c.getValue();
+                    break;
+                }
+            }
+            if (token != null){
+                String redisKey = "2fa-verification:" + jwtUtils.extractEmail(token);
+
+                return ResponseEntity.status(HttpStatus.OK)
+                    .body( Map.of( "otpExpiration", template.getExpire(redisKey, TimeUnit.SECONDS), 
+                                    "resendTimer", template.getExpire("resend:" + redisKey)) );
+            }
+        }
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Unauthorized request");
+    }
+
+    public ResponseEntity<?> resendOtpCode(HttpServletRequest request) {
+
+        Cookie[] cookies = request.getCookies();
+        String token = null;
+        if (cookies != null){
+            for (Cookie c: cookies){
+                if (c.getName().equals("2faToken")){
+                    token = c.getValue();
+                    break;
+                }
+            }
+            if (token != null){
+                String redisKey = null;
+                String email = jwtUtils.extractEmail(token);
+
+                redisKey = "2fa-verification:" + email;
+                
+                Long ttl = template.getExpire("resend:" + redisKey);
+
+                if (ttl > 60)
+                    return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("You can't request for a new code yet.");
+
+                Users user = userRepo.getUsersByEmail(email).orElseThrow( () -> new UsernameNotFoundException("User not found"));
+
+                generate2FaOtpCode(user.getUsername(), email);
+
+                return ResponseEntity.status(HttpStatus.OK).body(Map.of("otpExpiration", template.getExpire(redisKey, TimeUnit.SECONDS),
+                                                                        "resendTimer", template.getExpire("resend:" + redisKey)));
+            }
+        }
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Unauthorized request");
     }
 
 }
