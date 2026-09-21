@@ -339,6 +339,8 @@ public class MyAuthenticationService {
 
 
     public void setup(SetupRecord req, HttpServletRequest request){
+
+        System.out.println("Got inside....");
         Cookie[] cookies = request.getCookies();
         String accessCookie = null;
         if (cookies != null){
@@ -834,6 +836,7 @@ public class MyAuthenticationService {
 
     public ResponseEntity<?> verifyOtpCode2Fa(TwoFaOtpRecord req, HttpServletRequest request) {
 
+
         Cookie[] cookies = request.getCookies();
         String token = null;
         if (cookies != null){
@@ -893,12 +896,16 @@ public class MyAuthenticationService {
                                 .sameSite("Lax")
                                 .build();
 
+                        boolean twoFa = user.isTwoFa();
+                        AccountStatus acc = accountStatusRepo.getAccountStatusByAccountId(user.getUserId()).orElseThrow(() -> new UsernameNotFoundException("User not found"));
+                        boolean isSetUp = acc.isSetup();
+
                         template.delete(redisKey);
                         return ResponseEntity.status(HttpStatus.OK)
                         .header(HttpHeaders.SET_COOKIE, accessCookie.toString())
                         .header(HttpHeaders.SET_COOKIE, refreshCookie.toString())
                         .header(HttpHeaders.SET_COOKIE, twoFaCookie.toString())
-                        .body(Map.of("message", "token generated successfully"));
+                        .body(Map.of("setup", isSetUp, "twoFa", twoFa));
                     }
                     else if (!otp.equals(String.valueOf(req.code()))){
                         int attempts = Integer.parseInt(template.opsForValue().get("attempts:" + redisKey));

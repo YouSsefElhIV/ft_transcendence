@@ -54,7 +54,6 @@ function App() {
                         <Route path="/forgot" element={<ForgotPasswordCard/>} />
                         <Route path="/forgot/verify" element={<VerifyEmail  title="Check your E-mail" type="forgot" email={email} />}/>
                         <Route path="/register/verify" element={<VerifyEmail  title="Confirm your E-mail" type="register" email={email} />}/>
-                        <Route path="/login/verify" element={<VerifyEmail  title="Check your E-mail" type="2fa" email={email} />}/>
                         <Route path="/oauth2/register/" element={<NewUsername />} />
                       </Route>
                     
