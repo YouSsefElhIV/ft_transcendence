@@ -17,7 +17,7 @@ function VerifyEmail(props){
     const [wrongOtp, setWrongOtp] = useState(false)
     const nav = useNavigate();
     const {setErrorTitle, setErrorMessage } = useContext(ErrorContext)
-    const { setAuthenticated, setSetup, otpTimer, setOtpTimer, setReseting, loading, setLoading } = useContext(AuthContext)
+    const { setAuthenticated, setSetup, otpTimer, setOtpTimer, setReseting, loading, setLoading, twoFa, setTwoFa } = useContext(AuthContext)
     const [refTimer, setRefTimer] = useState(null)
     const [ resendTimer, setResendTimer ] = useState(0)
     const [ resendLoading, setResendLoading ] = useState(false)
@@ -93,14 +93,51 @@ function VerifyEmail(props){
             }finally{
                 setLoading(false)
             }
-        }else if (type == "2fa"){
-            // 2fa flow....
+        }else if (type == "login"){
+            // 2fa flow
+            setLoading(true)
+            try{
+                const response = await api.post("/login/verify-otp",
+                {
+                    code: code.join(""),
+                })
+
+                setAuthenticated(true)
+                setTwoFa(false)
+                if (response?.data?.setup){
+                    setSetup(true)
+                }
+                else{
+                    setSetup(false)
+                }
+
+            }catch(e){
+                console.log("Error message is: " + e?.response?.data)
+                if (axios.isAxiosError(e)) {
+                    if (e.response?.status === 400 && (e?.response?.data) === ("Invalid otp")){
+                        setWrongOtp(true);
+                        errorFunc("Invalid code", "The code entered is incorrect or expired, please try again or request a new code.", setErrorTitle, setErrorMessage, refTimer, setRefTimer)
+                    }
+                    else if (e.response?.status === 400 && (e?.response?.data) === ("Too many attempt")){
+                        setOtpTimer(0);
+                        setWrongOtp(true);
+                        errorFunc("Too many attempt", "Too many incorrect attempts. Please request a new verification code.", setErrorTitle, setErrorMessage, refTimer, setRefTimer)
+                    }
+                    else{
+                        errorFunc("Server unavailable", "Something went wrong Please try again later.", setErrorTitle, setErrorMessage, refTimer, setRefTimer)
+                    }
+                } else {
+                    console.error(e);
+                }
+            }finally{
+                setLoading(false)
+            }
         }
     }
 
     const resendCode = async () => {
 
-        if (!sessionStorage.getItem("email")){
+        if ( props.type !== "login" && !sessionStorage.getItem("email")){
             errorFunc("Error", "Please retry")
             if (props.type === "register")
                 nav("/register")
@@ -165,13 +202,21 @@ function VerifyEmail(props){
     useEffect( () => {
 
         const getOtpStatus = async () => {
+            let response
                 try{
-                    const response = await api.get(`${props.type}/otp-status`, 
-                    {
-                        params: {
-                            email: sessionStorage.getItem("email")
+                    if (props.type === "login"){
+                        response = await api.get(`${props.type}/otp-status`)
+                    }else{
+                        response = await api.get(`${props.type}/otp-status`,
+                        {
+                            params: {
+                                email: sessionStorage.getItem("email")
+                            }
                         }
-                    })
+                        )
+                    }
+                    console.log("otp expiration == " + response?.data?.otpExpiration)
+                    console.log("resend timer  == " + response?.data?.resendTimer)
                     setOtpTimer(response?.data?.otpExpiration)
                     setResendTimer(response?.data?.resendTimer - 60)
                 }catch(e){
