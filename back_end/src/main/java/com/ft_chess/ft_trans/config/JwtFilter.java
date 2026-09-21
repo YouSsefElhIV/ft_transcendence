@@ -32,7 +32,7 @@ public class JwtFilter extends OncePerRequestFilter {
         String jwt = null;
         if (cookies != null){
             for (Cookie c: cookies){
-                if (c.getName().equals("accessToken") || c.getName().equals("resetToken")){
+                if (c.getName().equals("accessToken") || c.getName().equals("resetToken") || c.getName().equals("2faToken")){
                     jwt = c.getValue();
                     break;
                 }

@@ -27,7 +27,7 @@ function LoginCard(){
     const nav = useNavigate()
     
     const {setErrorTitle, setErrorMessage } = useContext(ErrorContext)
-    const { setup, authenticated, loading, setAuthenticated, setSetup, setLoading } = useContext(AuthContext)
+    const { setup, authenticated, loading, setAuthenticated, setSetup, setLoading, setTwoFa } = useContext(AuthContext)
     const oauthError = new URLSearchParams(window.location.search).get("error");
 
 
@@ -47,18 +47,19 @@ function LoginCard(){
                 password: password,
                 }
             );
+
             const response = await api.get("/verify")
 
             setAuthenticated(true)
-                
-            console.log("Status:", response?.status);
-            console.log(response?.data);
-            if (response?.data?.setup){
-                setSetup(true)
-                }
-            else{
-                setSetup(false)
-            }
+            setSetup(response?.data?.setup)
+            setTwoFa(response?.data?.twoFa)
+
+            // if (response?.data?.setup){
+            //     setSetup(true)
+            //     }
+            // else{
+            //     setSetup(false)
+            // }
         }
         } catch (err) {
             if (axios.isAxiosError(err)) {

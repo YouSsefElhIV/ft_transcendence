@@ -19,6 +19,7 @@ import PublicRoute from './components/AuthComponents/PublicRoute'
 import ProtectedRoute from './components/AuthComponents/ProtectedRoute'
 import SetupRoute from './components/AuthComponents/SetupRoute'
 import NewUsername from './components/ui-components/NewUsername'
+import LoginRoute from './components/AuthComponents/LoginRoute'
 
 export const ErrorContext = createContext()
 export const AuthContext = createContext()
@@ -34,11 +35,12 @@ function App() {
   const [ loading, setLoading ] = useState(false) // for now.
   const [ otpTimer, setOtpTimer ] = useState(0)
   const [ reseting, setReseting ] = useState()
+  const [ twoFa, setTwoFa ] = useState()
 
   return (
     <>
     <BrowserRouter>
-      <AuthContext.Provider value={{ authenticated,  setAuthenticated,  setup,  setSetup, loading, setLoading, otpTimer, setOtpTimer, reseting, setReseting }}>
+      <AuthContext.Provider value={{ authenticated,  setAuthenticated,  setup,  setSetup, loading, setLoading, otpTimer, setOtpTimer, reseting, setReseting, twoFa, setTwoFa }}>
         <ErrorContext.Provider value={{ errorTitle,  setErrorTitle,  errorMessage,  setErrorMessage, successMessage, setSuccessMessage }}>
             <Routes>
               <Route element={ <GlobalRoute /> }>
@@ -60,6 +62,9 @@ function App() {
                           <Route path="/register/setup" element={<LevelInit />}/>
                         </Route>
                           <Route path="/reset" element={<NewPasswordCard />}/>
+                        <Route element={ <LoginRoute/ > }>
+                          <Route path="/login/verify" element={<VerifyEmail  title="Check your E-mail" type="login" email={email} />}/>
+                        </Route>
                 </Route>
 
                   {/* this check if the user is auth and setup is true  */}

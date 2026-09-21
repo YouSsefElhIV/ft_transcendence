@@ -87,9 +87,13 @@ public class MyAuthenticationService {
                 .sameSite("Lax")
                 .build();
 
+                generate2FaOtpCode(user.getUsername(), user.getEmail());
+                String redisKey = "2fa-verification:" + user.getEmail();
+
             return ResponseEntity.ok()
                 .header(HttpHeaders.SET_COOKIE, twoFaCookie.toString())
-                .body("otp generated successfully");
+                .body( Map.of( "otpExpiration", template.getExpire(redisKey, TimeUnit.SECONDS), 
+                    "resendTimer", template.getExpire("resend:" + redisKey)) );
         }
         else{
             String token = jwtUtils.generateToken(user.getUserId());
@@ -153,7 +157,7 @@ public class MyAuthenticationService {
             message.setTo(email);
             message.setSubject("Please verify your account");
             message.setText("Hello " + username + "\nWelcome! To ensure the safety and security of your account, we need to verify your email address.\n\nHere's your code (OTP):"
-            + otpCode + "\n\nThis code will expire within 3 minutesof receiving this email to complete your registering, please make sure to enter it in time, if you fail to do so no worries, you can just request for another code.\n" + 
+            + otpCode + "\n\nThis code will expire within 3 minute sof receiving this email to complete your registering, please make sure to enter it in time, if you fail to do so no worries, you can just request for another code.\n" + 
             "\nThank you for your cooperation and welcome to 2Chess.\n" + "\n2Chess support\n");
 
             mail.send(message);
@@ -480,6 +484,24 @@ public class MyAuthenticationService {
             .body(Map.of("message", "Tokens have been refreshed."));
     }
 
+    private boolean twoFaStatus(HttpServletRequest request) {
+
+        Cookie[] cookies = request.getCookies();
+        String twoFaToken = null;
+        if (cookies != null){
+            for (Cookie c: cookies){
+                if (c.getName().equals("2faToken")){
+                    twoFaToken = c.getValue();
+                    break;
+                }
+            }
+            if (twoFaToken != null && jwtUtils.validat2FaToken(twoFaToken)){
+                return true;
+            }
+        }
+        return false;
+    }
+
     public ResponseEntity<?> verifyPage(HttpServletRequest req) {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         String username = auth.getName();
@@ -490,7 +512,9 @@ public class MyAuthenticationService {
 
         boolean reseting = resetStatus(req);
 
-        return ResponseEntity.status(200).body(Map.of("authenticed", true, "setup", isSetUp, "reseting", reseting));
+        boolean twoFa = twoFaStatus(req);
+
+        return ResponseEntity.status(200).body(Map.of("authenticed", true, "setup", isSetUp, "reseting", reseting, "twoFa", twoFa));
     }
 
     public ResponseEntity<?> otpStatus( String email, String type ) {
@@ -765,7 +789,8 @@ public class MyAuthenticationService {
 
             message.setFrom("2chess.support@gmail.com");
             message.setTo(email);
-            message.setSubject(     "Hello " + username + ",\n\n" +
+            message.setSubject("Please verify to login");
+            message.setText("Hello " + username + ",\n\n" +
                                     "We received a request to verify your identity for your 2Chess account.\n\n" +
                                     "Your verification code is:\n\n" +
                                     otpCode + "\n\n" +
@@ -860,11 +885,19 @@ public class MyAuthenticationService {
                                 .maxAge((jwtUtils.extractExpireDate(refreshToken).getTime() - System.currentTimeMillis()) / 1000)
                                 .sameSite("Lax")
                                 .build();
+                        ResponseCookie twoFaCookie = ResponseCookie.from("2faToken", "")
+                                .httpOnly(true)
+                                .secure(false)      // true in production (HTTPS)
+                                .path("/")
+                                .maxAge(0)
+                                .sameSite("Lax")
+                                .build();
 
                         template.delete(redisKey);
                         return ResponseEntity.status(HttpStatus.OK)
                         .header(HttpHeaders.SET_COOKIE, accessCookie.toString())
                         .header(HttpHeaders.SET_COOKIE, refreshCookie.toString())
+                        .header(HttpHeaders.SET_COOKIE, twoFaCookie.toString())
                         .body(Map.of("message", "token generated successfully"));
                     }
                     else if (!otp.equals(String.valueOf(req.code()))){
@@ -888,13 +921,13 @@ public class MyAuthenticationService {
         String token = null;
         if (cookies != null){
             for (Cookie c: cookies){
-                if (c.getName().equals("2FA_TOKEN")){
+                if (c.getName().equals("2faToken")){
                     token = c.getValue();
                     break;
                 }
             }
             if (token != null){
-                String redisKey = "2fa-verification" + jwtUtils.extractEmail(token);
+                String redisKey = "2fa-verification:" + jwtUtils.extractEmail(token);
 
                 return ResponseEntity.status(HttpStatus.OK)
                     .body( Map.of( "otpExpiration", template.getExpire(redisKey, TimeUnit.SECONDS), 
@@ -919,7 +952,7 @@ public class MyAuthenticationService {
                 String redisKey = null;
                 String email = jwtUtils.extractEmail(token);
 
-                redisKey = "2fa-verification" + email;
+                redisKey = "2fa-verification:" + email;
                 
                 Long ttl = template.getExpire("resend:" + redisKey);
 

@@ -118,9 +118,9 @@ INSERT INTO elo (player_id, rating_type, rating_value) VALUES (3, 'rapid', 1630)
 INSERT INTO elo (player_id, rating_type, rating_value) VALUES (3, 'bullet', 1);
 
 
-INSERT INTO users (username, email, password, oauth_provider, image) VALUES ('client19', 
+INSERT INTO users (username, email, password, oauth_provider, image, two_fa) VALUES ('client19', 
 'client19@gmail.com', '$2a$12$1th42KoFZBXrIo7Raa1aX.UGK9RdCL3qTBuiDE1WfV9mFXdSmFf7i',
-'2CHESS', 'https://t4.ftcdn.net/jpg/09/87/21/59/360_F_987215948_e2K2zbgD1iEoq1BMCr0KFojEJKlPdmYE.jpg');--password = {client19123} without {}, for testing to be removed later
+'2CHESS', 'https://t4.ftcdn.net/jpg/09/87/21/59/360_F_987215948_e2K2zbgD1iEoq1BMCr0KFojEJKlPdmYE.jpg', 'true');--password = {client19123} without {}, for testing to be removed later
 INSERT INTO player (player_id) VALUES (4);
 INSERT INTO account_status (account_id, roles) VALUES (4, 'USER');
 INSERT INTO elo (player_id, rating_type, rating_value) VALUES (4, 'blitz', 1500);

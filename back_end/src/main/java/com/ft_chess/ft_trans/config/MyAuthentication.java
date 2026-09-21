@@ -123,22 +123,22 @@ public class MyAuthentication {
         return myAuthenticationService.setOauthPassword(request, req.username());
     }
 
-    @PostMapping("/login/generate-otp") // *
-    public ResponseEntity<?> sendOtpCode2Fa(HttpServletRequest request){
-        return myAuthenticationService.sendOtpCode2Fa(request);
-    }
+    // @PostMapping("/login/generate-otp") // *
+    // public ResponseEntity<?> sendOtpCode2Fa(HttpServletRequest request){
+    //     return myAuthenticationService.sendOtpCode2Fa(request);
+    // }
 
     @PostMapping("/login/verify-otp") // *
     public ResponseEntity<?> verifyOtpCode2Fa(@Valid @RequestBody TwoFaOtpRecord req, HttpServletRequest request){
         return myAuthenticationService.verifyOtpCode2Fa(req, request);
     }
 
-    @PostMapping("/register/resend-otp") // *
+    @PostMapping("/login/resend-otp") // *
     public ResponseEntity<?> resendOtpCode(HttpServletRequest request){
         return myAuthenticationService.resendOtpCode(request);
     }
 
-    @PostMapping("/register/otp-status") // *
+    @GetMapping("/login/otp-status") // *
     public ResponseEntity<?> twoFaotpStatus(HttpServletRequest request){
         return myAuthenticationService.twoFaotpStatus(request);
     }
