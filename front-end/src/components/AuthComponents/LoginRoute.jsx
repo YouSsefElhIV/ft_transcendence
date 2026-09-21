@@ -17,13 +17,13 @@ export default function LoginRoute(){
 
         if (reseting === true)
             return <Navigate to="/reset"/>
-        else if (!authenticated && !twoFa){
-            console.log("MMMMMMMMMMMMMMMMMMMm yes going login, authentiated == " + authenticated)
+        else if (!authenticated && !twoFa)
             return <Navigate to="/login" />
-        }
         else if (authenticated && !setup && !twoFa){
-            console.log("redirecting to setup from protected...")
             return <Navigate to="/register/setup" />
+        }
+        else if (authenticated && setup && !twoFa){
+            return <Navigate to="/home" />
         }
         else if (twoFa)
             return <Outlet />

@@ -1,4 +1,4 @@
-import { Navigate } from 'react-router-dom';
+import { Navigate, useNavigate } from 'react-router-dom';
 import GoldenButton from '../ui-components/GoldenButton'
 import TopCard from '../ui-components/TopCard'
 import { CircleChevronRight} from "lucide-react"
@@ -11,7 +11,8 @@ import { AuthContext } from '../../App';
 function LevelInit(){
 
     const [level, setLevel] = useState(5);
-    const { authenticated, setup, setSetup, setAuthenticated } = useContext(AuthContext)
+    const { authenticated, setup, setSetup, setAuthenticated, twoFa } = useContext(AuthContext)
+    const nav = useNavigate()
 
     const setUpAccount = async () => {
         try{

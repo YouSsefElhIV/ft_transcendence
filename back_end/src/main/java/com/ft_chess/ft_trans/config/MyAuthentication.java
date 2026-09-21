@@ -91,12 +91,12 @@ public class MyAuthentication {
     }
 
     @PostMapping("/register/verify-otp") // *
-    public ResponseEntity<?> sendOtpCode2Fa(@Valid @RequestBody OtpRecord req){
+    public ResponseEntity<?> registerVerifyOtp(@Valid @RequestBody OtpRecord req){
         return myAuthenticationService.verifyOtpCode(req, "register-verification:");
     }
 
     @PostMapping("/forgot/verify-otp") // ***
-    public ResponseEntity<?> verifyOtp (@Valid @RequestBody OtpRecord req){
+    public ResponseEntity<?> forgotVerifyOtp (@Valid @RequestBody OtpRecord req){
         return myAuthenticationService.verifyOtpCode(req, "forgot-verification:");
     }
 

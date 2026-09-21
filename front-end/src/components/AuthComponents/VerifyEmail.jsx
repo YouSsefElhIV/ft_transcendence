@@ -102,14 +102,12 @@ function VerifyEmail(props){
                     code: code.join(""),
                 })
 
+
                 setAuthenticated(true)
                 setTwoFa(false)
-                if (response?.data?.setup){
-                    setSetup(true)
-                }
-                else{
-                    setSetup(false)
-                }
+                setSetup(response?.data?.setup)
+
+
 
             }catch(e){
                 console.log("Error message is: " + e?.response?.data)
