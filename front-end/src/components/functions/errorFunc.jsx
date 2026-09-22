@@ -35,7 +35,7 @@ export const validatePassword = (x, setEmptyPassword) => {
     else if (x.length < 8 || x.length > 64){
         setEmptyPassword("Password should be at least 8 chars and less than 64")
     }
-    else if (!(/^(?=.*[A-Z])(?=.*[a-z])(?=.*\d)(?=.*[!@#$%^*&()_+=?\/-])[A-Za-z\d!@#$%^&()_+=?\/-]+$/.test(x)))// what the fuck is this regex.....
+    else if (!(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*()_+\-=?/]).*[a-zA-Z\d!@#$%^&*()_\-+=?/]+$/.test(x)))
         setEmptyPassword("Password should conatain at least one number, upper case, lower case and one symbol")
     else
         setEmptyPassword("")
@@ -48,9 +48,8 @@ export const validateUsername = (x, setEmptyUsername) => {
     else if (x.length < 3 || x.length > 20){
         setEmptyUsername("Username length must be between 3-20")
     }
-    else if (!(/^[\w-]+$/.test(x))){
-        setEmptyUsername("Username must only contains letter, number or underscore")
-    }
+    else if (!(/^[a-zA-Z].*[a-zA-Z\d-_]+$/.test(x)))
+            setEmptyUsername("Username must only contains letter, number or underscore")
     else if (!((x[0] >= 'a' && x[0] <= 'z') || (x[0] >= 'A' && x[0] <= 'Z'))){
         setEmptyUsername("Username must start with a letter")
     }
