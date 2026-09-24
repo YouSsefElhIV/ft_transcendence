@@ -1,7 +1,11 @@
 package com.ft_chess.ft_trans.DTO;
 
 import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.Setter;
 
+@Getter 
+@Setter 
 @AllArgsConstructor
 public class startGame {
     private String id;

@@ -15,6 +15,13 @@ import { usePlayer } from "../../../store/playerStore";
 {/* <CircleX /> */ }
 
 
+// --------------------------------[ sounds ]---------------------------------
+
+import { setSound } from "../../../store/soundStore";
+
+// --------------------------------[ endSounds ]------------------------------
+
+
 function PromotionMenu({ onSelect }) {
     const pieces = [
         { value: "q", name: "Queen", symbol: "♕" },
@@ -31,7 +38,7 @@ function PromotionMenu({ onSelect }) {
     //     </div>
     // );
     return (
-        <div className="fixed inset-0 z-10 grid items-center justify-center bg-black/50">
+        <div className=" fixed inset-0 z-50 grid items-center justify-center bg-black/50">
             {/* <button className=" bg-red-600 h-fit w-fit rounded-md bottom-8" onClick={() => onSelect()}><X/></button> */}
             <div className="rounded-xl bg-[#10182B] text-white border-[3px] border-[#997E25] w-32 md:w-fit">
                 {/* <div className="p-2"> */}
@@ -120,15 +127,18 @@ export default function Board() {
             // setSquareStyle({});
 
             setPiece(null);
-            onPieceDrop({ sourceSquare: piece, targetSquare: args.square, Websocket });
+            const promotion = onPieceDrop({ sourceSquare: piece, targetSquare: args.square, Websocket });
+            if (promotion) {
+                setPromotionPiece(promotion);
+            }
         }
         else {
-            let isExist = false;
+            // let isExist = false;
 
-            for (const key of Object.keys(squareStyle)) {
-                if (key == args.square)
-                    isExist = true;
-            }
+            // for (const key of Object.keys(squareStyle)) {
+            //     if (key == args.square)
+            //         isExist = true;
+            // }
             // if (isExist) {
             //     setSquareStyle(prev => {
             //         const next = { ...prev };
@@ -156,6 +166,9 @@ export default function Board() {
                 chess.remove(from);
                 chess.put({ type: piece, color: isWhite ? 'w' : 'b' }, to);
                 console.log(chess.ascii());
+
+                
+                setSound("promotion");
                 setBoard({
                     fen: chess.fen(),
                     from: from,
@@ -181,6 +194,7 @@ export default function Board() {
                 to,
                 promotion: piece
             });
+            setSound("promotion");
             if (ghost) {
                 setBoard({
                     fen: chess.fen(),

@@ -39,6 +39,7 @@ export function resetBoard() {
         turn: "w",
         isGhost: false,
         // moves: [],
+        go: -1,
     })
 }
 

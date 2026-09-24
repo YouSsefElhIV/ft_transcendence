@@ -1,7 +1,7 @@
 /** @type {import('tailwindcss').Config} */
 module.exports = {
   content: [
-    "./src/**/*.{js,jsx,ts,tsx}",
+    "./src/**/*.{html,js,jsx,ts,tsx}",
   ],
   theme: {
     extend: {
@@ -29,8 +29,25 @@ module.exports = {
   },
   plugins: [
     require("tailwind-scrollbar"),
+    require("daisyui"),
   ],
+  daisyui: {
+    // base: false,  // ← This stops daisyUI from auto-styling HTML elements
+    // prefix: "du-"
+  },
 }
 
 //new user password uername=test    HHfkjhfds8$
+
+// module.exports = {
+//   content: [
+//     "./src/**/*.{html,js,jsx,ts,tsx}", // Adjust according to your project structure
+//   ],
+//   theme: {
+//     extend: {},
+//   },
+//   plugins: [
+//     require('daisyui'),
+//   ],
+// }
 

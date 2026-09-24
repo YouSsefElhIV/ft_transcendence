@@ -19,6 +19,14 @@ import PublicRoute from './components/AuthComponents/PublicRoute'
 import ProtectedRoute from './components/AuthComponents/ProtectedRoute'
 import SetupRoute from './components/AuthComponents/SetupRoute'
 
+// --------------------------[ Loding skeleton ]---------------------------------
+
+import 'react-loading-skeleton/dist/skeleton.css'
+
+
+// --------------------------[ End loding skeleton ]-----------------------------
+
+
 export const ErrorContext = createContext()
 export const AuthContext = createContext()
 

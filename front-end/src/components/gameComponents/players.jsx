@@ -3,10 +3,12 @@ import { gameContext } from './game';
 import { usePlayer } from "../../store/playerStore";
 import { useBoardStore } from "../../store/boardStore";
 import { useGameStore } from "../../store/gameStore";
-import { setTime } from "../../store/boardStore";
 
 import { Chess } from "chess.js";
 import { setStatusStore, useStatusStore } from "../../store/StatusStore";
+
+
+import Skeleton from 'react-loading-skeleton'
 
 let time = 10;
 
@@ -22,7 +24,7 @@ function getPieces(pieces) {
 
 function getPoint(pieces, color) {
   if (!pieces || !Array.isArray(pieces))
-    return ;
+    return;
 
   let point = 0;
 
@@ -81,14 +83,14 @@ function getPoint(pieces, color) {
   return (point);
 }
 
-export default function Players({color}) {
-  let turn = new Chess(useBoardStore.getState().fen, {skipValidation: true}).turn();
+export default function Players({ color }) {
+  let turn = new Chess(useBoardStore.getState().fen, { skipValidation: true }).turn();
   // const chess = new Chess()
   // const turn = 
 
   // const turn = useBoardStore(status => status.turn);
 
-  const {whitePlayer, blackPlayer} = usePlayer();
+  const { whitePlayer, blackPlayer } = usePlayer();
 
   const blackTime = useBoardStore(state => state.blackTime);
   const whiteTime = useBoardStore(state => state.whiteTime);
@@ -112,14 +114,14 @@ export default function Players({color}) {
     isOnline = true;
     // setOffline(0);
   }
-  if ((status == "FINISHED" && PlayerWinner != null)) {
+  if ((GameStatus == "FINISHED" && PlayerWinner != null)) {
     // isOnline = true;
     gameOver = true;
     // if (color == timeout.winner || color == player.winner)
     //   winner = true;
   }
 
-  if (status == "DRAW") {
+  if (GameStatus == "DRAW") {
     gameOver = true;
     winner = true;
   }
@@ -132,72 +134,74 @@ export default function Players({color}) {
   let time = 600000;
 
 
-    if (color) {
-      playerdata = {
-          username: whitePlayer.username,
-          elo: whitePlayer.elo,
-          image: whitePlayer.image,
-          color: color,
-          pieces: whiteCapture
-      };
-      time = Number(whiteTime);
-      // if (status == "autoAbort") {
-      //   abort = true;
-      // }
-      // if (status == "PLAYING") {
-      //   abort = false;
-      // }
-      if (status == "disconnect" && Cplayer == "white") {
-          isOnline = false;
-      }
-    }
-    if (!color) {
-      playerdata = {
-          username: blackPlayer.username,
-          elo: blackPlayer.elo,
-          image: blackPlayer.image,
-          color: color,
-          pieces: blackCapture
-      };
-      time = Number(blackTime);
-      if (status == "disconnect" && Cplayer == "black") {
-        isOnline = false;
-    }
-    }
-
-    // {
-      const chess = new Chess(useBoardStore.getState().fen, {skipValidation: true});
+  if (color) {
+    playerdata = {
+      username: whitePlayer.username,
+      elo: whitePlayer.elo,
+      image: whitePlayer.image,
+      color: color,
+      pieces: whiteCapture
+    };
+    time = Number(whiteTime);
+    // if (status == "autoAbort") {
+    //   abort = true;
     // }
-
-
-    const format = (mytime) => {
-      if (mytime < 0) {
-        return "00:00";
-      }
-      const min = Math.floor(mytime / 60000);
-      const sec = Math.floor((mytime % 60000) / 1000);
-      if (min <= 0) {
-        const mil = Math.floor((mytime % 1000) / 100);
-        return `${String(min).padStart(1, '0')}:${String(sec).padStart(2, '0')}.${String(mil).padStart(1, '0')}`;
-      }
-      return `${String(min).padStart(2, '0')}:${String(sec).padStart(2, '0')}`;
+    // if (status == "PLAYING") {
+    //   abort = false;
+    // }
+    if (status == "disconnect" && Cplayer == "white") {
+      isOnline = false;
     }
+  }
+  if (!color) {
+    playerdata = {
+      username: blackPlayer.username,
+      elo: blackPlayer.elo,
+      image: blackPlayer.image,
+      color: color,
+      pieces: blackCapture
+    };
+    time = Number(blackTime);
+    if (status == "disconnect" && Cplayer == "black") {
+      isOnline = false;
+    }
+  }
+
+  // {
+  const chess = new Chess(useBoardStore.getState().fen, { skipValidation: true });
+  // }
+
+
+  const format = (mytime) => {
+    if (mytime < 0) {
+      return "00:00";
+    }
+    const min = Math.floor(mytime / 60000);
+    const sec = Math.floor((mytime % 60000) / 1000);
+    // const min = Math.floor(mytime / 600000);
+    // const sec = Math.floor((mytime % 60000) / 1000);
+    if (min <= 0) {
+      const mil = Math.floor((mytime % 1000) / 100);
+      return `${String(min).padStart(1, '0')}:${String(sec).padStart(2, '0')}.${String(mil).padStart(1, '0')}`;
+    }
+    return `${String(min).padStart(2, '0')}:${String(sec).padStart(2, '0')}`;
+  }
 
 
   let timeColor = "";
 
   if (isGhost && moves.length > 0) {
-    turn = new Chess(moves[moves.length - 1].fen, {skipValidation: true}).turn();
+    turn = new Chess(moves[moves.length - 1].fen, { skipValidation: true }).turn();
   }
 
-  if (turn == "w" && color){
-    if (time <= 0)
+  if (turn == "w" && color) {
+    if (time <= 60000)
       timeColor = "bg-red-600";
     else
       timeColor = "bg-[#7a6932]";
   }
-  else if (turn == "b" && !color){
-    if (time <= 6000)
+  else if (turn == "b" && !color) {
+    if (time <= 60000)
       timeColor = "bg-red-600";
     else
       timeColor = "bg-[#7a6932]";
@@ -207,50 +211,61 @@ export default function Players({color}) {
   else
     colore = "text-white";
 
-    
+
 
   return (
-        <div className="flex justify-between items-center p-3 overflow-clip">
-            <div className="flex p-2 gap-1">
-              <div className="relative inline-block">
-                    <img
-                      className="w-12 h-12 rounded-full object-cover ring-2 ring-gray-500"
-                      src={playerdata.image}
-                      alt={playerdata.username}
-                    />
-                    <span
-                      className={`absolute bottom-0 right-0 block h-2.5 w-2.5 rounded-full ring-1 ring-gray-500 ${
-                        isOnline ? 'bg-green-500' : 'bg-red-500'
-                      }`}
-                    />
-                </div>
+    <div className="flex justify-between items-center overflow-clip w-full">
+      {playerdata.username ? <>
+      <div className="flex p-2 gap-1">
+        <div className={`avatar size-7 sm:size-12 ${isOnline ? 'online' : 'offline'} `}>
+            <img
+              className="rounded-full object-cover ring-2 ring-gray-500"
+              src={playerdata.image ? playerdata.image : "https://t4.ftcdn.net/jpg/09/87/21/59/360_F_987215948_e2K2zbgD1iEoq1BMCr0KFojEJKlPdmYE.jpg"}
+              alt={playerdata.username}
+            />
 
 
-              {/* <span class="top-0 left-7 absolute w-3.5 h-3.5 bg-green-500 rounded-full"></span> */}
-              {/* </div> */}
-              <div className="flex flex-col pl-2">
-                <div className="flex flex-row gap-2">
-                  <p className="text-white">{playerdata.username}</p>
-                  <p className="font-sans text-gray-400">{playerdata.elo}</p>
-                  <p className="font-sans text-yellow-500">{!isOnline && !gameOver && `Auto resign in ${remindToAbort}s`}</p>
-                  <p className="font-sans text-yellow-500">{status == "autoAbort" && !gameOver && `Auto abort in ${remindToAbort}s`}</p>
-                  {gameOver && winner && <img className="" src="/src/assets/images/winner.png"></img>}
-                </div>
-                <div className="flex">
-                  {getPieces(playerdata.pieces).map((p) => {
-                      return <span key={p.id} style={{ fontFamily: '"Noto Sans Symbols 2", sans-serif' }} className={`${colore} text-xl`}>{p.piece}</span>;
-                  })}
-                  <div className="text-gray-400 font-serif pl-2">
-                    {getPoint(playerdata.pieces, color) > 0 ? "+" + getPoint(playerdata.pieces, color) : ""}
-                  </div>
-                </div>
-              </div>
-            </div>
-            <div className={`p-2 ${timeColor} border-2 border-gray-500 rounded-xl flex items-center flex-col justify-center`}>
-              <p className="text-white xl:text-2xl xl:font-semibold"> {/* try to change font to mono */}
-                {format(time)}
-              </p>
+        </div>
+
+        <div className="flex flex-col">
+          <div className="flex flex-row gap-1 sm:gap-2">
+            <p className="text-white text-sm sm:text-xl">{playerdata.username}</p>
+            <p className="font-sans text-text_secondary text-sm sm:text-sm">{playerdata.elo}</p>
+            <p className="font-sans text-yellow-500 hidden sm:text-l sm:flex">{!isOnline && !gameOver && `Auto resign in ${remindToAbort}s`}</p>
+            
+            {gameOver && winner && <img className="size-4 sm:size-6" src="/src/assets/images/winner.png"></img>}
+          </div>
+          <div className="flex text-white">
+
+            {getPieces(playerdata.pieces).map((p) => {
+              return <span key={p.id} style={{ fontFamily: '"Noto Sans Symbols 2", sans-serif' }} className={`${colore} text-sm sm:text-xl`}>{p.piece}</span>;
+            })}
+            <div className="text-gray-400 font-serif pl-2 text-sm sm:text-xl">
+              {getPoint(playerdata.pieces, color) > 0 ? "+" + getPoint(playerdata.pieces, color) : ""}
             </div>
           </div>
-    )
+        </div>
+      </div>
+      <div className={`p-2 w-12 h-7 sm:w-24 sm:h-10 ${timeColor} border-2 border-gray-500 rounded-md flex items-center flex-col justify-center`}>
+        <p className="text-white text-sm sm:text-2xl sm:font-semibold">
+          {format(time)}
+        </p>
+      </div> </>
+      
+      : 
+
+      <div className="w-full flex">
+        <div className=" size-12">
+          <Skeleton height={40} circle={true}></Skeleton>
+        </div>
+        <div className="w-full pl-2 pr-2">
+          <Skeleton height={25}></Skeleton>
+          <Skeleton height={15}></Skeleton>
+        </div>
+        <div>
+          <Skeleton width={100} height={40}></Skeleton>
+        </div>
+      </div>}
+    </div>
+  )
 }

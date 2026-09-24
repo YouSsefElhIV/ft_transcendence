@@ -1,54 +1,54 @@
 import { BLACK, Chess, KING, WHITE } from "chess.js";
 import { useBoardStore } from "../../../store/boardStore";
+import { setSound } from "../../../store/soundStore";
 
-export function updateStyle(setSquareStyle) {
-    const style = {};
+export function updateStyle(setSquareStyle, style) {
+    const newstyle = {};
 
     const from = useBoardStore.getState().from;
     const to = useBoardStore.getState().to;
     const board = new Chess(useBoardStore.getState().fen, {skipValidation: true});
-    const turn =  useBoardStore.getState().turn;
     const isPremove = useBoardStore.getState().isPremove;
-    // const premoveTo = useBoardStore.getState().premoveTo;
-    // const premoveFrom = useBoardStore.getState().premoveFrom;
     const premoves = useBoardStore.getState().premoves;
 
-    if (!from || !to) {
-        setSquareStyle({});
-        return;
-    }
 
-    style[from] = {
+    // if (style["b2"])
+        console.log(style);
+
+    newstyle[from] = {
         backgroundColor: "rgba(255,238,140,.5)"
     };
 
-    style[to] = {
+    newstyle[to] = {
         backgroundColor: "rgba(255,238,140,.5)"
     };
     if (isPremove) {
-        // style[from] = {
-        //     backgroundColor: "rgba(255, 0, 0, 0.62)"
-        // };
-        // style[to] = {
-        //     backgroundColor: "rgba(255, 0, 0, 0.62)"
-        // }
         for (let i = 0; i < premoves.length && i < premoves.length ; i++) {
-            style[premoves[i].to] = { backgroundColor: "rgba(255, 0, 0, 0.62)"};
-            style[premoves[i].from] = { backgroundColor: "rgba(255, 0, 0, 0.62)"};
+            newstyle[premoves[i].to] = { backgroundColor: "rgba(255, 0, 0, 0.62)"};
+            newstyle[premoves[i].from] = { backgroundColor: "rgba(255, 0, 0, 0.62)"};
         }
     }
-    if (board.isCheck()) {
+    if (board.isCheck() && !isPremove) {
         const king =
         board.turn() === "w"
                 ? board.findPiece({ type: KING, color: WHITE })
                 : board.findPiece({ type: KING, color: BLACK });
 
-        style[king[0]] = {
+        newstyle[king[0]] = {
             backgroundColor: "#A52A2A"
         };
+        if (board.isCheckmate()) {
+            newstyle[king[0]] = {
+                transform: "rotate(90deg)",
+                backgroundColor: "#A52A2A"
+            }
+        }
+        setSound("check");
     }
 
-    setSquareStyle(style);
+    const s = {...newstyle, ...style};
+
+    setSquareStyle(s);
     // setTurn(board.turn());
     // if (chess.turn() == "w")
     //     setTurn("w");
