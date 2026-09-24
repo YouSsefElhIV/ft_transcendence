@@ -42,7 +42,7 @@ export default function Input({setMsg, destination, source}) {
     <div className="w-full h-14 p-2 border-2 border-gray-500 rounded-lg xl:pb-4">
       <form
         onSubmit={handelSubmit}
-        className="flex justify-between gap-4 w-full"
+        className="flex justify-between gap-2 w-full"
       >
         <input
           className="flex-1 rounded-lg border-2 border-gray-400 text-gray-300 bg-gray-500 pl-2"
@@ -53,7 +53,7 @@ export default function Input({setMsg, destination, source}) {
         />
 
         <button
-          className="flex justify-center items-center p-1 border-2 border-gray-400 w-16 rounded-xl bg-gray-500 disabled:cursor-not-allowed"
+          className="flex justify-center items-center p-1 border-2 border-gray-400 size-8 rounded-xl bg-gray-500 disabled:cursor-not-allowed"
           type="submit"
           disabled={isBanned}
         >
@@ -70,7 +70,7 @@ export default function Input({setMsg, destination, source}) {
                 d="M1.946 9.315c-.522-.174-.527-.455.01-.634l19.087-6.362c.529-.176.832.12.684.638l-5.454 19.086c-.15.529-.455.547-.679.045L12 14l6-8-8 6-8.054-2.685z"
               />
             </svg> */}
-            <Send className=" size-6"/>
+            <Send className="size-6"/>
           {/* </div> */}
         </button>
       </form>

@@ -82,25 +82,25 @@ public class websocketEvents {
                     Games game = blackGames.get(i);
                     // ("Offline-users", opponent.getUserId().toString(), "30")
                 // redisClient.opsForValue().set("Offline:users:" + user.getUserId(), "30");
-                    redisClient.opsForHash().put("Offline:users:" + user.getUserId(), game.getGameId() + ":black", "30");
+                    redisClient.opsForHash().put("Offline:users:" + user.getUserId(), game.getGameId() + ":black", "40");
 
-                    Map<String, String> response = new HashMap<>();
-                    response.put("status", "disconnect");
-                    response.put("player", "black");
-                    response.put("time", "30");
-                    message.convertAndSend("/topic/game/" + game.getGameId() + "/status", response);
+                    // Map<String, String> response = new HashMap<>();
+                    // response.put("status", "disconnect");
+                    // response.put("player", "black");
+                    // response.put("time", "30");
+                    // message.convertAndSend("/topic/game/" + game.getGameId() + "/status", response);
                 }
             }
             if (whiteGames != null && !whiteGames.isEmpty()) {
                 for (int i = 0; i < whiteGames.size(); i++) {
                     Games game = whiteGames.get(i);
                     // redisClient.opsForValue().set("Offline:users:" + user.getUserId(), "30");
-                    redisClient.opsForHash().put("Offline:users:" + user.getUserId(), game.getGameId() + ":white", "30");
-                    Map<String, String> response = new HashMap<>();
-                    response.put("status", "disconnect");
-                    response.put("player", "white");
-                    response.put("time", "30");
-                    message.convertAndSend("/topic/game/" + game.getGameId() + "/status", response);
+                    redisClient.opsForHash().put("Offline:users:" + user.getUserId(), game.getGameId() + ":white", "40");
+                    // Map<String, String> response = new HashMap<>();
+                    // response.put("status", "disconnect");
+                    // response.put("player", "white");
+                    // response.put("time", "30");
+                    // message.convertAndSend("/topic/game/" + game.getGameId() + "/status", response);
                 }
             }
         }

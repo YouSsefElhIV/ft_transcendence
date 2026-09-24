@@ -6,9 +6,10 @@ import { useNavigate } from "react-router-dom";
 import { setWhitePlayer, setBlackPlayer, setUserName, setPlayerMessage, setIsBanned } from "../../../store/playerStore";
 import { setBoard, setTime, useBoardStore } from "../../../store/boardStore";
 import drawDialog from "../dialog/drawDialog";
-import { setGame, setSpectators, setStatus, setWinner, useGameStore } from "../../../store/gameStore";
+import { setGame, setGameMessage, setGameStatus, setSpectators, setWinner, useGameStore } from "../../../store/gameStore";
 import { resetStatus, setStatusMessage, setStatusStore, useStatusStore } from "../../../store/StatusStore";
 import { Chess } from "chess.js";
+import { setBoardPosition, setGameSetting, useGameSettingStore } from "../../../store/gameSettingStore";
 
 const stat = {
     status: "",
@@ -24,6 +25,7 @@ export default function useGame(gameId, endRef) {
   const board = useBoardStore();
   const id = useGameStore(state => state.id);
   const status = useStatusStore(state => state.status);
+  const GameStatus = useGameStore(state => state.status);
 
 
   const fen = useBoardStore(state => state.fen);
@@ -33,9 +35,19 @@ export default function useGame(gameId, endRef) {
     useEffect(() => {
         if (!board.blackTime || !board.whitTime)
             return;
+        if (GameStatus === "FINISHED" || GameStatus === "DRAW" || GameStatus === "ABORTED")
+          return ;
         setTime("white", Number(board.whitTime, 10));
         setTime("black", Number(board.blackTime, 10));
-    }, [board.blackTime, board.whitTime]);
+    }, [board.blackTime, board.whitTime, GameStatus]);
+
+    // useEffect(() => {
+    //   const position = localStorage.getItem("position");
+    //   if (position)
+    //     setBoardPosition(position === "white" ? true: false);
+    //   else
+    //     setBoardPosition(true);
+    // })
 
     useEffect(() => {
         const login = async() => {
@@ -53,9 +65,17 @@ export default function useGame(gameId, endRef) {
                 // if (!response.data.id) {
                 //   nav("/home");
                 // }
+                const setting = await axios.post(
+                    "http://localhost:8080/api/v1/game/setting",
+                    {
+                      id: gameId.gameid,
+                    },
+                    {
+                        withCredentials: true,
+                    }
+                );
 
-
-
+                console.log(response.data);
                 const game = {
                   id: response.data.id,
                   gameType: response.data.game_type,
@@ -64,7 +84,17 @@ export default function useGame(gameId, endRef) {
                   winner: response.data.winner,
                   spectators: response.data.spectators,
                 }
-                console.log(response.data);
+                setGameStatus(response.data.status);
+                setGameMessage("The Game Was End");
+
+                setGameSetting({
+                  boardPosition: response.data.you,
+                  premove: setting.data.preMove,
+                  auto_Queen: setting.data.autoQueen,
+                  sound_effects: setting.data.soundEffect,
+                  legalMoves: setting.data.legalMoves
+                })
+
                 setGame(game);
                 setPlayerMessage(response.data.message);
 
@@ -118,13 +148,13 @@ export default function useGame(gameId, endRef) {
 
     useEffect(() => {
         if (
-            (status === "FINISHED" || status === "DRAW" || status === "ABORTED") &&
+            (GameStatus === "FINISHED" || GameStatus === "DRAW" || GameStatus === "ABORTED") &&
             endRef.current &&
             !endRef.current.open
         ) {
             endRef.current.showModal();
         }
-    }, [status]);
+    }, [GameStatus]);
 
     useEffect(() => {
         if (!connect || id == 0)
@@ -137,42 +167,22 @@ export default function useGame(gameId, endRef) {
               setSpectators(body.count);
             }
             if (body.status == "FINISHED") {
-              // let newstat = {
-              //   winner: body.winner,
-              //   status: body.status,
-              // };
-              
-              // setPlayer((prev) => ({
-              //   ...prev,
-              //   status: body.status,
-              //   winner: body.winner,
-              //   btime: body.btime,
-              //   wtime: body.wtime,
-              //   san: body.san,
-              // }));
-              setStatus(body.status);
+              setGameStatus(body.status);
               setWinner(body.winner);
               setTime("black", body.btime);
               setTime("white", body.wtime);
-              setStatusMessage(body.message);
+              setGameMessage(body.message);
 
               endRef.current.open
                 ? endRef.current.close()
                 : endRef.current.showModal();
             }
             if (body.status == "DRAW") {
-              // setPlayer((prev) => ({
-              //   ...prev,
-              //   status: body.status,
-              //   btime: body.btime,
-              //   wtime: body.wtime,
-              //   san: body.san,
-              // }));
 
-              setStatus("DRAW");
+              setGameStatus("DRAW");
               setTime("black", body.btime);
               setTime("white", body.wtime);
-
+              setGameMessage(body.message);
             }
             if (body.status == "disconnect") {
               let newstat = {
@@ -198,10 +208,12 @@ export default function useGame(gameId, endRef) {
             }
             if (body.status == "ABORTED") {
               resetStatus();
-              setStatusStore({
-                status: body.status,
-                message: body.message,
-              });
+              // setStatusStore({
+              //   status: body.status,
+              //   message: body.message,
+              // });
+              setGameStatus("ABORTED");
+              setGameMessage(body.message);
             }
             if (body.status == "PLAYING") {
               resetStatus();
@@ -216,7 +228,7 @@ export default function useGame(gameId, endRef) {
           (msg) => {
             const body = JSON.parse(msg.body);
             if (body.status == "draw") {
-              drawDialog();
+              drawDialog(connect, Websocket);
             }
             if (body.status == "reject") {
               toast.error("Your opponent refused a draw");
@@ -236,24 +248,25 @@ export default function useGame(gameId, endRef) {
         };
       }, [connect, id]);
 
+
     useEffect(() => {
 
-      if (status === "FINISHED" || status === "DRAW" || status === "ABORTED")
+      if (GameStatus === "FINISHED" || GameStatus === "DRAW" || GameStatus === "ABORTED")
         return;
       const interval = setInterval(() => {
           const board = useBoardStore.getState();
+          const turn = new Chess(useBoardStore.getState().fen, {skipValidation: true}).turn();
   
   
-  
-          if (board.turn === "w") {
-              setTime("white", Math.max(0, board.whiteTime - 10));
+          if (turn === "w") {
+              setTime("white", Math.max(0, board.whiteTime - 100));
           } else {
-              setTime("black", Math.max(0, board.blackTime - 10));
+              setTime("black", Math.max(0, board.blackTime - 100));
           }
-      }, 10);
+      }, 100);
   
       return () => clearInterval(interval);
-  }, [status]);
+  }, [GameStatus]);
 
     // return ({
     //     timeout

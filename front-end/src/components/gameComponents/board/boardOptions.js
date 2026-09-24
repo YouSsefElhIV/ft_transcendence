@@ -1,9 +1,24 @@
 
-import { Chess } from "chess.js";
+import { Chess, Move } from "chess.js";
 import { addPremove, setBoard, setGhost, setPremove, useBoardStore } from "../../../store/boardStore";
 import { usePlayer } from "../../../store/playerStore";
 import { onPieceDrop } from "./boardActions";
 import { updateStyle } from "./style";
+import { isTrue, useGameSettingStore } from "../../../store/gameSettingStore";
+import { useEffect } from "react";
+import { setSound, useSoundStore } from "../../../store/soundStore";
+
+// ------------------------------------[ sounds ]------------------------------------
+
+import moveSound from "../../../assets/sounds/move.mp3"
+import captureSound from "../../../assets/sounds/capture.mp3"
+import checkSound from "../../../assets/sounds/check.mp3"
+import castle from "../../../assets/sounds/castle.mp3"
+import promotionSound from "../../../assets/sounds/promote.mp3"
+import { useGameStore } from "../../../store/gameStore";
+import { defaultPieces } from "react-chessboard";
+
+// ------------------------------------[ endSound ]----------------------------------
 
 
 function onSquareRightClick(square, piece, setSquareStyle, squareStyle) {
@@ -28,9 +43,10 @@ function onSquareRightClick(square, piece, setSquareStyle, squareStyle) {
             go: moves.length - 1
         })
     }
+    updateStyle(setSquareStyle);
 
     // setSquareStyle(prev => {
-        
+
     //     if (prev[square.square]) {
     //         if (square.square == from || square.square == to) {
     //             if (prev[square.square].backgroundColor == "rgba(255,238,140,.5)") {
@@ -50,18 +66,18 @@ function onSquareRightClick(square, piece, setSquareStyle, squareStyle) {
     //                 }
     //             }
     //         }
-    //         else {
-    //             const newStyle = {...prev};
-    //             delete newStyle[square.square];
-    //             return newStyle;
-    //         }
+    //         // else {
+    //         //     const newStyle = {...prev};
+    //         //     delete newStyle[square.square];
+    //         //     return newStyle;
+    //         // }
     //     }
     //     else {
     //         return {
     //             ...prev,
-    //             // [square.square]: {
-    //             //     backgroundColor: "rgba(5, 5, 5, 0.6)",
-    //             // }
+    //             [square.square]: {
+    //                 backgroundColor: "rgba(5, 5, 5, 0.6)",
+    //             }
     //         }
     //     }
     // })
@@ -70,28 +86,99 @@ function onSquareRightClick(square, piece, setSquareStyle, squareStyle) {
 
 
 
-export function boardOptions({onDrop, onClick, squareStyle, setSquareStyle, squarClick}) {
+export function boardOptions({ onDrop, onClick, squareStyle, setSquareStyle, squarClick }) {
     const fen = useBoardStore(state => (state.fen));
     const isGhost = useBoardStore(state => (state.isGhost));
-    const {whitePlayer} = usePlayer();
-    const colore = whitePlayer.isYou === false ? "black" : "white";
+    const { whitePlayer } = usePlayer();
+    // const colore = whitePlayer.isYou === false ? "black" : "white";
+    const p = useGameSettingStore(state => state.boardPosition);
+    const moves = useBoardStore(state => (state.moves));
+    const chess = new Chess(fen, { skipValidation: true });
+    const sound = useSoundStore(state => state.sound);
+    const isPremove = useBoardStore(state => state.isPremove);
+    const sound_effects = useGameSettingStore(state => state.sound_effects);
 
     // console.log("colore is ==> " + colore + "is you => " + whitePlayer.isYou);
+
 
     const GohstStyleD = isGhost ? "rgba(147, 167, 194, 1)" : "rgba(29, 56, 111, 1)"
     // const GohstStyleD = isGhost ? "rgba(147, 167, 194, 1)" : "#16233e85"
     const GohstStyleW = isGhost ? "white" : "rgba(255, 255, 157, 0.57)"
 
+    if (chess.isCheckmate()) {
+        if (chess.turn() == 'b') {
+            const blackKing = chess.findPiece({type: 'k', color: 'b'});
+
+            const style = {};
+
+            style[blackKing] = {
+                transform: "rotate(45deg)"
+            }
+            updateStyle(setSquareStyle, style);
+        }
+        
+    }
+
+
+
+
+    useEffect(() => {
+        console.log(sound);
+        if (!isTrue(sound_effects)) {
+            setSound(null);
+            return ;
+        }
+        if (chess.isCheck() && !isPremove) {
+            const s = new Audio(checkSound);
+            s.play();
+            setSound(null);
+            return ;
+        }
+        if (sound === "capture") {
+            const s = new Audio(captureSound);
+            s.play();
+            setSound(null);
+        }
+        else if (sound === "castle") {
+            const s = new Audio(castle);
+            s.play();
+            setSound(null);
+        }
+        else if (sound === "promotion") {
+            const s = new Audio(promotionSound);
+            s.play();
+            setSound(null);
+        }
+        if (sound === "move") {
+
+                const s = new Audio(moveSound);
+                s.play();
+        }
+        else {
+            if (moves.length > 0 && moves[moves.length - 1].fen === fen) {
+                setSound(null);
+                return;
+            }
+            else {
+                const s = new Audio(moveSound);
+                s.play();
+            }
+        }
+        setSound(null);
+    }, [fen])
+
     const chessboardOptions = {
         darkSquareStyle: {
-            backgroundColor : GohstStyleD
+            // backgroundColor: GohstStyleD
+            backgroundColor: "#16233e85",
+            // backgroundColor: "#1C2730"
         },
         darkSquareNotationStyle: {
             color: GohstStyleW
         },
         lightSquareStyle: {
-            backgroundColor : "white"
-            // backgroundColor: "#997E25"
+            // backgroundColor: "white"
+            backgroundColor: "#997E25"
         },
         lightSquareNotationStyle: {
             color: GohstStyleD
@@ -100,7 +187,7 @@ export function boardOptions({onDrop, onClick, squareStyle, setSquareStyle, squa
         onPieceClick: onClick,
         position: fen,
         squareStyles: squareStyle,
-        boardOrientation: colore,
+        boardOrientation: p || 'white',
         onSquareRightClick: (square, piece) => onSquareRightClick(square, piece, setSquareStyle, squareStyle),
         onSquareClick: squarClick,
         showAnimations: false // I need to add this to settings !!!!!

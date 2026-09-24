@@ -81,7 +81,20 @@ CREATE TABLE game_setting
     player_id   bigint PRIMARY KEY REFERENCES "player"(player_id) ON DELETE CASCADE,
     auto_queen  BOOLEAN DEFAULT TRUE NOT NULL,
     pre_move    BOOLEAN DEFAULT TRUE NOT NULL,
-    sound_effect BOOLEAN DEFAULT TRUE NOT NULL
+    sound_effect BOOLEAN DEFAULT TRUE NOT NULL,
+    legal_move BOOLEAN DEFAULT TRUE NOT NULL
+);
+
+CREATE TABLE chat
+(
+    id          BIGSERIAL PRIMARY KEY,
+    type        VARCHAR(20) CHECK (type IN ('game',  'friends', 'spectators')),
+    room_id     BIGINT, -- it field by the id of type for example game id in game type and sepctitors type or friends id by friends type
+    sender_id   BIGINT REFERENCES "player"(player_id) ON DELETE SET NULL, -- I need to see if is good to delete the houle chat if the user
+    -- delete his acount
+    receiver_id  BIGINT REFERENCES "player"(player_id) ON DELETE SET NULL, -- the same thing here !!!!
+    time        TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    message     VARCHAR(512)
 );
 
 -- password for admins  = login%Password1234
