@@ -15,7 +15,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Component;
 
-import com.ft_chess.ft_trans.config.JwtUtils;
+import com.ft_chess.ft_trans.config.AuthenticationConfig.JwtUtils;
 
 import lombok.RequiredArgsConstructor;
 

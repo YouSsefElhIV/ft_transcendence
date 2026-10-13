@@ -1,5 +1,7 @@
 package com.ft_chess.ft_trans.entities;
 
+import java.util.Date;
+
 import org.hibernate.annotations.DynamicInsert;
 
 import jakarta.persistence.Column;
@@ -19,10 +21,12 @@ public class AccountStatus {
     @Column(name="account_id")
     private Long accountId;
 
-    @Column(name="roles")
-    private String role;
-
     @Column(name="is_setup")
     private boolean isSetup;
- 
+    
+    @Column(name="suspend_time")
+    private Date suspendTime;
+
+    @Column(name="is_banned")
+    private boolean isBanned;
 }

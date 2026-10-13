@@ -18,6 +18,9 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.security.authentication.DisabledException;
+import org.springframework.security.authentication.LockedException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.authentication.ott.InvalidOneTimeTokenException;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -25,7 +28,7 @@ import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
-import com.ft_chess.ft_trans.config.JwtUtils;
+import com.ft_chess.ft_trans.config.AuthenticationConfig.JwtUtils;
 import com.ft_chess.ft_trans.entities.AccountStatus;
 import com.ft_chess.ft_trans.entities.Elo;
 import com.ft_chess.ft_trans.entities.EloPrivateKey;
@@ -68,66 +71,74 @@ public class MyAuthenticationService {
 
     public ResponseEntity<?> login(LoginRecord req){
 
-        Authentication auth = authManager.authenticate(new UsernamePasswordAuthenticationToken(req.username(), req.password()));
-        final UserDetails userDetails = (UserDetails) auth.getPrincipal();
-        Users user = userRepo.getUsersByUsername(userDetails.getUsername()).get();
+        System.out.println("gets inside the logging even when banned or suspended...");
+        try{
+            Authentication auth = authManager.authenticate(new UsernamePasswordAuthenticationToken(req.username(), req.password()));
+            final UserDetails userDetails = (UserDetails) auth.getPrincipal();
+            Users user = userRepo.getUsersByUsername(userDetails.getUsername()).get();
 
+            if (!user.getOauthProvider().equals("2CHESS"))
+                return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("wrong username or password");
 
-        if (!user.getOauthProvider().equals("2CHESS"))
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("wrong username or password");
+            if (user.isTwoFa() == true){
 
-        if (user.isTwoFa() == true){
+                String token = jwtUtils.generate2FaToken(user.getUserId());
+                ResponseCookie twoFaCookie = ResponseCookie.from("2faToken", token)
+                    .httpOnly(true)
+                    .secure(false)      // true in production (HTTPS)
+                    .path("/")
+                    .maxAge((jwtUtils.extractExpireDate(token).getTime() - System.currentTimeMillis()) / 1000)
+                    .sameSite("Lax")
+                    .build();
 
-            String token = jwtUtils.generate2FaToken(user.getUserId());
-            ResponseCookie twoFaCookie = ResponseCookie.from("2faToken", token)
-                .httpOnly(true)
-                .secure(false)      // true in production (HTTPS)
-                .path("/")
-                .maxAge((jwtUtils.extractExpireDate(token).getTime() - System.currentTimeMillis()) / 1000)
-                .sameSite("Lax")
-                .build();
+                    generate2FaOtpCode(user.getUsername(), user.getEmail());
+                    String redisKey = "2fa-verification:" + user.getEmail();
 
-                generate2FaOtpCode(user.getUsername(), user.getEmail());
-                String redisKey = "2fa-verification:" + user.getEmail();
-
-            return ResponseEntity.ok()
-                .header(HttpHeaders.SET_COOKIE, twoFaCookie.toString())
-                .body( Map.of( "otpExpiration", template.getExpire(redisKey, TimeUnit.SECONDS), 
-                    "resendTimer", template.getExpire("resend:" + redisKey)) );
-        }
-        else{
-            String token = jwtUtils.generateToken(user.getUserId());
-            String refreshToken = jwtUtils.generateRefreshToken(userDetails.getUsername(), req.rememberMe());
-    
-            Tokens refresh = new Tokens();
-            refresh.setCreatedAt(jwtUtils.extractIssueDate(refreshToken));
-            refresh.setExpiresAt(jwtUtils.extractExpireDate(refreshToken));
-            refresh.setRevoked(false);
-            refresh.setUserId(user.getUserId());
-            refresh.setJti(UUID.fromString(jwtUtils.extractJti(refreshToken)));
-            tokenRepo.save(refresh);
-            
-    
-        ResponseCookie accessCookie = ResponseCookie.from("accessToken", token)
-                .httpOnly(true)
-                .secure(false)      // true in production (HTTPS)
-                .path("/")
-                .maxAge((jwtUtils.extractExpireDate(token).getTime() - System.currentTimeMillis()) / 1000)
-                .sameSite("Lax")
-                .build();
-    
-        ResponseCookie refreshCookie = ResponseCookie.from("refreshToken", refreshToken)
-                .httpOnly(true)
-                .secure(false)      // true in production
-                .path("/")
-                .maxAge((jwtUtils.extractExpireDate(refreshToken).getTime() - System.currentTimeMillis()) / 1000)
-                .sameSite("Lax")
-                .build();
-    
-            return ResponseEntity.ok()
-                .header(HttpHeaders.SET_COOKIE, accessCookie.toString())
-                .header(HttpHeaders.SET_COOKIE, refreshCookie.toString())
-                .body(Map.of("message", "Login successful"));
+                return ResponseEntity.ok()
+                    .header(HttpHeaders.SET_COOKIE, twoFaCookie.toString())
+                    .body( Map.of( "otpExpiration", template.getExpire(redisKey, TimeUnit.SECONDS), 
+                        "resendTimer", template.getExpire("resend:" + redisKey)) );
+            }
+            else{
+                String token = jwtUtils.generateToken(user.getUserId());
+                String refreshToken = jwtUtils.generateRefreshToken(userDetails.getUsername(), req.rememberMe());
+        
+                Tokens refresh = new Tokens();
+                refresh.setCreatedAt(jwtUtils.extractIssueDate(refreshToken));
+                refresh.setExpiresAt(jwtUtils.extractExpireDate(refreshToken));
+                refresh.setRevoked(false);
+                refresh.setUserId(user.getUserId());
+                refresh.setJti(UUID.fromString(jwtUtils.extractJti(refreshToken)));
+                tokenRepo.save(refresh);
+                
+        
+            ResponseCookie accessCookie = ResponseCookie.from("accessToken", token)
+                    .httpOnly(true)
+                    .secure(false)      // true in production (HTTPS)
+                    .path("/")
+                    .maxAge((jwtUtils.extractExpireDate(token).getTime() - System.currentTimeMillis()) / 1000)
+                    .sameSite("Lax")
+                    .build();
+        
+            ResponseCookie refreshCookie = ResponseCookie.from("refreshToken", refreshToken)
+                    .httpOnly(true)
+                    .secure(false)      // true in production
+                    .path("/")
+                    .maxAge((jwtUtils.extractExpireDate(refreshToken).getTime() - System.currentTimeMillis()) / 1000)
+                    .sameSite("Lax")
+                    .build();
+        
+                return ResponseEntity.ok()
+                    .header(HttpHeaders.SET_COOKIE, accessCookie.toString())
+                    .header(HttpHeaders.SET_COOKIE, refreshCookie.toString())
+                    .body(Map.of("message", "Login successful"));
+            }
+        }catch(BadCredentialsException e){
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Bad credentials");
+        }catch(LockedException e){
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("You are suspended");
+        }catch(DisabledException e){
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("You are banned");
         }
     }
 
@@ -299,6 +310,7 @@ public class MyAuthenticationService {
 
         accountStatus.setAccountId(user.getUserId());
         accountStatus.setSetup(false);
+        accountStatus.setBanned(false);
         accountStatusRepo.save(accountStatus);
         
         String token = jwtUtils.generateToken(user.getUserId());
@@ -339,6 +351,8 @@ public class MyAuthenticationService {
 
 
     public void setup(SetupRecord req, HttpServletRequest request){
+
+        System.out.println("Got inside....");
         Cookie[] cookies = request.getCookies();
         String accessCookie = null;
         if (cookies != null){
@@ -381,6 +395,7 @@ public class MyAuthenticationService {
         eloRepo.save(elo);
         
         accountStatus.setSetup(true);
+        accountStatus.setBanned(false);
         accountStatusRepo.save(accountStatus);
     }
 
@@ -445,6 +460,28 @@ public class MyAuthenticationService {
             throw new InvalidOneTimeTokenException("Invalid Token");
         Tokens refresh = tokenRepo.getTokensByJti(UUID.fromString(jwtUtils.extractJti(reqToken))).orElseThrow(() -> new EntityNotFoundException("Invalid Token"));
         Users user = userRepo.getUsersByUserId(refresh.getUserId()).orElseThrow(() -> new UsernameNotFoundException("User not found"));
+        AccountStatus acc = accountStatusRepo.getAccountStatusByAccountId(user.getUserId()).orElseThrow(() -> new UsernameNotFoundException("User not found"));
+
+        if (acc.isBanned()){
+            ResponseCookie refreshCookie = ResponseCookie.from("refreshToken", "")
+                .httpOnly(true)
+                .secure(false)      // true in production
+                .path("/")
+                .maxAge(0)
+                .sameSite("Lax")
+                .build();
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST).header(HttpHeaders.SET_COOKIE, refreshCookie.toString()).body("You cannot refresh the token, your account is banned");
+        }   
+        if (new Date().before(acc.getSuspendTime())){
+            ResponseCookie refreshCookie = ResponseCookie.from("refreshToken", "")
+                .httpOnly(true)
+                .secure(false)      // true in production
+                .path("/")
+                .maxAge(0)
+                .sameSite("Lax")
+                .build();
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST).header(HttpHeaders.SET_COOKIE, refreshCookie.toString()).body("You cannot refresh the token, your account is suspended");
+        }
 
         int check = tokenRepo.revokeIfnotRevoked(refresh.getJti());
         if (check == 0){
@@ -508,13 +545,35 @@ public class MyAuthenticationService {
         Users user = userRepo.getUsersByUsername(username).orElseThrow(() -> new UsernameNotFoundException("Username not found"));
 
         AccountStatus acc = accountStatusRepo.getAccountStatusByAccountId(user.getUserId()).orElseThrow(() -> new UsernameNotFoundException("User not found"));
+
+        if (acc.isBanned() || ( acc.getSuspendTime() != null && new Date().before(acc.getSuspendTime()) )){
+            ResponseCookie accessCookie = ResponseCookie.from("accessToken", "")
+                .httpOnly(true)
+                .secure(false)      // true in production
+                .path("/")
+                .maxAge(0)
+                .sameSite("Lax")
+                .build();
+            ResponseCookie refreshCookie = ResponseCookie.from("refreshToken", "")
+                .httpOnly(true)
+                .secure(false)      // true in production
+                .path("/")
+                .maxAge(0)
+                .sameSite("Lax")
+                .build();
+
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).header(HttpHeaders.SET_COOKIE, accessCookie.toString()).header(HttpHeaders.SET_COOKIE, refreshCookie.toString()).body("Unauthorized login attempt");
+        }
+
         boolean isSetUp = acc.isSetup();
 
         boolean reseting = resetStatus(req);
 
         boolean twoFa = twoFaStatus(req);
 
-        return ResponseEntity.status(200).body(Map.of("authenticed", true, "setup", isSetUp, "reseting", reseting, "twoFa", twoFa));
+        String userRole = user.getRole();
+
+        return ResponseEntity.status(200).body(Map.of("authenticed", true, "setup", isSetUp, "reseting", reseting, "twoFa", twoFa, "role", userRole));
     }
 
     public ResponseEntity<?> otpStatus( String email, String type ) {
@@ -703,6 +762,7 @@ public class MyAuthenticationService {
 
                     accountStatus.setAccountId(user.getUserId());
                     accountStatus.setSetup(false);
+                    accountStatus.setBanned(false);
                     accountStatusRepo.save(accountStatus);
                     String token = jwtUtils.generateToken(user.getUserId());
                     String refreshToken = jwtUtils.generateRefreshToken(username, false);
@@ -834,6 +894,7 @@ public class MyAuthenticationService {
 
     public ResponseEntity<?> verifyOtpCode2Fa(TwoFaOtpRecord req, HttpServletRequest request) {
 
+
         Cookie[] cookies = request.getCookies();
         String token = null;
         if (cookies != null){
@@ -893,12 +954,16 @@ public class MyAuthenticationService {
                                 .sameSite("Lax")
                                 .build();
 
+                        boolean twoFa = user.isTwoFa();
+                        AccountStatus acc = accountStatusRepo.getAccountStatusByAccountId(user.getUserId()).orElseThrow(() -> new UsernameNotFoundException("User not found"));
+                        boolean isSetUp = acc.isSetup();
+
                         template.delete(redisKey);
                         return ResponseEntity.status(HttpStatus.OK)
                         .header(HttpHeaders.SET_COOKIE, accessCookie.toString())
                         .header(HttpHeaders.SET_COOKIE, refreshCookie.toString())
                         .header(HttpHeaders.SET_COOKIE, twoFaCookie.toString())
-                        .body(Map.of("message", "token generated successfully"));
+                        .body(Map.of("setup", isSetUp, "twoFa", twoFa));
                     }
                     else if (!otp.equals(String.valueOf(req.code()))){
                         int attempts = Integer.parseInt(template.opsForValue().get("attempts:" + redisKey));

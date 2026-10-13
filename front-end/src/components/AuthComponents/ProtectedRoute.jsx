@@ -1,58 +1,39 @@
 
-import { Outlet, Navigate, useLocation } from 'react-router-dom'
+import { Outlet, Navigate } from 'react-router-dom'
 import { AuthContext } from '../../App';
 import { useContext } from 'react';
+import TopBar from '../admin-dashboard/TopBar';
+import Footer from '../admin-dashboard/Footer';
 
-
-// OLD SHIT
-
-// function ProtectedRoute(){
-
-//     const { authenticated, setup } = useContext(AuthContext)
-
-//     console.log("I HAVE AUTH IN PROTECTED ROUTE === " + authenticated)
-//     console.log("I HAVE SETUP IN PROTECTED ROUTE === " + setup)
-
-//     if (!authenticated)
-//         return <Navigate to="/login" />
-//     else if (authenticated && !setup)
-//         return <Navigate to="/register/setup" />
-//     else if (authenticated && setup)
-//         return <Outlet /> 
-// }
 
 function ProtectedRoute(){
 
-    const { authenticated, setup, reseting, loading, setLoading, twoFa } = useContext(AuthContext)
-    const location = useLocation();
+    const { authenticated, setup, reseting, twoFa, role } = useContext(AuthContext)
 
-
-
-  console.log("*-*--*-*-*-*-*-*-+++++++Current URI:", location.pathname);
-    console.log("I HAVE AUTH IN PROTECTED ROUTE === " + authenticated)
-    console.log("I HAVE SETUP IN PROTECTED ROUTE === " + setup)
-    console.log("I HAVE RESETING IN PROTECTED ROUTE === " + reseting)
-    console.log("I HAVE 2FA IN PROTECTED ROUTE === " + twoFa)
-
-
-
-        if (twoFa){
-            console.log("going to /login/verify from protected-------------------------*-*-*-*-*-*-")
+        if (twoFa)
             return <Navigate to="/login/verify" />
-        }
 
         if (reseting === true)
             return <Navigate to="/reset"/>
-        else if (!authenticated){
-            console.log("MMMMMMMMMMMMMMMMMMMm yes going login, authentiated == " + authenticated)
+        else if (!authenticated)
             return <Navigate to="/login" />
-        }
         else if (authenticated && !setup){
             console.log("redirecting to setup from protected...")
             return <Navigate to="/register/setup" />
         }
         else if (authenticated && setup && reseting === false)
-            return <Outlet />
+            return (
+                <>
+
+                    <div className="h-screen w-full flex items-center flex-col bg-gradient-to-tr from-[#222e4a] to-[#121829]">
+                        <TopBar/>
+
+                        <Outlet />
+
+                        <Footer/>
+                    </div>
+                </>
+                )
 
 }
 

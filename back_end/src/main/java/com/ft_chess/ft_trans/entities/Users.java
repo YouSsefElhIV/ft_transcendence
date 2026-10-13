@@ -33,4 +33,7 @@ public class Users {
     @Column(name="two_fa")
     private boolean twoFa;
 
+    @Column(name="roles")
+    private String role;
+
 }

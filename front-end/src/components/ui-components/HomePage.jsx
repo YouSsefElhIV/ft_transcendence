@@ -3,10 +3,9 @@ import axios  from "axios";
 import GoldenButton from "./GoldenButton";
 import api from '../AuthComponents/axiosInstance'
 import { AuthContext } from "../../App";
-import { Client } from "@stomp/stompjs";
-import { useWebsocket } from "../../WebSocket/websocketContext";
-import matchMicking from "../../WebSocket/matchMaking";
 import { useNavigate } from "react-router-dom";
+import TopBar from "../admin-dashboard/TopBar";
+import Footer from "../admin-dashboard/Footer";
 
 
 
@@ -31,7 +30,6 @@ export default function HomePage(){
       }
     }
 
-    const {Websocket, connect} = useWebsocket();
 
     useEffect (() => { const login = async () => {
       try {
@@ -52,10 +50,11 @@ export default function HomePage(){
     login(); } , [])
 
       return (
-        <div className="bg-red-800 text-[50px] font-bold text-[#ffffff]">
+        <div className="h-screen w-full flex items-center flex-col">
+
             {data}
-            <button onClick={() => {matchMicking(Websocket, connect, nav)}}>Start Game</button>
             <GoldenButton placeholder="logout" onClick={ () => logout() }></GoldenButton>
+
         </div>
     );
 }

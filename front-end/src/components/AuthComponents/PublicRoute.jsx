@@ -8,9 +8,9 @@ export default function PublicRoute(){
 
     const { authenticated, setup, twoFa } = useContext(AuthContext)
 
-    console.log("PUBLIC: i have auth == " + authenticated)
-    console.log("PUBLIC: i have setup == " + setup)
-    console.log("PUBLIC: i have twoFa == " + twoFa)
+    // console.log("PUBLIC: i have auth == " + authenticated)
+    // console.log("PUBLIC: i have setup == " + setup)
+    // console.log("PUBLIC: i have twoFa == " + twoFa)
 
     if (twoFa)
         return <Navigate to="/login/verify" />

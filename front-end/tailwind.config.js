@@ -24,6 +24,8 @@ module.exports = {
         hover_border: "#b8c0cc31",
         golden: "#997E25",
         bright_golden: "#FFC300",
+        border_color: "#ffffff23",
+        light_golden: "#3E3A00"
       }
     },
   },

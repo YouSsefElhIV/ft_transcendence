@@ -19,6 +19,10 @@ public interface TokenRepo extends JpaRepository<Tokens, UUID>{
     @Query("""
         UPDATE Tokens t SET t.revoked=true WHERE t.jti=:jti AND t.revoked=false
     """)
+    // maybe this is better...
+    // @Query("""
+        // UPDATE Tokens SET revoked=true WHERE jti=:jti AND revoked=false
+    // """)
     int revokeIfnotRevoked(@Param("jti")UUID jti);
     
 }

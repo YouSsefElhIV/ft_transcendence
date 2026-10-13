@@ -27,7 +27,7 @@ function LoginCard(){
     const nav = useNavigate()
     
     const {setErrorTitle, setErrorMessage } = useContext(ErrorContext)
-    const { setup, authenticated, loading, setAuthenticated, setSetup, setLoading, setTwoFa } = useContext(AuthContext)
+    const { loading, setAuthenticated, setSetup, setLoading, setTwoFa, setRole } = useContext(AuthContext)
     const oauthError = new URLSearchParams(window.location.search).get("error");
 
 
@@ -53,18 +53,20 @@ function LoginCard(){
             setAuthenticated(true)
             setSetup(response?.data?.setup)
             setTwoFa(response?.data?.twoFa)
-
-            // if (response?.data?.setup){
-            //     setSetup(true)
-            //     }
-            // else{
-            //     setSetup(false)
-            // }
+            setRole(response?.data?.role)
         }
         } catch (err) {
             if (axios.isAxiosError(err)) {
-                if (err.response?.status === 401){
+                if (err.response?.status === 401 && err.response?.data === "Bad credentials"){
                     errorFunc("Invalid credentials", "The Username or Password you  entered is wrong Please try again.", setErrorTitle, setErrorMessage, timerId, setTimerId)
+                    console.log(err.response.data)
+                }
+                else if (err.response?.status === 401 && err.response?.data === "You are banned"){
+                    errorFunc("cannot login", "You are banned, for more info please contact us", setErrorTitle, setErrorMessage, timerId, setTimerId)
+                    console.log(err.response.data)
+                }
+                else if (err.response?.status === 401 && err.response?.data === "You are suspended"){
+                    errorFunc("Cannot login for now", "You are suspended, for more info please contact us", setErrorTitle, setErrorMessage, timerId, setTimerId)
                     console.log(err.response.data)
                 }
                 else{

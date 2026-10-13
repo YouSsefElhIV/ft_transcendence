@@ -7,7 +7,6 @@ import NewPasswordCard from './components/AuthComponents/NewPasswordCard'
 import VerifyEmail from './components/AuthComponents/VerifyEmail'
 import LevelInit from './components/AuthComponents/LevelInit'
 
-import Game from './components/gameComponents/game'
 
 import { BrowserRouter, Routes, Route } from 'react-router-dom'
 import Layout from './components/AuthComponents/Layout'
@@ -20,6 +19,11 @@ import ProtectedRoute from './components/AuthComponents/ProtectedRoute'
 import SetupRoute from './components/AuthComponents/SetupRoute'
 import NewUsername from './components/ui-components/NewUsername'
 import LoginRoute from './components/AuthComponents/LoginRoute'
+import AdminPanel from './components/admin-dashboard/AdminPanel'
+import About from './components/FooterComponents/About'
+import Privacy from './components/FooterComponents/Privacy'
+import Contact from './components/FooterComponents/Contact'
+import TermsOfService from './components/FooterComponents/TermsOfService'
 
 export const ErrorContext = createContext()
 export const AuthContext = createContext()
@@ -28,7 +32,7 @@ function App() {
 
   const [errorTitle, setErrorTitle] = useState()
   const [errorMessage, setErrorMessage] = useState()
-  const [successMessage, setSuccessMessage] = useState()
+  const [successMessage, setSuccessMessage] = useState("")
   const [email, setEmail] = useState("")
   const [setup, setSetup] = useState()
   const [authenticated, setAuthenticated] = useState()
@@ -36,11 +40,12 @@ function App() {
   const [ otpTimer, setOtpTimer ] = useState(0)
   const [ reseting, setReseting ] = useState()
   const [ twoFa, setTwoFa ] = useState()
+  const [ role, setRole ] = useState("")
 
   return (
     <>
     <BrowserRouter>
-      <AuthContext.Provider value={{ authenticated,  setAuthenticated,  setup,  setSetup, loading, setLoading, otpTimer, setOtpTimer, reseting, setReseting, twoFa, setTwoFa }}>
+      <AuthContext.Provider value={{ authenticated,  setAuthenticated,  setup,  setSetup, loading, setLoading, otpTimer, setOtpTimer, reseting, setReseting, twoFa, setTwoFa, role, setRole }}>
         <ErrorContext.Provider value={{ errorTitle,  setErrorTitle,  errorMessage,  setErrorMessage, successMessage, setSuccessMessage }}>
             <Routes>
               <Route element={ <GlobalRoute /> }>
@@ -69,14 +74,18 @@ function App() {
                   {/* this check if the user is auth and setup is true  */}
                   
                   <Route element={ <ProtectedRoute/> }>
+                    <Route path="/admin-dashboard" element={<AdminPanel />}/>
                     <Route path="/home" element={<HomePage />}/>
-                    <Route path='/game/:gameid' element={<Game/>}/>
                   </Route>
+                    <Route path="/about" element={<About />}/>
+                    <Route path="/terms-of-service" element={<TermsOfService />}/>
+                    <Route path="/contact" element={<Contact />}/>
+                    <Route path="/privacy-policy" element={<Privacy />}/>
                     
                     <Route path="*" element={<ErrorPage/>}/>
 
-                </Route>
-                </Routes>
+              </Route>
+            </Routes>
         </ErrorContext.Provider>
       </AuthContext.Provider>
 

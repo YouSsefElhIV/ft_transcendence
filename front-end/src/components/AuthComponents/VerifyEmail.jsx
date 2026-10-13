@@ -95,7 +95,6 @@ function VerifyEmail(props){
             }
         }else if (type == "login"){
             // 2fa flow
-            console.log(" the fucking code is: " + code.join(""))
             setLoading(true)
             try{
                 const response = await api.post("/login/verify-otp",
@@ -103,14 +102,12 @@ function VerifyEmail(props){
                     code: code.join(""),
                 })
 
+
                 setAuthenticated(true)
                 setTwoFa(false)
-                if (response?.data?.setup){
-                    setSetup(true)
-                }
-                else{
-                    setSetup(false)
-                }
+                setSetup(response?.data?.setup)
+
+
 
             }catch(e){
                 console.log("Error message is: " + e?.response?.data)

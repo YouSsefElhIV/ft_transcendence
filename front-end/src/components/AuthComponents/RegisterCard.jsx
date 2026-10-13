@@ -123,7 +123,8 @@ function RegisterCard(props){
                      <div className='flex items-center ml-4 gap-2 mb-5 lg:mb-8'>
                          <input type="checkbox" className={`size-4 xl:size-6 cursor-pointer appearance-none border-[#A0A0A0] border-2 
                          checked:appearance-auto rounded-sm xl:rounded-md`} onClick={(e) => setIsChecked(!isChecked)}/>
-                         <label className={`text-text_secondary font-medium text-[clamp(12px,1.2vw,16px)]`}> I have read and accept <strong>Terms of use</strong> and <strong>Privacy notice</strong></label>
+                         <label className={`text-text_secondary font-light text-[clamp(12px,1.2vw,16px)]`}> I have read and accept 
+                            <a href='/terms-of-service' className='font-semibold hover:opacity-60'>Terms of Service</a> and <a href='privacy-policy' className='font-semibold hover:opacity-60'>Privacy notice</a></label>
                      </div>
                 <div className='flex justify-center mt-3 mb-5 lg:mb-16'>
                     {
