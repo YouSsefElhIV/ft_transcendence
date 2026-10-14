@@ -17,37 +17,18 @@ async function sendGameSetting(settings) {
 }
 
 export default function SettingsDialog({ settingRef }) {
-  const {premove, auto_Queen, sound_effects, legalMoves} = useGameSettingStore();
-  
+  const {premove, auto_Queen, sound_effects, legalMoves, animation} = useGameSettingStore();
 
-  const [theme, setTheme] = useState(true);
-  const [local, setLocal] = useState({
-    premove: true,
-    auto_Queen: true,
-    sound_effects: true,
-    legalMoves: true
-  });
-
-
-  useEffect(() => {
-    setLocal({
-      premove: isTrue(premove),
-      auto_Queen: isTrue(auto_Queen),
-      sound_effects: isTrue(sound_effects),
-      legalMoves: isTrue(legalMoves),
-    });
-  }, [settingRef.current?.open, premove, auto_Queen, sound_effects, legalMoves])
-
-
-  const updateLocal = (key, value) => {
-    setLocal((prev) => ({...prev, [key]: value}))
-  }
-
+  const [myPremove, setMyPremove] = useState(isTrue(premove));
+  const [myauto, setMyAuto] = useState(isTrue(auto_Queen));
+  const [sounds, setSounds] = useState(isTrue(sound_effects));
+  const [legal, setLegal] = useState(isTrue(legalMoves));
+  const [animat, setAnimat] = useState(isTrue(animation));
 
   return (
     <dialog
       ref={settingRef}
-      className="bg-primary text-white rounded-3xl p-4 m-auto "
+      className="bg-primary text-white rounded-xl z-50 p-2 m-auto w-full lg:w-fit fixed top-1/2 bottom-1/2"
     >
       <div className="flex flex-col justify-center items-center">
         <div className="flex justify-center items-center w-full">
@@ -60,30 +41,35 @@ export default function SettingsDialog({ settingRef }) {
         <div className="w-full p-2 grid gap-4">
           <label className="flex justify-between hover:bg-slate-700 gap-24 items-center">
             <span className="text-sm sm:text-xl">Enable Pre-Moves</span>
-            <input type="checkbox" checked={local.premove}
-            onChange={(e) => {updateLocal("premove", e.target.checked)}}
+            <input type="checkbox" checked={myPremove}
+            onChange={(e) => {setMyPremove(e.target.checked)}}
              className=" accent-golden checkbox-sm sm:size-6"></input>
           </label>
           <label className="flex justify-between hover:bg-slate-700 items-center">
             <span className="text-sm sm:text-xl">Auto Queen</span>
-            <input type="checkbox" checked={local.auto_Queen}
-            onChange={(e) => {updateLocal("auto_Queen", e.target.checked)}}
+            <input type="checkbox" checked={myauto}
+            onChange={(e) => {setMyAuto(e.target.checked)}}
             className=" accent-golden checkbox-sm sm:size-6"></input>
           </label>
           <label className="flex justify-between hover:bg-slate-700 items-center">
             <span className="text-sm sm:text-xl">Sound Effects</span>
-            <input type="checkbox" checked={local.sound_effects} className="accent-golden checkbox-sm sm:size-6"
-            onChange={(e) => {updateLocal("sound_effects", e.target.checked)}}></input>
+            <input type="checkbox" checked={sounds} className="accent-golden checkbox-sm sm:size-6"
+            onChange={(e) => {setSounds(e.target.checked)}}></input>
           </label>
           <label className="flex justify-between hover:bg-slate-700 items-center">
             <span className="text-sm sm:text-xl">Show Legal Moves</span>
-            <input type="checkbox" checked={local.legalMoves} className="accent-golden checkbox-sm sm:size-6"
-            onChange={(e) => {updateLocal("legalMoves", e.target.checked)}}></input>
+            <input type="checkbox" checked={legal} className="accent-golden checkbox-sm sm:size-6"
+            onChange={(e) => {setLegal(e.target.checked)}}></input>
+          </label>
+          <label className="flex justify-between hover:bg-slate-700 items-center">
+            <span className="text-sm sm:text-xl">Animation</span>
+            <input type="checkbox" checked={animat} className="accent-golden checkbox-sm sm:size-6"
+            onChange={(e) => {setAnimat(e.target.checked)}}></input>
           </label>
 
               {/* I think I will add board theme here !!!! */}
 
-          <div className="flex justify-between hover:bg-slate-700" >
+          {/* <div className="flex justify-between hover:bg-slate-700" >
             <span className="text-sm sm:text-xl">Board Themes</span>
             <div className={`${theme? "bg-[linear-gradient(to_right,rgba(29,_56,_111,_1)_50%,white_50%)]": "bg-[linear-gradient(to_right,white_50%,black_50%)]"}
                             aspect-square
@@ -91,7 +77,7 @@ export default function SettingsDialog({ settingRef }) {
                             border-golden`} onClick={() => {
                               setTheme(!theme)
             }}></div>
-          </div>
+          </div> */}
           
         </div>
         {/* <hr className="h-1 w-full border-0 bg-red-600 mb-4"/> */}
@@ -103,17 +89,19 @@ export default function SettingsDialog({ settingRef }) {
             // Save setting 
 
             const setting = {
-              preMove: local.premove,
-              autoQueen: local.auto_Queen,
-              soundEffect: local.sound_effects,
-              legalMoves: local.legalMoves,
+              preMove: myPremove,
+              autoQueen: myauto,
+              soundEffect: sounds,
+              legalMoves: legal,
+              animation: animat
             }
             console.log(setting);
             setGameSetting({
-              premove: local.premove,
-              auto_Queen: local.auto_Queen,
-              sound_effects: local.sound_effects,
-              legalMoves: local.legalMoves
+              premove: myPremove,
+              auto_Queen: myauto,
+              sound_effects: sounds,
+              legalMoves: legal,
+              animation: animat
             });
             sendGameSetting(setting);
             // localStorage.setItem("position", document.getElementById('position').value);

@@ -11,4 +11,5 @@ import java.util.List;
 public interface ChatRepo extends JpaRepository<Chat, Long> {
 
     Page<Chat> findByRoomIdAndType(Long roomId, String type, PageRequest pagination);
+    Page<Chat> findByRoomId(Long roomId, PageRequest pagination);
 }

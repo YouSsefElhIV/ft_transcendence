@@ -22,6 +22,8 @@ import SetupRoute from './components/AuthComponents/SetupRoute'
 // --------------------------[ Loding skeleton ]---------------------------------
 
 import 'react-loading-skeleton/dist/skeleton.css'
+import { Notification } from './WebSocket/notification'
+import { Toaster } from 'sonner'
 
 
 // --------------------------[ End loding skeleton ]-----------------------------
@@ -38,50 +40,57 @@ function App() {
   const [email, setEmail] = useState("")
   const [setup, setSetup] = useState()
   const [authenticated, setAuthenticated] = useState()
-  const [ loading, setLoading ] = useState(false) // for now.
-  const [ otpTimer, setOtpTimer ] = useState(0)
-  const [ reseting, setReseting ] = useState()
+  const [loading, setLoading] = useState(false) // for now.
+  const [otpTimer, setOtpTimer] = useState(0)
+  const [reseting, setReseting] = useState()
 
   return (
     <>
-    <BrowserRouter>
-      <AuthContext.Provider value={{ authenticated,  setAuthenticated,  setup,  setSetup, loading, setLoading, otpTimer, setOtpTimer, reseting, setReseting }}>
-        <ErrorContext.Provider value={{ errorTitle,  setErrorTitle,  errorMessage,  setErrorMessage, successMessage, setSuccessMessage }}>
+
+      <BrowserRouter>
+
+        <Toaster theme="dark" />
+        <Notification />
+        <AuthContext.Provider value={{ authenticated, setAuthenticated, setup, setSetup, loading, setLoading, otpTimer, setOtpTimer, reseting, setReseting }}>
+          <ErrorContext.Provider value={{ errorTitle, setErrorTitle, errorMessage, setErrorMessage, successMessage, setSuccessMessage }}>
             <Routes>
-              <Route element={ <GlobalRoute /> }>
-                <Route element={<Layout/>}  >
 
-                      {/* this would check if the user is not authenticated   */}
+              <Route element={<GlobalRoute />}>
+                <Route element={<Layout />}  >
 
-                      <Route element={ <PublicRoute/> }>
-                        <Route path="/login" element={<LoginCard />} />
-                        <Route path="/register" element={<RegisterCard email={email} setEmail={setEmail} />} />
-                        <Route path="/forgot" element={<ForgotPasswordCard/>} />
-                        <Route path="/forgot/verify" element={<VerifyEmail  title="Check your E-mail" type="forgot" email={email} />}/>
-                        <Route path="/register/verify" element={<VerifyEmail  title="Confirm your E-mail" type="register" email={email} />}/>
-                      </Route>
-                    
-                        <Route element={ <SetupRoute/> }>
-                          <Route path="/register/setup" element={<LevelInit />}/>
-                        </Route>
-                          <Route path="/reset" element={<NewPasswordCard />}/>
-                </Route>
+                  {/* this would check if the user is not authenticated   */}
 
-                  {/* this check if the user is auth and setup is true  */}
-                  
-                  <Route element={ <ProtectedRoute/> }>
-                    <Route path="/home" element={<HomePage />}/>
-                    <Route path='/game/:gameid' element={<Game/>}/>
+                  <Route element={<PublicRoute />}>
+                    <Route path="/login" element={<LoginCard />} />
+                    <Route path="/register" element={<RegisterCard email={email} setEmail={setEmail} />} />
+                    <Route path="/forgot" element={<ForgotPasswordCard />} />
+                    <Route path="/forgot/verify" element={<VerifyEmail title="Check your E-mail" type="forgot" email={email} />} />
+                    <Route path="/register/verify" element={<VerifyEmail title="Confirm your E-mail" type="register" email={email} />} />
                   </Route>
-                    
-                    <Route path="*" element={<ErrorPage/>}/>
 
+                  <Route element={<SetupRoute />}>
+                    <Route path="/register/setup" element={<LevelInit />} />
+                  </Route>
+                  <Route path="/reset" element={<NewPasswordCard />} />
                 </Route>
-                </Routes>
-        </ErrorContext.Provider>
-      </AuthContext.Provider>
 
-    </BrowserRouter>
+                {/* this check if the user is auth and setup is true  */}
+
+                <Route element={<ProtectedRoute />}>
+
+
+                  <Route path="/home" element={<HomePage />} />
+                  <Route path='/game/:gameType/:gameId' element={<Game />} />
+                </Route>
+
+                <Route path="*" element={<ErrorPage />} />
+
+              </Route>
+            </Routes>
+          </ErrorContext.Provider>
+        </AuthContext.Provider>
+
+      </BrowserRouter>
     </>
   );
 }

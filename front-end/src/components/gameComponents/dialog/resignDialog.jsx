@@ -1,15 +1,16 @@
 import { useWebsocket } from "../../../WebSocket/websocketContext";
-import { useContext, useEffect, useState } from "react";
-import { gameContext } from "../game";
+import { useEffect, useState } from "react";
 import { useBoardStore } from "../../../store/boardStore";
 
 import resign from "../../../assets/images/resign.png"
+import { useGameStore } from "../../../store/gameStore";
 
 export default function ResignDialog({ resignRef }) {
   const { Websocket, connect } = useWebsocket();
-  const { player } = useContext(gameContext);
   const moves = useBoardStore(state => state.moves);
   const [canResign, setCanResign] = useState(moves.length > 1);
+  const id = useGameStore(state => state.id);
+  const gameType = useGameStore(state => state.gameType);
 
   useEffect(() => {
     setCanResign(moves.length > 1);
@@ -22,7 +23,7 @@ export default function ResignDialog({ resignRef }) {
     const msg = {
       status: "resign",
     };
-    Websocket.publish("/app/game/" + player.id + "/resign", msg);
+    Websocket.publish("/app/game/" + gameType + "/" + id + "/resign", msg);
     resignRef.current?.close();
   }
 
@@ -32,7 +33,7 @@ export default function ResignDialog({ resignRef }) {
   return (
     <dialog
       ref={resignRef}
-      className="bg-primary text-white rounded-xl p-2 m-auto max-w-96"
+      className="bg-primary text-white rounded-xl z-50 p-2 m-auto w-full lg:w-fit fixed top-1/2 bottom-1/2"
     >
       <div className="flex flex-col justify-center items-center">
         <div className="flex justify-center items-center gap-1">
