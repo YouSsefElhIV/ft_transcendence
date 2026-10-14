@@ -25,37 +25,81 @@
 } */
 
 @keyframes scared-shiver {
-  0% { 
-      transform: translate(0, 0) scale(1) rotate(0deg); 
-      filter: drop-shadow(0 0 0px ); 
-  }
-  15% { 
-      transform: translate(-1px, 1px) scale(0.92) rotate(-3deg); 
-  }
-  30% { 
-      transform: translate(1px, -1px) scale(0.95) rotate(2deg); 
-      filter: drop-shadow(0 0 16px rgb(255, 26, 1));
-  }
-  45% { 
-      transform: translate(-2px, 0px) scale(0.88) rotate(-1deg);
-  }
-  60% { 
-      transform: translate(2px, 1px) scale(0.94) rotate(3deg); 
-      filter: drop-shadow(0 0 16px rgb(255, 25, 0));
-  }
-  75% { 
-      transform: translate(0px, -1px) scale(0.90) rotate(-2deg); 
-  }
-  100% { 
-      transform: translate(0, 0) scale(1) rotate(0deg); 
-      filter: drop-shadow(0 0 0px ); 
-  }
+    0% {
+        transform: translate(0, 0) scale(1) rotate(0deg);
+        filter: drop-shadow(0 0 0px);
+    }
+
+    15% {
+        transform: translate(-1px, 1px) scale(0.92) rotate(-3deg);
+    }
+
+    30% {
+        transform: translate(1px, -1px) scale(0.95) rotate(2deg);
+        filter: drop-shadow(0 0 16px rgb(255, 26, 1));
+    }
+
+    45% {
+        transform: translate(-2px, 0px) scale(0.88) rotate(-1deg);
+    }
+
+    60% {
+        transform: translate(2px, 1px) scale(0.94) rotate(3deg);
+        filter: drop-shadow(0 0 16px rgb(255, 25, 0));
+    }
+
+    75% {
+        transform: translate(0px, -1px) scale(0.90) rotate(-2deg);
+    }
+
+    100% {
+        transform: translate(0, 0) scale(1) rotate(0deg);
+        filter: drop-shadow(0 0 0px);
+    }
 }
 
-*{
-  padding: 0px;
-  margin: 0px;
-  font-family: Inter, sans-serif;
+@keyframes checkMate {
+    0% {
+        transform: rotate(0deg);
+    }
+
+    /* 20% {
+        transform: rotate(18deg);
+    }
+    40% {
+        transform: rotate(36deg);
+    }
+    60% {
+        transform: rotate(54deg);
+    }
+    80% {
+        transform: rotate(72deg);
+    } */
+    100% {
+        transform: rotate(90deg);
+    }
+}
+
+@keyframes searching-box1 {
+    0% {
+        /* top: 1px;*/
+        bottom: -0.75rem;
+    }
+    50% {
+        bottom: 0;
+        top: 0;
+    }
+    100% {
+        top: -0.75rem;
+    }
+    
+}
+
+
+* {
+    padding: 0px;
+    margin: 0px;
+    font-family: Inter, sans-serif;
 }
 
 

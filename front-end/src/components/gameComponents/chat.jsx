@@ -1,13 +1,12 @@
-import { useContext, useEffect, useRef, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { MoveList } from "./moves";
-import { gameContext } from "./game";
 import MovesAction from "./Moves/MovesAction";
 import ResignDialog from "./dialog/resignDialog";
 import { useMovesHook } from "./hooks/useMoves";
 
 import Input from "./chat/Input";
 import useInput from "./hooks/useInput";
-import { Eye, Satellite } from "lucide-react";
+import { Check, Eye, Satellite } from "lucide-react";
 import { useGameStore } from "../../store/gameStore";
 import { usePlayer } from "../../store/playerStore";
 import { useStatusStore } from "../../store/StatusStore";
@@ -42,6 +41,7 @@ function GetTimeByDayjs({ time }) {
 export default function Chat() {
 
   const [msg, setMsg] = useState([]);
+  const [spectMsg, setSpectMsg] = useState([]);
   const [show, setShow] = useState(0);
   const id = useGameStore(state => state.id);
   const { whitePlayer, blackPlayer, username } = usePlayer();
@@ -50,9 +50,15 @@ export default function Chat() {
   const status = useStatusStore(state => state.status);
   const settingRef = useRef(null);
   const GameStatus = useGameStore(state => state.status);
+  const gameType = useGameStore(state => state.gameType);
   let gameOver = false;
+  let spec;
 
-  const remindToAbort = useStatusStore(state => state.time);
+
+
+
+  // const remindToAbort = useStatusStore(state => state.time);
+  const [remindToAbort, setRemindToAbort] = useState(30);
 
   // -----------------------[ Pagination HOOKS ]-----------------------
 
@@ -77,7 +83,15 @@ export default function Chat() {
 
         console.log(res.data);
         console.log(res.data.message);
-        setMsg(prev => [...prev, ...res.data.message]);
+        for (let m of res.data.message) {
+          if (m.username === whitePlayer.username || m.username === blackPlayer.username) {
+            setMsg(prev => [...prev, m]);
+            console.log(m);
+          }
+          else
+            setSpectMsg(prev => [...prev, m]);
+
+        }
         setIsLast(isTrue(res.data.isLast));
         setLoding(false);
       }
@@ -91,24 +105,44 @@ export default function Chat() {
   }, [id, pageNumber])
   // -----------------------[ End Pagination code ]--------------------
 
+  // -----------------------[ handle spectetors ]----------------------
 
-  const { message } = useInput("/topic/" + id + "/chat");
+  if (spectators >= 1000) {
+    spec = spectators / 1000 + "K";
+  }
+  else
+    spec = Number(spectators);
+
+  // -----------------------[ handle spectetors ]----------------------
+
+
+  const { message, prvMsg } = useInput("/topic/game/" + gameType + "/" + id + "/chat");
+  console.log(message);
   if (GameStatus === "FINISHED" || GameStatus === "DRAW") {
     gameOver = true;
   }
 
   useEffect(() => {
-    if (isLast)
-      setMsg(prev => [...prev, message]);
+    // if (isLast && message)
+    setMsg(prev => [...prev, message]);
 
-  }, [message, isLast])
+    if (prvMsg) {
+      setSpectMsg(prev => [...prev, prvMsg]);
+    }
+
+
+  }, [message, isLast, prvMsg])
 
   const { goFirst, goEnd, goLeft, goRghit } = useMovesHook();
 
   let showPrivate = false;
-
-  if (!whitePlayer.isYou && !blackPlayer.isYou)
+  if (!whitePlayer.isYou && !blackPlayer.isYou) {
     showPrivate = true;
+  }
+  else if (gameOver)
+    showPrivate = true;
+
+
 
   const resignRef = useRef(null);
   const scrollRef = useRef(null);
@@ -130,20 +164,62 @@ export default function Chat() {
       }
 
       return (
-        <div key={index} className={`text-cyan-50 flex flex-col gap-2 ${position}`}>
-          <h5>{value.username}</h5>
-          <p className={`p-2 bg-gray-600 ${round} rounded-bl-xl w-fit pr-4 `}>{value.message}</p>
-          {/* <small className="text-[10px] text-gray-400">{getTimeByDayjs(value.time)</small> */}
-          <small className="text-[10px] text-gray-400 "><GetTimeByDayjs time={value.time}></GetTimeByDayjs></small>
+        <div key={index} className={` flex gap-2 items-center`}>
+          {/* <h5 className="text-white">{value.username}</h5>
+
+          <div className="flex relative w-fit">
+            <p className={`p-2 bg-bright_golden ${round} rounded-bl-xl w-fit pr-4 font-semibold`}>{value.message}</p>
+          </div>
+
+          <small className="text-[10px] text-gray-400 "><GetTimeByDayjs time={value.time}></GetTimeByDayjs></small> */}
+
+
+          <p className="font-bold text-md pt-1 pb-1">{value.username}:</p>
+          <p>{value.message}</p>
         </div>
       )
     })
     return result;
   }
 
-  useEffect(() => {
-    scrollRef.current?.lastElementChild?.scrollIntoView();
-  }, [message])
+
+  // ----------------------[ get Spectetors Messages ]---------------------------------
+
+  function getSpectetorsMsg() {
+    if (whitePlayer.isYou || blackPlayer.isYou)
+      return;
+    if (spectMsg == null || spectMsg.length === 0)
+      return;
+    const result = spectMsg.map((value, index) => {
+      if (value == null)
+        return null;
+
+      let position = ""
+      let round = "rounded-r-xl"
+
+      if (value.username == username) {
+        position = "items-end"
+        round = "rounded-l-xl rounded-br-xl"
+      }
+
+      return (
+        <div key={index} className={`flex items-center gap-2`}>
+          {/* <h5 className="text-white">{value.username}</h5>
+          <div className="flex relative w-fit">
+            <p className={`p-2 bg-bright_golden ${round} rounded-bl-xl w-fit pr-4 font-semibold`}>{value.message}</p>
+          </div>
+          <small className="text-[10px] text-gray-400 "><GetTimeByDayjs time={value.time}></GetTimeByDayjs></small> */}
+          <p className="font-bold text-md pt-1 pb-1">{value.username}:</p>
+          <p>{value.message}</p>
+        </div>
+      )
+    })
+    return result;
+
+  }
+  // <Check color="#FFC300" />
+  // ----------------------[ get Spectetors Messages ]---------------------------------
+
 
   const getScroll = (e) => {
     const target = e.target;
@@ -157,8 +233,6 @@ export default function Chat() {
     if (target.scrollHeight <= target.clientHeight + target.scrollTop + 1) {
       console.log("I GET THE END !!!!!");
       const newEle = document.createElement('h6');
-      console.log(isLast)
-      console.log(loding)
       if (!isLast) {
         newEle.textContent = "LODING ..........";
         newEle.className = "font-bold bg-red-600 text-center";
@@ -194,14 +268,30 @@ export default function Chat() {
     };
   }, []);
 
-  function setting() {
-    if (!settingRef.current) return;
-    settingRef.current.open
-      ? settingRef.current.close()
-      : settingRef.current.showModal();
-  }
+  useEffect(() => {
+    if (!scrollRef.current)
+      return;
 
 
+    scrollRef.current?.lastElementChild?.scrollIntoView();
+  }, [msg, spectMsg])
+
+
+  // Calculate time to abourt and to disconnect player
+
+  useEffect(() => {
+    if (status === "autoAbort" && remindToAbort > 0) {
+      const timer = setInterval(() => {
+        if (remindToAbort > 0)
+          setRemindToAbort(prev => prev - 1);
+      }, 1000);
+      if (remindToAbort < 0)
+        clearInterval(timer);
+    }
+
+  }, [status, gameOver])
+
+  console.log(spectators);
 
   return (
     <div className="flex flex-col border-2 border-gray-700 rounded-xl text-white xl:h-full h-screen">
@@ -212,9 +302,9 @@ export default function Chat() {
           <button className={`overflow-hidden p-1 ${show === 1 ? "font-bold " : "text-[#B8C0CC]"} ${showPrivate ? "" : "hidden"}`} onClick={() => { setShow(1) }}>Private Chat</button>
           <button className={`xl:hidden p-1 ${show === 2 ? "font-bold" : "text-[#B8C0CC]"}`} onClick={() => { setShow(2) }}>Moves</button>
         </div>
-        <div className="w-16 flex justify-between">
+        <div className="flex justify-between items-center">
           <Eye />
-          <p className="font-light pr-6">{spectators ? spectators : "0"}</p>
+          <p className="font-light pl-2">{spectators ? spec : "0"}</p>
         </div>
 
 
@@ -225,34 +315,61 @@ export default function Chat() {
 
       <div ref={scrollRef}
         onScroll={getScroll}
-        className="w-full min-h-0 flex-1 p-2 overflow-y-scroll flex flex-col gap-2 scrollbar scrollbar-thumb-sky-700 scrollbar-track-sky-100">
+        // className="w-full min-h-0 flex-1 p-2 overflow-y-scroll flex flex-col gap-2 scrollbar-none scrollbar-thumb-sky-700 scrollbar-track-sky-100">
+        className="w-full min-h-0 flex-1 p-2  flex flex-col gap-2  ">
         {/* {getMsgs()} */}
 
         <h5 className=" font-semibold">{GameStatus !== "PLAYING" ? `This Game is ` + GameStatus : "New Game Start"}</h5>
         <p className="font-sans text-yellow-500 hidden sm:text-l sm:flex">{status == "autoAbort" && !gameOver && `Auto abort in ${remindToAbort}s`}</p>
-        {Message}
-        {show === 0 ? (
-          getMsgs()
-        ) : (
-          ""
-        )}
+        {/* <div className=""> */}
+          {Message}
+          {show === 0 ? (<>
+            <div className="flex justify-center items-center">
+              <div className="h-px w-1/2 bg-bright_golden"></div>
+              <p className="pl-2 pr-2 ">Chat</p>
+              <div className="h-px w-1/2 bg-bright_golden"></div>
+            </div>
+            <div className="overflow-y-scroll scrollbar-none">
+            {getMsgs()}
+            </div>
+          </>
+          ) : (
+            ""
+          )}
+        {/* </div> */}
         {
           show === 1 ? (
-            getMsgs()
+            <>
+              <div className="flex justify-center items-center">
+                <div className="h-px w-1/2 bg-bright_golden"></div>
+                <p className="pl-2 pr-2">Spectetors</p>
+                <div className="h-px w-1/2 bg-bright_golden"></div>
+              </div>
+              <div className="overflow-y-scroll scrollbar-none">
+              {getSpectetorsMsg()}
+              </div>
+            </>
           ) : ("")
         }
         {
-          show === 2 ? (
+          show === 2 ? (<>
+            <div className="flex justify-center items-center">
+              <div className="h-px w-1/2 bg-bright_golden"></div>
+              <p className="pl-2 pr-2 ">Moves</p>
+              <div className="h-px w-1/2 bg-bright_golden"></div>
+            </div>
             <MoveList />
+          </>
           ) : ("")
         }
       </div>
 
-      {show === 0 ? (
+      {show === 0 && (whitePlayer.isYou || blackPlayer.isYou) ? (
 
-        <Input setMsg={setMsg} destination={"/topic/" + id + "/chat"} source={"/app/" + id + "/chat"} />
+        <Input setMsg={setMsg} destination={"/topic/" + gameType + "/" + id + "/chat"} source={"/app/game/" + gameType + "/" + id + "/chat"} />
+        
       ) : ("")}
-      {show === 1 ? (<Input setMsg={setMsg} destination={"/private/topic/" + id + "/chat"} source={"/app/" + id + "/privet/chat"} />) : ("")}
+      {show === 1 ? (<Input setMsg={setMsg} destination={"/private/topic/" + gameType + "/" + id + "/chat"} source={"/app/game/" + gameType + "/" + id + "/chat"} />) : ("")}
       {show === 2 ? (<MovesAction
         resignRef={resignRef}
         goFirst={goFirst}

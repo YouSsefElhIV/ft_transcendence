@@ -36,8 +36,24 @@ public class Games {
 
     @Column(name="result")
     private String result;
+
     @Column(name = "status")
     private String status;
+
+    @Column (name = "reason")
+    private String reason;
+
+    @Column (name = "message")
+    private String message;
+
+    @Column (name = "whiteex")
+    private double whiteEx;
+
+    @Column (name = "blackex")
+    private double blackEx;
+
+    @Column (name = "kfact")
+    private int Kfact;
 
     // @Column(name="uuid", columnDefinition="UUID", insertable = false, updatable = false)
     // private UUID uId;

@@ -16,7 +16,7 @@ export function useMovesHook() {
       if (moves && moves.length != 0 && gameStatus === "PLAYING") {
         setGo(moves.length - 1);
       }
-    }, [moves]);
+    }, [moves, gameStatus]);
   
     function goFirst() {
       setGo(-1);

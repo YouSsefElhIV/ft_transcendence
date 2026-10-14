@@ -87,7 +87,7 @@ function onSquareRightClick(square, piece, setSquareStyle, squareStyle) {
 
 
 export function boardOptions({ onDrop, onClick, squareStyle, setSquareStyle, squarClick }) {
-    const fen = useBoardStore(state => (state.fen));
+    const fen = useBoardStore(state => state.fen);
     const isGhost = useBoardStore(state => (state.isGhost));
     const { whitePlayer } = usePlayer();
     // const colore = whitePlayer.isYou === false ? "black" : "white";
@@ -97,13 +97,14 @@ export function boardOptions({ onDrop, onClick, squareStyle, setSquareStyle, squ
     const sound = useSoundStore(state => state.sound);
     const isPremove = useBoardStore(state => state.isPremove);
     const sound_effects = useGameSettingStore(state => state.sound_effects);
+    const animation = useGameSettingStore(state => state.animation);
 
     // console.log("colore is ==> " + colore + "is you => " + whitePlayer.isYou);
 
 
-    const GohstStyleD = isGhost ? "rgba(147, 167, 194, 1)" : "rgba(29, 56, 111, 1)"
+    const GohstStyleD = isGhost ? "rgba(147, 167, 194, 0.5)" : "#16233e85"
     // const GohstStyleD = isGhost ? "rgba(147, 167, 194, 1)" : "#16233e85"
-    const GohstStyleW = isGhost ? "white" : "rgba(255, 255, 157, 0.57)"
+    const GohstStyleW = isGhost ? "rgba(255, 255, 157, 0.57)" : "#997E25"
 
     if (chess.isCheckmate()) {
         if (chess.turn() == 'b') {
@@ -114,71 +115,76 @@ export function boardOptions({ onDrop, onClick, squareStyle, setSquareStyle, squ
             style[blackKing] = {
                 transform: "rotate(45deg)"
             }
-            updateStyle(setSquareStyle, style);
         }
         
     }
 
-
-
-
     useEffect(() => {
-        console.log(sound);
-        if (!isTrue(sound_effects)) {
-            setSound(null);
-            return ;
+        if (fen) {
+            updateStyle(setSquareStyle, null);
         }
-        if (chess.isCheck() && !isPremove) {
-            const s = new Audio(checkSound);
-            s.play();
-            setSound(null);
-            return ;
-        }
-        if (sound === "capture") {
-            const s = new Audio(captureSound);
-            s.play();
-            setSound(null);
-        }
-        else if (sound === "castle") {
-            const s = new Audio(castle);
-            s.play();
-            setSound(null);
-        }
-        else if (sound === "promotion") {
-            const s = new Audio(promotionSound);
-            s.play();
-            setSound(null);
-        }
-        if (sound === "move") {
+    }, [fen, setSquareStyle])
 
-                const s = new Audio(moveSound);
-                s.play();
-        }
-        else {
-            if (moves.length > 0 && moves[moves.length - 1].fen === fen) {
-                setSound(null);
-                return;
-            }
-            else {
-                const s = new Audio(moveSound);
-                s.play();
-            }
-        }
-        setSound(null);
-    }, [fen])
+
+
+
+    // useEffect(() => {
+    //     console.log(sound);
+    //     if (!isTrue(sound_effects)) {
+    //         setSound(null);
+    //         return ;
+    //     }
+    //     if (chess.isCheck() && !isPremove) {
+    //         const s = new Audio(checkSound);
+    //         s.play();
+    //         setSound(null);
+    //         return ;
+    //     }
+    //     if (sound === "capture") {
+    //         const s = new Audio(captureSound);
+    //         s.play();
+    //         setSound(null);
+    //     }
+    //     else if (sound === "castle") {
+    //         const s = new Audio(castle);
+    //         s.play();
+    //         setSound(null);
+    //     }
+    //     else if (sound === "promotion") {
+    //         const s = new Audio(promotionSound);
+    //         s.play();
+    //         setSound(null);
+    //     }
+    //     if (sound === "move") {
+
+    //             const s = new Audio(moveSound);
+    //             s.play();
+    //     }
+    //     else {
+    //         if (moves.length > 0 && moves[moves.length - 1].fen === fen) {
+    //             setSound(null);
+    //             return;
+    //         }
+    //         else {
+    //             const s = new Audio(moveSound);
+    //             s.play();
+    //         }
+    //     }
+    //     setSound(null);
+    // }, [fen])
 
     const chessboardOptions = {
         darkSquareStyle: {
-            // backgroundColor: GohstStyleD
-            backgroundColor: "#16233e85",
+            backgroundColor: GohstStyleD
+            // backgroundColor: "#16233e85",
             // backgroundColor: "#1C2730"
         },
         darkSquareNotationStyle: {
             color: GohstStyleW
         },
         lightSquareStyle: {
-            // backgroundColor: "white"
-            backgroundColor: "#997E25"
+            backgroundColor: GohstStyleW
+            // backgroundColor: "#997E25"
         },
         lightSquareNotationStyle: {
             color: GohstStyleD
@@ -186,11 +192,13 @@ export function boardOptions({ onDrop, onClick, squareStyle, setSquareStyle, squ
         onPieceDrop: onDrop,
         onPieceClick: onClick,
         position: fen,
+        animationDurationInMs: 150,
         squareStyles: squareStyle,
         boardOrientation: p || 'white',
         onSquareRightClick: (square, piece) => onSquareRightClick(square, piece, setSquareStyle, squareStyle),
         onSquareClick: squarClick,
-        showAnimations: false // I need to add this to settings !!!!!
+        showAnimations: isTrue(animation) // I need to add this to settings !!!!!
+        
     }
     return chessboardOptions;
 }

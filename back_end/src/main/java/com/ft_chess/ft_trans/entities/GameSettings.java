@@ -1,8 +1,6 @@
 package com.ft_chess.ft_trans.entities;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import lombok.Getter;
@@ -28,4 +26,7 @@ public class GameSettings {
 
     @Column(name="legal_move")
     private boolean legalMoves;
+
+    @Column(name = "animation")
+    private boolean animation;
 }

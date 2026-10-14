@@ -1,14 +1,13 @@
 
 import { Chessboard } from "react-chessboard";
 import { BLACK, Chess, KING, WHITE } from 'chess.js';
-import { useContext, useEffect, useRef, useState } from "react";
-import { gameContext, data } from "./../game";
+import { useEffect, useRef, useState } from "react";
 import { useWebsocket } from "../../../WebSocket/websocketContext";
 import { onPieceDrop, onPieceClick, OnSquareClick } from "./boardActions";
 import { useWebsocketHook, useBoard } from "./hookes";
 import { boardOptions } from "./boardOptions";
 
-import { useBoardStore, setBoard, addPremove } from "../../../store/boardStore";
+import { useBoardStore, setBoard, addPremove, setTime } from "../../../store/boardStore";
 import { useGameStore } from "../../../store/gameStore";
 import { X, CircleX } from "lucide-react";
 import { usePlayer } from "../../../store/playerStore";
@@ -17,12 +16,21 @@ import { usePlayer } from "../../../store/playerStore";
 
 // --------------------------------[ sounds ]---------------------------------
 
-import { setSound } from "../../../store/soundStore";
+import { isTrue, useGameSettingStore } from "../../../store/gameSettingStore";
+import { play } from "../../../utils/audio";
 
 // --------------------------------[ endSounds ]------------------------------
 
 
 function PromotionMenu({ onSelect }) {
+
+    const auto_Queen = useGameSettingStore(state => state.auto_Queen);
+
+    if (isTrue(auto_Queen)) {
+        onSelect('q');
+        return <></>;
+    }
+
     const pieces = [
         { value: "q", name: "Queen", symbol: "♕" },
         { value: "r", name: "Rook", symbol: "♖" },
@@ -86,6 +94,7 @@ function PromotionMenu({ onSelect }) {
 }
 
 
+
 export default function Board() {
     const [squareStyle, setSquareStyle] = useState({})
     const { Websocket } = useWebsocket();
@@ -93,22 +102,30 @@ export default function Board() {
     const [piece, setPiece] = useState(null);
     const [promotionPiece, setPromotionPiece] = useState(null);
 
-    const fen = useBoardStore.getState().fen;
+    const fen = useBoardStore(state => state.fen);
     const chess = new Chess(fen, { skipValidation: true });
     const id = useGameStore.getState().id;
-    const ghost = useBoardStore.getState().isGhost;
+    const ghost = useBoardStore(state => state.isGhost);
     const isPremove = useBoardStore(state => state.isPremove);
     const turn = useBoardStore(state => state.turn);
     const isWhite = usePlayer(state => state.whitePlayer.isYou);
+    const gameType = useGameStore(state => state.gameType);
+    const GameStatus = useGameStore(state => state.status);
+    const auto_Queen = useGameSettingStore(state => state.auto_Queen);
+    const sound_effects = useGameSettingStore(state => state.sound_effects);
 
 
-    useBoard({ setSquareStyle });
+    // useBoard({ setSquareStyle });
 
     useWebsocketHook({ setSquareStyle });
+
+    
 
 
     function onDrop(args) {
         const promotion = onPieceDrop({ ...args, Websocket });
+
+        console.log(promotion);
 
         if (promotion) {
             setPromotionPiece(promotion);
@@ -167,8 +184,8 @@ export default function Board() {
                 chess.put({ type: piece, color: isWhite ? 'w' : 'b' }, to);
                 console.log(chess.ascii());
 
-                
-                setSound("promotion");
+                if (isTrue(sound_effects))
+                    play("promotion");
                 setBoard({
                     fen: chess.fen(),
                     from: from,
@@ -194,7 +211,9 @@ export default function Board() {
                 to,
                 promotion: piece
             });
-            setSound("promotion");
+            // setSound("promotion");
+            if (isTrue(sound_effects))
+                play("promotion");
             if (ghost) {
                 setBoard({
                     fen: chess.fen(),
@@ -216,7 +235,7 @@ export default function Board() {
                     uci: from + to + piece,
                     promotion: piece
                 }
-                Websocket.publish("/app/game/" + id + "/move", moves);
+                Websocket.publish("/app/game/" + gameType + "/" + id + "/move", moves);
             }
             setPromotionPiece(null);
         }
@@ -232,7 +251,7 @@ export default function Board() {
                     onSelect={handlePromotion}
                 />
             )}
-            <Chessboard options={boardOptions({ onDrop, onClick, squareStyle, setSquareStyle, squarClick })} />
+            <Chessboard options={boardOptions({ onDrop, onClick, squareStyle, setSquareStyle, squarClick })}/>
         </>
     )
 }

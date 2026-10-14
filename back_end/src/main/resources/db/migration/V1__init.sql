@@ -46,7 +46,11 @@ CREATE TABLE games
     time_stamp TIMESTAMP NOT NULL DEFAULT NOW(),
     result varchar(20) check (result IN ('black win', 'white win', 'draw', 'stalemate')),
     status varchar(20) CHECK(status IN ('WAITING','PLAYING','FINISHED')),
-    reason varchar(20) CHECK(reason IN ('checkmate', 'time', 'resign'))
+    reason varchar(20) CHECK(reason IN ('checkmate', 'time', 'resign')),
+    message varchar(256) NOT NULL,
+    whiteEx DOUBLE PRECISION NOT NULL, -- for calculat white elo when win los and draw
+    blackEx DOUBLE PRECISION NOT NULL, -- for calculat black elo when win los and draw
+    KFact INT NOT NULL DEFAULT 20
 );
 
 CREATE TABLE moves
@@ -82,7 +86,8 @@ CREATE TABLE game_setting
     auto_queen  BOOLEAN DEFAULT TRUE NOT NULL,
     pre_move    BOOLEAN DEFAULT TRUE NOT NULL,
     sound_effect BOOLEAN DEFAULT TRUE NOT NULL,
-    legal_move BOOLEAN DEFAULT TRUE NOT NULL
+    legal_move BOOLEAN DEFAULT TRUE NOT NULL,
+    animation   BOOLEAN DEFAULT FALSE NOT NULL
 );
 
 CREATE TABLE chat

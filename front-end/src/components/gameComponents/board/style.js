@@ -1,6 +1,8 @@
 import { BLACK, Chess, KING, WHITE } from "chess.js";
 import { useBoardStore } from "../../../store/boardStore";
 import { setSound } from "../../../store/soundStore";
+import { play } from "../../../utils/audio";
+import { isTrue, useGameSettingStore } from "../../../store/gameSettingStore";
 
 export function updateStyle(setSquareStyle, style) {
     const newstyle = {};
@@ -10,6 +12,7 @@ export function updateStyle(setSquareStyle, style) {
     const board = new Chess(useBoardStore.getState().fen, {skipValidation: true});
     const isPremove = useBoardStore.getState().isPremove;
     const premoves = useBoardStore.getState().premoves;
+    const sound_effects = useGameSettingStore.getState().sound_effects;
 
 
     // if (style["b2"])
@@ -23,7 +26,7 @@ export function updateStyle(setSquareStyle, style) {
         backgroundColor: "rgba(255,238,140,.5)"
     };
     if (isPremove) {
-        for (let i = 0; i < premoves.length && i < premoves.length ; i++) {
+        for (let i = 0; i < premoves.length ; i++) {
             newstyle[premoves[i].to] = { backgroundColor: "rgba(255, 0, 0, 0.62)"};
             newstyle[premoves[i].from] = { backgroundColor: "rgba(255, 0, 0, 0.62)"};
         }
@@ -39,11 +42,16 @@ export function updateStyle(setSquareStyle, style) {
         };
         if (board.isCheckmate()) {
             newstyle[king[0]] = {
-                transform: "rotate(90deg)",
-                backgroundColor: "#A52A2A"
+                // transform: "rotate(90deg)",
+                animation: "checkMate 0.5s forwards",
+                // transform: "rotate(90deg)",
+                // animation-fill-mode: "forwards",
+                backgroundColor: "red"
+
             }
         }
-        setSound("check");
+        if (isTrue(sound_effects))
+            play("check");
     }
 
     const s = {...newstyle, ...style};

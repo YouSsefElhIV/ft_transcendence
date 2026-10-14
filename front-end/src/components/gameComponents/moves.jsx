@@ -1,5 +1,4 @@
-import { useContext, useEffect, useState, useRef } from "react";
-import { gameContext } from "./game";
+import { useEffect, useState, useRef } from "react";
 import { useWebsocket } from "../../WebSocket/websocketContext";
 
 import ResignDialog from "./dialog/resignDialog";
@@ -37,20 +36,16 @@ export function MoveList() {
     allMoves.push(
       <div
         key={j}
-        className={`grid grid-cols-3 py-1 border-b border-gray-700 ${j % 2 === 0 ? "bg-[#10182B]" : "bg-[#2f406c]"
+        className={`flex justify-center items-center py-1 border-b border-gray-700 p-2 ${j % 2 === 0 ? "bg-primary" : "bg-secondary "
           }`}
       >
-        <span className="pl-5">{j + 1}.</span>
-        <span className={`${go === i ? " font-bold text-[#cfff4b] w-fit" : ""} hover:text-golden`} onClick={() => {
+        <span className="pl-2  w-fit">{j + 1}.</span>
+        <span className={`${go === i ? " font-bold" : "text-gray-400"} w-full text-center hover:text-bright_golden`} onClick={() => {
           if (GameStatus === "PLAYING") {
             setBoard({
               fen: moves[i - 1].fen,
               from: moves[i - 1].from,
               to: moves[i - 1].to,
-              // whiteCapture: moves[i - 1].whiteCapture,
-              // blackCapture: moves[i - 1].blackCapture,
-              // blackTime: moves[i - 1].blackTime,
-              // whiteTime: moves[i - 1].whiteTime,
               isGhost: i === moves.length ? false : true,
               go: i - 1
             })
@@ -69,18 +64,21 @@ export function MoveList() {
             })
           }
         }}>
+
           {moves[i]?.san || ""}
+          {/* {moves[i] ? (
+            <div className="flex justify-center gap-1 items-center">
+              <span>{moves[i].san}</span>
+              <p className="font-mono text-sm">:{(Number(moves[i - 1]?.wtime) - Number(moves[i].wtime)) % 60}s</p>
+            </div>
+          ) : null} */}
         </span>
-        <span className={`${go === i + 1 ? "font-bold text-[#cfff4b] w-fit" : ""} hover:text-golden`} onClick={() => {
+        <span className={`${go === i + 1 ? "font-bold" : "text-gray-400"} w-full text-center hover:text-bright_golden`} onClick={() => {
           if (GameStatus === "PLAYING") {
             setBoard({
               fen: moves[i].fen,
               from: moves[i].from,
               to: moves[i].to,
-              // whiteCapture: moves[i].whiteCapture,
-              // blackCapture: moves[i].blackCapture,
-              // blackTime: moves[i].blackTime,
-              // whiteTime: moves[i].whiteTime,
               isGhost: i === moves.length - 1 ? false : true,
               go: i
             })
@@ -111,9 +109,12 @@ export function MoveList() {
   return <>{allMoves}</>;
 }
 
-export function Moves() {
+export function Moves({endRef}) {
   const { goFirst, goEnd, goLeft, goRghit } = useMovesHook();
   const moves = useBoardStore(state => state.moves);
+
+
+  console.log(moves);
 
 
   const resignRef = useRef(null);
@@ -124,7 +125,7 @@ export function Moves() {
     if (!settingRef.current) return;
     settingRef.current.open
       ? settingRef.current.close()
-      : settingRef.current.showModal();
+      : settingRef.current.show();
   }
   useEffect(() => {
     scrollRef.current?.lastElementChild?.scrollIntoView();
@@ -149,6 +150,8 @@ export function Moves() {
         goEnd={goEnd}
         goLeft={goLeft}
         goRghit={goRghit}
+        endRef={endRef}
+      // settings={settingRef}
       ></MovesAction>
       <ResignDialog resignRef={resignRef}></ResignDialog>
       <SettingsDialog settingRef={settingRef}></SettingsDialog>

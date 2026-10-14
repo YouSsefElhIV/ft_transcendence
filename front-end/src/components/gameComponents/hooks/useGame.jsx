@@ -3,7 +3,7 @@ import { useEffect, useState, useRef } from "react";
 import { useWebsocket } from "../../../WebSocket/websocketContext";
 import { toast } from "sonner";
 import { useNavigate } from "react-router-dom";
-import { setWhitePlayer, setBlackPlayer, setUserName, setPlayerMessage, setIsBanned } from "../../../store/playerStore";
+import { setWhitePlayer, setBlackPlayer, setUserName, setPlayerMessage, setIsBanned, setBlackElo, setWhiteElo } from "../../../store/playerStore";
 import { setBoard, setTime, useBoardStore } from "../../../store/boardStore";
 import drawDialog from "../dialog/drawDialog";
 import { setGame, setGameMessage, setGameStatus, setSpectators, setWinner, useGameStore } from "../../../store/gameStore";
@@ -11,264 +11,252 @@ import { resetStatus, setStatusMessage, setStatusStore, useStatusStore } from ".
 import { Chess } from "chess.js";
 import { setBoardPosition, setGameSetting, useGameSettingStore } from "../../../store/gameSettingStore";
 
-const stat = {
-    status: "",
-    player: "", // "w" or "b"
-    time: "",
-    winner: "",
-  };
 
-export default function useGame(gameId, endRef) {
+const stat = {
+  status: "",
+  player: "", // "w" or "b"
+  time: "",
+  winner: "",
+};
+
+export default function useGame(gameId, gameType, endRef) {
 
 
   const { Websocket, connect } = useWebsocket();
-  const board = useBoardStore();
-  const id = useGameStore(state => state.id);
-  const status = useStatusStore(state => state.status);
-  const GameStatus = useGameStore(state => state.status);
+  const nav = useNavigate();
+  // const status = useStatusStore(state => state.status);
+  // const GameStatus = useGameStore(state => state.status);
 
 
-  const fen = useBoardStore(state => state.fen);
-  const whiteTime = useBoardStore(state => state.whiteTime);
-  const blackTime = useBoardStore(state => state.blackTime);
+  // const fen = useBoardStore(state => state.fen);
+  // const whiteTime = useBoardStore(state => state.whiteTime);
+  // const blackTime = useBoardStore(state => state.blackTime);
 
-    useEffect(() => {
-        if (!board.blackTime || !board.whitTime)
-            return;
-        if (GameStatus === "FINISHED" || GameStatus === "DRAW" || GameStatus === "ABORTED")
-          return ;
-        setTime("white", Number(board.whitTime, 10));
-        setTime("black", Number(board.blackTime, 10));
-    }, [board.blackTime, board.whitTime, GameStatus]);
 
-    // useEffect(() => {
-    //   const position = localStorage.getItem("position");
-    //   if (position)
-    //     setBoardPosition(position === "white" ? true: false);
-    //   else
-    //     setBoardPosition(true);
-    // })
-
-    useEffect(() => {
-        const login = async() => {
-            try {
-                const response = await axios.post(
-                    "http://localhost:8080/api/v1/game/start",
-                    {
-                        id: gameId.gameid,
-                    },
-                    {
-                        withCredentials: true,
-                    }
-                );
-                // const data = JSON.parse(response.data);
-                // if (!response.data.id) {
-                //   nav("/home");
-                // }
-                const setting = await axios.post(
-                    "http://localhost:8080/api/v1/game/setting",
-                    {
-                      id: gameId.gameid,
-                    },
-                    {
-                        withCredentials: true,
-                    }
-                );
-
-                console.log(response.data);
-                const game = {
-                  id: response.data.id,
-                  gameType: response.data.game_type,
-                  time: "Null",
-                  status: response.data.status,
-                  winner: response.data.winner,
-                  spectators: response.data.spectators,
-                }
-                setGameStatus(response.data.status);
-                setGameMessage("The Game Was End");
-
-                setGameSetting({
-                  boardPosition: response.data.you,
-                  premove: setting.data.preMove,
-                  auto_Queen: setting.data.autoQueen,
-                  sound_effects: setting.data.soundEffect,
-                  legalMoves: setting.data.legalMoves
-                })
-
-                setGame(game);
-                setPlayerMessage(response.data.message);
-
-                // const board = {
-                //   fen: response.data.fen,
-                //   from: response.data.from,
-                //   to: response.data.to,
-                //   whiteCapture: response.data.whiteCapture,
-                //   blackCapture: response.data.blackCapture,
-                //   san: response.data.from,
-                //   moves: response.data.moves,
-                //   blackTime: response.data.btime,
-                //   whitTime: response.data.wtime,
-                // }
-
-                setBoard({
-                  fen: response.data.fen,
-                  from: response.data.from || "",
-                  to: response.data.to || "",
-                  whiteCapture: response.data.whiteCapture || [],
-                  blackCapture: response.data.blackCapture || [],
-                  san: response.data.san || "",
-                  moves: response.data.moves || [],
-                  blackTime: Number(response.data.btime),
-                  whiteTime: Number(response.data.wtime),
-              });
-
-                const Wplayer = {
-                  username : response.data.wusername,
-                  image: response.data.wimage,
-                  elo: response.data.welo,
-                  isYou: response.data.you === "white",
-                }
-                const Bplayer = {
-                  username: response.data.busername,
-                  image: response.data.bimage,
-                  elo: response.data.belo,
-                  isYou: response.data.you === "black"
-                }
-                setWhitePlayer(Wplayer);
-                setBlackPlayer(Bplayer);
-                setUserName(response.data.username);
-            } catch (error) {
-                // if (axios.isAxiosError(error)) {
-                //   nav("/login");
-                // }
-            }
-        };
-        login();
-    }, [gameId.gameid]);
-
-    useEffect(() => {
-        if (
-            (GameStatus === "FINISHED" || GameStatus === "DRAW" || GameStatus === "ABORTED") &&
-            endRef.current &&
-            !endRef.current.open
-        ) {
-            endRef.current.showModal();
+  useEffect(() => {
+    const login = async () => {
+      try {
+        const response = await axios.post(
+          "http://localhost:8080/api/v1/game/start",
+          {
+            id: gameId,
+            type: gameType
+          },
+          {
+            withCredentials: true,
+          }
+        );
+        // const data = JSON.parse(response.data);
+        if (!response.data.id) {
+          nav("/home");
         }
-    }, [GameStatus]);
-
-    useEffect(() => {
-        if (!connect || id == 0)
-          return;
-        const subStatus = Websocket.subscribe(
-          `/topic/game/${id}/status`,
-          (msg) => {
-            const body = JSON.parse(msg.body);
-            if (body.status == "spectators") {
-              setSpectators(body.count);
-            }
-            if (body.status == "FINISHED") {
-              setGameStatus(body.status);
-              setWinner(body.winner);
-              setTime("black", body.btime);
-              setTime("white", body.wtime);
-              setGameMessage(body.message);
-
-              endRef.current.open
-                ? endRef.current.close()
-                : endRef.current.showModal();
-            }
-            if (body.status == "DRAW") {
-
-              setGameStatus("DRAW");
-              setTime("black", body.btime);
-              setTime("white", body.wtime);
-              setGameMessage(body.message);
-            }
-            if (body.status == "disconnect") {
-              let newstat = {
-                player: body.player,
-                status: body.status,
-                time: body.time,
-              };
-              setStatusStore(newstat);
-            }
-            if (body.status == "connected") {
-              let newstat = {
-                player: body.player,
-                status: body.status,
-              };
-              setStatusStore(newstat);
-            }
-            if (body.status == "autoAbort") {
-              resetStatus();
-              setStatusStore({
-                status: body.status,
-                time: body.time,
-              })
-            }
-            if (body.status == "ABORTED") {
-              resetStatus();
-              // setStatusStore({
-              //   status: body.status,
-              //   message: body.message,
-              // });
-              setGameStatus("ABORTED");
-              setGameMessage(body.message);
-            }
-            if (body.status == "PLAYING") {
-              resetStatus();
-              setStatusStore({
-                status: body.status
-              })
-            }
+        try {
+        const setting = await axios.post(
+          "http://localhost:8080/api/v1/game/setting",
+          {
+            id: gameId,
+            type: gameType
+          },
+          {
+            withCredentials: true,
           }
         );
-        const subprivet = Websocket.subscribe(
-          `/private/topic/game/${id}/status`,
-          (msg) => {
-            const body = JSON.parse(msg.body);
-            if (body.status == "draw") {
-              drawDialog(connect, Websocket);
-            }
-            if (body.status == "reject") {
-              toast.error("Your opponent refused a draw");
-            }
-            if (body.status == "BLOCK") {
-              toast.error(body.message);
-            }
-            if (body.status == "BANNED") {
-              setIsBanned(true);
-              toast.error(body.message);
-            }
-          }
-        );
-        return () => {
-          subStatus.unsubscribe();
-          subprivet.unsubscribe();
-        };
-      }, [connect, id]);
+
+        setGameSetting({
+          boardPosition: response.data.you,
+          premove: setting.data.preMove,
+          auto_Queen: setting.data.autoQueen,
+          sound_effects: setting.data.soundEffect,
+          legalMoves: setting.data.legalMoves,
+          animation: setting.data.animation
+        })
+        console.log(setting.data);
+      } catch (e) {
+
+      }
+
+        const game = {
+          id: response.data.id,
+          gameType: response.data.game_type,
+          time: "Null",
+          status: response.data.status,
+          winner: response.data.winner,
+          spectators: Number(response.data.spectators),
+        }
+        setGameStatus(response.data.status);
+        setGameMessage(response.data.message);
+
+        setGame(game);
+        // setPlayerMessage(response.data.message);
+
+        // const board = {
+        //   fen: response.data.fen,
+        //   from: response.data.from,
+        //   to: response.data.to,
+        //   whiteCapture: response.data.whiteCapture,
+        //   blackCapture: response.data.blackCapture,
+        //   san: response.data.from,
+        //   moves: response.data.moves,
+        //   blackTime: response.data.btime,
+        //   whitTime: response.data.wtime,
+        // }
+
+        setBoard({
+          fen: response.data.fen,
+          from: response.data.from || "",
+          to: response.data.to || "",
+          whiteCapture: response.data.whiteCapture || [],
+          blackCapture: response.data.blackCapture || [],
+          san: response.data.san || "",
+          moves: response.data.moves || [],
+          blackTime: Number(response.data.btime),
+          whiteTime: Number(response.data.wtime),
+          go: response.data.moves?.length - 1 || -1,
+        });
+
+        const Wplayer = {
+          username: response.data.wusername,
+          image: response.data.wimage,
+          elo: response.data.welo,
+          isYou: response.data.you === "white",
+          // rapidElo: response.data.weloRapid,
+          // blitzElo: response.data.weloBlitz,
+          // bulletElo: response.data.weloBullet,
+          win: response.data.wwin,
+          draw: response.data.wdraw,
+          los: response.data.wlose
+        }
+        const Bplayer = {
+          username: response.data.busername,
+          image: response.data.bimage,
+          elo: response.data.belo,
+          isYou: response.data.you === "black",
+          // rapidElo: response.data.beloRapid,
+          // blitzElo: response.data.beloBlitz,
+          // bulletElo: response.data.beloBullet,
+          win: response.data.bwin,
+          draw: response.data.bdraw,
+          los: response.data.blose
+        }
+        if (Wplayer.isYou || Bplayer.isYou) {
+          const mess = `winne ${Wplayer.isYou ? Wplayer.win : Bplayer.win} / draw ${Wplayer.isYou ? Wplayer.draw : Bplayer.draw} / los ${Wplayer.isYou ? Wplayer.los : Bplayer.los}`
+          setPlayerMessage(mess);
+        }
+        console.log(response.data);
+        setWhitePlayer(Wplayer);
+        setBlackPlayer(Bplayer);
+        setUserName(response.data.username);
+      } catch (error) {
+        // if (axios.isAxiosError(error)) {
+        //   nav("/login");
+        // }
+        // endRef.current.show()
+        console.log(axios.isAxiosError(error));
+        // toast.error("Failed to load game data");
+        // nav("/404");
+      }
+    };
+    login();
+  }, [gameId, gameType]);
 
 
-    useEffect(() => {
+  useEffect(() => {
+    if (!connect)
+      return;
+    const subStatus = Websocket.subscribe(
+      `/topic/game/${gameType}/${gameId}/status`,
+      (msg) => {
+        const body = JSON.parse(msg.body);
+        console.log(body);
+        if (body.status == "spectators") {
+          setSpectators(Number(body.count));
+        }
+        if (body.status == "FINISHED") {
+          setGameStatus(body.status);
+          setWinner(body.winner);
+          setGameMessage(body.message);
+          // setBlackElo(body.belo);
+          // setWhiteElo(body.welo);
 
-      if (GameStatus === "FINISHED" || GameStatus === "DRAW" || GameStatus === "ABORTED")
-        return;
-      const interval = setInterval(() => {
-          const board = useBoardStore.getState();
-          const turn = new Chess(useBoardStore.getState().fen, {skipValidation: true}).turn();
-  
-  
-          if (turn === "w") {
-              setTime("white", Math.max(0, board.whiteTime - 100));
-          } else {
-              setTime("black", Math.max(0, board.blackTime - 100));
-          }
-      }, 100);
-  
-      return () => clearInterval(interval);
-  }, [GameStatus]);
+          endRef.current.open
+            ? endRef.current.close()
+            : endRef.current.show();
+        }
+        if (body.status == "DRAW") {
 
-    // return ({
-    //     timeout
-    // })
+          setGameStatus("DRAW");
+          // setTime("black", body.btime);
+          // setTime("white", body.wtime);
+          setGameMessage(body.message);
+          // setBlackElo(body.Belo);
+          // setWhiteElo(body.Welo);
+        }
+        if (body.status == "disconnect") {
+          let newstat = {
+            player: body.player,
+            status: body.status,
+            time: body.time,
+          };
+          setStatusStore(newstat);
+        }
+        if (body.status == "connected") {
+          let newstat = {
+            player: body.player,
+            status: body.status,
+          };
+          setStatusStore(newstat);
+        }
+        if (body.status == "autoAbort") {
+          resetStatus();
+          setStatusStore({
+            status: body.status,
+            time: body.time,
+          })
+        }
+        if (body.status === "ABORTED") {
+          resetStatus();
+          // setStatusStore({
+          //   status: body.status,
+          //   message: body.message,
+          // });
+          setGameStatus("ABORTED");
+          setGameMessage(body.message);
+        }
+        if (body.status == "PLAYING") {
+          resetStatus();
+          setStatusStore({
+            status: body.status
+          })
+        }
+      }
+    );
+    const subprivet = Websocket.subscribe(
+      `/private/topic/game/${gameType}/${gameId}/status`,
+      (msg) => {
+        const body = JSON.parse(msg.body);
+        if (body.status == "draw") {
+          drawDialog(connect, Websocket);
+        }
+        if (body.status == "reject") {
+          toast.error("Your opponent refused a draw");
+        }
+        if (body.status == "BLOCK") {
+          toast.error(body.message);
+        }
+        if (body.status == "BANNED") {
+          setIsBanned(true);
+          toast.error(body.message);
+        }
+      }
+    );
+    return () => {
+      subStatus.unsubscribe();
+      subprivet.unsubscribe();
+    };
+  }, [connect, gameId]);
+
+
+  // return ({
+  //     timeout
+  // })
 }

@@ -15,6 +15,7 @@ import { setSound, useSoundStore } from "../../../store/soundStore";
 // -------------------------------[ sounds ]------------------------------------
 
 import errorSound from "../../../assets/sounds/error.mp3"
+import { play } from "../../../utils/audio";
 
 // -------------------------------[ endSounds ]---------------------------------
 
@@ -24,13 +25,14 @@ export function onPieceDrop({ sourceSquare, targetSquare, Websocket }) {
 
     const id = useGameStore.getState().id;
     const fen = useBoardStore.getState().fen;
-    const turn = new Chess(useBoardStore.getState().fen, { skipValidation: true }).turn();;
+    const turn = new Chess(useBoardStore.getState().fen, { skipValidation: true }).turn();
     let isGhost = useBoardStore.getState().isGhost;
     const premove = useGameSettingStore.getState().premove;
     const sound = useSoundStore.getState().sound;
     const sound_effects = useGameSettingStore.getState().sound_effects;
-    const allPremvoes = useBoardStore.getState().premoves;
     const GameStatus = useGameStore.getState().status;
+
+    const gameType = useGameStore.getState().gameType;
 
 
     // ---------[ Piece promotion logic ]---------
@@ -61,7 +63,7 @@ export function onPieceDrop({ sourceSquare, targetSquare, Websocket }) {
     // ----------[ Start premoves logic ]---------------
     const board = new Chess(fen, { skipValidation: true });
 
-    if (premove === true || premove === 'true' && GameStatus === "PLAYING") {
+    if ((premove === true || premove === 'true') && GameStatus === "PLAYING") {
 
         const color = board.get(sourceSquare).color;
         if (turn == "w" && blackPlayer.isYou) {
@@ -99,11 +101,11 @@ export function onPieceDrop({ sourceSquare, targetSquare, Websocket }) {
                         board.put(oldPiece, sourceSquare);
                         board.setTurn('b');
                     }
-                    else if (oldPiece.type === 'p') {
-                        board.clear();
-                        board.put({ type: 'p', color: 'b' }, sourceSquare);
-                        board.setTurn('b');
-                    }
+                    // else if (oldPiece.type === 'p') {
+                    //     board.clear();
+                    //     board.put({ type: 'p', color: 'b' }, sourceSquare);
+                    //     board.setTurn('b');
+                    // }
 
 
                     const moves = board.move({ from: sourceSquare, to: targetSquare, promotion: QUEEN });
@@ -113,11 +115,13 @@ export function onPieceDrop({ sourceSquare, targetSquare, Websocket }) {
                         board.remove(sourceSquare);
                         board.put(oldPiece, targetSquare);
                         if (moves.isCapture() && !sound) {
-                            setSound("capture");
+                            // setSound("capture");
+                            play("capture");
                         }
 
                         if (moves.isKingsideCastle() || moves.isQueensideCastle() && !sound) {
-                            setSound("castle");
+                            // setSound("castle");
+                            play("castle");
                             if (moves.isKingsideCastle()) {
                                 board.remove('h8');
                                 board.put({ color: 'b', type: 'r' }, 'f8')
@@ -152,8 +156,9 @@ export function onPieceDrop({ sourceSquare, targetSquare, Websocket }) {
                     }
                 } catch (e) {
                     if (isTrue(sound_effects)) {
-                        const sound = new Audio(errorSound);
-                        sound.play();
+                        // const sound = new Audio(errorSound);
+                        // sound.play();
+                        play("error");
                     }
                 }
             }
@@ -201,11 +206,13 @@ export function onPieceDrop({ sourceSquare, targetSquare, Websocket }) {
                         board.remove(sourceSquare);
                         board.put(oldPiece, targetSquare);
                         if (moves.isCapture() || moves.isEnPassant() && !sound) {
-                            setSound("capture");
+                            // setSound("capture");
+                            play("capture");
                         }
 
                         if (moves.isKingsideCastle() || moves.isQueensideCastle() && !sound) {
-                            setSound("castle");
+                            // setSound("castle");
+                            play("castle");
                             if (moves.isKingsideCastle()) {
                                 board.remove('h1');
                                 board.put({ color: 'w', type: 'r' }, 'f1')
@@ -240,8 +247,9 @@ export function onPieceDrop({ sourceSquare, targetSquare, Websocket }) {
                     }
                 } catch (e) {
                     if (isTrue(sound_effects)) {
-                        const sound = new Audio(errorSound);
-                        sound.play();
+                        // const sound = new Audio(errorSound);
+                        // sound.play();
+                        play("error");
                     }
                     console.log(e)
                 }
@@ -253,6 +261,7 @@ export function onPieceDrop({ sourceSquare, targetSquare, Websocket }) {
     }
 
     // ----------------[ End premove logic ]----------------
+
 
 
     try {
@@ -276,28 +285,36 @@ export function onPieceDrop({ sourceSquare, targetSquare, Websocket }) {
             }
             else {
                 const moves = {
-                    oldfen: oldFEN,
-                    newfen: board.fen(),
-                    gameId: id,
+                    // oldfen: oldFEN,
+                    // newfen: board.fen(),
+                    // gameId: id,
                     moveFrom: sourceSquare,
                     moveTo: targetSquare,
-                    moveValue: sourceSquare + targetSquare,
-                    playerId: 1,
-                    san: move.san,
-                    uci: sourceSquare + targetSquare
+                    // moveValue: sourceSquare + targetSquare,
+                    // playerId: 1,
+                    // san: move.san,
+                    // uci: sourceSquare + targetSquare
                 }
-                Websocket.publish("/app/game/" + id + "/move", moves);
+                setBoard({
+                    fen: board.fen(),
+                    from: sourceSquare,
+                    to: targetSquare,
+                    turn: board.turn()
+                })
+                Websocket.publish("/app/game/" + gameType + "/" + id + "/move", moves);
             }
         // }
     } catch (error) {
         if (board.isCheck()) {
-            setSound("check");
+            if (isTrue(sound_effects))
+                play("check");
             console.log("CHEEEK");
             return;
         }
         if (isTrue(sound_effects)) {
-            const sound = new Audio(errorSound);
-            sound.play();
+            // const sound = new Audio(errorSound);
+            // sound.play();
+            play("error");
         }
 
         console.log(error);
@@ -312,11 +329,28 @@ export function OnSquareClick({ square, piece, setSquareStyle, setPiece }) {
 
 
     const fen = useBoardStore.getState().fen;
+    const turn = fen.split(" ")[1];
     if (piece == null) {
         return false;
     }
+
+
+
     updateStyle(setSquareStyle, null);
     const board = new Chess(fen, { skipValidation: true });
+
+
+    console.log(board.get(square)?.color);
+    console.log("piece => " + board.get(piece).color);
+    const myPiece = board.get(piece);
+    if (board.get(square)?.color === myPiece.color && turn === myPiece.color) {
+        setPiece(null);
+        const newPiece = {
+            pieceType: myPiece.color + (myPiece.color === 'w' ? myPiece.type.toLocaleUpperCase() : myPiece.type.toLocaleLowerCase())
+        }
+        return onPieceClick({square, setSquareStyle, setPiece, piece: newPiece});
+    }
+
 
     // console.log(board.turn());
     if (board.get(piece) && board.get(piece).color === 'w') {
@@ -342,8 +376,9 @@ export function OnSquareClick({ square, piece, setSquareStyle, setPiece }) {
         setPiece(null);
 
         if (isTrue(sound_effects)) {
-            const sound = new Audio(errorSound);
-            sound.play();
+            // const sound = new Audio(errorSound);
+            // sound.play();
+            play("error");
         }
         console.log(error)
         return null;
@@ -354,11 +389,16 @@ export function OnSquareClick({ square, piece, setSquareStyle, setPiece }) {
 export function onPieceClick({ square, setSquareStyle, setPiece, piece }) {
 
     const legalMoves = useGameSettingStore.getState().legalMoves;
+    // const turn = useBoardStore.getState().turn;
     const fen = useBoardStore.getState().fen;
+    const gameStatus = useGameStore.getState().status;
     const style = {};
 
+    console.log(piece);
+
+
     if (!piece || !piece.pieceType) {
-        updateStyle(setSquareStyle);
+        updateStyle(setSquareStyle, null);
         return;
     }
     if (!isTrue(legalMoves)) {
@@ -372,26 +412,38 @@ export function onPieceClick({ square, setSquareStyle, setPiece, piece }) {
     }
 
 
+
     const isWhite = usePlayer.getState().whitePlayer.isYou;
 
     const board = new Chess(fen, { skipValidation: true });
+    const turn = board.turn();
+
+    console.log(turn);
 
 
-    // if (board.turn() === 'w' && piece.pieceType[0] === 'b' || board.turn() === 'b' && piece.pieceType[0] === 'w') {
-    //     // setPiece(null);
-    //     return;
-    // }
+    if (turn === 'w' && gameStatus === "PLAYING") {
+        if (isWhite && piece.pieceType[0] === 'b')
+            return;
+        if (!isWhite && piece.pieceType[0] === 'w')
+            return;
+    }
+    if (turn === 'b' && gameStatus === "PLAYING") {
+        if (!isWhite && piece.pieceType[0] === 'w')
+            return ;
+        if (isWhite && piece.pieceType[0] === 'b')
+            return;
+    }
 
 
     let validMoves = board.moves({ square: square, verbose: true });
     if (validMoves.length <= 0) {
-        if (board.turn() === 'b') {
+        if (board.turn() === 'b' && gameStatus === "PLAYING") {
             const kingSquare = board.findPiece({ type: 'k', color: 'b' });
             board.remove(kingSquare);
             board.setTurn('w');
             board.put({ type: 'k', color: 'b' }, kingSquare);
             if (piece.pieceType === 'wP') {
-                board.clear();
+                // board.clear();
                 board.put({ type: 'p', color: 'w' }, square);
                 const nextChar = String.fromCharCode(square[0].charCodeAt(0) + 1);
                 const prevChar = String.fromCharCode(square[0].charCodeAt(0) - 1);
@@ -427,19 +479,20 @@ export function onPieceClick({ square, setSquareStyle, setPiece, piece }) {
                 board.setCastlingRights('w', { k: kingCastle, q: queenCastle });
             }
         }
-        else {
+        else if (board.turn() === 'w'  && gameStatus === "PLAYING") {
             const kingSquare = board.findPiece({ type: 'k', color: 'w' });
             board.remove(kingSquare);
             board.setTurn('b');
             board.put({ type: 'k', color: 'w' }, kingSquare);
             if (piece.pieceType === 'bP') {
-                board.clear();
-                board.put({ type: 'p', color: 'b' }, square);
-                board.setTurn('b');
                 const nextChar = String.fromCharCode(square[0].charCodeAt(0) + 1);
                 const prevChar = String.fromCharCode(square[0].charCodeAt(0) - 1);
                 const squareOne = nextChar + (parseInt(square[1]) - 1);
                 const squareTwo = prevChar + (parseInt(square[1]) - 1);
+                // if ()
+                // board.clear();
+                board.put({ type: 'p', color: 'b' }, square);
+                board.setTurn('b');
                 // const beforSquare = square[0] + (parseInt(square[1]) - 1);
                 // board.remove(beforSquare);
                 if (board.get(squareTwo) && board.get(squareTwo).color === 'b') {
@@ -478,18 +531,13 @@ export function onPieceClick({ square, setSquareStyle, setPiece, piece }) {
             console.log(validMoves);
         } catch (e) {
             console.log(e);
+            // setPiece(null);
         }
     }
     board.load(fen, { skipValidation: true });
 
-    const from = useBoardStore.getState().from;
-    const to = useBoardStore.getState().to;
 
 
-
-    // if (!board.get(square)) {
-    //     return;
-    // }
     setPiece(square);
 
     validMoves.forEach((move) => {
@@ -509,23 +557,6 @@ export function onPieceClick({ square, setSquareStyle, setPiece, piece }) {
             };
         }
     })
-    // style[from] = {
-    //     backgroundColor: "rgba(255,238,140,.5)"
-    // };
-
-    if (validMoves.some((move) => move.to === to)) {
-        // style[to] = {
-        //     backgroundColor: "rgba(255,238,140,.5)",
-        //     borderRadius: "50%",
-        //     border: "4px solid #2ecc71",
-        //     animation: "tremble 0.4s infinite ease-in-out",
-        // };
-    }
-    else {
-        // style[to] = {
-        //     backgroundColor: "rgba(255,238,140,.5)"
-        // };
-    }
     style[square] = {
         backgroundColor: "rgba(250,0,0,.5)"
     }
