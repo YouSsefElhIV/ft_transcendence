@@ -1,4 +1,4 @@
-export default function matchMicking(Websocket, connect, nav) {
+export default function matchMicking(Websocket, connect, nav, type) {
 
     if (!connect)
         return;
@@ -7,9 +7,11 @@ export default function matchMicking(Websocket, connect, nav) {
     const body = JSON.parse(match.body);
     if (body.status == "FOUND") {
       // Websocket.unsubscribe();
-      nav(`/game/${body.id}`);
+      nav(`/game/${body.type}/${body.id}`);
     }
   });
-  Websocket.publish("/app/matchmaking/join", "");
+  Websocket.publish("/app/matchmaking/join", {
+    type: type
+  });
   return (() => sub.unsubscribe());
 }

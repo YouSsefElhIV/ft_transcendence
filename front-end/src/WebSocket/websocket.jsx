@@ -1,4 +1,5 @@
 import { Client } from "@stomp/stompjs";
+import { toast } from "sonner";
 
 class WebsocketClient {
     constructor() {
@@ -8,17 +9,17 @@ class WebsocketClient {
 
         this.client = new Client();
         this.client.brokerURL = "ws://localhost:8080/ws";
-        this.client.reconnectDelay = 10000;
-        this.client.heartbeatIncoming = 10000;
-        this.client.heartbeatOutgoing = 10000;
+        this.client.reconnectDelay = 5000;
+        // this.client.heartbeatIncoming = 50000;
+        // this.client.heartbeatOutgoing = 50000;
         this.client.onConnect = () => {
             console.log("STOMP Connected");
-            setConnected(true);
+            console.log("****************************");
         };
         this.client.onDisconnect = () => {
             console.log("STOMP Disconnected");
         };
-        this.client.onStompError = () => {
+        this.client.onStompError = (frame) => {
             console.error("STOMP Error", frame);
         };
         WebsocketClient.instance = this;
@@ -41,7 +42,7 @@ class WebsocketClient {
     publish(destination, body) {
         if (this.client.connected) {
             const serBody = JSON.stringify(body);
-            this.client.publish({ destination: destination, body: serBody});
+            this.client.publish({ destination: destination, body: serBody });
         }
     }
 
@@ -49,3 +50,4 @@ class WebsocketClient {
 
 const Websocket = new WebsocketClient();
 export default Websocket;
+

@@ -1,3 +1,4 @@
+import { use } from "react";
 import { create } from "zustand";
 
 export const useBoardStore = create((set) => ({
@@ -39,6 +40,7 @@ export function resetBoard() {
         turn: "w",
         isGhost: false,
         // moves: [],
+        go: -1,
     })
 }
 
@@ -53,16 +55,18 @@ export function setGhost(value) {
     useBoardStore.setState({ isGhost: value});
 }
 
-// export function setPremoveTo(value) {
-//     useBoardStore.setState((state) => ({
-//         premoveTo: [...(state.premoveTo ?? []), value]
-//     }))
-// }
-// export function setPremoveFrom(value) {
-//     useBoardStore.setState((state) => ({
-//         premoveFrom: [...(state.premoveFrom ?? []), value]
-//     }))
-// }
+export function addWhiteCapture(value) {
+    useBoardStore.setState((state) => ({
+        whiteCapture: [...(state.whiteCapture ?? []), value]
+    }))
+}
+
+export function addBlackCapture(value) {
+    useBoardStore.setState((state) => ({
+        blackCapture: [...(state.blackCapture ?? []), value]
+    }))
+}
+
 
 
 export function addPremove(value) {
