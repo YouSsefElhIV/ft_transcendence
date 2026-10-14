@@ -7,6 +7,8 @@ export const useGameStore = create((set) => ({
     status: "",
     winner: "",
     spectators: 0,
+    player: "",
+    message: "",
 
 }))
 
@@ -18,10 +20,14 @@ export function setSpectators(spectators) {
     useGameStore.setState({spectators});
 }
 
-export function setStatus(status) {
+export function setGameStatus(status) {
     useGameStore.setState({status});
 }
 
 export function setGame(game) {
     useGameStore.setState(game);
+}
+
+export function setGameMessage(msg) {
+    useGameStore.setState({message: msg});
 }

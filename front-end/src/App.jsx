@@ -21,6 +21,16 @@ import SetupRoute from './components/AuthComponents/SetupRoute'
 import NewUsername from './components/ui-components/NewUsername'
 import LoginRoute from './components/AuthComponents/LoginRoute'
 
+// --------------------------[ Loding skeleton ]---------------------------------
+
+import 'react-loading-skeleton/dist/skeleton.css'
+import { Notification } from './WebSocket/notification'
+import { Toaster } from 'sonner'
+
+
+// --------------------------[ End loding skeleton ]-----------------------------
+
+
 export const ErrorContext = createContext()
 export const AuthContext = createContext()
 
@@ -39,14 +49,19 @@ function App() {
 
   return (
     <>
-    <BrowserRouter>
-      <AuthContext.Provider value={{ authenticated,  setAuthenticated,  setup,  setSetup, loading, setLoading, otpTimer, setOtpTimer, reseting, setReseting, twoFa, setTwoFa }}>
-        <ErrorContext.Provider value={{ errorTitle,  setErrorTitle,  errorMessage,  setErrorMessage, successMessage, setSuccessMessage }}>
-            <Routes>
-              <Route element={ <GlobalRoute /> }>
-                <Route element={<Layout/>}  >
 
-                      {/* this would check if the user is not authenticated   */}
+      <BrowserRouter>
+
+        <Toaster theme="dark" />
+        <Notification />
+        <AuthContext.Provider value={{ authenticated, setAuthenticated, setup, setSetup, loading, setLoading, otpTimer, setOtpTimer, reseting, setReseting }}>
+          <ErrorContext.Provider value={{ errorTitle, setErrorTitle, errorMessage, setErrorMessage, successMessage, setSuccessMessage }}>
+            <Routes>
+
+              <Route element={<GlobalRoute />}>
+                <Route element={<Layout />}  >
+
+                  {/* this would check if the user is not authenticated   */}
 
                       <Route element={ <PublicRoute/> }>
                         <Route path="/login" element={<LoginCard />} />
@@ -66,21 +81,23 @@ function App() {
                         </Route>
                 </Route>
 
-                  {/* this check if the user is auth and setup is true  */}
-                  
-                  <Route element={ <ProtectedRoute/> }>
-                    <Route path="/home" element={<HomePage />}/>
-                    <Route path='/game/:gameid' element={<Game/>}/>
-                  </Route>
-                    
-                    <Route path="*" element={<ErrorPage/>}/>
+                {/* this check if the user is auth and setup is true  */}
 
+                <Route element={<ProtectedRoute />}>
+
+
+                  <Route path="/home" element={<HomePage />} />
+                  <Route path='/game/:gameType/:gameId' element={<Game />} />
                 </Route>
-                </Routes>
-        </ErrorContext.Provider>
-      </AuthContext.Provider>
 
-    </BrowserRouter>
+                <Route path="*" element={<ErrorPage />} />
+
+              </Route>
+            </Routes>
+          </ErrorContext.Provider>
+        </AuthContext.Provider>
+
+      </BrowserRouter>
     </>
   );
 }

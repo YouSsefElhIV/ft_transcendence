@@ -24,3 +24,7 @@ export function resetStatus() {
 export function setStatusMessage(msg) {
     useStatusStore.setState({message: msg});
 }
+
+export function setStatus(msg) {
+    useStatusStore.setState({status: msg});
+}

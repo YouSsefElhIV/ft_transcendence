@@ -13,14 +13,14 @@ export function useMovesHook() {
 
   
     useEffect(() => {
-      if (moves && moves.length != 0) {
+      if (moves && moves.length != 0 && gameStatus === "PLAYING") {
         setGo(moves.length - 1);
       }
-    }, [moves]);
+    }, [moves, gameStatus]);
   
     function goFirst() {
       setGo(-1);
-      if (gameStatus == "FINISH") {
+      if (gameStatus == "FINISHED") {
         resetBoard();
       }
       else if (gameStatus == "PLAYING") {
@@ -29,22 +29,23 @@ export function useMovesHook() {
           from: "",
           to: "",
           isGhost: true,
+          go: -1
         })
       }
     }
   
     function goEnd() {
       setGo(moves.length - 1);
-      if (gameStatus == "FINISH") {
-        board = new Chess(moves[moves.length - 1].fen);
+      if (gameStatus == "FINISHED") {
+        const board = new Chess(moves[moves.length - 1].fen);
         setBoard({
           fen: moves[moves.length - 1].fen,
           from: moves[moves.length - 1].from,
           to: moves[moves.length - 1].to,
           whiteCapture: moves[moves.length - 1].whiteCapture,
           blackCapture: moves[moves.length - 1].blackCapture,
-          blackTime: moves[moves.length - 1].blackTime,
-          whiteTime: moves[moves.length - 1].whiteTime,
+          blackTime: moves[moves.length - 1].btime,
+          whiteTime: moves[moves.length - 1].wtime,
           turn: board.turn(),
           isGhost: false,
         })
@@ -72,18 +73,18 @@ export function useMovesHook() {
           isGhost: true,
         });
       }
-      if (gameStatus == "FINISH") {
-        const board = Chess(moves[go - 1].fen);
+      if (gameStatus == "FINISHED") {
+        const board = new Chess(moves[go - 1].fen);
         setBoard({
           fen: moves[go - 1].fen,
           from: moves[go - 1].from,
           to: moves[go - 1].to,
           whiteCapture: moves[go - 1].whiteCapture,
           blackCapture: moves[go - 1].blackCapture,
-          blackTime: moves[go - 1].blackTime,
-          whiteTime: moves[go - 1].whiteTime,
+          blackTime: moves[go - 1].btime,
+          whiteTime: moves[go - 1].wtime,
           turn: board.turn(),
-          isGhost: true,
+          isGhost: false,
         })
       }
     }
@@ -103,7 +104,7 @@ export function useMovesHook() {
           isGhost: ghost
         });
       }
-      if (gameStatus == "FINISH") {
+      if (gameStatus == "FINISHED") {
         const board = new Chess(moves[go + 1].fen);
         setBoard({
           fen: moves[go + 1].fen,
@@ -111,16 +112,15 @@ export function useMovesHook() {
           to: moves[go + 1].to,
           whiteCapture: moves[go + 1].whiteCapture,
           blackCapture: moves[go + 1].blackCapture,
-          blackTime: moves[go + 1].blackTime,
-          whiteTime: moves[go + 1].whiteTime,
+          blackTime: moves[go + 1].btime,
+          whiteTime: moves[go + 1].wtime,
           turn: board.turn(),
-          isGhost: true,
+          isGhost: false,
         })
       }
     }
   
     return {
-      moves,
       goFirst,
       goEnd,
       goLeft,
