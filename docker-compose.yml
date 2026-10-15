@@ -1,45 +1,57 @@
 services:
   next:
-    build: ./front_end/
-    container_name: next
-    image: next
-    ports:
-      - "443:443"
+    build: ./front-end/
+    container_name: frontend
+    image: react
+    # ports:
+    #   - "443:443"
     networks:
-      - trun
+      - chess
   
-  postgres:
-    image: postgres:17
-    container_name: postgres
-    volumes:
-      - db:/var/lib/postgresql/data
-    env_file:
-      - .env
-    networks:
-      - trun
-    ports:
-    - "5432:5432"
+  # postgres:
+  #   image: postgres:17
+  #   container_name: postgres
+  #   volumes:
+  #     - db:/var/lib/postgresql/data
+  #   env_file:
+  #     - .env
+  #   networks:
+  #     - trun
+  #   ports:
+  #   - "5432:5432"
 
   
   backend:
-    build: ./src/backend
+    build: ./back_end/
     container_name: backend
-    ports:
-      - "8080:8080"
-    depends_on:
-      - postgres
+    image: spring
+    # ports:
+    #   - "8080:8080"
+    # depends_on:
+    #   - postgres
     networks:
-      - trun
+      - chess
+    env_file:
+      - ./back_end/.env
+    
+  nginx:
+    build: ./nginx/
+    container_name: nginx
+    image: nginx
+    networks:
+      - chess
+    ports:
+      - "8080:80"
 
 
 networks:
-  trun:
+  chess:
     driver: bridge
 
-volumes:
-  db:
-    driver: local
-    driver_opts:
-      type: none
-      device: /home/zaissi/data/db
-      o: bind
+# volumes:
+#   db:
+#     driver: local
+#     driver_opts:
+#       type: none
+#       device: /home/zaissi/data/db
+#       o: bind
