@@ -9,6 +9,7 @@ import TableHead from './TableHead'
 import UserRow from './UserRow'
 import PaginationButtons from './PaginationButtons'
 import PanelTitle from './PanelTitle'
+import SuccessPopUp from './SuccessPopUp'
 
 
 export default function Panel(){
