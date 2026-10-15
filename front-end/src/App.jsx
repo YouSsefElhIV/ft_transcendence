@@ -7,6 +7,7 @@ import NewPasswordCard from './components/AuthComponents/NewPasswordCard'
 import VerifyEmail from './components/AuthComponents/VerifyEmail'
 import LevelInit from './components/AuthComponents/LevelInit'
 
+import Game from './components/gameComponents/game'
 
 import { BrowserRouter, Routes, Route } from 'react-router-dom'
 import Layout from './components/AuthComponents/Layout'
@@ -19,6 +20,15 @@ import ProtectedRoute from './components/AuthComponents/ProtectedRoute'
 import SetupRoute from './components/AuthComponents/SetupRoute'
 import NewUsername from './components/ui-components/NewUsername'
 import LoginRoute from './components/AuthComponents/LoginRoute'
+
+import AdminPanel from './components/admin-dashboard/AdminPanel'
+
+import About from './components/FooterComponents/About'
+import Contact from './components/FooterComponents/Contact'
+import TermsOfService from './components/FooterComponents/TermsOfService'
+import Privacy from './components/FooterComponents/Privacy'
+
+
 
 // --------------------------[ Loding skeleton ]---------------------------------
 

@@ -48,8 +48,17 @@ export default function Panel(){
 
             setUsers(response?.data?.content)
             setTotalPages(response?.data?.totalPages)
-            setCurrPage(response?.data?.number)
+            if (response?.data?.totalPages === 1){
+                console.log("only one")
+                setCurrPage(0)
+            }
+            else{
+
+                console.log("more than one")
+                setCurrPage(response?.data?.number)
+            }
             console.log("TOTAL PAGES ===== " + response?.data?.totalPages)
+            console.log("CURR PAGES ===== " + response?.data?.number)
 
         }catch(e){
             console.log(e)
@@ -72,7 +81,7 @@ export default function Panel(){
 
             <div className='w-full flex flex-col xl:flex-row items-center pl-2 pr-2 lg:pl-10 lg:pr-10 '>
                 <PanelTitle />
-                <SearchBar placeholder=" Search for user..." setFindUser={ setFindUser } />
+                <SearchBar placeholder=" Search for user..." setFindUser={ setFindUser } setPageNo={ setPageNo} />
             </div>
 
             <div className='border-[1px] border-border_color rounded-md text-text_primary w-full overflow-auto scrollbar-thin'> { /* this is for the full panel*/}

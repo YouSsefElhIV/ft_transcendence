@@ -19,6 +19,9 @@ export default function UserRow ( { loading, users, setSuccessMessage, getPlayer
         setNameTodelete(currUser.username)
     }
 
+    console.log("i got users === " + users)
+    console.log("i got users.length === " + users.length)
+
 
     return (
         <>
