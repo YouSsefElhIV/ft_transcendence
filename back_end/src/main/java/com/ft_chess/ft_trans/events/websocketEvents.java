@@ -1,7 +1,10 @@
 package com.ft_chess.ft_trans.events;
 
 import java.security.Principal;
+import java.security.Timestamp;
 import java.time.Duration;
+import java.time.LocalDateTime;
+import java.time.zone.ZoneOffsetTransitionRule.TimeDefinition;
 import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
@@ -10,6 +13,7 @@ import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Iterator;
 
+import org.springframework.boot.context.event.ApplicationReadyEvent;
 import org.springframework.context.event.EventListener;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
@@ -34,144 +38,218 @@ public class websocketEvents {
     private final UserRepo userRepo;
     private final GameRepo gameRepo;
     private final SimpMessagingTemplate message;
-    private final StringRedisTemplate   redisClient;
+    private final StringRedisTemplate redisClient;
     private Map<String, Integer> count = new ConcurrentHashMap<>();
     private Map<String, String> subscriptionId = new HashMap<>();
-
 
     public Integer getCount(String destination) {
         return (count.get(destination));
     }
 
+    @EventListener(ApplicationReadyEvent.class)
+    public void startup() {
+
+        String OnlineKey = "Online:Players";
+        System.out.println("#--------------------------------------------#");
+        System.out.println("#---------[ The Server Is Running ]----------#");
+        System.out.println("#--------------------------------------------#");
+        redisClient.unlink(OnlineKey);
+    }
+
     @EventListener
     public void disconnectEvent(SessionDisconnectEvent disconnect) {
-
         Principal username = disconnect.getUser();
-        String sessionid = disconnect.getSessionId();
+        String OnlineKey = "Online:Players";
+        String hashKey = username.getName();
+        String OfflineKey = "Offline:Players";
+        String sessionKey = "session:" + hashKey;
+
+        String value = redisClient.opsForValue().get(sessionKey);
+        
+        if (value != null) {
+            String[] gameInfo = value.split(":");
+            String SpctitorKey = "spctatore:" + gameInfo[0] + ":" + gameInfo[1];
+
+            redisClient.opsForSet().remove(SpctitorKey, hashKey);
+            redisClient.unlink(sessionKey);
+
+        }
+        
+
+        redisClient.opsForZSet().remove(OnlineKey, hashKey);
+        Map<String, String> res = new HashMap<>();
+
+        res.put("status", "offline");
+        message.convertAndSend("/topic/online/" + hashKey, res);
 
 
-        // for (Map.Entry<String, String> subscribe: subscriptionId.entrySet()) {
-        //     String key = subscribe.getKey();
-        //     if (key.split(":")[0].equals(disconnect.getSessionId())) {
-        //         String destination = subscriptionId.remove(key);
-        //         count.merge(destination, 1, (oldvalue, newvalue) -> oldvalue - 1);
-        //     }
-        // }
+        Users offlineUser = userRepo.findFirstByUsername(hashKey);
+        Long userId = offlineUser.getUserId();
 
-        Iterator<Map.Entry<String, String>> it = subscriptionId.entrySet().iterator();
+        List<Games> blackPlayerGames = gameRepo.findByBlackIdAndStatus(userId, "PLAYING");
+        List<Games> whitePlayerGames = gameRepo.findByWhiteIdAndStatus(userId, "PLAYING");
+        if (blackPlayerGames != null && !blackPlayerGames.isEmpty()) {
+            Games blackGame = blackPlayerGames.get(0);
 
-        while (it.hasNext()) {
-            Map.Entry<String, String> subscribe = it.next();
+            String offlineHashKey = "black:" + blackGame.getGameId() + ":" + blackGame.getGameType();
 
-            String key = subscribe.getKey();
-            if (key.split(":")[0].equals(disconnect.getSessionId())) {
-                String destination = subscribe.getValue();
-                it.remove();
-                count.merge(destination, 1, (oldValue, newValue) -> oldValue - 1);
-            }
+            redisClient.opsForZSet().addIfAbsent(OfflineKey, offlineHashKey, System.currentTimeMillis());
+            res.clear();
+            res.put("status", "desconnect");
+            res.put("username", username.getName());
+            res.put("player", "black");
+            message.convertAndSend("/topic/game/" + blackGame.getGameType() + "/" + blackGame.getGameId() + "/status", res);
+        } else if (whitePlayerGames != null && !whitePlayerGames.isEmpty()) {
+            Games whiteGame = whitePlayerGames.get(0);
+            String offlineHashKey = "white:" + whiteGame.getGameId() + ":" + whiteGame.getGameType();
+            redisClient.opsForZSet().addIfAbsent(OfflineKey, offlineHashKey, System.currentTimeMillis());
+            res.clear();
+            res.put("status", "desconnect");
+            res.put("username", username.getName());
+            res.put("player", "white");
+            message.convertAndSend("/topic/game/" + whiteGame.getGameType() + "/" + whiteGame.getGameId() + "/status", res);
         }
 
-        Users user = userRepo.findFirstByUsername(username.getName());
-        if (user != null) {
-            // List<Games> blackGames = gameRepo.findByBlackIdAndStatus(user.getUserId(), "PLAYING");
-            List<Games> blackGames = gameRepo.findByBlackId(user.getUserId());
-            // List<Games> whiteGames = gameRepo.findByWhiteIdAndStatus(user.getUserId(), "PLAYING");
-            List<Games> whiteGames = gameRepo.findByWhiteId(user.getUserId());
-            if (blackGames != null && !blackGames.isEmpty()) {
-                for (int i = 0; i < blackGames.size(); i++) {
-                    Games game = blackGames.get(i);
-                    // ("Offline-users", opponent.getUserId().toString(), "30")
-                // redisClient.opsForValue().set("Offline:users:" + user.getUserId(), "30");
-                    redisClient.opsForHash().put("Offline:users:" + user.getUserId(), game.getGameId() + ":black", "30");
+        return;
 
-                    Map<String, String> response = new HashMap<>();
-                    response.put("status", "disconnect");
-                    response.put("player", "black");
-                    response.put("time", "30");
-                    message.convertAndSend("/topic/game/" + game.getGameId() + "/status", response);
-                }
-            }
-            if (whiteGames != null && !whiteGames.isEmpty()) {
-                for (int i = 0; i < whiteGames.size(); i++) {
-                    Games game = whiteGames.get(i);
-                    // redisClient.opsForValue().set("Offline:users:" + user.getUserId(), "30");
-                    redisClient.opsForHash().put("Offline:users:" + user.getUserId(), game.getGameId() + ":white", "30");
-                    Map<String, String> response = new HashMap<>();
-                    response.put("status", "disconnect");
-                    response.put("player", "white");
-                    response.put("time", "30");
-                    message.convertAndSend("/topic/game/" + game.getGameId() + "/status", response);
-                }
-            }
-        }
     }
 
     @EventListener
     public void connectEvent(SessionConnectEvent event) {
         Principal username = event.getUser();
+        String OnlineKey = "Online:Players";
+        String hashKey = username.getName();
+        Long userId = userRepo.findFirstByUsername(hashKey).getUserId();
+
+        String OfflineKey = "Offline:Players";
+
+        // redisClient.opsForZSet().remove(OfflineKey, )
 
         Users user = userRepo.findFirstByUsername(username.getName());
+
+        if (redisClient.opsForZSet().score(OnlineKey, hashKey) != null) {
+            return;
+        }
+
         if (user != null) {
-            // List<Games> blackGames = gameRepo.findByBlackIdAndStatus(user.getUserId(), "PLAYING");
-            List<Games> blackGames = gameRepo.findByBlackId(user.getUserId());
-            // List<Games> whiteGames = gameRepo.findByWhiteIdAndStatus(user.getUserId(), "PLAYING");
-            List<Games> whiteGames = gameRepo.findByWhiteId(user.getUserId());
-            if (blackGames != null && !blackGames.isEmpty()) {
-                for (int i = 0; i < blackGames.size(); i++) {
-                    Games game = blackGames.get(i);
-                        // ("Offline-users", opponent.getUserId().toString(), "30")
-                    // redisClient.opsForValue().set("Offline:users:" + user.getUserId(), "30");
-                    redisClient.opsForHash().delete("Offline:users:" + user.getUserId(), game.getGameId() + ":black");
-                    Map<String, String> response = new HashMap<>();
-                    response.put("status", "connected");
-                    response.put("player", "black");
-                    message.convertAndSend("/topic/game/" + game.getGameId() + "/status", response);
-                }
-            }
-            if (whiteGames != null && !whiteGames.isEmpty()) {
-                for (int i = 0; i < whiteGames.size(); i++) {
-                    Games game = whiteGames.get(i);
-                    redisClient.opsForHash().delete("Offline:users:" + user.getUserId(), game.getGameId() + ":white");
-                    Map<String, String> response = new HashMap<>();
-                    response.put("status", "connected");
-                    response.put("player", "white");
-                    message.convertAndSend("/topic/game/" + game.getGameId() + "/status", response);
-                }
-            }
+
+            redisClient.opsForZSet().addIfAbsent(OnlineKey, hashKey, System.currentTimeMillis());
+
+            Map<String, String> res = new HashMap<>();
+
+            res.put("status", "online");
+            message.convertAndSend("/topic/online/" + hashKey, res);
+        }
+        List<Games> blackPlayerGames = gameRepo.findByBlackIdAndStatus(userId, "PLAYING");
+        List<Games> whitePlayerGames = gameRepo.findByWhiteIdAndStatus(userId, "PLAYING");
+        if (blackPlayerGames != null && !blackPlayerGames.isEmpty()) {
+            Map<String, String> res = new HashMap<>();
+            Games blackGame = blackPlayerGames.get(0);
+
+            String offlineHashKey = "black:" + blackGame.getGameId() + ":" + blackGame.getGameType();
+
+            redisClient.opsForZSet().remove(OfflineKey, offlineHashKey);
+            res.clear();
+            res.put("status", "connect");
+            res.put("username", username.getName());
+            res.put("player", "black");
+            message.convertAndSend("/topic/game/" + blackGame.getGameId() + "/status", res);
+        } else if (whitePlayerGames != null && !whitePlayerGames.isEmpty()) {
+            Map<String, String> res = new HashMap<>();
+            Games whiteGame = whitePlayerGames.get(0);
+            String offlineHashKey = "white:" + whiteGame.getGameId() + ":" + whiteGame.getGameType();
+            redisClient.opsForZSet().remove(OfflineKey, offlineHashKey);
+            res.clear();
+            res.put("status", "connect");
+            res.put("username", username.getName());
+            res.put("player", "white");
+            message.convertAndSend("/topic/game/" + whiteGame.getGameId() + "/status", res);
         }
     }
-
 
     @EventListener
     public void subscribeEvent(SessionSubscribeEvent event) {
 
         StompHeaderAccessor accessor = StompHeaderAccessor.wrap(event.getMessage());
         Principal principal = event.getUser();
+        String username = principal.getName();
         String destination = accessor.getDestination();
-        String prefix = "/topic/game/";
+        String specPrefix = "/topic/game/";
+        String prefix = "/topic/online/";
+
+        String OnlineKey = "Online:Players";
+
+        // List<Games> games = gameRepo.findByStatus("PLAYING");
+        // if (games == null || games.isEmpty())
+        // return;
+        // for (Games game : games) {
+        // String blackUser =
+        // userRepo.findFirstByUserId(game.getBlackId()).getUsername();
+        // String whiteUser =
+        // userRepo.findFirstByUserId(game.getWhiteId()).getUsername();
+        // if (destination != null && !destination.isEmpty()) {
+        // if (destination.contains(prefix + game.getGameId().toString())) {
+        // if (!principal.getName().equals(blackUser) &&
+        // !principal.getName().equals(whiteUser)) {
+        // count.merge(destination, 1, Integer::sum);
+        // subscriptionId.put(accessor.getSessionId() + ":" +
+        // accessor.getSubscriptionId(), destination);
+        // }
+        // }
+        // }
+        // }
+
+        if (destination.contains(prefix)) {
+            int start = destination.lastIndexOf("/") + 1;
+            String hashKey = destination.substring(start, destination.length());
+            Map<String, String> res = new HashMap<>();
+            if (redisClient.opsForZSet().score(OnlineKey, hashKey) != null) {
+
+                res.put("status", "online");
+
+            } else {
+                res.put("status", "offline");
+            }
+            message.convertAndSend(destination, res);
+        }
+        else if (destination.contains(specPrefix)) { // destination => [/topic/game/{gameType}/{gameId}/move]
+            System.out.println("Spectatore => " + destination);
+            String[] paths = destination.split("/");
+            String gameType = paths[3];
+            String gameId = paths[4];
+            
+            // I need to check if the destination is playing game to let user to subscribe if not reject it. "for performece !!!!!"
+            Map<Object, Object> gameRedis = redisClient.opsForHash().entries("Games:" + gameType + ":" + gameId);
+            System.out.println("===> " + "Games:" + gameType + ":" + gameId);
+            if (!gameRedis.containsKey("white"))
+                return ;
 
 
-        List<Games> games = gameRepo.findByStatus("PLAYING");
-        if (games == null || games.isEmpty())
-            return ;
-        for (Games game : games) {
-            String blackUser = userRepo.findFirstByUserId(game.getBlackId()).getUsername();
-            String whiteUser = userRepo.findFirstByUserId(game.getWhiteId()).getUsername();
-            if (destination != null && !destination.isEmpty()) {
-                if (destination.contains(prefix + game.getGameId().toString())) {
-                    if (!principal.getName().equals(blackUser) && !principal.getName().equals(whiteUser)) {
-                        count.merge(destination, 1, Integer::sum);
-                        subscriptionId.put(accessor.getSessionId() + ":" + accessor.getSubscriptionId() , destination);
-                    }
-                }
+            if ("move".equals(paths[5])) {
+
+                String Wuser = gameRedis.get("white").toString();
+                String Buser = gameRedis.get("black").toString();
+
+                System.out.println("QQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQ");
+
+                if (username.equals(Wuser) || username.equals(Buser))
+                    return ;
+                System.out.println("ZZZZZZZZZZZZZZZZZZZZZZZZZZ");
+                String SpctitorKey = "spctatore:" + gameType + ":" + gameId;
+                redisClient.opsForSet().add(SpctitorKey, username);
+
+                String sessionKey = "session:" + username;
+                redisClient.opsForValue().set(sessionKey, gameType + ":" + gameId, Duration.ofMinutes(130));
+
             }
         }
 
 
-
         // if (destination != null && !destination.isEmpty()) {
         //     count.merge(destination, 1, Integer::sum);
-        //     subscriptionId.put(accessor.getSessionId() + ":" + accessor.getSubscriptionId() + ":" + principal.getName() , destination);
+        //     subscriptionId.put(accessor.getSessionId() + ":" +
+        //             accessor.getSubscriptionId() + ":" + principal.getName(), destination);
+            
 
         // }
 
@@ -186,6 +264,5 @@ public class websocketEvents {
         if (destination != null)
             count.merge(destination, 1, (oldValue, newValue) -> oldValue - 1);
 
-        
     }
 }

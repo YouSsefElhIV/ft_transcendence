@@ -16,5 +16,5 @@ public class Elo {
     private EloPrivateKey key;
 
     @Column(name="rating_value")
-    private int ratingValue;
+    private double ratingValue;
 }
