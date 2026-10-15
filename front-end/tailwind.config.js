@@ -61,7 +61,6 @@ module.exports = {
   },
   plugins: [
     require("tailwind-scrollbar"),
-    require("daisyui"),
   ],
   daisyui: {
     // base: false,  // ← This stops daisyUI from auto-styling HTML elements

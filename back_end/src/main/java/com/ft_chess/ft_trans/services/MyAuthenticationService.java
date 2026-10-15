@@ -301,6 +301,7 @@ public class MyAuthenticationService {
         user.setOauthProvider("2CHESS");
         user.setImage("https://t4.ftcdn.net/jpg/09/87/21/59/360_F_987215948_e2K2zbgD1iEoq1BMCr0KFojEJKlPdmYE.jpg");
         user.setTwoFa(false);
+        user.setRole("USER");
         userRepo.save(user);
 
         player.setPlayerId(user.getUserId());
@@ -753,6 +754,7 @@ public class MyAuthenticationService {
                     user.setOauthProvider(provider);
                     user.setImage(pfp);
                     user.setTwoFa(false);
+                    user.setRole("USER");
                     userRepo.save(user);
 
                     player.setPlayerId(user.getUserId());

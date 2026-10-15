@@ -30,7 +30,6 @@ import com.ft_chess.ft_trans.DTO.GameSettingDTO;
 import com.ft_chess.ft_trans.DTO.startGame;
 import com.ft_chess.ft_trans.config.AuthenticationConfig.JwtUtils;
 import com.ft_chess.ft_trans.DTO.MovesHistory;
-import com.ft_chess.ft_trans.config.JwtUtils;
 import com.ft_chess.ft_trans.entities.Chat;
 import com.ft_chess.ft_trans.entities.GameSettings;
 import com.ft_chess.ft_trans.entities.Games;
