@@ -32,7 +32,7 @@ public class JwtFilter extends OncePerRequestFilter {
         String jwt = null;
         if (cookies != null){
             for (Cookie c: cookies){
-                if (c.getName().equals("accessToken") || c.getName().equals("resetToken")){
+                if (c.getName().equals("accessToken") || c.getName().equals("resetToken") || c.getName().equals("2faToken")){
                     jwt = c.getValue();
                     break;
                 }
@@ -49,6 +49,11 @@ public class JwtFilter extends OncePerRequestFilter {
                     final UserDetails userDetails = userDetailsService.loadUserByUserId(jwtUtils.extractUserId(jwt));
                     UsernamePasswordAuthenticationToken autheToken = 
                         new UsernamePasswordAuthenticationToken(userDetails, null, List.of(new SimpleGrantedAuthority("RESET_AUTHORITY")));
+                    SecurityContextHolder.getContext().setAuthentication(autheToken);
+                }else if (jwtUtils.validat2FaToken(jwt)){
+                    final UserDetails userDetails = userDetailsService.loadUserByUserId(jwtUtils.extractUserId(jwt));
+                    UsernamePasswordAuthenticationToken autheToken = 
+                        new UsernamePasswordAuthenticationToken(userDetails, null, List.of(new SimpleGrantedAuthority("2FA_AUTHORITY")));
                     SecurityContextHolder.getContext().setAuthentication(autheToken);
                 }
             }

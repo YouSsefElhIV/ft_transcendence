@@ -24,10 +24,13 @@ public class Users {
     private String email;
 
     private String password;
-
-    @Column(name="email_verified")
-    private boolean emailVerified;
     
     private String image;
+
+    @Column(name="oauth_provider")
+    private String oauthProvider;
+
+    @Column(name="two_fa")
+    private boolean twoFa;
 
 }

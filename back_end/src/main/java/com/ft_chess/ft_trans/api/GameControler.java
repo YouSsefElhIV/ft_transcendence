@@ -405,6 +405,7 @@ public class GameControler {
         elo = String.valueOf((int) Double.parseDouble((String) GameRedis.get("blackElo")));
         game.setBelo(elo);
 
+        System.out.println("WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW");
         // game.printGame();
         return game;
     }

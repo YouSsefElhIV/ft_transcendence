@@ -18,6 +18,8 @@ import GlobalRoute from './components/AuthComponents/GlobalRoute'
 import PublicRoute from './components/AuthComponents/PublicRoute'
 import ProtectedRoute from './components/AuthComponents/ProtectedRoute'
 import SetupRoute from './components/AuthComponents/SetupRoute'
+import NewUsername from './components/ui-components/NewUsername'
+import LoginRoute from './components/AuthComponents/LoginRoute'
 
 // --------------------------[ Loding skeleton ]---------------------------------
 
@@ -40,9 +42,10 @@ function App() {
   const [email, setEmail] = useState("")
   const [setup, setSetup] = useState()
   const [authenticated, setAuthenticated] = useState()
-  const [loading, setLoading] = useState(false) // for now.
-  const [otpTimer, setOtpTimer] = useState(0)
-  const [reseting, setReseting] = useState()
+  const [ loading, setLoading ] = useState(false) // for now.
+  const [ otpTimer, setOtpTimer ] = useState(0)
+  const [ reseting, setReseting ] = useState()
+  const [ twoFa, setTwoFa ] = useState()
 
   return (
     <>
@@ -60,18 +63,22 @@ function App() {
 
                   {/* this would check if the user is not authenticated   */}
 
-                  <Route element={<PublicRoute />}>
-                    <Route path="/login" element={<LoginCard />} />
-                    <Route path="/register" element={<RegisterCard email={email} setEmail={setEmail} />} />
-                    <Route path="/forgot" element={<ForgotPasswordCard />} />
-                    <Route path="/forgot/verify" element={<VerifyEmail title="Check your E-mail" type="forgot" email={email} />} />
-                    <Route path="/register/verify" element={<VerifyEmail title="Confirm your E-mail" type="register" email={email} />} />
-                  </Route>
-
-                  <Route element={<SetupRoute />}>
-                    <Route path="/register/setup" element={<LevelInit />} />
-                  </Route>
-                  <Route path="/reset" element={<NewPasswordCard />} />
+                      <Route element={ <PublicRoute/> }>
+                        <Route path="/login" element={<LoginCard />} />
+                        <Route path="/register" element={<RegisterCard email={email} setEmail={setEmail} />} />
+                        <Route path="/forgot" element={<ForgotPasswordCard/>} />
+                        <Route path="/forgot/verify" element={<VerifyEmail  title="Check your E-mail" type="forgot" email={email} />}/>
+                        <Route path="/register/verify" element={<VerifyEmail  title="Confirm your E-mail" type="register" email={email} />}/>
+                        <Route path="/oauth2/register/" element={<NewUsername />} />
+                      </Route>
+                    
+                        <Route element={ <SetupRoute/> }>
+                          <Route path="/register/setup" element={<LevelInit />}/>
+                        </Route>
+                          <Route path="/reset" element={<NewPasswordCard />}/>
+                        <Route element={ <LoginRoute/ > }>
+                          <Route path="/login/verify" element={<VerifyEmail  title="Check your E-mail" type="login" email={email} />}/>
+                        </Route>
                 </Route>
 
                 {/* this check if the user is auth and setup is true  */}

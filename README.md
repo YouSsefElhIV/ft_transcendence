@@ -1,30 +1,20 @@
 # ft_transcendence
-Youssef APIs:
-/login: for login needs a json body ex:
-{
-  "username":"admin",
-  "password":"admin123",
-  "rememberMe":"true" //or false this is for the remember me feature.
-}
 
-/register: for registering needs a json body ex:
-{
-  "username":"admin",
-  "password":"admin123",
-  "confirmPassword":"admin123",
-  "email":"email@gmail.com"
-}
+Youssef: 
+  - basic authentications
+  - Oauth2.0
+  - 2FA
+  - admin panel and actions.
 
-/refresh: dont worry about it thats would be used only by me in the front end to refresh the access and refresh tokens when they expire.
-{
-  "token":"the.refresh.token"
-}
+Zakaria:
+  - chass game play.
+  - 2v2 chess mode. 
+  - friends system (send, accept, refuse, and its notifications).
 
-![Screenshot](chess.png)
-
-
-- basic OAuth Done (login, register, otp verification, forgot password, remember me).
-
+Othman:
+  - profile managment. (display user data, game history, progress chart...)
+  - game history with advance search (filter by win/loss/draw, search by username, search by piece color, by date...)
+  - general settings (change username, change password, change profile picture...).
 
 ### Elo Rating System
 
