@@ -201,5 +201,40 @@ public class JwtUtils {
         return false;
     }
 
+    public String generate2FaToken(Long userId){
+        Map<String, Object> claims = new HashMap<>();
+
+        Users user = userRepo.getUsersByUserId(userId).orElseThrow(() -> new UsernameNotFoundException("Username not found"));
+
+        claims.put("TYPE", "2FA_TOKEN");
+        claims.put("email", user.getEmail());
+
+        return Jwts
+        .builder()
+        .setClaims(claims)
+        .setIssuedAt(new Date(System.currentTimeMillis()))
+        .setSubject(userId.toString())
+        .setExpiration(new Date(System.currentTimeMillis() + 180000)) // 3 minutes.
+        .signWith(key)
+        .compact();
+    }
+
+    public boolean validat2FaToken(String token){
+        try{
+            Jwts.parserBuilder().setSigningKey(key).build().parseClaimsJws(token);
+            if (!extractType(token).equals("2FA_TOKEN"))
+                return false;
+            return true;
+        } catch(Exception e){
+            log.error("3Something is wrong with the jwt {" + e + "}");
+        }
+        return false;
+    }
+
+    public String extractEmail(String token) {
+        Map<String, Object> claims = Jwts.parserBuilder().setSigningKey(key).build().parseClaimsJws(token).getBody();
+        return (String)(claims.get("email"));
+    }
+
 }
 

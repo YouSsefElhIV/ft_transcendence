@@ -11,10 +11,11 @@ import { toast } from "sonner";
 
 
 
-export default function HomePage() {
-  const [data, setData] = useState(null)
-  const nav = useNavigate();
-  const { setAuthenticated } = useContext(AuthContext)
+export default function HomePage(){
+    const [data, setData] = useState(null)
+    const { setAuthenticated } = useContext(AuthContext)
+    const nav = useNavigate()
+
 
   const logout = async () => {
     try {
@@ -78,8 +79,6 @@ export default function HomePage() {
       try {
         const response = await api.get("/");
 
-        console.log("Status:", response?.status);
-        console.log(response?.data);
         setData(response?.data);
 
       } catch (err) {
@@ -91,7 +90,6 @@ export default function HomePage() {
 
         }
       }
-      console.log("----END OF HOME RESPONSE----")
     };
     login();
   }, [])
@@ -102,6 +100,7 @@ export default function HomePage() {
       <button onClick={() => { matchMicking(Websocket, connect, nav, "rapid") }}>Start RAPID</button>
       <button onClick={() => { matchMicking(Websocket, connect, nav, "blitz") }}>Start BLITZ</button>
       <button onClick={() => { matchMicking(Websocket, connect, nav, "bullet") }}>Start BULLET</button>
+      <GoldenButton placeholder="logout" onClick={ () => logout() }></GoldenButton>
     </div>
   );
 }

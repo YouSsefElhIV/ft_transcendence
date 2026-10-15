@@ -6,15 +6,20 @@ import { useContext } from 'react';
 
 export default function PublicRoute(){
 
-    const { authenticated, setup } = useContext(AuthContext)
+    const { authenticated, setup, twoFa } = useContext(AuthContext)
 
-    console.log("I HAVE AUTH IN PUBLIC ROUTE === " + authenticated)
-    console.log("I HAVE SETUP IN PUBLIC ROUTE === " + setup)
+    // console.log("PUBLIC: i have auth == " + authenticated)
+    // console.log("PUBLIC: i have setup == " + setup)
+    // console.log("PUBLIC: i have twoFa == " + twoFa)
 
-    if (authenticated && !setup)
+    if (twoFa)
+        return <Navigate to="/login/verify" />
+
+    if (authenticated && !setup && !twoFa){
+        console.log("redirecting to set up page from public...")
         return <Navigate to="/register/setup" />
-    else if (authenticated && setup){
-        console.log("############# going home tooo home")
+    }
+    else if (authenticated && setup && !twoFa){
         return <Navigate to="/home" />
     }
     else

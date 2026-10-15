@@ -1,8 +1,5 @@
 package com.ft_chess.ft_trans.config;
 
-
-import java.util.Map;
-
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -11,11 +8,15 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.ft_chess.ft_trans.records.ForgotRecord;
+import com.ft_chess.ft_trans.records.ForgotResendOtpRecord;
 import com.ft_chess.ft_trans.records.LoginRecord;
+import com.ft_chess.ft_trans.records.NewUsernameRecord;
 import com.ft_chess.ft_trans.records.OtpRecord;
 import com.ft_chess.ft_trans.records.RegisterRecord;
+import com.ft_chess.ft_trans.records.RegisterResendOtpRecord;
 import com.ft_chess.ft_trans.records.ResetPasswordRecord;
 import com.ft_chess.ft_trans.records.SetupRecord;
+import com.ft_chess.ft_trans.records.TwoFaOtpRecord;
 import com.ft_chess.ft_trans.services.MyAuthenticationService;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -69,14 +70,19 @@ public class MyAuthentication {
         return myAuthenticationService.sendOtpCode(req);
     }
 
+    @PostMapping("/forgot") // ***
+    public ResponseEntity<?> forgotPassword (@RequestBody ForgotRecord email){
+        return myAuthenticationService.forgotPassword(email.email());
+    }
+
     @PostMapping("/forgot/resend-otp")
-    public ResponseEntity<?> forgotResendOtp(@Valid @RequestBody Map<String, String> data){
-        return myAuthenticationService.resendOtp(data.get("username"), data.get("email"), "forgot-verification:");
+    public ResponseEntity<?> forgotResendOtp(@Valid @RequestBody ForgotResendOtpRecord req){
+        return myAuthenticationService.resendOtp("", req.email(), "forgot-verification:");
     }
 
     @PostMapping("/register/resend-otp")
-    public ResponseEntity<?> registerResendOtp(@Valid @RequestBody Map<String, String> data){
-        return myAuthenticationService.resendOtp(data.get("username"), data.get("email"), "register-verification:");
+    public ResponseEntity<?> registerResendOtp(@Valid @RequestBody RegisterResendOtpRecord req){
+        return myAuthenticationService.resendOtp(req.username(), req.email(), "register-verification:");
     }
 
     @PostMapping("/refresh") // *
@@ -85,10 +91,14 @@ public class MyAuthentication {
     }
 
     @PostMapping("/register/verify-otp") // *
-    public ResponseEntity<?> verifyOtpCode(@Valid @RequestBody OtpRecord req){
+    public ResponseEntity<?> registerVerifyOtp(@Valid @RequestBody OtpRecord req){
         return myAuthenticationService.verifyOtpCode(req, "register-verification:");
     }
 
+    @PostMapping("/forgot/verify-otp") // ***
+    public ResponseEntity<?> forgotVerifyOtp (@Valid @RequestBody OtpRecord req){
+        return myAuthenticationService.verifyOtpCode(req, "forgot-verification:");
+    }
 
     // set up the level of the user, cant use anything until he pass this page.
     @PostMapping("/register/setup") // **
@@ -102,20 +112,35 @@ public class MyAuthentication {
         return myAuthenticationService.logout(request);
     }
 
-
-    @PostMapping("/forgot") // ***
-    public ResponseEntity<?> forgotPassword (@RequestBody ForgotRecord email){
-        return myAuthenticationService.forgotPassword(email.email());
-    }
-
-    @PostMapping("/forgot/verify-otp") // ***
-    public ResponseEntity<?> verifyOtp (@Valid @RequestBody OtpRecord req){
-        return myAuthenticationService.verifyOtpCode(req, "forgot-verification:");
-    }
-
     // this is the api for reseting the password, it would be protected by a jwt.
     @PostMapping("/reset") // ***
     public ResponseEntity<?> resetPassword (@RequestBody ResetPasswordRecord newPassword, HttpServletRequest request){
         return myAuthenticationService.resetPassword(request, newPassword);
     }
+
+    @PostMapping("/oauth/register")
+    public ResponseEntity<?> setOauthPassword (@RequestBody NewUsernameRecord req, HttpServletRequest request){
+        return myAuthenticationService.setOauthPassword(request, req.username());
+    }
+
+    // @PostMapping("/login/generate-otp") // *
+    // public ResponseEntity<?> sendOtpCode2Fa(HttpServletRequest request){
+    //     return myAuthenticationService.sendOtpCode2Fa(request);
+    // }
+
+    @PostMapping("/login/verify-otp") // *
+    public ResponseEntity<?> verifyOtpCode2Fa(@Valid @RequestBody TwoFaOtpRecord req, HttpServletRequest request){
+        return myAuthenticationService.verifyOtpCode2Fa(req, request);
+    }
+
+    @PostMapping("/login/resend-otp") // *
+    public ResponseEntity<?> resendOtpCode(HttpServletRequest request){
+        return myAuthenticationService.resendOtpCode(request);
+    }
+
+    @GetMapping("/login/otp-status") // *
+    public ResponseEntity<?> twoFaotpStatus(HttpServletRequest request){
+        return myAuthenticationService.twoFaotpStatus(request);
+    }
+
 }
