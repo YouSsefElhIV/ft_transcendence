@@ -140,6 +140,9 @@ public class MyAuthentication {
 
     @GetMapping("/login/otp-status") // *
     public ResponseEntity<?> twoFaotpStatus(HttpServletRequest request){
+
+        System.out.println("=====================================================[HIT]=====================");
+
         return myAuthenticationService.twoFaotpStatus(request);
     }
 

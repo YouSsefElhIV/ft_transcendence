@@ -54,7 +54,7 @@ function App() {
 
         <Toaster theme="dark" />
         <Notification />
-        <AuthContext.Provider value={{ authenticated, setAuthenticated, setup, setSetup, loading, setLoading, otpTimer, setOtpTimer, reseting, setReseting }}>
+        <AuthContext.Provider value={{ authenticated, setAuthenticated, setup, setSetup, loading, setLoading, otpTimer, setOtpTimer, reseting, setReseting, twoFa, setTwoFa }}>
           <ErrorContext.Provider value={{ errorTitle, setErrorTitle, errorMessage, setErrorMessage, successMessage, setSuccessMessage }}>
             <Routes>
 

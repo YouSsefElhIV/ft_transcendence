@@ -8,7 +8,7 @@ import axios, { Axios } from "axios"
 async function sendGameSetting(settings) {
   axios.defaults.withCredentials = true;
   try {
-      const response = await axios.post("http://localhost:8080/api/v1/game/save/setting", settings);
+      const response = await axios.post("/api/v1/game/save/setting", settings);
     }
     catch (e) {
       console.log(e);

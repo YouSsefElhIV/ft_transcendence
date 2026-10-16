@@ -32,23 +32,83 @@ map $http_upgrade $connection_upgrade {
     default upgrade;
     ""      close;
 }
+
+map $request_method $target {
+    POST    "http://backend:8080";
+    default "http://frontend:5173";
+}
+
 server {
     listen 80;
-    server_name www.2Chess.ma 2Chess.ma localhost localhost:8080;
+    server_name www.2Chess.ma 2Chess.ma localhost;
 
     resolver 127.0.0.11;
+    proxy_http_version 1.1;
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+
+    # location ~ ^/(api|verify|register|refresh|forgot|otp-status|reset|verify-reset|ws)(/|$) {
 
     location / {
+        proxy_pass http://frontend:5173;
+    }
+
+    location /login {
+        proxy_pass $target$request_uri;
+    }
+
+    location /login/otp-status {
         proxy_http_version 1.1;
-        proxy_set_header Upgrade $http_upgrade;
-        proxy_set_header Connection $connection_upgrade;
         proxy_set_header Host $host;
         proxy_set_header X-Real-IP $remote_addr;
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
         proxy_set_header X-Forwarded-Proto $scheme;
-        proxy_pass http://frontend:5173/;
-
+        proxy_pass http://backend:8080;
     }
+
+    location /api {
+        proxy_pass http://backend:8080;
+    }
+
+    location /verify {
+        proxy_pass http://backend:8080;
+    }
+
+    location /register {
+        proxy_pass http://backend:8080;
+    }
+
+    location /refresh {
+        proxy_pass http://backend:8080;
+    }
+
+    location /forgot {
+        proxy_pass http://backend:8080;
+    }
+
+    location /otp-status {
+        proxy_pass http://backend:8080;
+    }
+
+    location /reset {
+        proxy_pass http://backend:8080;
+    }
+
+    location /verify-reset {
+        proxy_pass http://backend:8080;
+    }
+
+    
+
+    location /ws {
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection $connection_upgrade;
+        proxy_pass http://backend:8080;
+    }
+
+
 }' >> /etc/nginx/sites-available/default
 
 
