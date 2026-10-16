@@ -1,0 +1,68 @@
+services:
+  react:
+    build: ./front-end/
+    container_name: frontend
+    image: react
+    # ports:
+    #   - "443:443"
+    networks:
+      - chess
+  
+  postgres:
+    image: postgres:17
+    container_name: postgres
+    # volumes:
+    #   - db:/var/lib/postgresql/data
+    env_file:
+      - .env
+    networks:
+      - chess
+
+  redis:
+    image: redis:8-alpine
+    container_name: redis
+    env_file:
+      - .env
+    networks:
+      - chess
+    
+
+  
+  backend:
+    build: ./back_end/
+    container_name: backend
+    image: spring
+    # ports:
+    #   - "8080:8080"
+    depends_on:
+      - postgres
+      - redis
+    networks:
+      - chess
+    env_file:
+      - .env
+    
+  nginx:
+    build: ./nginx/
+    container_name: nginx
+    image: nginx
+    depends_on:
+      - react
+      - backend
+    networks:
+      - chess
+    ports:
+      - "8080:80"
+
+
+networks:
+  chess:
+    driver: bridge
+
+volumes:
+  db:
+    driver: local
+    driver_opts:
+      type: none
+      device: $HOME/data/db
+      o: bind
