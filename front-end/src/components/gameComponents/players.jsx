@@ -147,7 +147,7 @@ export default function Players({ color }) {
     isOnline = true;
     // setOffline(0);
   }
-  if ((GameStatus == "FINISHED" && PlayerWinner != null)) {
+  if (((GameStatus == "FINISHED" || GameStatus == "DRAW") && PlayerWinner != null)) {
     gameOver = true;
   }
 

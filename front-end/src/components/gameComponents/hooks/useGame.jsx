@@ -9,7 +9,7 @@ import drawDialog from "../dialog/drawDialog";
 import { setGame, setGameMessage, setGameStatus, setSpectators, setWinner, useGameStore } from "../../../store/gameStore";
 import { resetStatus, setStatusMessage, setStatusStore, useStatusStore } from "../../../store/StatusStore";
 import { Chess } from "chess.js";
-import { setBoardPosition, setGameSetting, useGameSettingStore } from "../../../store/gameSettingStore";
+import { isTrue, setBoardPosition, setGameSetting, useGameSettingStore } from "../../../store/gameSettingStore";
 
 
 const stat = {
@@ -33,7 +33,7 @@ export default function useGame(gameId, gameType, endRef) {
   // const blackTime = useBoardStore(state => state.blackTime);
 
 
-  useEffect(() => {
+  useEffect(async () => {
     const login = async () => {
       try {
         const response = await axios.post(
@@ -46,35 +46,11 @@ export default function useGame(gameId, gameType, endRef) {
             withCredentials: true,
           }
         );
-        // const data = JSON.parse(response.data);
         if (!response.data.id) {
           nav("/home");
         }
-        try {
-        const setting = await axios.post(
-          "/api/v1/game/setting",
-          {
-            id: gameId,
-            type: gameType
-          },
-          {
-            withCredentials: true,
-          }
-        );
 
-        setGameSetting({
-          boardPosition: response.data.you,
-          premove: setting.data.preMove,
-          auto_Queen: setting.data.autoQueen,
-          sound_effects: setting.data.soundEffect,
-          legalMoves: setting.data.legalMoves,
-          animation: setting.data.animation
-        })
-        console.log(setting.data);
-      } catch (e) {
-
-      }
-
+        setBoardPosition(response.data.you);
         const game = {
           id: response.data.id,
           gameType: response.data.game_type,
@@ -87,20 +63,6 @@ export default function useGame(gameId, gameType, endRef) {
         setGameMessage(response.data.message);
 
         setGame(game);
-        // setPlayerMessage(response.data.message);
-
-        // const board = {
-        //   fen: response.data.fen,
-        //   from: response.data.from,
-        //   to: response.data.to,
-        //   whiteCapture: response.data.whiteCapture,
-        //   blackCapture: response.data.blackCapture,
-        //   san: response.data.from,
-        //   moves: response.data.moves,
-        //   blackTime: response.data.btime,
-        //   whitTime: response.data.wtime,
-        // }
-
         setBoard({
           fen: response.data.fen,
           from: response.data.from || "",
@@ -119,9 +81,6 @@ export default function useGame(gameId, gameType, endRef) {
           image: response.data.wimage,
           elo: response.data.welo,
           isYou: response.data.you === "white",
-          // rapidElo: response.data.weloRapid,
-          // blitzElo: response.data.weloBlitz,
-          // bulletElo: response.data.weloBullet,
           win: response.data.wwin,
           draw: response.data.wdraw,
           los: response.data.wlose
@@ -131,9 +90,6 @@ export default function useGame(gameId, gameType, endRef) {
           image: response.data.bimage,
           elo: response.data.belo,
           isYou: response.data.you === "black",
-          // rapidElo: response.data.beloRapid,
-          // blitzElo: response.data.beloBlitz,
-          // bulletElo: response.data.beloBullet,
           win: response.data.bwin,
           draw: response.data.bdraw,
           los: response.data.blose
@@ -148,15 +104,55 @@ export default function useGame(gameId, gameType, endRef) {
         setUserName(response.data.username);
       } catch (error) {
         // if (axios.isAxiosError(error)) {
-        //   nav("/login");
+          nav("/hhhhhhhhhh");
         // }
         // endRef.current.show()
-        console.log(axios.isAxiosError(error));
+        // console.log("++++" + axios.isAxiosError(error));
         // toast.error("Failed to load game data");
         // nav("/404");
       }
     };
-    login();
+
+    const settings = async () => {
+      try {
+        const setting = await axios.post(
+          "/api/v1/game/setting",
+          {
+            id: gameId,
+            type: gameType
+          },
+          {
+            withCredentials: true,
+          }
+        );
+        // const data = JSON.parse(setting.data);
+
+        console.log("+++++++++++++++");
+
+        const data = setting.data;
+
+        console.log(setting.data);
+        
+        setGameSetting({
+          premove: isTrue(data.preMove),
+          auto_Queen: isTrue(data.autoQueen),
+          sound_effects: isTrue(data.soundEffect),
+          legalMoves: isTrue(data.legalMoves),
+          animation: isTrue(data.animation)
+        })
+      }
+      catch (e)
+      {
+        // nav("/zisss");
+        console.log(e);
+
+      }
+    }
+
+    // await Promise.all([login(), settings()])
+
+    await login();
+    await settings();
   }, [gameId, gameType]);
 
 
@@ -184,7 +180,7 @@ export default function useGame(gameId, gameType, endRef) {
         }
         if (body.status == "DRAW") {
 
-          setGameStatus("DRAW");
+          setGameStatus("FINISHED"); // old DRAW
           // setTime("black", body.btime);
           // setTime("white", body.wtime);
           setGameMessage(body.message);

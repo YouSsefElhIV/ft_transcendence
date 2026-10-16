@@ -1,6 +1,7 @@
 all: build up
 
 build:
+	mkdir -p $(HOME)/data/db
 	docker compose -f ./docker-compose.yml build
 
 up:
@@ -11,6 +12,10 @@ down:
 
 clean:
 	docker compose -f ./docker-compose.yml down --rmi all
+
+delete: down
+	docker run --rm -v $(HOME)/data:/data alpine rm -rf /data/db
+
 
 re: clean all
 

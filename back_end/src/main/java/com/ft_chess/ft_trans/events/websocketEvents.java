@@ -53,6 +53,16 @@ public class websocketEvents {
         System.out.println("#--------------------------------------------#");
         System.out.println("#---------[ The Server Is Running ]----------#");
         System.out.println("#--------------------------------------------#");
+        
+        try {
+            List<Games> games = gameRepo.findAllByStatus("PLAYING");
+            for (Games game : games) {
+                gameRepo.delete(game);
+            }
+        } catch (Exception e) {
+
+        }
+
         redisClient.unlink(OnlineKey);
     }
 

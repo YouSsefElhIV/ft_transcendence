@@ -71,7 +71,7 @@ public class RatingService {
         Object PlayerOneValueRaw = gameRedis.get("Wdraw");
         if (PlayerOneValueRaw == null)
             throw new IllegalStateException("White Rating doesn't found in Redis!!!!");
-        double newPlayerOneValue = Double.parseDouble(PlayerOneValueRaw.toString().split(":")[1]);
+        double newPlayerOneValue = Double.parseDouble(PlayerOneValueRaw.toString());
         Elo PlayerOneElo = eloRepo.findByKeyPlayerIdAndKeyRatingType(playerOneId, gameType)
                 .orElseThrow(() -> new IllegalStateException("White Rating doesn't found in DB!!!"));
         double newRating = Math.round(PlayerOneElo.getRatingValue() + newPlayerOneValue);
@@ -81,7 +81,7 @@ public class RatingService {
         Object playerTwoValueRaw = gameRedis.get("Bdraw");
         if (playerTwoValueRaw == null)
             throw new IllegalStateException("Black Rating doesn't found in Redis!!!!");
-        double playerTwoValue = Double.parseDouble(playerTwoValueRaw.toString().split(":")[1]);
+        double playerTwoValue = Double.parseDouble(playerTwoValueRaw.toString());
         Elo playerTwoElo = eloRepo.findByKeyPlayerIdAndKeyRatingType(playerTwoId, gameType)
                 .orElseThrow(() -> new IllegalStateException("Black Rating doesn't found in DB!!!!"));
 

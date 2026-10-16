@@ -11,8 +11,8 @@ services:
   postgres:
     image: postgres:17
     container_name: postgres
-    # volumes:
-    #   - db:/var/lib/postgresql/data
+    volumes:
+      - db:/var/lib/postgresql/data
     env_file:
       - .env
     networks:
