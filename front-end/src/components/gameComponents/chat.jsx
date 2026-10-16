@@ -75,7 +75,7 @@ export default function Chat() {
     const chat = async (pageNumber) => {
       setLoding(true);
       try {
-        const res = await axios.get(`http://localhost:8080/api/v1/game/${id}/chat?pageNumber=${pageNumber}`,
+        const res = await axios.get(`/api/v1/game/${id}/chat?pageNumber=${pageNumber}`,
           {
             withCredentials: true,
           }
