@@ -108,8 +108,10 @@ export function onPieceDrop({ sourceSquare, targetSquare, Websocket }) {
                     // }
 
 
-                    const moves = board.move({ from: sourceSquare, to: targetSquare, promotion: QUEEN });
+                    const moves = board.move({ from: sourceSquare, to: targetSquare, promotion: QUEEN, verbose: true });
                     if (moves) {
+
+                        console.log(moves);
 
                         board.load(fen, { skipValidation: true });
                         board.remove(sourceSquare);
@@ -119,7 +121,7 @@ export function onPieceDrop({ sourceSquare, targetSquare, Websocket }) {
                             play("capture");
                         }
 
-                        else if (moves.isKingsideCastle() || moves.isQueensideCastle() && !sound) {
+                        if (moves.isKingsideCastle() || moves.isQueensideCastle() && !sound) {
                             // setSound("castle");
                             play("castle");
                             if (moves.isKingsideCastle()) {
@@ -131,7 +133,7 @@ export function onPieceDrop({ sourceSquare, targetSquare, Websocket }) {
                                 board.put({ type: 'r', color: 'b' }, 'd8');
                             }
                         }
-                        if (!sound)
+                        else if (!sound)
                             play("move");
 
                         if ((targetSquare[1] === '8' || targetSquare[1] === '1') && (moves.piece === 'p')) {
@@ -202,7 +204,7 @@ export function onPieceDrop({ sourceSquare, targetSquare, Websocket }) {
                         board.put(oldPiece, sourceSquare);
                     }
 
-                    const moves = board.move({ from: sourceSquare, to: targetSquare, promotion: QUEEN });
+                    const moves = board.move({ from: sourceSquare, to: targetSquare, promotion: QUEEN, verbose: true});
                     if (moves) {
                         board.load(fen, { skipValidation: true });
                         board.remove(sourceSquare);
@@ -212,7 +214,7 @@ export function onPieceDrop({ sourceSquare, targetSquare, Websocket }) {
                             play("capture");
                         }
 
-                        else if (moves.isKingsideCastle() || moves.isQueensideCastle() && !sound) {
+                        if (moves.isKingsideCastle() || moves.isQueensideCastle() && !sound) {
                             // setSound("castle");
                             play("castle");
                             if (moves.isKingsideCastle()) {
@@ -226,7 +228,7 @@ export function onPieceDrop({ sourceSquare, targetSquare, Websocket }) {
                         }
 
 
-                        if (!sound)
+                        else if (!sound)
                             play("move");
 
 
@@ -371,32 +373,10 @@ export function OnSquareClick({ square, piece, setSquareStyle, setPiece }) {
     }
 
     try {
-        const moves = board.moves({
-            square: piece
+        board.moves({
+            square: piece,
+            verbose: true
         })
-
-
-        if (moves.isCapture() || moves.isEnPassant() && !sound) {
-            // setSound("capture");
-            play("capture");
-        }
-
-        else if (moves.isKingsideCastle() || moves.isQueensideCastle() && !sound) {
-            // setSound("castle");
-            play("castle");
-            if (moves.isKingsideCastle()) {
-                board.remove('h1');
-                board.put({ color: 'w', type: 'r' }, 'f1')
-            }
-            else {
-                board.remove('a1');
-                board.put({ type: 'r', color: 'w' }, 'd1');
-            }
-        }
-
-
-        if (!sound)
-            play("move");
 
         return { from: piece, to: square };
     } catch (error) {
