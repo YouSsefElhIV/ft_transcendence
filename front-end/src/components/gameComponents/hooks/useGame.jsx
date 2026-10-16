@@ -37,7 +37,7 @@ export default function useGame(gameId, gameType, endRef) {
     const login = async () => {
       try {
         const response = await axios.post(
-          "http://localhost:8080/api/v1/game/start",
+          "/api/v1/game/start",
           {
             id: gameId,
             type: gameType
@@ -52,7 +52,7 @@ export default function useGame(gameId, gameType, endRef) {
         }
         try {
         const setting = await axios.post(
-          "http://localhost:8080/api/v1/game/setting",
+          "/api/v1/game/setting",
           {
             id: gameId,
             type: gameType
