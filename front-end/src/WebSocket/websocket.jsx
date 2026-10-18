@@ -8,7 +8,7 @@ class WebsocketClient {
         }
 
         this.client = new Client();
-        this.client.brokerURL = "ws://localhost:8080/ws";
+        this.client.brokerURL = "/ws";
         this.client.reconnectDelay = 5000;
         // this.client.heartbeatIncoming = 50000;
         // this.client.heartbeatOutgoing = 50000;
