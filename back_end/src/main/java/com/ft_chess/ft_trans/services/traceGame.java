@@ -60,9 +60,9 @@ public class traceGame {
         String OfflineKey = "Offline:Players";
 
         Set<String> allOfflinePlayers = redis.opsForZSet().rangeByScore(OfflineKey, 0, timeNow - TimeOut);
+
         if (allOfflinePlayers == null || allOfflinePlayers.isEmpty())
             return;
-
         for (String player : allOfflinePlayers) { // player => "color : gameId : game type" => "white:1:rapid";
 
             try {
@@ -103,7 +103,7 @@ public class traceGame {
                         // res.put("Belo", String.valueOf(Belo));
                         res.put("message", "Opponent has fled. Victory by default.");
 
-                        message.convertAndSend("/topic/game/" + gameId + "/status", res);
+                        message.convertAndSend("/topic/game/" + gameType + "/" + gameId + "/status", res);
                         redis.unlink(gameKey);
                         redis.unlink("Moves:" + gameType + ":" + gameId);
                         redis.unlink("Moves:" + gameType + ":" + gameId + ":SAN");
@@ -133,8 +133,12 @@ public class traceGame {
 
                         // res.put("Welo", String.valueOf(Welo));
                         // res.put("Belo", String.valueOf(Belo));
+
+
+                        // HERE !!!!!!!!!
+
                         res.put("message", "Opponent has fled. Victory by default.");
-                        message.convertAndSend("/topic/game/" + gameId + "/status", res);
+                        message.convertAndSend("/topic/game/" + gameType + "/" + gameId + "/status", res);
                         redis.unlink(gameKey);
                         redis.unlink("Moves:" + gameType + ":" + gameId);
                         redis.unlink("Moves:" + gameType + ":" + gameId + ":SAN");

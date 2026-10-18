@@ -170,7 +170,6 @@ public class GameControler {
                             game.setWinner(game.getBusername());
 
                     }
-                    System.out.println("=====> Game Time" + lastMove.getWhiteTime());
                     game.setWtime(lastMove.getWhiteTime().toString());
 
 
@@ -178,13 +177,13 @@ public class GameControler {
                     // double ExSc = 1.0 / div;
                     double ExSc = theGame.getWhiteEx();
 
-                    // int BlackGames = gameRepo.findByBlackIdAndStatus(Long.parseLong(game.getBlack_id()), "FINISHED")
-                    //         .size();
-                    // int WhiteGames = gameRepo.findByWhiteIdAndStatus(Long.parseLong(game.getWhite_id()), "FINISHED")
-                    //         .size();
+                    int BlackGames = gameRepo.findByBlackIdAndStatus(Long.parseLong(game.getBlack_id()), "FINISHED")
+                            .size();
+                    int WhiteGames = gameRepo.findByWhiteIdAndStatus(Long.parseLong(game.getWhite_id()), "FINISHED")
+                            .size();
 
-                    // int K = theGame.getKfact();
-                    int K = 20;
+                    int K = theGame.getKfact();
+                    // int K = 20;
 
                     double Wwin = K * (1 - ExSc);
                     double Wdraw = K * (0.5 - ExSc);

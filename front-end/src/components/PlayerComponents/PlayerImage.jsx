@@ -1,30 +1,33 @@
 
 import { useEffect, useState } from "react";
 import { useWebsocket } from "../../WebSocket/websocketContext";
-import { usePlayer } from "../../store/playerStore";
+
+
+export function useGetOnline(username) {
+    const {Websocket, connect} = useWebsocket();
+    const [result, setResult] = useState(false);
+
+    useEffect(() => {
+
+        if (!connect || username == null)
+            return ;
+        const sub = Websocket.subscribe("/topic/online/" + username, (msg) => {
+            const body = JSON.parse(msg.body);
+            if (body.status === "online")
+                setResult(true);
+            else
+                setResult(false);
+        })
+        return () => {sub.unsubscribe()}
+
+    }, [connect, username]);
+    return result;
+}
 
 
 export default function PlayerImage({ playerdata, size}) {
 
-    const { Websocket, connect } = useWebsocket();
-    const username = usePlayer.getState().username;
-    const [online, setOnline] = useState(username === playerdata.username);
-
-
-    useEffect(() => {
-        if (!connect || username === playerdata.username)
-            return ;
-        const sub = Websocket.subscribe("/topic/online/" + playerdata.username, (msg) => {
-            console.log(JSON.parse(msg.body));
-            const body = JSON.parse(msg.body);
-
-            if (body.status === "online")
-                setOnline(true);
-            else
-                setOnline(false);
-        })
-        return () => { sub.unsubscribe() }
-    }, [playerdata.username, connect]);
+    const isOnline = useGetOnline(playerdata.username);
 
 
 
@@ -35,8 +38,8 @@ export default function PlayerImage({ playerdata, size}) {
                 src={playerdata.image ? playerdata.image : "https://t4.ftcdn.net/jpg/09/87/21/59/360_F_987215948_e2K2zbgD1iEoq1BMCr0KFojEJKlPdmYE.jpg"}
                 alt={playerdata.username}
             />
-            <span className={` animate-ping ${online ? "bg-green-600" : "bg-red-600" } w-2 h-2 md:w-3 md:h-3 rounded-full -bottom-1 -right-1 absolute`} hidden={!online}></span>
-            <span className={` absolute -bottom-1 -right-1 w-2 h-2 md:w-3 md:h-3 rounded-full flex ${online ? "bg-green-600" : "bg-error_text"} justify-center items-center`}></span>
+            <span className={` animate-ping ${isOnline ? "bg-green-600" : "bg-red-600" } w-2 h-2 md:w-3 md:h-3 rounded-full -bottom-1 -right-1 absolute z-50`} hidden={!isOnline}></span>
+            <span className={` absolute -bottom-1 -right-1 w-2 h-2 md:w-3 md:h-3 rounded-full flex ${isOnline ? "bg-green-600" : "bg-error_text"} justify-center items-center`}></span>
 
         </div>
     )
