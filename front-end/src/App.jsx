@@ -7,6 +7,7 @@ import NewPasswordCard from './components/AuthComponents/NewPasswordCard'
 import VerifyEmail from './components/AuthComponents/VerifyEmail'
 import LevelInit from './components/AuthComponents/LevelInit'
 
+import Game from './components/gameComponents/game'
 
 import { BrowserRouter, Routes, Route } from 'react-router-dom'
 import Layout from './components/AuthComponents/Layout'
@@ -20,11 +21,21 @@ import SetupRoute from './components/AuthComponents/SetupRoute'
 import NewUsername from './components/ui-components/NewUsername'
 import LoginRoute from './components/AuthComponents/LoginRoute'
 
+import AdminPanel from './components/admin-dashboard/AdminPanel'
+
+import About from './components/FooterComponents/About'
+import Contact from './components/FooterComponents/Contact'
+import TermsOfService from './components/FooterComponents/TermsOfService'
+import Privacy from './components/FooterComponents/Privacy'
+
+
+
 // --------------------------[ Loding skeleton ]---------------------------------
 
 import 'react-loading-skeleton/dist/skeleton.css'
 import { Notification } from './WebSocket/notification'
 import { Toaster } from 'sonner'
+import Leaderboard from './components/LeaderboardComponents/Leaderboard'
 
 
 // --------------------------[ End loding skeleton ]-----------------------------
@@ -81,12 +92,13 @@ function App() {
                         </Route>
                 </Route>
 
-                  {/* this check if the user is auth and setup is true  */}
                   
                   <Route element={ <ProtectedRoute/> }>
                     <Route path="/admin-dashboard" element={<AdminPanel />}/>
                     <Route path="/home" element={<HomePage />}/>
-                  <Route path='/game/:gameType/:gameId' element={<Game />} />
+                    <Route path='/game/:gameType/:gameId' element={<Game />} />
+                    <Route path="/leaderboard" element={<Leaderboard />}/>
+                    {/* <Route path="/user/{username}" element={<Profile />}/> */}
                   </Route>
                     <Route path="/about" element={<About />}/>
                     <Route path="/terms-of-service" element={<TermsOfService />}/>
@@ -94,7 +106,6 @@ function App() {
                     <Route path="/privacy-policy" element={<Privacy />}/>
                     
                     <Route path="*" element={<ErrorPage/>}/>
-                {/* this check if the user is auth and setup is true  */}
 
 
 

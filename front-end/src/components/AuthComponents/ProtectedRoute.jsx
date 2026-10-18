@@ -16,7 +16,6 @@ function ProtectedRoute(){
         if (reseting === true)
             return <Navigate to="/reset"/>
         else if (!authenticated)
-        else if (!authenticated)
             return <Navigate to="/login" />
         else if (authenticated && !setup){
             console.log("redirecting to setup from protected...")

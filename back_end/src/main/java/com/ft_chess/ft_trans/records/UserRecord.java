@@ -15,7 +15,7 @@ public record UserRecord(
     @NotBlank boolean isSetup,
     @NotBlank boolean isBanned,
     Date suspendTime,
-    int rapidElo,
-    int blitzElo,
-    int bulletElo
+    double rapidElo,
+    double blitzElo,
+    double bulletElo
 ) {}
