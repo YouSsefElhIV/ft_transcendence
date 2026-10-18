@@ -35,6 +35,7 @@ import Privacy from './components/FooterComponents/Privacy'
 import 'react-loading-skeleton/dist/skeleton.css'
 import { Notification } from './WebSocket/notification'
 import { Toaster } from 'sonner'
+import Leaderboard from './components/LeaderboardComponents/Leaderboard'
 
 
 // --------------------------[ End loding skeleton ]-----------------------------
@@ -91,12 +92,13 @@ function App() {
                         </Route>
                 </Route>
 
-                  {/* this check if the user is auth and setup is true  */}
                   
                   <Route element={ <ProtectedRoute/> }>
                     <Route path="/admin-dashboard" element={<AdminPanel />}/>
                     <Route path="/home" element={<HomePage />}/>
-                  <Route path='/game/:gameType/:gameId' element={<Game />} />
+                    <Route path='/game/:gameType/:gameId' element={<Game />} />
+                    <Route path="/leaderboard" element={<Leaderboard />}/>
+                    {/* <Route path="/user/{username}" element={<Profile />}/> */}
                   </Route>
                     <Route path="/about" element={<About />}/>
                     <Route path="/terms-of-service" element={<TermsOfService />}/>
@@ -104,7 +106,6 @@ function App() {
                     <Route path="/privacy-policy" element={<Privacy />}/>
                     
                     <Route path="*" element={<ErrorPage/>}/>
-                {/* this check if the user is auth and setup is true  */}
 
 
 
