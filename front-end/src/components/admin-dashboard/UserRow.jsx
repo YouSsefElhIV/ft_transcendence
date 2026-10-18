@@ -28,10 +28,10 @@ export default function UserRow ( { loading, users, setSuccessMessage, getPlayer
                 {loading === true ? <div className="flex items-center justify-center text-[#f5f5f5cb] font-bold text-[clamp(8px,1vw,12px)] p-2"> Loading users... </div> : users.length === 0
                     ?   <div className="flex items-center justify-center text-[#f5f5f5cb] font-bold text-[clamp(8px,1vw,12px)] p-2">
                             No user found
-                        </div> 
+                        </div>
                     : users.map( (currUser) =>  (<div key={currUser.email}>
 
-                <div className='group grid grid-cols-[3fr_1fr_1fr_3fr] lg:grid-cols-[2fr_1fr_1fr_1fr_1.5fr] border-b-[1px] border-border_color pl-5 place-items-center relative lg:p-2'> { /* this is for the TOP, the lables line */}
+                <div className='bg-gradient-to-r from-primary to-transparent group grid grid-cols-[3fr_1fr_1fr_3fr] lg:grid-cols-[2fr_1fr_1fr_1fr_1.5fr] border-b-[1px] border-border_color pl-5 place-items-center relative lg:p-2'> { /* this is for the TOP, the lables line */}
                     <div className='self-center justify-self-start flex group lg:ml-5'>
                         <img className="w-6 h-6 lg:w-12 lg:h-12 rounded-full object-cover ring-1 ring-gray-600" src={ currUser.image }/>
                         <div className='flex flex-col p-0 m-0'>
@@ -44,7 +44,6 @@ export default function UserRow ( { loading, users, setSuccessMessage, getPlayer
                             <label className='text-success_text text-[clamp(5px,1vw,10px)] font-medium '>rapid:{currUser.rapidElo }</label>
                             <label className='text-bright_golden text-[clamp(5px,1vw,10px)] font-medium pl-1 lg:pl-2'>blitz:{currUser.blitzElo }</label>
                             <label className='text-golden text-[clamp(5px,1vw,10px)] font-medium pl-1 lg:pl-2'>bullet:{currUser.bulletElo }</label>
-                            {/* <label className='text-[#f5f5f5cb] text-[clamp(8px,1vw,12px)] font-semibold pl-1 lg:pl-2'>DUO{currUser.duoElo }</label> */}
                         </div>
                         </div>
 
@@ -61,7 +60,7 @@ export default function UserRow ( { loading, users, setSuccessMessage, getPlayer
                         }
 
                         { !currUser.isBanned && (currUser.suspendTime === null || new Date(currUser.suspendTime) < new Date()) && <div className='flex flex-row items-center gap-1 border-success_border lg:border-[1px] p-1 lg:p-2 rounded-2xl lg:bg-success_card_bg
-                        lg:relative absolute left-8 bottom-3 group-hover:bottom-6 lg:left-0 lg:bottom-0 lg:group-hover:bottom-0'>
+                        lg:relative absolute left-8 bottom-2 group-hover:bottom-6 lg:left-0 lg:bottom-0 lg:group-hover:bottom-0'>
                             <div className='bg-success_text h-2 w-2  rounded-full'>
                                 
                             </div>
@@ -72,7 +71,7 @@ export default function UserRow ( { loading, users, setSuccessMessage, getPlayer
                         {/* <div className='flex flex-row items-center gap-2 border-gray-600 lg:border-[1px] p-1 lg:p-2 rounded-2xl
                         lg:relative absolute left-8 bottom-3 group-hover:bottom-6 lg:left-0 lg:bottom-0 lg:group-hover:bottom-0'>
                             <div className='bg-gray-600 h-2 w-2 rounded-full'>
-                                
+
                             </div>
                             <label className='text-gray-600 text-[clamp(8px,1vw,12px)]  hidden lg:block'>Offline</label>
                         </div> */}
@@ -91,20 +90,21 @@ export default function UserRow ( { loading, users, setSuccessMessage, getPlayer
 
                     <div className='flex'>
                         { (currUser.suspendTime !== null && new Date(currUser.suspendTime) > new Date())
-                            ? <TimerOff strokeWidth={1} className='text-gray-400 bg-secondary border-[1px] border-border_color lg:mt-2 lg:m-2 mr-1 2xl:w-[45px] w-[20px] h-[20px] 2xl:h-[40px]  rounded-md p-1 2xl:p-2 cursor-pointer' onClick={() => { setUpConfirmation(currUser, "unSuspendDialog")}}  />
-                            : <OctagonPause strokeWidth={1} className='text-gray-400 bg-secondary border-[1px] border-border_color lg:mt-2 lg:m-2 mr-1 2xl:w-[45px] w-[20px] h-[20px] 2xl:h-[40px]  rounded-md p-1 2xl:p-2 cursor-pointer' onClick={() => { setUpConfirmation(currUser, "suspendDialog")}}  />}
+                            ? <TimerOff strokeWidth={1} className='text-gray-400 bg-secondary border-[1px] border-border_color lg:mt-2 lg:m-2 mr-1 2xl:w-[45px] w-[25px] h-[25px] 2xl:h-[40px]  rounded-md p-1 2xl:p-2 cursor-pointer' onClick={() => { setUpConfirmation(currUser, "unSuspendDialog")}}  />
+                            : <OctagonPause strokeWidth={1} className='text-gray-400 bg-secondary border-[1px] border-border_color lg:mt-2 lg:m-2 mr-1 2xl:w-[45px] w-[25px] h-[25px] 2xl:h-[40px]  rounded-md p-1 2xl:p-2 cursor-pointer' onClick={() => { setUpConfirmation(currUser, "suspendDialog")}}  />}
                         { currUser.isBanned
-                            ? <Ban strokeWidth={1} className='text-error_text bg-secondary border-[1px] border-border_color lg:mt-2 lg:m-2 mr-1 2xl:w-[45px] w-[20px] h-[20px] 2xl:h-[40px]  rounded-md p-1 2xl:p-2 cursor-pointer'onClick={() => { setUpConfirmation(currUser, "unBanDialog")}}  />
-                            : <Ban strokeWidth={1} className='text-error_text bg-secondary border-[1px] border-border_color lg:mt-2 lg:m-2 mr-1 2xl:w-[45px] w-[20px] h-[20px] 2xl:h-[40px]  rounded-md p-1 2xl:p-2 cursor-pointer'onClick={() => { setUpConfirmation(currUser, "banDialog")}}  />}
-                        <Trash strokeWidth={1} className='text-error_text bg-secondary border-[1px] border-border_color lg:mt-2 lg:m-2 mr-1 2xl:w-[45px] w-[20px] h-[20px] 2xl:h-[40px]  rounded-md p-1 2xl:p-2 cursor-pointer' onClick={ () => { setUpConfirmation(currUser, "deleteDialog")} }  />
-                        <Pen strokeWidth={1} className='text-gray-400 bg-secondary border-[1px] border-border_color lg:mt-2 lg:m-2 mr-1 2xl:w-[45px] w-[20px] h-[20px] 2xl:h-[40px]  rounded-md p-1 2xl:p-2 cursor-pointer' onClick={ () => { setUpConfirmation(currUser, "modifyDialog")} }  />
+                            ? <Ban strokeWidth={1} className='text-error_text bg-secondary border-[1px] border-border_color lg:mt-2 lg:m-2 mr-1 2xl:w-[45px] w-[25px] h-[25px] 2xl:h-[40px]  rounded-md p-1 2xl:p-2 cursor-pointer'onClick={() => { setUpConfirmation(currUser, "unBanDialog")}}  />
+                            : <Ban strokeWidth={1} className='text-error_text bg-secondary border-[1px] border-border_color lg:mt-2 lg:m-2 mr-1 2xl:w-[45px] w-[25px] h-[25px] 2xl:h-[40px]  rounded-md p-1 2xl:p-2 cursor-pointer'onClick={() => { setUpConfirmation(currUser, "banDialog")}}  />}
+                        <Trash strokeWidth={1} className='text-error_text bg-secondary border-[1px] border-border_color lg:mt-2 lg:m-2 mr-1 2xl:w-[45px] w-[25px] h-[25px] 2xl:h-[40px]  rounded-md p-1 2xl:p-2 cursor-pointer' onClick={ () => { setUpConfirmation(currUser, "deleteDialog")} }  />
+                        <Pen strokeWidth={1} className='text-gray-400 bg-secondary border-[1px] border-border_color lg:mt-2 lg:m-2 mr-1 2xl:w-[45px] w-[25px] 
+                        h-[25px] 2xl:h-[40px]  rounded-md p-1 2xl:p-2 cursor-pointer' onClick={ () => { setUpConfirmation(currUser, "modifyDialog")} }  />
 
                             <Dialogs nameTodelete={nameTodelete} setNameTodelete={setNameTodelete} 
                             setSuccessMessage={setSuccessMessage}  timer={timer} setTimer={setTimer} getPlayers={ getPlayers } user={ users }/>
 
                             { currUser.role === 'USER'
-                                ? <ChevronsUp strokeWidth={1} className='text-gray-400 bg-secondary border-[1px] border-border_color lg:mt-2 lg:m-2 mr-1 2xl:w-[45px] w-[20px] h-[20px] 2xl:h-[40px]  rounded-md p-1 2xl:p-2 cursor-pointer' onClick={() => { setUpConfirmation(currUser, "promoteDialog")}} />
-                                : <ChevronsDown strokeWidth={1} className='text-gray-400 bg-secondary border-[1px] border-border_color lg:mt-2 lg:m-2 mr-1 2xl:w-[45px] w-[20px] h-[20px] 2xl:h-[40px]  rounded-md p-1 2xl:p-2 cursor-pointer' onClick={() => { setUpConfirmation(currUser, "demoteDialog")}} />}
+                                ? <ChevronsUp strokeWidth={1} className='text-gray-400 bg-secondary border-[1px] border-border_color lg:mt-2 lg:m-2 mr-1 2xl:w-[45px] w-[25px] h-[25px] 2xl:h-[40px]  rounded-md p-1 2xl:p-2 cursor-pointer' onClick={() => { setUpConfirmation(currUser, "promoteDialog")}} />
+                                : <ChevronsDown strokeWidth={1} className='text-gray-400 bg-secondary border-[1px] border-border_color lg:mt-2 lg:m-2 mr-1 2xl:w-[45px] w-[25px] h-[25px] 2xl:h-[40px]  rounded-md p-1 2xl:p-2 cursor-pointer' onClick={() => { setUpConfirmation(currUser, "demoteDialog")}} />}
                         
                     </div>
                 </div>

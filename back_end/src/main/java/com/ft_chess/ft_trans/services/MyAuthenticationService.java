@@ -2,6 +2,10 @@ package com.ft_chess.ft_trans.services;
 
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.http.HttpHeaders;
 
@@ -37,10 +41,12 @@ import com.ft_chess.ft_trans.entities.Tokens;
 import com.ft_chess.ft_trans.entities.Users;
 import com.ft_chess.ft_trans.records.LoginRecord;
 import com.ft_chess.ft_trans.records.OtpRecord;
+import com.ft_chess.ft_trans.records.PlayerRecord;
 import com.ft_chess.ft_trans.records.RegisterRecord;
 import com.ft_chess.ft_trans.records.ResetPasswordRecord;
 import com.ft_chess.ft_trans.records.SetupRecord;
 import com.ft_chess.ft_trans.records.TwoFaOtpRecord;
+import com.ft_chess.ft_trans.records.UserRecord;
 import com.ft_chess.ft_trans.repositories.AccountStatusRepo;
 import com.ft_chess.ft_trans.repositories.EloRepo;
 import com.ft_chess.ft_trans.repositories.PlayerRepo;
@@ -1035,6 +1041,23 @@ public class MyAuthenticationService {
             }
         }
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Unauthorized request");
+    }
+
+    public ResponseEntity<?> getUsers(int pageNo, int pageSize, String sortBy, String searchFor) {
+
+        System.out.println("looking for: " + searchFor);
+
+        Pageable userPage = PageRequest.of(pageNo, pageSize);
+        if (searchFor != null && searchFor.length() > 0){
+            Page<PlayerRecord> users = userRepo.findPlayer(searchFor, sortBy, userPage);
+
+            return ResponseEntity.status(200).body(users);
+        }
+
+        Page<PlayerRecord> users = userRepo.findAllPlayers(sortBy, userPage);
+
+
+        return ResponseEntity.status(200).body(users);
     }
 
 }
