@@ -66,7 +66,6 @@ export default function HomePage(){
 
     return (
       <div className="bg-red-800 h-screen text-[50px] font-bold text-[#ffffff]">
-        {data}
         <button onClick={() => { matchMicking(Websocket, connect, nav, "rapid") }}>Start RAPID</button>
         <button onClick={() => { matchMicking(Websocket, connect, nav, "blitz") }}>Start BLITZ</button>
         <button onClick={() => { matchMicking(Websocket, connect, nav, "bullet") }}>Start BULLET</button>

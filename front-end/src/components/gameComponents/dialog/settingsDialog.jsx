@@ -2,19 +2,7 @@ import { X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { usePlayer } from "../../../store/playerStore";
 import { useGameSettingStore, isTrue, setGameSetting } from "../../../store/gameSettingStore";
-import axios, { Axios } from "axios"
 
-
-async function sendGameSetting(settings) {
-  axios.defaults.withCredentials = true;
-  try {
-      const response = await axios.post("/api/v1/game/save/setting", settings);
-    }
-    catch (e) {
-      console.log(e);
-    }
-  
-}
 
 export default function SettingsDialog({ settingRef }) {
   const {premove, auto_Queen, sound_effects, legalMoves, animation} = useGameSettingStore();
@@ -103,7 +91,6 @@ export default function SettingsDialog({ settingRef }) {
               legalMoves: legal,
               animation: animat
             });
-            sendGameSetting(setting);
             // localStorage.setItem("position", document.getElementById('position').value);
             settingRef.current.close();
           }}>Save</button>

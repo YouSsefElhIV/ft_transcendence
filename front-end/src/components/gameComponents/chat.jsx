@@ -17,6 +17,7 @@ import axios from "axios";
 import dayjs from "dayjs"
 import relativeTime from 'dayjs/plugin/relativeTime';
 import { isTrue } from "../../store/gameSettingStore";
+import api from "../AuthComponents/axiosInstance";
 
 dayjs.extend(relativeTime)
 
@@ -75,11 +76,8 @@ export default function Chat() {
     const chat = async (pageNumber) => {
       setLoding(true);
       try {
-        const res = await axios.get(`/api/v1/game/${id}/chat?pageNumber=${pageNumber}`,
-          {
-            withCredentials: true,
-          }
-        );
+        // const res = await axios.get(`http:///api/v1/game/${id}/chat?pageNumber=${pageNumber}`,
+        const res = await api.get(`/api/v1/game/${id}/chat?pageNumber=${pageNumber}`);
 
         console.log(res.data);
         console.log(res.data.message);

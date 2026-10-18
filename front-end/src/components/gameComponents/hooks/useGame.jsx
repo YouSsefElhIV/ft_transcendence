@@ -10,6 +10,7 @@ import { setGame, setGameMessage, setGameStatus, setSpectators, setWinner, useGa
 import { resetStatus, setStatusMessage, setStatusStore, useStatusStore } from "../../../store/StatusStore";
 import { Chess } from "chess.js";
 import { isTrue, setBoardPosition, setGameSetting, useGameSettingStore } from "../../../store/gameSettingStore";
+import api from "../../AuthComponents/axiosInstance";
 
 
 const stat = {
@@ -33,21 +34,19 @@ export default function useGame(gameId, gameType, endRef) {
   // const blackTime = useBoardStore(state => state.blackTime);
 
 
-  useEffect(async () => {
+  useEffect(() => {
     const login = async () => {
       try {
-        const response = await axios.post(
+        const response = await api.post(
           "/api/v1/game/start",
           {
             id: gameId,
             type: gameType
-          },
-          {
-            withCredentials: true,
           }
         );
         if (!response.data.id) {
           nav("/home");
+          return;
         }
 
         setBoardPosition(response.data.you);
@@ -104,7 +103,7 @@ export default function useGame(gameId, gameType, endRef) {
         setUserName(response.data.username);
       } catch (error) {
         // if (axios.isAxiosError(error)) {
-          nav("/404");
+        nav("/404");
         // }
         // endRef.current.show()
         // console.log("++++" + axios.isAxiosError(error));
@@ -115,21 +114,18 @@ export default function useGame(gameId, gameType, endRef) {
 
     const settings = async () => {
       try {
-        const setting = await axios.post(
+        const setting = await api.post(
           "/api/v1/game/setting",
           {
             id: gameId,
             type: gameType
-          },
-          {
-            withCredentials: true,
           }
         );
         // const data = JSON.parse(setting.data);
 
         const data = setting.data;
 
-        
+
         setGameSetting({
           premove: isTrue(data.preMove),
           auto_Queen: isTrue(data.autoQueen),
@@ -138,18 +134,21 @@ export default function useGame(gameId, gameType, endRef) {
           animation: isTrue(data.animation)
         })
       }
-      catch (e)
-      {
+      catch (e) {
         // nav("/zisss");
         console.log(e);
 
       }
     }
 
-    // await Promise.all([login(), settings()])
+    const wait = async () => {
+      try {
 
-    await login();
-    await settings();
+        await login();
+        await settings();
+      } catch(e) {}
+    }
+    wait();
   }, [gameId, gameType]);
 
 
@@ -195,7 +194,7 @@ export default function useGame(gameId, gameType, endRef) {
           setStatusStore(newstat);
           try {
             localStorage.removeItem("status");
-          } catch(e){}
+          } catch (e) { }
         }
         if (body.status == "autoAbort") {
           resetStatus();
