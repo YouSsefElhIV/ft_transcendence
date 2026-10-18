@@ -143,4 +143,10 @@ public class MyAuthentication {
         return myAuthenticationService.twoFaotpStatus(request);
     }
 
+    @GetMapping("/get-users")
+    public ResponseEntity<?> getUsers(@RequestParam(defaultValue="0", required=false) int pageNo, @RequestParam(defaultValue="20", required=false) int pageSize,
+                                        @RequestParam(required=false, defaultValue="rapid") String sortBy, @RequestParam(required=false) String searchFor){
+        return myAuthenticationService.getUsers(pageNo, pageSize, sortBy, searchFor);
+    }
+
 }
