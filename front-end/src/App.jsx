@@ -100,6 +100,7 @@ function App() {
                     <Route path="/leaderboard" element={<Leaderboard />}/>
                     {/* <Route path="/user/{username}" element={<Profile />}/> */}
                   </Route>
+                    <Route path='/game/:gameType/:gameId' element={<Game />} />
                     <Route path="/about" element={<About />}/>
                     <Route path="/terms-of-service" element={<TermsOfService />}/>
                     <Route path="/contact" element={<Contact />}/>

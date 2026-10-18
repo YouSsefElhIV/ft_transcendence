@@ -110,7 +110,7 @@ public class websocketEvents {
 
             redisClient.opsForZSet().addIfAbsent(OfflineKey, offlineHashKey, System.currentTimeMillis());
             res.clear();
-            res.put("status", "desconnect");
+            res.put("status", "disconnect");
             res.put("username", username.getName());
             res.put("player", "black");
             message.convertAndSend("/topic/game/" + blackGame.getGameType() + "/" + blackGame.getGameId() + "/status",
@@ -120,7 +120,7 @@ public class websocketEvents {
             String offlineHashKey = "white:" + whiteGame.getGameId() + ":" + whiteGame.getGameType();
             redisClient.opsForZSet().addIfAbsent(OfflineKey, offlineHashKey, System.currentTimeMillis());
             res.clear();
-            res.put("status", "desconnect");
+            res.put("status", "disconnect");
             res.put("username", username.getName());
             res.put("player", "white");
             message.convertAndSend("/topic/game/" + whiteGame.getGameType() + "/" + whiteGame.getGameId() + "/status",

@@ -6,7 +6,7 @@ import { useContext } from 'react';
 // const nav = useNavigate();
 
 const api = axios.create({
-    baseURL: 'http://localhost:8080',
+    baseURL: '/',
     withCredentials: true,
 })
 

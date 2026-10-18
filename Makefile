@@ -2,6 +2,7 @@ all: build up
 
 build:
 	mkdir -p $(HOME)/data/db
+	mkdir -p $(HOME)/data/logs
 	docker compose -f ./docker-compose.yml build
 
 up:
