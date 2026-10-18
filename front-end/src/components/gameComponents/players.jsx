@@ -10,6 +10,7 @@ import { setStatusStore, useStatusStore } from "../../store/StatusStore";
 import Skeleton from 'react-loading-skeleton'
 import PlayerImage from "../PlayerComponents/PlayerImage";
 import PlayerClock from "../PlayerComponents/PlayerClock";
+import { useSignal } from "@preact/signals-react";
 
 let time = 10;
 
@@ -124,114 +125,245 @@ export function format(mytime) {
 }
 
 
-export default function Players({ color }) {
+// export default function Players({ color }) {
 
+//   const { whitePlayer, blackPlayer } = usePlayer();
+
+//   const whiteCapture = useBoardStore(state => state.whiteCapture);
+//   const blackCapture = useBoardStore(state => state.blackCapture);
+//   const status = useStatusStore(state => state.status);
+//   const Cplayer = useStatusStore(state => state.player);
+//   const remindToAbort = useStatusStore(state => state.time);
+//   const PlayerWinner = useGameStore(state => state.winner);
+//   const GameStatus = useGameStore(state => state.status);
+//   const turn = useBoardStore(state => state.fen.split(" ")[1]);
+//   const [timer, setTimer] = useState(30);
+//   const [isOnline, setIsOnline] = useState(true);
+
+//   let gameOver = false;
+//   let winner = false;
+//   let abort = false;
+
+//   useEffect(() => {
+//     if (remindToAbort != null) {
+//       setTimer(remindToAbort);
+//     }
+//   }, [remindToAbort]);
+
+//   const isThisPlayerDisconnected = (status === "disconnect" && ((color && Cplayer === "white") || (!color && Cplayer === "black")));
+
+//   useEffect(() => {
+//     let clock;
+//     if (isThisPlayerDisconnected) {
+//       setIsOnline(false);
+//       clock = setInterval(() => {
+//         setTimer((prev) => (prev > 0 ? prev - 1: 0));
+//       }, 1000);
+//     }
+//     else {
+//       setIsOnline(true);
+//       setTimer(30);
+//     }
+//     return () => {
+//       if (clock) clearInterval(clock);
+//     };
+//   }, [isThisPlayerDisconnected])
+
+//   if (((GameStatus == "FINISHED" || GameStatus == "DRAW") && PlayerWinner != null)) {
+//     gameOver = true;
+//   }
+
+//   if (GameStatus == "DRAW") {
+//     gameOver = true;
+//     winner = true;
+//   }
+
+//   let playerdata;
+
+//   if (color) {
+//     playerdata = {
+//       username: whitePlayer.username,
+//       elo: whitePlayer.elo,
+//       image: whitePlayer.image,
+//       color: color,
+//       pieces: whiteCapture
+//     };
+//   }
+//   if (!color) {
+//     playerdata = {
+//       username: blackPlayer.username,
+//       elo: blackPlayer.elo,
+//       image: blackPlayer.image,
+//       color: color,
+//       pieces: blackCapture
+//     };
+//   }
+
+
+//   return (
+//     <div className="flex justify-between items-center overflow-clip w-full">
+//       {playerdata.username && playerdata.username !== "" ? <>
+//         <div className="flex p-1 gap-1">
+//           <PlayerImage playerdata={playerdata} online={isOnline} />
+
+//           <div className="flex flex-col">
+//             <div className="flex flex-row gap-1 sm:gap-2">
+//               <p className="text-white text-sm sm:text-xl">{playerdata.username}</p>
+//               <p className="font-sans text-text_secondary text-sm sm:text-sm">{playerdata.elo}</p>
+//               <p className="font-sans text-yellow-500 hidden sm:text-l sm:flex">{!isOnline && !gameOver && `Auto resign in ${timer}s`}</p>
+
+//               {gameOver && winner && <img className="size-4 sm:size-6" src="/src/assets/images/winner.png"></img>}
+//             </div>
+//             <div className="flex text-white">
+
+//               {getPieces(playerdata.pieces).map((p) => {
+//                 return <span key={p.id} style={{ fontFamily: '"Noto Sans Symbols 2", sans-serif' }} className={`text-sm sm:text-xl`}>{p.piece}</span>;
+//               })}
+//               <div className="text-gray-400 font-serif pl-2 text-sm sm:text-xl">
+//                 {getPoint(playerdata.pieces, color) > 0 ? "+" + getPoint(playerdata.pieces, color) : ""}
+//               </div>
+//             </div>
+//           </div>
+//         </div>
+//         <PlayerClock color={color ? "white" : "black"} />
+//       </>
+
+//         :
+
+//         <div className="w-full flex">
+//           <div className=" size-12">
+//             <Skeleton height={40} width={40} ></Skeleton>
+//           </div>
+//           <div className="w-full pl-2 pr-2">
+//             <Skeleton height={25}></Skeleton>
+//             <Skeleton height={15}></Skeleton>
+//           </div>
+//           <div>
+//             <Skeleton width={100} height={40}></Skeleton>
+//           </div>
+//         </div>}
+//     </div>
+//   )
+// }
+
+export default function Players({ color }) {
   const { whitePlayer, blackPlayer } = usePlayer();
 
-  const whiteCapture = useBoardStore(state => state.whiteCapture);
-  const blackCapture = useBoardStore(state => state.blackCapture);
-  const status = useStatusStore(state => state.status);
-  const Cplayer = useStatusStore(state => state.player);
-  const remindToAbort = useStatusStore(state => state.time);
-  const PlayerWinner = useGameStore(state => state.winner);
-  const GameStatus = useGameStore(state => state.status);
-  const turn = useBoardStore(state => state.fen.split(" ")[1]);
+  const whiteCapture = useBoardStore((state) => state.whiteCapture);
+  const blackCapture = useBoardStore((state) => state.blackCapture);
+  const status = useStatusStore((state) => state.status);
+  const Cplayer = useStatusStore((state) => state.player);
+  const PlayerWinner = useGameStore((state) => state.winner);
+  const GameStatus = useGameStore((state) => state.status);
+
+  // Use standard React state for the countdown timer
+  const [timer, setTimer] = useState(30);
 
   let gameOver = false;
   let winner = false;
-  let abort = false;
-  let isOnline = true;
 
+  // Determine which player this component instance represents
+  const isTargetPlayer = color ? Cplayer === "white" : Cplayer === "black";
+  const isOnline = !(status === "disconnect" && isTargetPlayer);
 
-  if (status == "connect") {
-    isOnline = true;
-    // setOffline(0);
-  }
-  if (((GameStatus == "FINISHED" || GameStatus == "DRAW") && PlayerWinner != null)) {
+  useEffect(() => {
+    let clock;
+
+    if (status === "disconnect" && isTargetPlayer) {
+      // Reset timer to 30 whenever a disconnect happens
+      setTimer(30);
+
+      clock = setInterval(() => {
+        setTimer((prev) => (prev > 0 ? prev - 1 : 0));
+      }, 1000);
+    }
+
+    // Cleanup interval on status change or component unmount
+    return () => {
+      if (clock) clearInterval(clock);
+    };
+  }, [status, isTargetPlayer]);
+
+  if ((GameStatus === "FINISHED" || GameStatus === "DRAW") && PlayerWinner != null) {
     gameOver = true;
   }
 
-  if (GameStatus == "DRAW") {
+  if (GameStatus === "DRAW") {
     gameOver = true;
     winner = true;
   }
 
-  let colore = "";
-
-  let playerdata;
-
-
-  let time = 600000;
-
-
-  if (color) {
-    playerdata = {
-      username: whitePlayer.username,
-      elo: whitePlayer.elo,
-      image: whitePlayer.image,
-      color: color,
-      pieces: whiteCapture
-    };
-    if (status == "disconnect" && Cplayer == "white") {
-      isOnline = false;
-    }
-  }
-  if (!color) {
-    playerdata = {
-      username: blackPlayer.username,
-      elo: blackPlayer.elo,
-      image: blackPlayer.image,
-      color: color,
-      pieces: blackCapture
-    };
-    if (status == "disconnect" && Cplayer == "black") {
-      isOnline = false;
-    }
-  }
-
+  const playerdata = color
+    ? {
+        username: whitePlayer.username,
+        elo: whitePlayer.elo,
+        image: whitePlayer.image,
+        color: color,
+        pieces: whiteCapture,
+      }
+    : {
+        username: blackPlayer.username,
+        elo: blackPlayer.elo,
+        image: blackPlayer.image,
+        color: color,
+        pieces: blackCapture,
+      };
 
   return (
     <div className="flex justify-between items-center overflow-clip w-full">
-      {playerdata.username && playerdata.username !== "" ? <>
-        <div className="flex p-1 gap-1">
-          <PlayerImage playerdata={playerdata} online={isOnline} />
+      {playerdata.username && playerdata.username !== "" ? (
+        <>
+          <div className="flex p-1 gap-1">
+            <PlayerImage playerdata={playerdata} online={isOnline} />
 
-          <div className="flex flex-col">
-            <div className="flex flex-row gap-1 sm:gap-2">
-              <p className="text-white text-sm sm:text-xl">{playerdata.username}</p>
-              <p className="font-sans text-text_secondary text-sm sm:text-sm">{playerdata.elo}</p>
-              <p className="font-sans text-yellow-500 hidden sm:text-l sm:flex">{!isOnline && !gameOver && `Auto resign in ${remindToAbort}s`}</p>
+            <div className="flex flex-col">
+              <div className="flex flex-row gap-1 sm:gap-2">
+                <p className="text-white text-sm sm:text-xl">{playerdata.username}</p>
+                <p className="font-sans text-text_secondary text-sm sm:text-sm">{playerdata.elo}</p>
+                
+                {/* Fixed JSX template interpolation */}
+                {!isOnline && !gameOver && (
+                  <p className="font-sans text-yellow-500 hidden sm:text-l sm:flex">
+                    Auto resign in {timer}s
+                  </p>
+                )}
 
-              {gameOver && winner && <img className="size-4 sm:size-6" src="/src/assets/images/winner.png"></img>}
-            </div>
-            <div className="flex text-white">
-
-              {getPieces(playerdata.pieces).map((p) => {
-                return <span key={p.id} style={{ fontFamily: '"Noto Sans Symbols 2", sans-serif' }} className={`text-sm sm:text-xl`}>{p.piece}</span>;
-              })}
-              <div className="text-gray-400 font-serif pl-2 text-sm sm:text-xl">
-                {getPoint(playerdata.pieces, color) > 0 ? "+" + getPoint(playerdata.pieces, color) : ""}
+                {gameOver && winner && (
+                  <img className="size-4 sm:size-6" src="/src/assets/images/winner.png" alt="Winner" />
+                )}
+              </div>
+              <div className="flex text-white">
+                {getPieces(playerdata.pieces).map((p) => (
+                  <span
+                    key={p.id}
+                    style={{ fontFamily: '"Noto Sans Symbols 2", sans-serif' }}
+                    className="text-sm sm:text-xl"
+                  >
+                    {p.piece}
+                  </span>
+                ))}
+                <div className="text-gray-400 font-serif pl-2 text-sm sm:text-xl">
+                  {getPoint(playerdata.pieces, color) > 0 ? "+" + getPoint(playerdata.pieces, color) : ""}
+                </div>
               </div>
             </div>
           </div>
-        </div>
-        <PlayerClock color={color ? "white" : "black"} />
-      </>
-
-        :
-
+          <PlayerClock color={color ? "white" : "black"} />
+        </>
+      ) : (
         <div className="w-full flex">
-          <div className=" size-12">
-            <Skeleton height={40} width={40} ></Skeleton>
+          <div className="size-12">
+            <Skeleton height={40} width={40} />
           </div>
           <div className="w-full pl-2 pr-2">
-            <Skeleton height={25}></Skeleton>
-            <Skeleton height={15}></Skeleton>
+            <Skeleton height={25} />
+            <Skeleton height={15} />
           </div>
           <div>
-            <Skeleton width={100} height={40}></Skeleton>
+            <Skeleton width={100} height={40} />
           </div>
-        </div>}
+        </div>
+      )}
     </div>
-  )
+  );
 }

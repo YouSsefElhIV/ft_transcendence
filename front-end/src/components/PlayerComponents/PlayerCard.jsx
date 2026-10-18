@@ -13,12 +13,12 @@ function renderRatingChange(player, winner, rating) {
     if (!winner) {
         if (Number(player.draw) > 0)
             return <>
-                <p className="font-mono text-sm">{Number(player.elo) + Number(player.draw)}</p>
-                <p className="text-bright_golden text-sm font-mono pl-1">▲ +{player.draw}</p>
+                <p className="font-mono text-sm">{Number(player.elo)}</p>
+                <p className="text-bright_golden text-sm font-mono pl-1">▲ {player.draw}</p>
             </>
         else if (Number(player.draw) < 0)
             return <>
-                <p className="font-mono text-sm">{Number(player.elo) + Number(player.draw)}</p>
+                <p className="font-mono text-sm">{Number(player.elo)}</p>
                 <p className="text-error_text text-sm font-mono pl-1">▼ {player.draw}</p>
             </>;
         return <>
@@ -29,14 +29,14 @@ function renderRatingChange(player, winner, rating) {
 
     if (player.username === winner) {
         return <>
-            <p className="font-mono text-sm">{Number(player.elo) + Number(player.win)}</p>
-            <p className="text-bright_golden text-sm font-mono pl-1">▲ +{player.win}</p>
+            <p className="font-mono text-sm">{Number(player.elo)}</p>
+            <p className="text-bright_golden text-sm font-mono pl-1">▲ {player.win}</p>
         </>;
     }
 
 
     return <>
-        <p className="font-mono text-sm">{Number(player.elo) + Number(player.los)}</p>
+        <p className="font-mono text-sm">{Number(player.elo)}</p>
         <p className="text-error_text text-sm font-mono pl-1">▼ {player.los}</p>
     </>;
 };
@@ -45,9 +45,6 @@ export default function PlayerCard({ Player, time, rating }) {
 
     const winner = useGameStore(state => state.winner);
     const gameStatus = useGameStore(state => state.status);
-
-    console.log(gameStatus);
-
 
     return <>
         <div className="bg-hover_border rounded-md md:w-full">

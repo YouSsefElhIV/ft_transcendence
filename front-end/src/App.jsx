@@ -96,8 +96,8 @@ function App() {
                   <Route element={ <ProtectedRoute/> }>
                     <Route path="/admin-dashboard" element={<AdminPanel />}/>
                     <Route path="/home" element={<HomePage />}/>
-                  <Route path='/game/:gameType/:gameId' element={<Game />} />
                   </Route>
+                    <Route path='/game/:gameType/:gameId' element={<Game />} />
                     <Route path="/about" element={<About />}/>
                     <Route path="/terms-of-service" element={<TermsOfService />}/>
                     <Route path="/contact" element={<Contact />}/>
