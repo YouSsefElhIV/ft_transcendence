@@ -162,9 +162,9 @@ export default function Chat() {
       }
 
       return (
-        <div key={index} className={` flex gap-2 items-center`}>
-          <p className="font-bold text-md pt-1 pb-1 text-bright_golden">{value.username}:</p>
-          <p>{value.message}</p>
+        <div key={index} className={`flex gap-2 items-start`}>
+          <p className="font-bold text-md shrink-0 flex-none">{value.username}:</p>
+          <p className="break-words whitespace-pre-wrap w-[50%] pb-2 flex-auto">{value.message}</p>
         </div>
       )
     })
@@ -314,7 +314,7 @@ export default function Chat() {
               <div className="h-px w-1/2 bg-bright_golden"></div>
             </div>
             <div className="overflow-y-scroll scrollbar-none">
-            {getMsgs()}
+              {getMsgs()}
             </div>
           </>
           ) : (

@@ -28,7 +28,7 @@ server {
 
     resolver 127.0.0.11;
     proxy_http_version 1.1;
-    proxy_set_header Host \$host;
+    proxy_set_header Host \$http_host;
     proxy_set_header X-Real-IP \$remote_addr;
     proxy_set_header X-Forwarded-For \$proxy_add_x_forwarded_for;
     proxy_set_header X-Forwarded-Proto \$scheme;
@@ -40,16 +40,15 @@ server {
     #     proxy_pass http://react:5173;
     # }
 
+    location / {
+        proxy_pass http://spring:8080;
+    }
+
     location /login {
         proxy_pass \$target\$request_uri;
     }
 
     location /login/ {
-        proxy_http_version 1.1;
-        proxy_set_header Host \$host;
-        proxy_set_header X-Real-IP \$remote_addr;
-        proxy_set_header X-Forwarded-For \$proxy_add_x_forwarded_for;
-        proxy_set_header X-Forwarded-Proto \$scheme;
         proxy_pass http://spring:8080;
     }
 
