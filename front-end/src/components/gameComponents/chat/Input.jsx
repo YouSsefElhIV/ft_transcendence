@@ -54,6 +54,7 @@ export default function Input({setMsg, destination, source}) {
           value={input}
           disabled={isBanned || gameStatus != "PLAYING"}
           placeholder="Send Message"
+          maxLength={100}
         />
 
         <button

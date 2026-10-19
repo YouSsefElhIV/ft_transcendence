@@ -256,33 +256,71 @@ export default function Players({ color }) {
   const PlayerWinner = useGameStore((state) => state.winner);
   const GameStatus = useGameStore((state) => state.status);
 
-  // Use standard React state for the countdown timer
-  const [timer, setTimer] = useState(30);
+  const localStatus = localStorage.getItem("status");
+  const localTime = localStorage.getItem("time");
+  const isDisconnected = (status === "disconnect" || localStatus === "disconnect");
+  // const isOnline = !((status === "disconnect") && isTargetPlayer);
+  const isOnline = !isDisconnected;
+  const disconnectPlayer = Cplayer ? Cplayer : localStorage.getItem("player");
+
+  const [timer, setTimer] = useState(() => {
+    if (localTime && isDisconnected) {
+      const save = Math.floor((Date.now() - Number(localTime)) / 1000);
+      return Math.max(0, 30 - save);
+    }
+    return 30;
+  });
 
   let gameOver = false;
   let winner = false;
 
-  // Determine which player this component instance represents
-  const isTargetPlayer = color ? Cplayer === "white" : Cplayer === "black";
-  const isOnline = !(status === "disconnect" && isTargetPlayer);
+
+  console.log("Cplayer => " + Cplayer);
+  console.log("localTime => " + localTime);
+
+  console.log("status => " + status);
+  // console.log("isStoredDisconnect => " + isStoredDisconnect);
+  // console.log("isTargetPlayer => " + isTargetPlayer);
+
+  console.log("======> " + isDisconnected);
 
   useEffect(() => {
     let clock;
-
-    if (status === "disconnect" && isTargetPlayer) {
-      // Reset timer to 30 whenever a disconnect happens
-      setTimer(30);
-
+    if (isDisconnected) {
+        // localStorage.setItem("player", Cplayer);
+        if (!localStorage.getItem("time")) {
+          localStorage.setItem("time", Date.now().toString());
+          localStorage.setItem("status", "disconnect");
+          localStorage.setItem("player", Cplayer);
+        }
       clock = setInterval(() => {
-        setTimer((prev) => (prev > 0 ? prev - 1 : 0));
-      }, 1000);
-    }
+        const lastTime = Number(localStorage.getItem("time"));
+        if (!lastTime)
+          return ;
+        const elapsed = Math.floor((Date.now() - lastTime) / 1000);
+        const remaind = Math.max(0, 30 - elapsed);
 
-    // Cleanup interval on status change or component unmount
+        setTimer(remaind);
+        // localStorage.setItem("time", Date.now().toString());
+
+        if (remaind <= 0) {
+          clearInterval(clock);
+          localStorage.removeItem("time");
+          localStorage.removeItem("status");
+          localStorage.removeItem("player");
+        }
+      }, 1000);
+    } 
+    else {
+      localStorage.removeItem("time");
+      localStorage.removeItem("status");
+      localStorage.removeItem("player");
+      setTimer(30);
+    }
     return () => {
       if (clock) clearInterval(clock);
     };
-  }, [status, isTargetPlayer]);
+  }, [status, isDisconnected]);
 
   if ((GameStatus === "FINISHED" || GameStatus === "DRAW") && PlayerWinner != null) {
     gameOver = true;
@@ -298,14 +336,14 @@ export default function Players({ color }) {
         username: whitePlayer.username,
         elo: whitePlayer.elo,
         image: whitePlayer.image,
-        color: color,
+        color: "white",
         pieces: whiteCapture,
       }
     : {
         username: blackPlayer.username,
         elo: blackPlayer.elo,
         image: blackPlayer.image,
-        color: color,
+        color: "black",
         pieces: blackCapture,
       };
 
@@ -321,8 +359,7 @@ export default function Players({ color }) {
                 <p className="text-white text-sm sm:text-xl">{playerdata.username}</p>
                 <p className="font-sans text-text_secondary text-sm sm:text-sm">{playerdata.elo}</p>
                 
-                {/* Fixed JSX template interpolation */}
-                {!isOnline && !gameOver && (
+                {!isOnline && !gameOver && disconnectPlayer === playerdata.color && (
                   <p className="font-sans text-yellow-500 hidden sm:text-l sm:flex">
                     Auto resign in {timer}s
                   </p>
