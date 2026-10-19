@@ -81,6 +81,7 @@ function LoginCard(){
     }
 
 
+
     useEffect( () => {
         if (oauthError === "email_used"){
             errorFunc("Invalid email", "The email is already used.", setErrorTitle, setErrorMessage, timerId, setTimerId)
