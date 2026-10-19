@@ -548,7 +548,7 @@ public class GameControler {
         }
 
         if (gameChat.isEmpty())
-            return ResponseEntity.status(404).body("No chat in this Game");
+            return ResponseEntity.status(204).body("No chat in this Game");
 
         List<ChatDto> res = new ArrayList<>();
 

@@ -55,6 +55,9 @@ export default function Input({setMsg, destination, source}) {
           disabled={isBanned || gameStatus != "PLAYING"}
           placeholder="Send Message"
           maxLength={100}
+          onInput={() => {
+            if(this.value.length > 5) this.value = this.value.slice(0, 5);
+          }}
         />
 
         <button

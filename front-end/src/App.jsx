@@ -16,7 +16,7 @@ import HomePage from './components/ui-components/HomePage'
 
 import GlobalRoute from './components/AuthComponents/GlobalRoute'
 import PublicRoute from './components/AuthComponents/PublicRoute'
-import ProtectedRoute from './components/AuthComponents/ProtectedRoute'
+import ProtectedRoute, { ProtectedRouteWithoutBar } from './components/AuthComponents/ProtectedRoute'
 import SetupRoute from './components/AuthComponents/SetupRoute'
 import NewUsername from './components/ui-components/NewUsername'
 import LoginRoute from './components/AuthComponents/LoginRoute'
@@ -96,11 +96,13 @@ function App() {
                   <Route element={ <ProtectedRoute/> }>
                     <Route path="/admin-dashboard" element={<AdminPanel />}/>
                     <Route path="/home" element={<HomePage />}/>
-                    <Route path='/game/:gameType/:gameId' element={<Game />} />
                     <Route path="/leaderboard" element={<Leaderboard />}/>
                     {/* <Route path="/user/{username}" element={<Profile />}/> */}
+                      <Route path='/game/:gameType/:gameId' element={<Game />} />
                   </Route>
-                    <Route path='/game/:gameType/:gameId' element={<Game />} />
+                  <Route element={<ProtectedRouteWithoutBar/>}>
+
+                  </Route>
                     <Route path="/about" element={<About />}/>
                     <Route path="/terms-of-service" element={<TermsOfService />}/>
                     <Route path="/contact" element={<Contact />}/>
