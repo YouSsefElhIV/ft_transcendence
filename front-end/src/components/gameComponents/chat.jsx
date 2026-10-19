@@ -163,16 +163,7 @@ export default function Chat() {
 
       return (
         <div key={index} className={` flex gap-2 items-center`}>
-          {/* <h5 className="text-white">{value.username}</h5>
-
-          <div className="flex relative w-fit">
-            <p className={`p-2 bg-bright_golden ${round} rounded-bl-xl w-fit pr-4 font-semibold`}>{value.message}</p>
-          </div>
-
-          <small className="text-[10px] text-gray-400 "><GetTimeByDayjs time={value.time}></GetTimeByDayjs></small> */}
-
-
-          <p className="font-bold text-md pt-1 pb-1">{value.username}:</p>
+          <p className="font-bold text-md pt-1 pb-1 text-bright_golden">{value.username}:</p>
           <p>{value.message}</p>
         </div>
       )
@@ -202,11 +193,6 @@ export default function Chat() {
 
       return (
         <div key={index} className={`flex items-center gap-2`}>
-          {/* <h5 className="text-white">{value.username}</h5>
-          <div className="flex relative w-fit">
-            <p className={`p-2 bg-bright_golden ${round} rounded-bl-xl w-fit pr-4 font-semibold`}>{value.message}</p>
-          </div>
-          <small className="text-[10px] text-gray-400 "><GetTimeByDayjs time={value.time}></GetTimeByDayjs></small> */}
           <p className="font-bold text-md pt-1 pb-1">{value.username}:</p>
           <p>{value.message}</p>
         </div>

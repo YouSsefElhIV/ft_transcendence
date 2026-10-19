@@ -61,6 +61,7 @@ export default function useGame(gameId, gameType, endRef) {
         setGameStatus(response.data.status);
         setGameMessage(response.data.message);
 
+
         setGame(game);
         setBoard({
           fen: response.data.fen,
@@ -98,17 +99,25 @@ export default function useGame(gameId, gameType, endRef) {
           setPlayerMessage(mess);
         }
         console.log(response.data);
+        
+        // if (response.data.playerstatus === "disconnect") {
+
+        //   let newstat = {
+        //     player: response.data.player,
+        //     status: response.data.playerStatus,
+        //     time: response.data.playerTime,
+        //   };
+        //   setStatusStore(newstat);
+        //   localStorage.setItem("status", "disconnect");
+        //   localStorage.setItem("player", response.data.player);
+        //   localStorage.setItem("time", response.data.playerTime);
+        // }
+
         setWhitePlayer(Wplayer);
         setBlackPlayer(Bplayer);
         setUserName(response.data.username);
       } catch (error) {
-        // if (axios.isAxiosError(error)) {
         nav("/404");
-        // }
-        // endRef.current.show()
-        // console.log("++++" + axios.isAxiosError(error));
-        // toast.error("Failed to load game data");
-        // nav("/404");
       }
     };
 
@@ -143,7 +152,8 @@ export default function useGame(gameId, gameType, endRef) {
 
     const wait = async () => {
       try {
-
+        if (localStorage.getItem("status"))
+          setStatusStore("disconnect");
         await login();
         await settings();
       } catch(e) {}
@@ -168,6 +178,10 @@ export default function useGame(gameId, gameType, endRef) {
           setWinner(body.winner);
           setGameMessage(body.message);
 
+          localStorage.removeItem("time");
+          localStorage.removeItem("status");
+          localStorage.removeItem("player");
+
           endRef.current.open
             ? endRef.current.close()
             : endRef.current.show();
@@ -176,6 +190,10 @@ export default function useGame(gameId, gameType, endRef) {
 
           setGameStatus("FINISHED"); // old DRAW
           setGameMessage(body.message);
+
+          localStorage.removeItem("time");
+          localStorage.removeItem("status");
+          localStorage.removeItem("player");
         }
         if (body.status == "disconnect") {
           let newstat = {
@@ -184,7 +202,9 @@ export default function useGame(gameId, gameType, endRef) {
             time: body.time,
           };
           setStatusStore(newstat);
-          localStorage.setItem("status", body.status);
+          // localStorage.setItem("status", body.status);
+          // localStorage.setItem("time", Date.now().toString());
+          // localStorage.setItem("player", body.player);
         }
         if (body.status == "connected") {
           let newstat = {
@@ -194,6 +214,8 @@ export default function useGame(gameId, gameType, endRef) {
           setStatusStore(newstat);
           try {
             localStorage.removeItem("status");
+            localStorage.removeItem("player");
+            localStorage.removeItem("time");
           } catch (e) { }
         }
         if (body.status == "autoAbort") {
