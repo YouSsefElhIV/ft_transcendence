@@ -108,7 +108,7 @@ public class MyOauth2AuthenticationSuccessHandler implements AuthenticationSucce
                         // that means he does exist but not as Oauth2 but normal user, so redirect to /login and tell it in a 401 that this email already used
                         System.out.println("Ok then i need to redirect this user the email already used...\n\n\n\n");
                         // response.sendError(HttpServletResponse.SC_UNAUTHORIZED, "This email is already used.");
-                        response.sendRedirect("http://localhost:8080/login?error=email_used");
+                        response.sendRedirect("http://localhost:5173/login?error=email_used");
                         return ;
                     }
 
@@ -159,7 +159,7 @@ public class MyOauth2AuthenticationSuccessHandler implements AuthenticationSucce
                             .sameSite("Lax")
                             .build();
                         response.addHeader(HttpHeaders.SET_COOKIE, key.toString());
-                        response.sendRedirect("http://localhost:8080/oauth2/register/");
+                        response.sendRedirect("http://localhost:5173/oauth2/register/");
                         return ;
                     }
                     Users user = new Users();
@@ -186,7 +186,7 @@ public class MyOauth2AuthenticationSuccessHandler implements AuthenticationSucce
         
                     generateTokens(user.getUserId(), username, response);
                 }
-                response.sendRedirect("http://localhost:8080/home");
+                response.sendRedirect("http://localhost:5173/home");
 
 }
 }
