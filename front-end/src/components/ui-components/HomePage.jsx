@@ -19,24 +19,6 @@ export default function HomePage(){
   const { Websocket, connect } = useWebsocket();
 
 
-  const logout = async () => {
-    try {
-      const response = await api.post("/logout")
-      console.log(response.status)
-      console.log(response.data)
-      setAuthenticated(false)
-      Websocket.disconnect();
-      
-    } catch (e) {
-      if (axios.isAxiosError()) {
-        console.log("Axios error: " + e)
-      } else {
-        console.log("another: " + e)
-      }
-    }
-  }
-
-
 
 
 
@@ -69,7 +51,6 @@ export default function HomePage(){
         <button onClick={() => { matchMicking(Websocket, connect, nav, "rapid") }}>Start RAPID</button>
         <button onClick={() => { matchMicking(Websocket, connect, nav, "blitz") }}>Start BLITZ</button>
         <button onClick={() => { matchMicking(Websocket, connect, nav, "bullet") }}>Start BULLET</button>
-        <GoldenButton placeholder="logout" onClick={ () => logout() }></GoldenButton>
       </div>
   );
 }
