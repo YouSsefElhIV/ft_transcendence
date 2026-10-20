@@ -17,6 +17,23 @@ CREATE TABLE player
     joining_date timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
+CREATE TABLE friends
+(
+    id BIGINT PRIMARY KEY,
+
+    sender_id BIGINT NOT NULL REFERENCES "users"(user_id) ON DELETE CASCADE,
+    reciever_id BIGINT NOT NULL REFERENCES "users"(user_id) ON DELETE CASCADE,
+
+    status VARCHAR(20) CHECK (status IN ('friends', 'pending')) DEFAULT 'pending',
+
+    -- created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    -- update_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+
+    -- CHECKERS
+    CONSTRAINT is_self_friends CHECK (sender_id != reciever_id), -- this check every sender is deffernte then reciever
+    CONSTRAINT uniq_friends UNIQUE (sender_id, reciever_id) -- this check every column have uniq sender and reciever
+);
+
 CREATE TABLE tokens
 (
     jti UUID    primary key,

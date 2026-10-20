@@ -73,6 +73,26 @@ export function Notification() {
             else if (body.type === "reject") {
                 toast.error(body.user + " refuse the Challenge");
             }
+            else if (body.type === "removeFriend") {
+                toast.success("You and " + body.user + " are no longer friends");
+            }
+            else if (body.type === "addFriend") {
+                toast.success("You and " + body.user + " are friends now!");
+            }
+            else if (body.type === "rejectFriend") {
+                toast.error(body.user + " reject your request");
+            }
+            else if (body.type === "friendRequest") {
+                toast.info(body.user + " send you a friends Request", {
+                    action: {
+                        label: "Accept",
+                        
+                    },
+                    cancel: {
+                        label: "Refuse",
+                    }
+                })
+            }
         });
 
         return () => { sub.unsubscribe(); }

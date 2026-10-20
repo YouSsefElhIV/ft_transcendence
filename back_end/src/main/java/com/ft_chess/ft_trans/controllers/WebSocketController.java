@@ -1,5 +1,6 @@
 package com.ft_chess.ft_trans.controllers;
 
+import java.nio.file.OpenOption;
 import java.security.Principal;
 import java.time.Duration;
 import java.time.Instant;
@@ -7,6 +8,7 @@ import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.messaging.handler.annotation.DestinationVariable;
@@ -16,11 +18,13 @@ import org.springframework.stereotype.Controller;
 
 import com.ft_chess.ft_trans.DTO.MovesData;
 import com.ft_chess.ft_trans.entities.Chat;
+import com.ft_chess.ft_trans.entities.Friends;
 import com.ft_chess.ft_trans.entities.Games;
 import com.ft_chess.ft_trans.entities.Player;
 import com.ft_chess.ft_trans.entities.Users;
 import com.ft_chess.ft_trans.repositories.ChatRepo;
 import com.ft_chess.ft_trans.repositories.EloRepo;
+import com.ft_chess.ft_trans.repositories.FriendsRepo;
 import com.ft_chess.ft_trans.repositories.GameRepo;
 import com.ft_chess.ft_trans.repositories.PlayerRepo;
 import com.ft_chess.ft_trans.repositories.UserRepo;
@@ -32,6 +36,10 @@ import com.modernmt.text.profanity.ProfanityFilter;
 
 import jakarta.transaction.Transactional;
 import lombok.AllArgsConstructor;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestMethod;
+import org.springframework.web.bind.annotation.RequestParam;
+
 
 @Controller
 @AllArgsConstructor
@@ -47,6 +55,7 @@ public class WebSocketController {
     private final ChatRepo chatRepo;
     private final RatingService ratingService;
     private final GameService gameService;
+    private final FriendsRepo friendsRepo;
 
     // WebSocketController(MoveRepository moveRepository) {
     // this.moveRepository = moveRepository;
@@ -636,6 +645,32 @@ public class WebSocketController {
 
     }
 
+    @MessageMapping("/friends")
+    @Transactional 
+    public void sendFriendRequest(Principal principal, Map<String, String> msg) {
+        String SenderUsername = principal.getName();
+        Users Sender = userRepo.findFirstByUsername(SenderUsername);
+        Users Reciver = userRepo.findFirstByUsername(msg.get("username"));
+        Map<String, String> res = new HashMap<>();
+
+        Optional<Friends> friendsOne = friendsRepo.findBySenderIdAndRecieverId(Sender.getUserId(), Reciver.getUserId());
+        Optional<Friends> friendsTwo = friendsRepo.findBySenderIdAndRecieverId(Reciver.getUserId(), Sender.getUserId());
+
+
+        if (friendsOne != null && !friendsOne.isEmpty())
+            return ;
+        else if (friendsTwo != null && !friendsTwo.isEmpty())
+            return ;
+
+        Friends newFriend = new Friends();
+        newFriend.setSenderId(Sender.getUserId());
+        newFriend.setRecieverId(Reciver.getUserId());
+        newFriend.setStatus("pending");
+        friendsRepo.save(newFriend);
+        res.put("type", "friendRequest");
+        res.put("user", SenderUsername);
+        message.convertAndSendToUser(Reciver.getUsername(), "/topic/notification", res);
+    }
 }
 
 // trace online user to subscribe to /topic/online/{username}
