@@ -17,6 +17,7 @@ clean:
 delete: down
 	docker run --rm -v $(HOME)/data:/data alpine rm -rf /data/db
 
+restart: clean delete all
 
 re: clean all
 
