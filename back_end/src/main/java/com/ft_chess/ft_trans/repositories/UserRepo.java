@@ -91,4 +91,7 @@ public interface UserRepo extends JpaRepository<Users, Long>{
         nativeQuery=true)
     Page<PlayerRecord> findPlayer(@Param("username") String searchFor, @Param("ratingType") String ratingType, Pageable userPage);
 
+
+    @Query("SELECT u.username FROM Users u WHERE u.username LIKE CONCAT(:search, '%')")
+    List<String> SearchByUsername(@Param("search") String search);
 }
