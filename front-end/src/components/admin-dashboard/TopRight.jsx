@@ -19,7 +19,7 @@ export default function TopRight() {
 
   const [search, setSearch] = useState(false);
   const [users, setUsers] = useState([]);
-  const [value, setValue] = useState(null);
+  const [value, setValue] = useState("");
   const [notificaion, setNotification] = useState([]);
   const notificaionType = useNotificationStore((state) => state.type);
   const [isEnd, setIsEnd] = useState(false);
@@ -42,19 +42,20 @@ export default function TopRight() {
     //   getUsers(value);
     const t = setTimeout(async () => {
       try {
-        const res = await api.post("/api/search", {query: value});
+        const res = await api.post("/api/search", { query: value });
         setUsers(res.data);
       } catch {
         setUsers([]);
       }
     }, 250);
-    return () => {clearTimeout(t);}
+    return () => { clearTimeout(t); }
   }, [value])
 
   useEffect(() => {
     if (isEnd)
-      return ;
+      return;
     const getNotification = async () => {
+
       // WakeLockSentinel()
       // const start = Date.now();
       // while (Date.now() - start < 1000) { }
@@ -63,8 +64,8 @@ export default function TopRight() {
       const notiArray = res.data.notification;
       const isLast = res.data.isLast;
       const fresh = (res.data.notification ?? []).filter(
-            (n) => !notificaion.some((m) => m.time === n.time && m.message === n.message)
-        );
+        (n) => !notificaion.some((m) => m.time === n.time && m.message === n.message)
+      );
       const all = notiArray?.map((e) => {
         const res = {
           isRead: e.isRead,
@@ -78,15 +79,15 @@ export default function TopRight() {
 
       setNotification((prev) => [...prev, ...fresh]);
       // console.log(all);
-      const id = setTimeout(getNotification, 300);
       if (isLast) {
         setIsEnd(true);
         setStatusMsg("No notifications yet");
       }
-      return () => {
-        clearTimeout(id);
-      }
 
+    }
+    const id = setTimeout(getNotification, 300);
+    return () => {
+      clearTimeout(id);
     }
   }, [notificaionType, isEnd, size])
 
@@ -176,7 +177,7 @@ export default function TopRight() {
             showNot && (<>
               <div
                 className="fixed inset-0"
-                onClick={() => {setShowNot(false);}}
+                onClick={() => { setShowNot(false); }}
               />
               <div className={`text-white border border-border_color bg-secondary max-h-64 overflow-y-auto scrollbar-none absolute right-12 w-fit  min-w-72 p-1 ${showNot ? 'grid' : 'hidden'}`}
                 onScroll={(e) => {
