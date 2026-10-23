@@ -220,7 +220,7 @@ export default function TopRight() {
           {search && (<input
             type="text"
             value={value}
-            onChange={(e) => setValue(e.target.value)}
+            onChange={(e) => setValue(e.target.value.trim())}
             placeholder="Search users…"
             className="flex-1 bg-transparent md:text-sm text-text_primary placeholder:text-text_secondary
                 focus:outline-none text-[9px] md:font-normal"
@@ -263,7 +263,7 @@ export default function TopRight() {
                       key={username}
                       role="option"
                       className={`w-full flex items-center justify-between gap-2 px-3 py-2 text-left text-sm
-                    text-text_primary transition-colors bg-secondary hover:bg-gray-700/50 hover:text-bright_golden truncate w-full}`}
+                    text-text_primary transition-colors bg-secondary hover:bg-gray-700/50 hover:text-bright_golden truncate }`}
                     >
                       <span className="truncate">{username}</span>
                       <ChevronRight className="size-4 text-text_secondary flex-none" />
