@@ -7,7 +7,7 @@ import { AuthContext } from "../../App";
 import Footer from "../admin-dashboard/Footer";
 import { Client } from "@stomp/stompjs";
 import { useWebsocket } from "../../WebSocket/websocketContext";
-import matchMicking from "../../WebSocket/matchMaking";
+import matchMicking, { joinMatchmaking } from "../../WebSocket/matchMaking";
 import { toast } from "sonner";
 
 
@@ -48,9 +48,9 @@ export default function HomePage(){
 
     return (
       <div className="bg-red-800 h-screen text-[50px] font-bold text-[#ffffff]">
-        <button onClick={() => { matchMicking(Websocket, connect, nav, "rapid") }}>Start RAPID</button>
-        <button onClick={() => { matchMicking(Websocket, connect, nav, "blitz") }}>Start BLITZ</button>
-        <button onClick={() => { matchMicking(Websocket, connect, nav, "bullet") }}>Start BULLET</button>
+        <button onClick={() => { joinMatchmaking(Websocket, connect, "rapid") }}>Start RAPID</button>
+        <button onClick={() => { joinMatchmaking(Websocket, connect, "blitz") }}>Start BLITZ</button>
+        <button onClick={() => { joinMatchmaking(Websocket, connect, "bullet") }}>Start BULLET</button>
       </div>
   );
 }

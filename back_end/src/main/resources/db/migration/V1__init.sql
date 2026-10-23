@@ -116,6 +116,17 @@ CREATE TABLE chat
     message     VARCHAR(512)
 );
 
+CREATE TABLE notifications
+(
+    id          BIGSERIAL PRIMARY KEY,
+    player_id     BIGINT REFERENCES "player"(player_id) ON DELETE CASCADE,
+    message       TEXT NOT NULL,
+    type            VARCHAR(20) CHECK (type IN ('friendRequest', 'challenge', 'message', 'else')),
+    time            TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    is_read           BOOLEAN NOT NULL DEFAULT FALSE,
+    sender          VARCHAR(40) NOT NULL
+);
+
 -- password for admins  = login%Password1234
 
 INSERT INTO users (username, email, password, oauth_provider, image, roles) VALUES ('YouSsefElhIV', 
@@ -156,6 +167,49 @@ INSERT INTO elo (player_id, rating_type, rating_value) VALUES (4, 'blitz', 1500)
 INSERT INTO elo (player_id, rating_type, rating_value) VALUES (4, 'rapid', 1400);
 INSERT INTO elo (player_id, rating_type, rating_value) VALUES (4, 'bullet', 100);
 
+
+
+INSERT INTO notifications (player_id, message, type, time, is_read, sender) VALUES
+-- Recent & Unread (Last 24 Hours)
+(3, 'GrandMaster99 sent you a friend request.', 'friendRequest', NOW() - INTERVAL '5 minutes', FALSE, 'admin'),
+(3, 'KnightRider challenged you to a game!', 'challenge', NOW() - INTERVAL '15 minutes', FALSE, 'admin'),
+(3, 'New message from PawnStar in the lobby.', 'message', NOW() - INTERVAL '1 hour', FALSE, 'admin'),
+(3, 'System: Server will restart in 30 minutes.', 'else', NOW() - INTERVAL '2 hours', FALSE, 'admin'),
+(3, 'QueenGambit sent you a friend request.', 'friendRequest', NOW() - INTERVAL '3 hours', FALSE, 'admin'),
+(3, 'BishopTakesAll challenged you to a game!', 'challenge', NOW() - INTERVAL '4 hours', FALSE, 'admin'),
+(3, 'RookieMove sent you a friend request.', 'friendRequest', NOW() - INTERVAL '5 hours', FALSE, 'admin'),
+(3, 'System: You reached Top 100 in ELO!', 'else', NOW() - INTERVAL '6 hours', FALSE, 'admin'),
+(3, 'New message from CheckmateKing.', 'message', NOW() - INTERVAL '8 hours', FALSE, 'admin'),
+(3, 'EnPassantPro challenged you to a game!', 'challenge', NOW() - INTERVAL '10 hours', FALSE, 'admin'),
+
+-- Medium Recent & Mixed (1 to 3 Days Ago)
+(3, 'CastleWall sent you a friend request.', 'friendRequest', NOW() - INTERVAL '1 day', TRUE, 'admin'),
+(3, 'New message from BlunderBot.', 'message', NOW() - INTERVAL '1 day', FALSE, 'admin'),
+(3, 'SacrificeLamb challenged you to a game!', 'challenge', NOW() - INTERVAL '1.5 days', TRUE, 'admin'),
+(3, 'System: Weekly tournament starts tomorrow.', 'else', NOW() - INTERVAL '2 days', TRUE, 'client19'),
+(3, 'ForkMaster sent you a friend request.', 'friendRequest', NOW() - INTERVAL '2 days', FALSE, 'zaissi'),
+(3, 'New message from PinStrategy.', 'message', NOW() - INTERVAL '2.5 days', TRUE, 'admin'),
+(3, 'SkewerKing challenged you to a game!', 'challenge', NOW() - INTERVAL '3 days', TRUE, 'admin'),
+(3, 'ZugzwangPro sent you a friend request.', 'friendRequest', NOW() - INTERVAL '3 days', TRUE, 'zaissi'),
+
+-- Older & Read (4 to 7 Days Ago)
+(3, 'System: Your account was secured with 2FA.', 'else', NOW() - INTERVAL '4 days', TRUE, 'zaissi'),
+(3, 'New message from EndgameExpert.', 'message', NOW() - INTERVAL '4 days', TRUE, 'zaissi'),
+(3, 'GambitDeclined challenged you to a game!', 'challenge', NOW() - INTERVAL '5 days', TRUE, 'zaissi'),
+(3, 'OpeningTheory sent you a friend request.', 'friendRequest', NOW() - INTERVAL '5 days', TRUE, 'zaissi'),
+(3, 'System: Maintenance completed successfully.', 'else', NOW() - INTERVAL '6 days', TRUE, 'zaissi'),
+(3, 'New message from MiddleGameMaster.', 'message', NOW() - INTERVAL '6 days', TRUE, 'zaissi'),
+(3, 'TacticsTrainer challenged you to a game!', 'challenge', NOW() - INTERVAL '7 days', TRUE, 'zaissi'),
+(3, 'CheckersHater sent you a friend request.', 'friendRequest', NOW() - INTERVAL '7 days', TRUE, 'zaissi'),
+
+-- Very Old & Read (10 to 30 Days Ago)
+(3, 'System: Welcome to the Chess Platform!', 'else', NOW() - INTERVAL '10 days', TRUE, 'system'),
+(3, 'New message from GrandmasterFlash.', 'message', NOW() - INTERVAL '12 days', TRUE, 'system'),
+(3, 'PawnPromotion challenged you to a game!', 'challenge', NOW() - INTERVAL '14 days', TRUE, 'system'),
+(3, 'System: Password changed successfully.', 'else', NOW() - INTERVAL '15 days', TRUE, 'system'),
+(3, 'StalemateHero sent you a friend request.', 'friendRequest', NOW() - INTERVAL '20 days', TRUE, 'system'),
+(3, 'New message from DrawMaster.', 'message', NOW() - INTERVAL '25 days', TRUE, 'system'),
+(3, 'ResignNow challenged you to a game!', 'challenge', NOW() - INTERVAL '30 days', TRUE, 'system');
 
 
 INSERT INTO users (username, email, password, oauth_provider, image, two_fa, roles) VALUES

@@ -2,7 +2,6 @@ import { useEffect } from "react";
 import { useWebsocket } from "./websocketContext";
 import { toast } from "sonner";
 import { setNotificationType } from "../store/notificationStore";
-import { useNavigate } from "react-router-dom";
 import { play } from "../utils/audio";
 import { isTrue, useGameSettingStore } from "../store/gameSettingStore";
 
@@ -10,7 +9,6 @@ import { isTrue, useGameSettingStore } from "../store/gameSettingStore";
 export function Notification() {
 
     const { Websocket, connect } = useWebsocket();
-    const nav = useNavigate();
     const sound_effects = useGameSettingStore(state => state.sound_effects);
 
     function autoCancel(body) {
@@ -28,16 +26,7 @@ export function Notification() {
             gameType: body.gameType
         });
 
-        const sub = Websocket.subscribe("/private/queue/matchmaking", (match) => {
-            console.log("I reseve this ==> " + match.body);
-            const body = JSON.parse(match.body);
-            if (body.status == "FOUND") {
-                // Websocket.unsubscribe();
-                nav(`/game/${body.type}/${body.id}`);
-                sub.unsubscribe();
-            }
 
-        });
     }
 
     useEffect(() => {
@@ -86,12 +75,39 @@ export function Notification() {
                 toast.info(body.user + " send you a friends Request", {
                     action: {
                         label: "Accept",
-                        
+                        onClick: async () => {
+                            try {
+                                await api.post("/api/friends/action",
+                                    { username: body.user, action: "accept" });
+                                toast.success("You are now friends with " + body.user);
+                            } catch {
+                                toast.error("Could not accept request");
+                            }
+                        }
+
                     },
                     cancel: {
                         label: "Refuse",
+                        onClick: async () => {
+                            try {
+                                await api.post("/api/friends/action",
+                                    { username: body.user, action: "reject" });
+                            } catch {
+                                toast.error("Could not accept request");
+                            }
+                        },
+                        onAutoClose: async () => {
+                            try {
+                                await api.post("/api/friends/action",
+                                    { username: body.user, action: "reject" });
+                            } catch {
+                                toast.error("Could not accept request");
+                            }
+                        }
                     }
                 })
+            } else if (body.type === "challengeRejected") {
+                toast.error("The game is rejected !, One of players is already in game");
             }
         });
 

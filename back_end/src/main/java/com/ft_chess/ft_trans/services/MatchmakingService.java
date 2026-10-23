@@ -61,6 +61,9 @@ public class MatchmakingService {
             String playerId = player.getValue();
             double playerElo = player.getScore();
 
+            if (redisClient.opsForZSet().score("Online:Players", playerId) == null)
+                continue;
+
             if (match.contains(playerId))
                 continue;
 
@@ -125,8 +128,10 @@ public class MatchmakingService {
                 match.add(playerId);
                 match.add(bestEnemy);
 
+
                 redisClient.opsForZSet().remove("Matchmaking:rapid", playerId, bestEnemy);
                 redisClient.opsForHash().delete("Matchmaking:rapid:Time", playerId, bestEnemy);
+
                 gameService.createNewGame(Long.parseLong(playerId), Long.parseLong(bestEnemy), playerElo, opponentElo,
                         "rapid");
             }
