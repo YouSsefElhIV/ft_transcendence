@@ -32,6 +32,7 @@ export const usePlayer = create((set) => ({
     username: "",
     message: "",
     isBanned: false,
+    // notification: [], // ["message", "time"]
     // setPlayer: (player) => set(player),
 }))
 
@@ -145,3 +146,4 @@ export function setBlackLose(value) {
         blackPlayer: {...state.blackPlayer, lose: Number(value)}
     }))
 }
+

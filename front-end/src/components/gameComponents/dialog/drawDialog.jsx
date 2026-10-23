@@ -40,7 +40,7 @@ export default function drawDialog( connect, Websocket) {
       </div>
     </div>
   ), {
-    duration: Infinity
+    duration: 60000
   });
 
   function accept() {

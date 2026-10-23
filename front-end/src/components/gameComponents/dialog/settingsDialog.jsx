@@ -2,10 +2,11 @@ import { X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { usePlayer } from "../../../store/playerStore";
 import { useGameSettingStore, isTrue, setGameSetting } from "../../../store/gameSettingStore";
+import api from "../../AuthComponents/axiosInstance";
 
 
 export default function SettingsDialog({ settingRef }) {
-  const {premove, auto_Queen, sound_effects, legalMoves, animation} = useGameSettingStore();
+  const { premove, auto_Queen, sound_effects, legalMoves, animation } = useGameSettingStore();
 
   const [myPremove, setMyPremove] = useState(isTrue(premove));
   const [myauto, setMyAuto] = useState(isTrue(auto_Queen));
@@ -30,32 +31,32 @@ export default function SettingsDialog({ settingRef }) {
           <label className="flex justify-between hover:bg-slate-700 gap-24 items-center">
             <span className="text-sm sm:text-xl">Enable Pre-Moves</span>
             <input type="checkbox" checked={myPremove}
-            onChange={(e) => {setMyPremove(e.target.checked)}}
-             className=" accent-golden checkbox-sm sm:size-6"></input>
+              onChange={(e) => { setMyPremove(e.target.checked) }}
+              className=" accent-golden checkbox-sm sm:size-6"></input>
           </label>
           <label className="flex justify-between hover:bg-slate-700 items-center">
             <span className="text-sm sm:text-xl">Auto Queen</span>
             <input type="checkbox" checked={myauto}
-            onChange={(e) => {setMyAuto(e.target.checked)}}
-            className=" accent-golden checkbox-sm sm:size-6"></input>
+              onChange={(e) => { setMyAuto(e.target.checked) }}
+              className=" accent-golden checkbox-sm sm:size-6"></input>
           </label>
           <label className="flex justify-between hover:bg-slate-700 items-center">
             <span className="text-sm sm:text-xl">Sound Effects</span>
             <input type="checkbox" checked={sounds} className="accent-golden checkbox-sm sm:size-6"
-            onChange={(e) => {setSounds(e.target.checked)}}></input>
+              onChange={(e) => { setSounds(e.target.checked) }}></input>
           </label>
           <label className="flex justify-between hover:bg-slate-700 items-center">
             <span className="text-sm sm:text-xl">Show Legal Moves</span>
             <input type="checkbox" checked={legal} className="accent-golden checkbox-sm sm:size-6"
-            onChange={(e) => {setLegal(e.target.checked)}}></input>
+              onChange={(e) => { setLegal(e.target.checked) }}></input>
           </label>
           <label className="flex justify-between hover:bg-slate-700 items-center">
             <span className="text-sm sm:text-xl">Animation</span>
             <input type="checkbox" checked={animat} className="accent-golden checkbox-sm sm:size-6"
-            onChange={(e) => {setAnimat(e.target.checked)}}></input>
+              onChange={(e) => { setAnimat(e.target.checked) }}></input>
           </label>
 
-              {/* I think I will add board theme here !!!! */}
+          {/* I think I will add board theme here !!!! */}
 
           {/* <div className="flex justify-between hover:bg-slate-700" >
             <span className="text-sm sm:text-xl">Board Themes</span>
@@ -66,11 +67,12 @@ export default function SettingsDialog({ settingRef }) {
                               setTheme(!theme)
             }}></div>
           </div> */}
-          
+
         </div>
         {/* <hr className="h-1 w-full border-0 bg-red-600 mb-4"/> */}
         <div className="flex justify-between w-full pt-4 pl-4 pr-4">
-          <button className="hover:bg-error_text rounded-xl p-2 w-20 font-semibold" onClick={() => { settingRef.current.close();
+          <button className="hover:bg-error_text rounded-xl p-2 w-20 font-semibold" onClick={() => {
+            settingRef.current.close();
           }}>Cancel</button>
           <button className="hover:bg-success_text rounded-xl p-2 w-20 font-semibold" onClick={() => {
             // setBoardPosition(document.getElementById('position').value === 'white' ? true: false);
@@ -91,6 +93,13 @@ export default function SettingsDialog({ settingRef }) {
               legalMoves: legal,
               animation: animat
             });
+            const res = async () => {
+              await api.post("/api/v1/game/save/setting", {
+                autoQueen: myauto, preMove: myPremove,
+                soundEffect: sounds, legalMoves: legal, animation: animat
+              })
+            }
+            res();
             // localStorage.setItem("position", document.getElementById('position').value);
             settingRef.current.close();
           }}>Save</button>
@@ -101,5 +110,5 @@ export default function SettingsDialog({ settingRef }) {
 }
 
 
-{/* <Repeat color="#ffffff" /> */}
-{/* <Maximize2 color="#000000" /> */}
+{/* <Repeat color="#ffffff" /> */ }
+{/* <Maximize2 color="#000000" /> */ }

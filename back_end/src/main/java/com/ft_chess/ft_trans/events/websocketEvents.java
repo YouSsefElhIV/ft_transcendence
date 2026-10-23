@@ -53,10 +53,14 @@ public class websocketEvents {
         System.out.println("#--------------------------------------------#");
         System.out.println("#---------[ The Server Is Running ]----------#");
         System.out.println("#--------------------------------------------#");
-        
+
         try {
             List<Games> games = gameRepo.findAllByStatus("PLAYING");
             for (Games game : games) {
+                gameRepo.delete(game);
+            }
+            List<Games> waitingGames = gameRepo.findAllByStatus("WAITING");
+            for (Games game : waitingGames) {
                 gameRepo.delete(game);
             }
         } catch (Exception e) {
@@ -100,6 +104,10 @@ public class websocketEvents {
 
         Users offlineUser = userRepo.findFirstByUsername(hashKey);
         Long userId = offlineUser.getUserId();
+        for (String type : List.of("rapid", "blitz", "bullet")) {
+            redisClient.opsForZSet().remove("Matchmaking:" + type, userId.toString());
+            redisClient.opsForHash().delete("Matchmaking:" + type + ":Time", userId.toString());
+        }
 
         List<Games> blackPlayerGames = gameRepo.findByBlackIdAndStatus(userId, "PLAYING");
         List<Games> whitePlayerGames = gameRepo.findByWhiteIdAndStatus(userId, "PLAYING");
@@ -301,7 +309,8 @@ public class websocketEvents {
                     message.convertAndSend("/topic/game/" + gameType + "/" + gameId + "/status", res);
 
                     // String sessionKey = "session:" + username;
-                    // redisClient.opsForValue().set(sessionKey, gameType + ":" + gameId, Duration.ofMinutes(130));
+                    // redisClient.opsForValue().set(sessionKey, gameType + ":" + gameId,
+                    // Duration.ofMinutes(130));
 
                 }
 

@@ -21,7 +21,7 @@ import api from "../AuthComponents/axiosInstance";
 
 dayjs.extend(relativeTime)
 
-function GetTimeByDayjs({ time }) {
+export function GetTimeByDayjs({ time }) {
   const [ageGo, setAgeGo] = useState(dayjs(time).fromNow())
 
 
@@ -81,7 +81,7 @@ export default function Chat() {
 
         console.log(res.data);
         console.log(res.data.message);
-        for (let m of res.data.message) {
+        for (let m of res.data?.message ?? []) {
           if (m.username === whitePlayer.username || m.username === blackPlayer.username) {
             setMsg(prev => [...prev, m]);
             console.log(m);

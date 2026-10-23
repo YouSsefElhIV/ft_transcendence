@@ -38,8 +38,8 @@ public class GameService {
     private final chessRules chess;
     private final RatingService ratingService;
     private final MoveRepository moveRepo;
-
     private final ObjectMapper mapper;
+
 
     public Map<String, Long> getPlayersTime(String GameType, Long GameId, String color) {
         Map<String, Long> res = new HashMap<>();
@@ -74,6 +74,29 @@ public class GameService {
     }
 
     public void createNewGame(Long playerId, Long opponentId, double playerElo, double opponentElo, String gameType) {
+
+        List<Games> playing1 = gameRepo.findByBlackIdAndStatus(playerId, "PLAYING");
+        List<Games> playing2 = gameRepo.findByWhiteIdAndStatus(playerId, "PLAYING");
+        List<Games> playing3 = gameRepo.findByBlackIdAndStatus(opponentId, "PLAYING");
+        List<Games> playing4 = gameRepo.findByWhiteIdAndStatus(opponentId, "PLAYING");
+        if (!playing1.isEmpty() || !playing2.isEmpty() || !playing3.isEmpty() || !playing4.isEmpty()) {
+            String username = userRepo.findFirstByUserId(playerId).getUsername();
+            String opponent = userRepo.findFirstByUserId(opponentId).getUsername();
+            Map<String, String> res = Map.of(
+                    "type", "challengeRejected",
+                    "reason", "busy");
+            message.convertAndSendToUser(username, "/topic/notification", res);
+            message.convertAndSendToUser(opponent, "/topic/notification", res);
+            return;
+        }
+
+        List<String> GAME_TYPES = List.of("rapid", "blitz", "bullet");
+        for (String type : GAME_TYPES) {
+            redis.opsForZSet().remove("Matchmaking:" + type, playerId.toString());
+            redis.opsForZSet().remove("Matchmaking:" + type, opponentId.toString());
+            redis.opsForHash().delete("Matchmaking:" + type + ":Time", playerId.toString());
+            redis.opsForHash().delete("Matchmaking:" + type + ":Time", opponentId.toString());
+        }
         String player = userRepo.findFirstByUserId(playerId).getUsername();
         String opponent = userRepo.findFirstByUserId(opponentId).getUsername();
 
@@ -111,10 +134,10 @@ public class GameService {
 
         game.setWhiteEx(ExSc);
         game.setBlackEx(1 - ExSc);
-        if (gameRepo.findByBlackIdAndStatus(playerId, "FINISHED").size() +
-                gameRepo.findByWhiteIdAndStatus(playerId, "FINISHED").size() <= 5)
-                K = 36;
-            
+        // if (gameRepo.findByBlackIdAndStatus(playerId, "FINISHED").size() +
+        // gameRepo.findByWhiteIdAndStatus(playerId, "FINISHED").size() <= 5)
+        // K = 36;
+
         game.setKfact(K);
 
         double Wwin = K * (1 - ExSc);
@@ -195,10 +218,11 @@ public class GameService {
         response.put("type", save.getGameType());
         message.convertAndSendToUser(player, "/queue/matchmaking", response);
         message.convertAndSendToUser(opponent, "/queue/matchmaking", response);
+
     }
 
     @Transactional
-    @Async
+    // @Async // <- I can remove this !!
     public void saveGame(Long gameId, String gameType, String fen, Side turn, Map<Object, Object> gameRedis) {
         String GameKey = "Games:" + gameType + ":" + gameId;
         String MoveKey = "Moves:" + gameType + ":" + gameId;
@@ -207,7 +231,8 @@ public class GameService {
         Games game = gameRepo.findByGameId(gameId)
                 .orElseThrow(() -> new IllegalStateException("No game are Waiting in DB!!!"));
 
-        game.setStatus("PLAYING");
+        if (game.getStatus().equals("WAITING"))
+            game.setStatus("PLAYING");
 
         if (chess.isCheckMate(fen)) {
             String colore = null;
@@ -244,19 +269,18 @@ public class GameService {
             // msg.setGameOver(true);
 
             // int Welo = (int) eloRepo
-            //         .findByKeyPlayerIdAndKeyRatingType(game.getWhiteId(), game.getGameType())
-            //         .orElseThrow(() -> new IllegalStateException("No elo in DB!!!")).getRatingValue();
+            // .findByKeyPlayerIdAndKeyRatingType(game.getWhiteId(), game.getGameType())
+            // .orElseThrow(() -> new IllegalStateException("No elo in
+            // DB!!!")).getRatingValue();
 
             // int Belo = (int) eloRepo
-            //         .findByKeyPlayerIdAndKeyRatingType(game.getBlackId(), game.getGameType())
-            //         .orElseThrow(() -> new IllegalStateException("No elo in DB!!!")).getRatingValue();
+            // .findByKeyPlayerIdAndKeyRatingType(game.getBlackId(), game.getGameType())
+            // .orElseThrow(() -> new IllegalStateException("No elo in
+            // DB!!!")).getRatingValue();
 
             // eloRepo.findByKeyPlayerIdAndKeyRatingType(, MoveHistoryKey)
 
             // WWWWWW
-            redis.unlink(GameKey);
-            redis.unlink(MoveKey);
-            redis.unlink(MoveHistoryKey);
 
             Map<String, String> resOne = new HashMap<>();
             resOne.put("status", "FINISHED");
@@ -279,21 +303,23 @@ public class GameService {
             message.convertAndSend("/topic/game/" + gameType + "/" + gameId + "/status", resOne);
 
             gameRepo.save(game);
+
+            redis.unlink(GameKey);
+            redis.unlink(MoveKey);
+            redis.unlink(MoveHistoryKey);
         }
         if (chess.isStaleMate(fen)) {
             ratingService.DrawRating(game.getWhiteId(), game.getBlackId(),
                     game.getGameId(), game.getGameType(), gameRedis);
             // int Welo = (int) eloRepo
-            //         .findByKeyPlayerIdAndKeyRatingType(game.getWhiteId(), game.getGameType())
-            //         .orElseThrow(() -> new IllegalStateException("No elo in DB!!!")).getRatingValue();
+            // .findByKeyPlayerIdAndKeyRatingType(game.getWhiteId(), game.getGameType())
+            // .orElseThrow(() -> new IllegalStateException("No elo in
+            // DB!!!")).getRatingValue();
 
             // int Belo = (int) eloRepo
-            //         .findByKeyPlayerIdAndKeyRatingType(game.getBlackId(), game.getGameType())
-            //         .orElseThrow(() -> new IllegalStateException("No elo in DB!!!")).getRatingValue();
-
-            redis.unlink(GameKey);
-            redis.unlink(MoveKey);
-            redis.unlink(MoveHistoryKey);
+            // .findByKeyPlayerIdAndKeyRatingType(game.getBlackId(), game.getGameType())
+            // .orElseThrow(() -> new IllegalStateException("No elo in
+            // DB!!!")).getRatingValue();
 
             // msg.setGameOver(true);
 
@@ -311,6 +337,9 @@ public class GameService {
             game.setStatus("FINISHED");
             game.setMessage("Stalemate. A battle without a victor.");
             gameRepo.save(game);
+            redis.unlink(GameKey);
+            redis.unlink(MoveKey);
+            redis.unlink(MoveHistoryKey);
         } else if (chess.isDraw(fen)) {
 
             ratingService.DrawRating(game.getWhiteId(), game.getBlackId(),
@@ -321,12 +350,14 @@ public class GameService {
 
             resThree.put("status", "DRAW");
             // int Welo = (int) eloRepo
-            //         .findByKeyPlayerIdAndKeyRatingType(game.getWhiteId(), game.getGameType())
-            //         .orElseThrow(() -> new IllegalStateException("No elo in DB!!!")).getRatingValue();
+            // .findByKeyPlayerIdAndKeyRatingType(game.getWhiteId(), game.getGameType())
+            // .orElseThrow(() -> new IllegalStateException("No elo in
+            // DB!!!")).getRatingValue();
 
             // int Belo = (int) eloRepo
-            //         .findByKeyPlayerIdAndKeyRatingType(game.getBlackId(), game.getGameType())
-            //         .orElseThrow(() -> new IllegalStateException("No elo in DB!!!")).getRatingValue();
+            // .findByKeyPlayerIdAndKeyRatingType(game.getBlackId(), game.getGameType())
+            // .orElseThrow(() -> new IllegalStateException("No elo in
+            // DB!!!")).getRatingValue();
 
             // resThree.put("Welo", String.valueOf(Welo));
             // resThree.put("Belo", String.valueOf(Belo));
@@ -339,10 +370,10 @@ public class GameService {
             game.setResult("draw");
             game.setStatus("FINISHED");
             game.setMessage("Dead position. The war ends in a draw.");
+            gameRepo.save(game);
             redis.unlink(GameKey);
             redis.unlink(MoveKey);
             redis.unlink(MoveHistoryKey);
-            gameRepo.save(game);
         }
 
     }
@@ -403,69 +434,6 @@ public class GameService {
         } catch (Exception e) {
 
         }
-
-        // List<String> allMoves = redis.opsForList().range(MoveHistoryKey, 0, -1);
-
-        // if (allMoves.size() > 0) {
-
-        // try {
-
-        // MovesHistory[] moves = new MovesHistory[allMoves.size()];
-
-        // for (int i = 0; i < allMoves.size(); i++) {
-
-        // String MovesH = allMoves.get(i);
-        // moves[i] = mapper.readValue(MovesH, MovesHistory.class);
-        // }
-
-        // // msg.setMoves(moves);
-        // } catch (Exception e) {
-        // System.err.println(e.getMessage());
-
-        // }
-        // }
-        // Map<String, String> redisData = new HashMap<>();
-
-        // redisData.put("moveId", dataMove.getMoveId().toString());
-        // redisData.put("moveNumber", "100");
-        // redisData.put("time", dataMove.getTimeStamp().toString());
-        // redisData.put("from", dataMove.getMoveFrom());
-        // redisData.put("to", dataMove.getMoveTo());
-        // redisData.put("player", dataMove.getPlayerId().toString());
-        // redisData.put("whiteTime", dataMove.getWhiteTime().toString());
-        // redisData.put("blackTime", dataMove.getBlackTime().toString());
-
-        // String newPiece = "";
-
-        // if (dataMove.getWhiteCapture() != null) {
-
-        // for (String piece : dataMove.getWhiteCapture()) {
-        // if (!newPiece.equals(""))
-        // newPiece = newPiece + ":" + piece;
-        // else
-        // newPiece = piece;
-        // }
-        // // msg.setEffect("capture");
-        // }
-
-        // redisData.put("whiteCapture", newPiece);
-
-        // newPiece = "";
-        // if (dataMove.getBlackCapture() != null) {
-        // for (String piece : dataMove.getBlackCapture()) {
-        // if (!newPiece.equals(""))
-        // newPiece = newPiece + ":" + piece;
-        // else
-        // newPiece = piece;
-        // }
-
-        // // msg.setEffect("capture");
-        // }
-
-        // redisData.put("blackCapture", newPiece);
-        // redisData.put("FEN", dataMove.getFen());
-        // redisData.put("SAN", dataMove.getSan());
-        // redis.opsForHash().putAll(MoveKey, redisData);
     }
 
 }

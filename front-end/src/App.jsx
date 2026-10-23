@@ -36,6 +36,7 @@ import 'react-loading-skeleton/dist/skeleton.css'
 import { Notification } from './WebSocket/notification'
 import { Toaster } from 'sonner'
 import Leaderboard from './components/LeaderboardComponents/Leaderboard'
+import MatchmakingListener from './WebSocket/matchMaking'
 
 
 // --------------------------[ End loding skeleton ]-----------------------------
@@ -65,6 +66,7 @@ function App() {
 
         <Toaster theme="dark" />
         <Notification />
+        <MatchmakingListener/>
         <AuthContext.Provider value={{ authenticated, setAuthenticated, setup, setSetup, loading, setLoading, otpTimer, setOtpTimer, reseting, setReseting, twoFa, setTwoFa, role, setRole }}>
           <ErrorContext.Provider value={{ errorTitle, setErrorTitle, errorMessage, setErrorMessage, successMessage, setSuccessMessage }}>
             <Routes>

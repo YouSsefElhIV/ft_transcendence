@@ -14,6 +14,6 @@ public class GameSettingDTO {
     private boolean preMove;
     private boolean soundEffect;
     private boolean legalMoves;
-
+    private boolean animation;
 
 }

@@ -1,19 +1,16 @@
 import { useEffect, useState } from "react";
-import matchMicking from "../../../WebSocket/matchMaking";
 import { useWebsocket } from "../../../WebSocket/websocketContext";
 import { useNavigate } from "react-router-dom";
-import { useStatusStore } from "../../../store/StatusStore";
 import { resetBoard, setBoard, useBoardStore } from "../../../store/boardStore";
 import { useGameStore } from "../../../store/gameStore";
 import { ChessKing, ChessQueen, Download, Medal, ScanSearch, Shuffle, Clipboard, Swords, X, Eye, RotateCcw, Ban, Plus } from "lucide-react";
-import PlayerImage from "../../PlayerComponents/PlayerImage";
+import { useGetOnline } from "../../PlayerComponents/PlayerImage";
 import { usePlayer } from "../../../store/playerStore";
-import { format } from "../players";
-import { Chess } from "chess.js";
-import { toast, Toaster } from "sonner";
 import { resetNotification, useNotificationStore } from "../../../store/notificationStore";
 import PlayerCard from "../../PlayerComponents/PlayerCard";
 import { CopyPGN, NewOpenent } from "./endComponent";
+import MatchmakingListener, { cancelMatchmaking, joinMatchmaking } from "../../../WebSocket/matchMaking";
+import { toast } from "sonner";
 
 
 function renderRatingChange(player, winner) {
@@ -51,6 +48,23 @@ export default function EndDialog({ endRef }) {
   const gameType = useGameStore.getState().gameType;
   const [search, setSearch] = useState(false);
   const type = useNotificationStore.getState().type;
+  const opponentUsername = whitePlayer.isYou
+    ? blackPlayer.username
+    : blackPlayer.isYou
+      ? whitePlayer.username
+      : null;
+  const opponentOnline = useGetOnline(opponentUsername);
+
+  // useEffect(() => {
+
+  //   if (whitePlayer.isYou || blackPlayer.isYou) {
+  //     if (whitePlayer.isYou)
+  //       setOpponentOnline(useGetOnline(blackPlayer.username));
+  //     else {
+  //       setOpponentOnline(useGetOnline(whitePlayer.username));
+  //     }
+  //   }
+  // }, [connect])
 
   console.log(GameStatus);
 
@@ -65,7 +79,7 @@ export default function EndDialog({ endRef }) {
     resetNotification();
   }, [type])
 
-  
+
 
   /*
     * - function for rematch if the client is 
@@ -84,16 +98,6 @@ export default function EndDialog({ endRef }) {
           user: whitePlayer.isYou ? blackPlayer.username : whitePlayer.username,
           gameType: gameType
         });
-        const sub = Websocket.subscribe("/private/queue/matchmaking", (match) => {
-          console.log("I reseve this ==> " + match.body);
-          const body = JSON.parse(match.body);
-          if (body.status == "FOUND") {
-            // Websocket.unsubscribe();
-            nav(`/game/${body.type}/${body.id}`);
-            sub.unsubscribe();
-          }
-
-        });
       }
       else {
         //  send message via websocket and remove player from redis for waiting player to accept !!!!!
@@ -105,7 +109,7 @@ export default function EndDialog({ endRef }) {
   function close() {
     endRef.current?.close()
     if (GameStatus === "ABORTED")
-      nav('/home') 
+      nav('/home')
   }
   console.log(whitePlayer);
   console.log(blackPlayer);
@@ -168,11 +172,25 @@ export default function EndDialog({ endRef }) {
           {GameStatus === "ABORTED" ? <>
             <div className="w-full flex justify-center items-center size-9">
               <div role="button"
-              className="p-2 flex justify-center items-center gap-1 bg-bright_golden text-primary w-full h-10 rounded-md md:text-center hover:bg-primary hover:text-bright_golden"
-              // onClick={() =>  matchMicking(Websocket, connect, nav, gameType)}
+                className="p-2 flex justify-center items-center gap-1 bg-bright_golden text-primary w-full h-10 rounded-md md:text-center hover:bg-primary hover:text-bright_golden"
+                // onClick={() =>  matchMicking(Websocket, connect, nav, gameType)}
+                onClick={() => {
+                  if (search) {
+                    cancelMatchmaking(Websocket, connect, gameType);
+                    toast.info("The search was cancled");
+                  } else {
+                    joinMatchmaking(Websocket, connect, gameType);
+                  }
+                  setSearch(!search)
+                }}
               >
-                <Plus strokeWidth={3} />
-                <p className="font-semibold">New Game ({gameType})</p>
+                {search ? <>
+                  <X />
+                  <p className="font-medium">Cancel</p>
+                </> : <>
+                  <Plus strokeWidth={3} />
+                  <p className="font-semibold">New Game ({gameType})</p>
+                </>}
               </div>
             </div>
           </> : <>
@@ -184,7 +202,7 @@ export default function EndDialog({ endRef }) {
                 <ScanSearch color="#FFC300" size={30} />
                 <p className="">Game Review</p>
               </div>
-              <CopyPGN/>
+              <CopyPGN />
             </div>
 
             <div className="flex justify-center items-center gap-2 p-1 ">
@@ -195,12 +213,15 @@ export default function EndDialog({ endRef }) {
                 </>
 
               </div> */}
-              <NewOpenent/>
-              <div className="p-2 flex justify-center items-center gap-1 bg-bright_golden text-primary w-full h-10 rounded-md md:text-center hover:bg-primary hover:text-bright_golden"
+              <NewOpenent />
+              <button className={` disabled:cursor-not-allowed disabled:bg-bright_golden disabled:text-black disabled:opacity-40 p-2 flex justify-center items-center gap-1 bg-bright_golden text-primary w-full h-10 rounded-md md:text-center hover:bg-primary hover:text-bright_golden`}
                 role="button"
                 onClick={RematchSpectate}
+                disabled={!opponentOnline}
+
               >
                 {whitePlayer.isYou || blackPlayer.isYou ?
+
                   (
                     search ? <>
                       <X />
@@ -215,7 +236,7 @@ export default function EndDialog({ endRef }) {
                     <p className="font-medium">Spectate</p>
                   </>}
 
-              </div>
+              </button>
             </div>
           </>}
 
