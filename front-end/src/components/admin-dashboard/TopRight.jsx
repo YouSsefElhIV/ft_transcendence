@@ -1,4 +1,4 @@
-import { Search, Bell, Flag } from "lucide-react";
+import { Search, Bell, Flag, Sword, UserRoundPlus, UserRoundCheck, UserRoundMinus, UserRoundX, X, Loader2, ChevronRight } from "lucide-react";
 import ProfileImage from "../../assets/images/winner.png"
 import { AuthContext } from "../../App";
 import { useWebsocket } from "../../WebSocket/websocketContext";
@@ -10,6 +10,23 @@ import { Link } from "react-router-dom";
 import { useNotificationStore } from "../../store/notificationStore";
 import { GetTimeByDayjs } from "../gameComponents/chat";
 import { isTrue } from "../../store/gameSettingStore";
+import { useNavigate } from "react-router-dom";
+
+
+const ICONS = {
+  match: { Icon: Sword, color: "text-bright_golden" },
+  challenge: { Icon: Sword, color: "text-bright_golden" },
+  friendRequest: { Icon: UserRoundPlus, color: "text-success_text" },
+  addFriend: { Icon: UserRoundCheck, color: "text-success_text" },
+  removeFriend: { Icon: UserRoundMinus, color: "text-error_text" },
+  rejectFriend: { Icon: UserRoundX, color: "text-error_text" },
+  reject: { Icon: X, color: "text-error_text" },
+};
+
+function GetIcon({ type }) {
+  const { Icon, color } = ICONS[type] ?? { Icon: Bell, color: "text-text_secondary" };
+  return <Icon className={`size-4 flex-none ${color}`} />
+}
 
 
 export default function TopRight() {
@@ -27,6 +44,9 @@ export default function TopRight() {
   const [showNot, setShowNot] = useState(false);
   const [statusMsg, setStatusMsg] = useState("");
   const [sizeNot, setSizeNot] = useState(0);
+  const [searchLoading, setSearchLoading] = useState(false);
+  const [notifLoading, setNotifLoading] = useState(false);
+  const nav = useNavigate();
 
   useEffect(() => {
     if (!value || value.length < 2) {
@@ -41,51 +61,62 @@ export default function TopRight() {
     // if (value?.length > 3)
     //   getUsers(value);
     const t = setTimeout(async () => {
+      // setSearchLoading(true);
       try {
         const res = await api.post("/api/search", { query: value });
         setUsers(res.data);
       } catch {
+        setSearchLoading(false)
         setUsers([]);
+      } finally {
+        setSearchLoading(false)
       }
     }, 250);
+    setSearchLoading(false);
     return () => { clearTimeout(t); }
   }, [value])
 
   useEffect(() => {
     if (isEnd)
       return;
-    const getNotification = async () => {
+    let cancelled = false;
 
-      // WakeLockSentinel()
-      // const start = Date.now();
-      // while (Date.now() - start < 1000) { }
-      const res = await api.get("/api/notification?size=" + size);
-      console.log(res.data);
-      const notiArray = res.data.notification;
-      const isLast = res.data.isLast;
-      const fresh = (res.data.notification ?? []).filter(
-        (n) => !notificaion.some((m) => m.time === n.time && m.message === n.message)
-      );
-      const all = notiArray?.map((e) => {
-        const res = {
-          isRead: e.isRead,
-          message: e.message,
-          time: e.time,
-          type: e.type,
-          sender: e.sender
+    const fetchPage = async () => {
+      setNotifLoading(true);
+      try {
+        const res = await api.get(`/api/notification?size=${size}`);
+        if (cancelled) return;
+
+        const incoming = res.data.notification ?? [];
+
+        setNotification((prev) => {
+          const fresh = incoming
+            .filter(
+              (n) =>
+                !prev.some(
+                  (m) => m.time === n.time && m.message === n.message
+                )
+            )
+            .map((e) => ({
+              isRead: e.isRead,
+              message: e.message,
+              time: e.time,
+              type: e.type,
+              sender: e.sender,
+            }));
+          return [...prev, ...fresh];
+        });
+        const isLast = res.data.isLast;
+
+        if (isLast) {
+          setIsEnd(true);
+          setStatusMsg("");
         }
-        return res
-      })
-
-      setNotification((prev) => [...prev, ...fresh]);
-      // console.log(all);
-      if (isLast) {
-        setIsEnd(true);
-        setStatusMsg("No notifications yet");
+      } finally {
+        if (!cancelled) setNotifLoading(false);
       }
-
     }
-    const id = setTimeout(getNotification, 300);
+    const id = setTimeout(fetchPage, 300);
     return () => {
       clearTimeout(id);
     }
@@ -122,22 +153,52 @@ export default function TopRight() {
   function getNotification() {
     return notificaion.map((e, i) => {
       return (
-        <div key={i} className=" relative w-full h-fit p-1 hover:bg-gray-700/50 hover:text-bright_golden transition-colors truncate">
-          <Link to={"/user/" + e.sender}>
-            <div className="flex p-1">
-              <h3 className="font-bold text-sm">{e.type}.</h3>
-              {/* <p className="text-sm">{GetTimeByDayjs(e.time)}</p>
-             */}
-              <p className=" text-sm font-chess text-[11px]"><GetTimeByDayjs time={e.time} /></p>
-            </div>
-            <p className="p-1 text-sm">{e.message}</p>
-            {
-              isTrue(e.isRead) ? <></> :
-                <span className="m-2 rounded-full bg-bright_golden size-3 absolute end-0 top-0"></span>
-            }
-          </Link>
+        // <div key={i} className=" relative w-full h-fit p-1 hover:bg-gray-700/50 hover:text-bright_golden transition-colors truncate">
+        //   <Link to={"/user/" + e.sender}>
+        //     <div className="flex p-1">
+        //       <h3 className="font-bold text-sm">{e.type}.</h3>
+        //       {/* <p className="text-sm">{GetTimeByDayjs(e.time)}</p>
+        //      */}
+        //       <p className=" text-sm font-chess text-[11px]"><GetTimeByDayjs time={e.time} /></p>
+        //     </div>
+        //     <p className="p-1 text-sm">{e.message}</p>
+        //     {
+        //       isTrue(e.isRead) ? <></> :
+        //         <span className="m-2 rounded-full bg-bright_golden size-3 absolute end-0 top-0"></span>
+        //     }
+        //   </Link>
 
-        </div>
+        // </div>
+        <button
+          key={`${e.time}-${i}`}
+          onClick={() => {
+            setShowNot(false);
+            nav(`/user/${e.sender}`);
+          }}
+          className={`w-full flex gap-3 px-4 py-3 text-left transition-colors
+                  hover:bg-secondary/60 border-b border-border_color/50
+                  ${!isTrue(e.isRead) ? "bg-secondary/30" : ""}`}
+        >
+          <div className="size-8 rounded-full flex items-center justify-center flex-none
+                  bg-secondary mt-0.5">
+            <GetIcon type={e.type} />
+          </div>
+
+          <div className="flex-1 min-w-0">
+            <p className="text-sm text-text_primary truncate">
+              <span className="font-semibold">{e.sender}</span>
+              {" "}
+              <span className="text-text_secondary">{e.message}</span>
+            </p>
+            <p className="text-xs text-text_secondary/80 mt-0.5">
+              <GetTimeByDayjs time={e.time} />
+            </p>
+          </div>
+
+          {!isTrue(e.isRead) && (
+            <span className="size-2 rounded-full bg-bright_golden mt-2 flex-none" />
+          )}
+        </button>
       )
     })
   }
@@ -146,54 +207,157 @@ export default function TopRight() {
     <>
       <div className="lg:m-5 m-1 gap-2 flex items-center relative">
         {/* <Search color='#F5F5F5' className={`w-[10px] md:w-[20px] xl:w-[50px] h-[35px] `} strokeWidth={1} onClick={() => setSearch(true)} onMouseEnter={() => setSearch(true)}/> */}
-        <div className={`flex gap-2 lg:gap-0 lg:p-2 pl-2 ${search ? "bg-text_secondary" : ""} w-fit rounded-lg transition-all duration-300 ease-in-out overflow-hidden ${search ? 'lg:w-60' : 'w-5'}`} >
-          <Search color={` ${search ? "#10182B" : "#F5F5F5"}`} className='w-[10px] md:w-[20px] xl:w-[50px]  cursor-pointer' strokeWidth={1} onClick={() => setSearch(prev => !prev)} />
-          <input className={` w-full transition-all ${search ? '' : 'hidden'} duration-300 ease-in-out rounded-lg focus:border-bright_golden focus:outline-none outline-none bg-text_secondary placeholder:text-slate-600
+        <div className={`flex items-center rounded-lg transition-all duration-300 ease-in-out overflow-hidden ${search ? "bg-secondary border border-border_color w-32 md:w-44" :
+          "w-8 md:w-10 justify-center cursor-pointer hover:bg-secondary/60"} h-6 md:h-fit`}
+        >
+          <Search className={`${search ? "size-2" : "size-4"} md:size-5 text-text_primary flex-none m-1.5 md:m-2 cursor-pointer`} strokeWidth={1}
+            aria-label="Search users" onClick={() => setSearch(prev => !prev)} />
+          {/* <input className={` w-full transition-all ${search ? '' : 'hidden'} duration-300 ease-in-out rounded-lg focus:border-bright_golden focus:outline-none outline-none bg-text_secondary placeholder:text-slate-600
           font-sans text-xs lg:text-base lg:font-normal`} placeholder="search for users" value={value} onChange={(e) => {
               setValue(e.target.value)
               setUsers()
-            }}></input>
+            }}></input> */}
+          {search && (<input
+            type="text"
+            value={value}
+            onChange={(e) => setValue(e.target.value)}
+            placeholder="Search users…"
+            className="flex-1 bg-transparent md:text-sm text-text_primary placeholder:text-text_secondary
+                focus:outline-none text-[9px] md:font-normal"
+            aria-label="Search users"
+            // role="combobox"
+            // aria-expanded={search}
+            aria-controls="search-results"
+          />)}
         </div>
         {
           search && (
             <>
-              {/* <div className="inset-0 fixed" onClick={() => setSearch(false)}/> */}
-              <div className={` border border-border_color bg-secondary  absolute top-7 lg:top-11  grid rounded-lg lg:overflow-clip max-h-64 overflow-scroll ${search && users?.length > 0 ? "grid" : 'hidden'} w-60`}>
-                <div className="max-h-64 overflow-y-auto scrollbar-none w-full">
+              {/* <div className="inset-0 fixed" onClick={() => setSearch(false)}/> w-64*/}
+              <div role="listbox" className={`absolute top-full mt-1 left-0 w-42 md:w-56 max-h-72 overflow-y-auto
+              rounded-lg border border-border_color bg-primary shadow-xl shadow-black/40
+              z-50 scrollbar-thin scrollbar-thumb-golden scrollbar-track-transparent`}>
+                {searchLoading && (
+                  <div className="flex items-center gap-2 px-2 py-1 md:px-3 md:py-2.5 text-text_secondary">
+                    <Loader2 className="size-4 animate-spin text-bright_golden" />
+                    Searching…
+                  </div>
+                )}
+                {!searchLoading && (!value || value.length < 2) && (
+                  <div className="px-2 py-1 md:px-3 md:py-2.5 md:text-sm text-text_secondary text-[12px]">
+                    Type at least 2 characters
+                  </div>
+                )}
+
+                {!searchLoading &&
+                  value.length >= 2 &&
+                  users.length === 0 && (
+                    <div className="px-2 py-1 max-w-52 md:px-3 md:py-2.5 md:text-sm text-text_secondary text-[12px]">
+                      No users found for “{value}”
+                    </div>
+                  )}
+
+                {!searchLoading && users.length > 0 &&
+                  users.map((username) => (
+                    <Link
+                      key={username}
+                      role="option"
+                      className={`w-full flex items-center justify-between gap-2 px-3 py-2 text-left text-sm
+                    text-text_primary transition-colors bg-secondary hover:bg-gray-700/50 hover:text-bright_golden truncate w-full}`}
+                    >
+                      <span className="truncate">{username}</span>
+                      <ChevronRight className="size-4 text-text_secondary flex-none" />
+                    </Link>
+                  ))}
+                {/* <div className="max-h-64 overflow-y-auto scrollbar-none w-full">
                   {getHtmlUsers()}
-                </div>
+                </div> */}
               </div>
             </>
           )
         }
 
-        <div>
-          <div className="relative flex">
-            <Bell color='#F5F5F5' className='w-[10px] md:w-[20px] xl:w-[30px] h-[35px] cursor-pointer' strokeWidth={1} onClick={() => { setSearch(false); setShowNot((prev) => !prev) }} />
-            {unReadNot > 0 && (<span className="text-sm absolute bg-bright_golden rounded-full right-0">{unReadNot}</span>)}
+        <div className=" relative">
+          {/* <div className="relative flex"> */}
+          {/* <Bell color='#F5F5F5' className='w-[10px] md:w-[20px] xl:w-[30px] h-[35px] cursor-pointer' strokeWidth={1} onClick={() => { setSearch(false); setShowNot((prev) => !prev) }} />
+            {unReadNot > 0 && (<span className="text-sm absolute bg-bright_golden rounded-full right-0">{unReadNot}</span>)} */}
 
-          </div>
+          {/* </div> */}
+          <button
+            className="relative flex items-center justify-center size-8 md:size-10 rounded-lg
+            hover:bg-secondary/60 transition-colors"
+            onClick={() => setShowNot((p) => !p)}
+            aria-label={`Notifications (${unReadNot} unread)`}
+          >
+            <Bell
+              className="size-4 md:size-5 text-text_primary"
+              strokeWidth={1.75}
+            />
+            {unReadNot > 0 && (
+              <span
+                className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full
+                bg-bright_golden text-primary text-[10px] font-bold flex items-center justify-center
+                ring-2 ring-primary"
+              >
+                {unReadNot > 99 ? "99+" : unReadNot}
+              </span>
+            )}
+          </button>
           {
             showNot && (<>
               <div
                 className="fixed inset-0"
                 onClick={() => { setShowNot(false); }}
               />
-              <div className={`text-white border border-border_color bg-secondary max-h-64 overflow-y-auto scrollbar-none absolute right-12 w-fit  min-w-72 p-1 ${showNot ? 'grid' : 'hidden'}`}
+              <div className={`absolute -right-10 md:right-0 top-full mt-1 w-[min(360px,calc(100vw-2rem))]
+              max-h-[420px] overflow-y-auto rounded-lg border border-border_color
+              bg-primary shadow-xl shadow-black/50 z-50
+              scrollbar-thin scrollbar-thumb-golden scrollbar-track-transparent`}
                 onScroll={(e) => {
                   const { scrollHeight, scrollTop, clientHeight } = e.target;
                   if (scrollHeight - scrollTop <= clientHeight + 1) {
                     if (!isEnd) {
                       setStatusMsg("Loading...");
-                      setSize((prev) => prev + 1);
+                      if (!notifLoading) {
+                        setNotifLoading(true)
+                        setSize((prev) => prev + 1);
+                      }
+
                     } else {
                       setStatusMsg("No more notifications");
                     }
                   }
                 }}>
+                <div className="sticky top-0 flex items-center justify-between px-4 py-2
+                    bg-primary border-b border-border_color z-10">
+                  <h3 className="text-sm font-semibold text-text_primary">
+                    Notifications
+                  </h3>
+                  {unReadNot > 0 && (
+                    <span className="text-xs text-text_secondary">
+                      {unReadNot} unread
+                    </span>
+                  )}
+                </div>
+                {notificaion?.length === 0 && (
+                  <div className="flex flex-col items-center justify-center py-10 px-4 text-center">
+                    <Bell className="size-8 text-text_secondary/50 mb-2" />
+                    <p className="text-sm text-text_secondary">
+                      You're all caught up
+                    </p>
+                  </div>
+                )}
                 {getNotification()}
                 {statusMsg && (
-                  <p className="text-center text-sm text-gray-400 p-2">{statusMsg}</p>
+                  // <p className="text-center text-sm text-gray-400 p-2">{statusMsg}</p>
+                  <div className="flex items-center justify-center gap-2 px-4 py-3
+                text-sm text-text_secondary">
+                    {statusMsg === "No more notifications" ? statusMsg : <>
+                      <Loader2 className="size-4 animate-spin text-bright_golden" />
+                      {statusMsg}
+                    </>
+                    }
+                  </div>
                 )}
               </div>
             </>)
