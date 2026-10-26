@@ -77,7 +77,7 @@ export function Notification() {
                         label: "Accept",
                         onClick: async () => {
                             try {
-                                await api.post("/api/friends/action",
+                                await api.post("/api/v1/friends/action",
                                     { username: body.user, action: "accept" });
                                 toast.success("You are now friends with " + body.user);
                             } catch {
@@ -90,7 +90,7 @@ export function Notification() {
                         label: "Refuse",
                         onClick: async () => {
                             try {
-                                await api.post("/api/friends/action",
+                                await api.post("/api/v1/friends/action",
                                     { username: body.user, action: "reject" });
                             } catch {
                                 toast.error("Could not accept request");
@@ -98,7 +98,7 @@ export function Notification() {
                         },
                         onAutoClose: async () => {
                             try {
-                                await api.post("/api/friends/action",
+                                await api.post("/api/v1/friends/action",
                                     { username: body.user, action: "reject" });
                             } catch {
                                 toast.error("Could not accept request");

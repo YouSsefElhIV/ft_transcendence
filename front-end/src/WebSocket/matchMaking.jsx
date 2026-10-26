@@ -71,7 +71,7 @@ export default function MatchmakingListener() {
 }
 
 export function joinMatchmaking(Websocket, connect, type) {
-  if (!connect) 
+  if (!connect)
     return false;
   if (!["rapid", "blitz", "bullet"].includes(type))
     return false;
@@ -80,7 +80,8 @@ export function joinMatchmaking(Websocket, connect, type) {
 }
 
 export function cancelMatchmaking(Websocket, connect, type) {
-  if (!connect) return false;
+  if (!connect)
+    return false;
   Websocket.publish("/app/matchmaking/cancel", { type });
   return true;
 }

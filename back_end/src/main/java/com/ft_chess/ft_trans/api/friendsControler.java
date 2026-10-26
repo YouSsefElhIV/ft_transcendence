@@ -31,7 +31,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 
 @AllArgsConstructor
 @RestController
-@RequestMapping("/api/friends")
+@RequestMapping("/api/v1/friends")
 public class friendsControler {
     private final JwtUtils jwt;
     private final UserRepo userRepo;

@@ -558,24 +558,34 @@ public class GameControler {
             if (gameChat.isEmpty())
                 return ResponseEntity.noContent().build();
 
-            List<ChatDto> res = new ArrayList<>();
+            // List<ChatDto> res = new ArrayList<>();
+            List<Map<String, Object>> game = new ArrayList<>();
 
             for (Chat chat : gameChat) {
-                ChatDto newChat = new ChatDto();
+                // ChatDto newChat = new ChatDto();
+
+                Map<String, Object> newChat = new HashMap<>();
+
                 String username = chat.getSenderId() == null ? "deleted"
                         : userRepo.findFirstByUserId(chat.getSenderId()).getUsername();
-                newChat.setId(chat.getId());
-                newChat.setMessage(chat.getMessage());
-                newChat.setTime(chat.getTime() == null ? new Timestamp(0) : chat.getTime());
-                newChat.setUsername(username);
-                newChat.setLast(false);
+                // newChat.setId(chat.getId());
+                // newChat.setMessage(chat.getMessage());
+                // newChat.setTime(chat.getTime() == null ? new Timestamp(0) : chat.getTime());
+                // newChat.setUsername(username);
+                // newChat.setLast(false);
+                newChat.put("id", chat.getId());
+                newChat.put("username", username);
+                newChat.put("message", chat.getMessage());
+                newChat.put("time", chat.getTime());
+                newChat.put("type", chat.getType());
 
-                res.add(newChat);
+
+                game.add(newChat);
             }
 
             HashMap<String, Object> response = new HashMap<>();
 
-            response.put("message", res);
+            response.put("message", game);
             response.put("isLast", gameChat.isLast());
 
             return ResponseEntity.ok(response);

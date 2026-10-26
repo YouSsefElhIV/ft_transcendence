@@ -63,7 +63,7 @@ export default function TopRight() {
     const t = setTimeout(async () => {
       // setSearchLoading(true);
       try {
-        const res = await api.post("/api/search", { query: value });
+        const res = await api.post("/api/v1/search", { query: value });
         setUsers(res.data);
       } catch {
         setSearchLoading(false)
@@ -84,7 +84,7 @@ export default function TopRight() {
     const fetchPage = async () => {
       setNotifLoading(true);
       try {
-        const res = await api.get(`/api/notification?size=${size}`);
+        const res = await api.get(`/api/v1/notification?size=${size}`);
         if (cancelled) return;
 
         const incoming = res.data.notification ?? [];
@@ -306,7 +306,7 @@ export default function TopRight() {
           {
             showNot && (<>
               <div
-                className="fixed inset-0"
+                className="fixed inset-0 z-50"
                 onClick={() => { setShowNot(false); }}
               />
               <div className={`absolute -right-10 md:right-0 top-full mt-1 w-[min(360px,calc(100vw-2rem))]

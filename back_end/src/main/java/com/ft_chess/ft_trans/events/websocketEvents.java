@@ -97,6 +97,14 @@ public class websocketEvents {
         }
 
         redisClient.opsForZSet().remove(OnlineKey, hashKey);
+
+        // Counting online players and send it to online players
+        Long OnlinePlayers = redisClient.opsForZSet().size(OnlineKey);
+        Map<String, Object> count = new HashMap<>();
+        count.put("count", OnlinePlayers);
+        message.convertAndSend("/topic/online", count);
+
+        // send to spicifec player the user (hashKey) is offline now !
         Map<String, String> res = new HashMap<>();
 
         res.put("status", "offline");
@@ -159,6 +167,11 @@ public class websocketEvents {
         if (user != null) {
 
             redisClient.opsForZSet().addIfAbsent(OnlineKey, hashKey, System.currentTimeMillis());
+
+            Long OnlinePlayers = redisClient.opsForZSet().size(OnlineKey);
+            Map<String, Object> count = new HashMap<>();
+            count.put("count", OnlinePlayers);
+            message.convertAndSend("/topic/online", count);
 
             Map<String, String> res = new HashMap<>();
 

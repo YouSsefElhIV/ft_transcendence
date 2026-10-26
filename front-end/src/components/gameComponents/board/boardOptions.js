@@ -86,7 +86,7 @@ function onSquareRightClick(square, piece, setSquareStyle, squareStyle) {
 
 
 
-export function boardOptions({ onDrop, onClick, squareStyle, setSquareStyle, squarClick }) {
+export function boardOptions({ onDrop, onClick, squareStyle, setSquareStyle, squarClick }= {}) {
     const fen = useBoardStore(state => state.fen);
     const isGhost = useBoardStore(state => (state.isGhost));
     const { whitePlayer } = usePlayer();
@@ -102,13 +102,23 @@ export function boardOptions({ onDrop, onClick, squareStyle, setSquareStyle, squ
     // console.log("colore is ==> " + colore + "is you => " + whitePlayer.isYou);
 
 
-    const GohstStyleD = isGhost ? "rgba(147, 167, 194, 0.5)" : "#16233e85"
-    // const GohstStyleD = isGhost ? "rgba(147, 167, 194, 1)" : "#16233e85"
-    const GohstStyleW = isGhost ? "rgba(255, 255, 157, 0.57)" : "#997E25"
+    // const GohstStyleD = isGhost ? "rgba(147, 167, 194, 0.5)" : "#0B1629"
+    // // const GohstStyleD = isGhost ? "rgba(147, 167, 194, 1)" : "#16233e85"
+    // // const GohstStyleW = isGhost ? "rgba(255, 255, 157, 0.57)" : "#997E25"
+    // const GohstStyleW = isGhost ? "rgba(255, 255, 157, 0.57)" : "white"
+
+//     const GohstStyleD = isGhost ? "rgba(181, 136, 99, 0.55)" : "#B58863";
+// const GohstStyleW = isGhost ? "rgba(240, 217, 181, 0.60)" : "#F0D9B5";
+
+// const GohstStyleD = isGhost ? "rgba(140, 162, 173, 0.60)" : "#8CA2AD";
+// const GohstStyleW = isGhost ? "rgba(222, 227, 230, 0.60)" : "#DEE3E6";
+
+const GohstStyleD = isGhost ? "rgba(100, 120, 150, 0.50)" : "#4B5A78";
+const GohstStyleW = isGhost ? "rgba(240, 240, 245, 0.55)" : "#E8EBF0";
 
     if (chess.isCheckmate()) {
         if (chess.turn() == 'b') {
-            const blackKing = chess.findPiece({type: 'k', color: 'b'});
+            const blackKing = chess.findPiece({ type: 'k', color: 'b' });
 
             const style = {};
 
@@ -116,7 +126,34 @@ export function boardOptions({ onDrop, onClick, squareStyle, setSquareStyle, squ
                 transform: "rotate(45deg)"
             }
         }
-        
+
+    }
+    if (typeof onDrop !== 'function') {
+        const chessboardOptions = {
+            darkSquareStyle: {
+                backgroundColor: GohstStyleD
+                // backgroundColor: "#16233e85",
+                // backgroundColor: "#1C2730"
+            },
+            darkSquareNotationStyle: {
+                color: GohstStyleW
+            },
+            lightSquareStyle: {
+                backgroundColor: GohstStyleW
+                // backgroundColor: "#997E25"
+            },
+            lightSquareNotationStyle: {
+                color: GohstStyleD
+            },
+            // onPieceDrop: onDrop,
+            // onPieceClick: onClick,
+            position: fen,
+            animationDurationInMs: 150,
+            // squareStyles: squareStyle,
+            boardOrientation: p || 'white',
+
+        }
+        return chessboardOptions
     }
 
     useEffect(() => {
@@ -124,6 +161,7 @@ export function boardOptions({ onDrop, onClick, squareStyle, setSquareStyle, squ
             updateStyle(setSquareStyle, null);
         }
     }, [fen, setSquareStyle])
+
 
 
 
@@ -198,7 +236,7 @@ export function boardOptions({ onDrop, onClick, squareStyle, setSquareStyle, squ
         onSquareRightClick: (square, piece) => onSquareRightClick(square, piece, setSquareStyle, squareStyle),
         onSquareClick: squarClick,
         showAnimations: isTrue(animation) // I need to add this to settings !!!!!
-        
+
     }
     return chessboardOptions;
 }
