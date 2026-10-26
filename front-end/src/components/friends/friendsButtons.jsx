@@ -15,15 +15,15 @@ function addFriend(username, Websocket, connect) {
 }
 
 async function removeFriend(username) {
-    return await api.post("/api/friends/action", { username: username, action: "remove" });
+    return await api.post("/api/v1/friends/action", { username: username, action: "remove" });
 }
 
 async function acceptRequest(username) {
-    return await api.post("/api/friends/action", { username: username, action: "accept" });
+    return await api.post("/api/v1/friends/action", { username: username, action: "accept" });
 }
 
 async function rejectRequest(username) {
-    return await api.post("/api/friends/action", { username: username, action: "reject" })
+    return await api.post("/api/v1/friends/action", { username: username, action: "reject" })
 }
 
 
@@ -39,7 +39,7 @@ export function GetButtons({ username }) {
         const getStatus = async () => {
             try {
 
-                const res = await api.get("/api/friends/" + username);
+                const res = await api.get("/api/v1/friends/" + username);
                 if (!isMounted)
                     return;
 

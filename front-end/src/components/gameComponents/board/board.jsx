@@ -18,6 +18,7 @@ import { usePlayer } from "../../../store/playerStore";
 
 import { isTrue, useGameSettingStore } from "../../../store/gameSettingStore";
 import { play } from "../../../utils/audio";
+import { RandomUpdateStyle } from "./style";
 
 // --------------------------------[ endSounds ]------------------------------
 
@@ -252,6 +253,65 @@ export default function Board() {
                 />
             )}
             <Chessboard options={boardOptions({ onDrop, onClick, squareStyle, setSquareStyle, squarClick })}/>
+        </>
+    )
+}
+
+
+
+
+
+export function RandomBoard({id, type}) {
+    const [squareStyle, setSquareStyle] = useState({})
+    const { Websocket, connect } = useWebsocket();
+    const [fen, setFen] = useState("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1");
+    // const [from, setFrom] = useState("");
+    // const [to, setTo] = useState("");
+
+
+
+    // useWebsocketHook({ setSquareStyle });
+    useEffect(() => {
+        if (!connect)
+            return ;
+        const sub = Websocket.subscribe(`/topic/game/${type}/${id}/move`,
+            (msg) => {
+                const body = JSON.parse(msg.body);
+                setFen(body.newfen);
+                // setFrom(body.moveFrom);
+                // setTo(body.moveTo);
+                RandomUpdateStyle(setSquareStyle, squareStyle, body.newfen, body.moveFrom, body.moveTo);
+            }
+        );
+        return () => {sub.unsubscribe();}
+    }, [id, type, connect])
+
+
+    const chessboardOptions = {
+            darkSquareStyle: {
+                backgroundColor: "#4B5A78"
+                // backgroundColor: "#16233e85",
+                // backgroundColor: "#1C2730"
+            },
+            darkSquareNotationStyle: {
+                color: "#E8EBF0"
+            },
+            lightSquareStyle: {
+                backgroundColor: "#E8EBF0"
+                // backgroundColor: "#997E25"
+            },
+            lightSquareNotationStyle: {
+                color: "#4B5A78"
+            },
+            position: fen,
+            animationDurationInMs: 150,
+            squareStyles: squareStyle,
+        }
+
+
+    return (
+        <>
+            <Chessboard options={chessboardOptions}/>
         </>
     )
 }

@@ -16,7 +16,6 @@ export function updateStyle(setSquareStyle, style) {
 
 
     // if (style["b2"])
-        console.log(style);
 
     newstyle[from] = {
         backgroundColor: "rgba(255,238,140,.5)"
@@ -50,8 +49,8 @@ export function updateStyle(setSquareStyle, style) {
 
             }
         }
-        // if (isTrue(sound_effects))
-        //     play("check");
+        if (isTrue(sound_effects))
+            play("check");
     }
 
     const s = {...newstyle, ...style};
@@ -62,6 +61,51 @@ export function updateStyle(setSquareStyle, style) {
     //     setTurn("w");
     // else
     //     setTurn("b");
+
+    if (board.isCheckmate()) {
+        // alert(chess.turn() === "w" ? "Black wins" : "White wins");
+    }
+}
+
+
+export function RandomUpdateStyle(setSquareStyle, style, fen, from, to) {
+    const newstyle = {};
+
+    const board = new Chess(fen, {skipValidation: true});
+
+
+    // if (style["b2"])
+
+    newstyle[from] = {
+        backgroundColor: "rgba(255,238,140,.5)"
+    };
+
+    newstyle[to] = {
+        backgroundColor: "rgba(255,238,140,.5)"
+    };
+    if (board.isCheck()) {
+        const king =
+        board.turn() === "w"
+                ? board.findPiece({ type: KING, color: WHITE })
+                : board.findPiece({ type: KING, color: BLACK });
+
+        newstyle[king[0]] = {
+            backgroundColor: "#A52A2A"
+        };
+        if (board.isCheckmate()) {
+            newstyle[king[0]] = {
+                animation: "checkMate 0.5s forwards",
+                backgroundColor: "red"
+
+            }
+        }
+        // if (isTrue(sound_effects))
+        //     play("check");
+    }
+
+    const s = {...newstyle, ...style};
+
+    setSquareStyle(s);
 
     if (board.isCheckmate()) {
         // alert(chess.turn() === "w" ? "Black wins" : "White wins");
