@@ -9,6 +9,7 @@ import com.ft_chess.ft_trans.repositories.EloRepo;
 import com.ft_chess.ft_trans.repositories.GameRepo;
 import com.ft_chess.ft_trans.repositories.UserRepo;
 
+import lombok.AllArgsConstructor;
 import lombok.val;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -33,16 +34,12 @@ import java.util.Set;
 
 @Service
 @EnableScheduling
+@AllArgsConstructor
 public class MatchmakingService {
 
     private final GameService gameService;
-
-    @Autowired
-    private StringRedisTemplate redisClient;
-
-    MatchmakingService(GameService gameService) {
-        this.gameService = gameService;
-    }
+    private final UserRepo userRepo;
+    private final StringRedisTemplate redisClient;
 
     @Scheduled(fixedDelay = 1000)
     @Transactional
@@ -58,83 +55,202 @@ public class MatchmakingService {
         for (int i = 0; i < queueList.size(); i++) {
 
             TypedTuple<String> player = queueList.get(i);
-            String playerId = player.getValue();
-            double playerElo = player.getScore();
+            String key = player.getValue();
+            String playerId;
 
-            if (redisClient.opsForZSet().score("Online:Players", playerId) == null)
-                continue;
+            if (key.contains(":")) { // 1:60000:1
+                String[] split = key.split(":");
+                Long baseTimeMills = Long.parseLong(split[1]);
+                Long additionTimeMills = Long.parseLong(split[2]);
+                playerId = split[0];
+                String username = userRepo.findFirstByUserId(Long.parseLong(playerId)).getUsername();
 
-            if (match.contains(playerId))
-                continue;
+                double playerElo = player.getScore();
 
-            // double closerElo = Double.MAX_VALUE;
-            String bestEnemy = null;
-            Instant timeNow = Instant.now();
+                if (redisClient.opsForZSet().score("Online:Players", username) == null)
+                    continue; // I should here to remove the player for the matchmacking queue !!!!!!!!!!!!!!1
 
-            Set<TypedTuple<String>> opponentQueue = redisClient.opsForZSet().rangeByScoreWithScores("Matchmaking:rapid",
-                    playerElo - 200, playerElo + 200);
-            if (opponentQueue == null || opponentQueue.isEmpty())
-                continue;
-            opponentQueue.removeIf(opp -> opp.getValue().equals(playerId));
 
-            if (opponentQueue.isEmpty())
-                continue;
-            List<TypedTuple<String>> opponentList = new ArrayList<>(opponentQueue);
+                if (match.contains(playerId))
+                    continue;
 
-            double opponentElo = 0;
-            if (opponentQueue.size() >= 1) {
-                Map<Object, Object> whaitingList = redisClient.opsForHash().entries("Matchmaking:rapid:Time");
-                Long diffTime = (long) 0;
-                for (int k = 0; k < opponentList.size(); k++) {
-                    Instant timeWhite = Instant.parse(whaitingList.get(opponentList.get(k).getValue()).toString());
-                    Duration duration = Duration.between(timeWhite, timeNow);
-                    Long waiteScound = duration.toSeconds();
-                    if (waiteScound >= 10 && waiteScound > diffTime) {
-                        diffTime = waiteScound;
-                        bestEnemy = opponentList.get(k).getValue();
-                        opponentElo = opponentList.get(k).getScore();
+
+                // double closerElo = Double.MAX_VALUE;
+                String bestEnemy = null;
+                Instant timeNow = Instant.now();
+
+                Set<TypedTuple<String>> opponentQueue = redisClient.opsForZSet().rangeByScoreWithScores(
+                        "Matchmaking:rapid",
+                        playerElo - 200, playerElo + 200);
+                if (opponentQueue == null || opponentQueue.isEmpty())
+                    continue;
+
+                opponentQueue.removeIf(opp -> !opp.getValue().contains(":"));
+                if (opponentQueue == null || opponentQueue.isEmpty())
+                    continue;
+
+                opponentQueue.removeIf(opp -> opp.getValue().equals(key));
+
+                if (opponentQueue.isEmpty())
+                    continue;
+
+                List<TypedTuple<String>> opponentList = new ArrayList<>(opponentQueue);
+
+                double opponentElo = 0;
+                if (opponentQueue.size() >= 1) {
+
+                    Map<Object, Object> whaitingList = redisClient.opsForHash().entries("Matchmaking:rapid:Time");
+                    Long diffTime = (long) 0;
+                    for (int k = 0; k < opponentList.size(); k++) {
+                        Instant timeWhite = Instant.parse(whaitingList.get(opponentList.get(k).getValue()).toString());
+                        Duration duration = Duration.between(timeWhite, timeNow);
+                        Long waiteScound = duration.toSeconds();
+
+                        if (waiteScound >= 10 && waiteScound > diffTime) {
+                            diffTime = waiteScound;
+                            if (!opponentList.get(k).getValue().contains(":"))
+                                continue;
+
+                            String[] splitkey = opponentList.get(k).getValue().split(":");
+
+                            if (baseTimeMills != Long.parseLong(splitkey[1])
+                                    || additionTimeMills != Long.parseLong(splitkey[2]))
+                                continue;
+
+                            bestEnemy = splitkey[0];
+                            opponentElo = opponentList.get(k).getScore();
+                        }
+                    }
+                    if (bestEnemy == null && opponentList.size() > 1) {
+
+                        String liftOpponet = opponentList.get((opponentList.size() / 2) - 1).getValue().split(":")[0];
+                        double liftElo = opponentList.get((opponentList.size() / 2) - 1).getScore();
+                        String rightOpponet = opponentList.get(opponentList.size() / 2).getValue().split(":")[0];
+                        double rightElo = opponentList.get(opponentList.size() / 2).getScore();
+                        double liftDiff = Math.abs(liftElo - playerElo);
+                        double rightDiff = Math.abs(rightElo - playerElo);
+                        if (liftDiff > rightDiff) {
+                            if (rightDiff <= 50) {
+                                bestEnemy = rightOpponet;
+                                opponentElo = rightElo;
+
+                            }
+                        } else {
+                            if (liftDiff <= 50) {
+                                bestEnemy = liftOpponet;
+                                opponentElo = liftElo;
+
+                            }
+                        }
+                    } else if (bestEnemy == null && opponentList.size() == 1) {
+                        String possibleOpponet = opponentList.get(0).getValue().split(":")[0];
+                        double oppoElo = opponentList.get(0).getScore();
+
+                        if (Math.abs(oppoElo - playerElo) <= 50) {
+                            bestEnemy = possibleOpponet;
+                            opponentElo = oppoElo;
+                        }
                     }
                 }
-                if (bestEnemy == null && opponentList.size() > 1) {
-                    String liftOpponet = opponentList.get((opponentList.size() / 2) - 1).getValue();
-                    double liftElo = opponentList.get((opponentList.size() / 2) - 1).getScore();
-                    String rightOpponet = opponentList.get(opponentList.size() / 2).getValue();
-                    double rightElo = opponentList.get(opponentList.size() / 2).getScore();
-                    double liftDiff = Math.abs(liftElo - playerElo);
-                    double rightDiff = Math.abs(rightElo - playerElo);
-                    if (liftDiff > rightDiff) {
-                        if (rightDiff <= 50) {
-                            bestEnemy = rightOpponet;
-                            opponentElo = rightElo;
-                        }
-                    } else {
-                        if (liftDiff <= 50) {
-                            bestEnemy = liftOpponet;
-                            opponentElo = liftElo;
-                        }
-                    }
-                } else if (bestEnemy == null && opponentList.size() == 1) {
-                    String possibleOpponet = opponentList.get(0).getValue();
-                    double oppoElo = opponentList.get(0).getScore();
 
-                    if (Math.abs(oppoElo - playerElo) <= 50) {
-                        bestEnemy = possibleOpponet;
-                        opponentElo = oppoElo;
+                if (bestEnemy != null) {
+                    match.add(playerId);
+                    match.add(bestEnemy);
+
+                    redisClient.opsForZSet().remove("Matchmaking:rapid", key, bestEnemy);
+                    redisClient.opsForHash().delete("Matchmaking:rapid:Time", key, bestEnemy);
+
+                    gameService.createNewGame(Long.parseLong(playerId), Long.parseLong(bestEnemy), playerElo,
+                            opponentElo,
+                            "rapid", baseTimeMills + ":" + additionTimeMills);
+                }
+
+            } else {
+                playerId = key;
+
+                String username = userRepo.findFirstByUserId(Long.parseLong(playerId)).getUsername();
+                double playerElo = player.getScore();
+
+                if (redisClient.opsForZSet().score("Online:Players", username) == null)
+                    continue;
+
+                if (match.contains(playerId))
+                    continue;
+
+                // double closerElo = Double.MAX_VALUE;
+                String bestEnemy = null;
+                Instant timeNow = Instant.now();
+
+                Set<TypedTuple<String>> opponentQueue = redisClient.opsForZSet().rangeByScoreWithScores(
+                        "Matchmaking:rapid",
+                        playerElo - 200, playerElo + 200);
+                if (opponentQueue == null || opponentQueue.isEmpty())
+                    continue;
+                opponentQueue.removeIf(opp -> opp.getValue().contains(":"));
+                if (opponentQueue == null || opponentQueue.isEmpty())
+                    continue;
+                opponentQueue.removeIf(opp -> opp.getValue().equals(playerId));
+
+                if (opponentQueue.isEmpty())
+                    continue;
+                List<TypedTuple<String>> opponentList = new ArrayList<>(opponentQueue);
+
+                double opponentElo = 0;
+                if (opponentQueue.size() >= 1) {
+                    Map<Object, Object> whaitingList = redisClient.opsForHash().entries("Matchmaking:rapid:Time");
+                    Long diffTime = (long) 0;
+                    for (int k = 0; k < opponentList.size(); k++) {
+                        Instant timeWhite = Instant.parse(whaitingList.get(opponentList.get(k).getValue()).toString());
+                        Duration duration = Duration.between(timeWhite, timeNow);
+                        Long waiteScound = duration.toSeconds();
+                        if (waiteScound >= 10 && waiteScound > diffTime) {
+                            diffTime = waiteScound;
+                            bestEnemy = opponentList.get(k).getValue();
+                            opponentElo = opponentList.get(k).getScore();
+                        }
                     }
+                    if (bestEnemy == null && opponentList.size() > 1) {
+                        String liftOpponet = opponentList.get((opponentList.size() / 2) - 1).getValue();
+                        double liftElo = opponentList.get((opponentList.size() / 2) - 1).getScore();
+                        String rightOpponet = opponentList.get(opponentList.size() / 2).getValue();
+                        double rightElo = opponentList.get(opponentList.size() / 2).getScore();
+                        double liftDiff = Math.abs(liftElo - playerElo);
+                        double rightDiff = Math.abs(rightElo - playerElo);
+                        if (liftDiff > rightDiff) {
+                            if (rightDiff <= 50) {
+                                bestEnemy = rightOpponet;
+                                opponentElo = rightElo;
+                            }
+                        } else {
+                            if (liftDiff <= 50) {
+                                bestEnemy = liftOpponet;
+                                opponentElo = liftElo;
+                            }
+                        }
+                    } else if (bestEnemy == null && opponentList.size() == 1) {
+                        String possibleOpponet = opponentList.get(0).getValue();
+                        double oppoElo = opponentList.get(0).getScore();
+
+                        if (Math.abs(oppoElo - playerElo) <= 50) {
+                            bestEnemy = possibleOpponet;
+                            opponentElo = oppoElo;
+                        }
+                    }
+                }
+
+                if (bestEnemy != null) {
+                    match.add(playerId);
+                    match.add(bestEnemy);
+
+                    redisClient.opsForZSet().remove("Matchmaking:rapid", playerId, bestEnemy);
+                    redisClient.opsForHash().delete("Matchmaking:rapid:Time", playerId, bestEnemy);
+
+                    gameService.createNewGame(Long.parseLong(playerId), Long.parseLong(bestEnemy), playerElo,
+                            opponentElo,
+                            "rapid", null);
                 }
             }
 
-            if (bestEnemy != null) {
-                match.add(playerId);
-                match.add(bestEnemy);
-
-
-                redisClient.opsForZSet().remove("Matchmaking:rapid", playerId, bestEnemy);
-                redisClient.opsForHash().delete("Matchmaking:rapid:Time", playerId, bestEnemy);
-
-                gameService.createNewGame(Long.parseLong(playerId), Long.parseLong(bestEnemy), playerElo, opponentElo,
-                        "rapid");
-            }
         }
     }
 
@@ -151,77 +267,185 @@ public class MatchmakingService {
 
         for (int i = 0; i < queueList.size(); i++) {
             TypedTuple<String> player = queueList.get(i);
-            String playerId = player.getValue();
-            double playerElo = player.getScore();
+            String key = player.getValue();
+            String playerId;
 
-            if (match.contains(playerId))
-                continue;
+            if (key.contains(":")) {
+                String[] split = key.split(":");
+                Long baseTimeMills = Long.parseLong(split[1]);
+                Long additionTimeMills = Long.parseLong(split[2]);
+                playerId = split[0];
+                String username = userRepo.findFirstByUserId(Long.parseLong(playerId)).getUsername();
 
-            // double closerElo = Double.MAX_VALUE;
-            String bestEnemy = null;
-            Instant timeNow = Instant.now();
+                double playerElo = player.getScore();
+                if (redisClient.opsForZSet().score("Online:Players", username) == null)
+                    continue; // I should here to remove the player for the matchmacking queue !!!!!!!!!!!!!!1
+                if (match.contains(playerId))
+                    continue;
+                String bestEnemy = null;
+                Instant timeNow = Instant.now();
+                Set<TypedTuple<String>> opponentQueue = redisClient.opsForZSet()
+                        .rangeByScoreWithScores("Matchmaking:bullet", playerElo - 200, playerElo + 200);
 
-            Set<TypedTuple<String>> opponentQueue = redisClient.opsForZSet()
-                    .rangeByScoreWithScores("Matchmaking:bullet", playerElo - 200, playerElo + 200);
-            if (opponentQueue == null || opponentQueue.isEmpty())
-                continue;
-            opponentQueue.removeIf(opp -> opp.getValue().equals(playerId));
+                if (opponentQueue == null || opponentQueue.isEmpty())
+                    continue;
 
-            if (opponentQueue.isEmpty())
-                continue;
-            List<TypedTuple<String>> opponentList = new ArrayList<>(opponentQueue);
+                opponentQueue.removeIf(opp -> !opp.getValue().contains(":"));
+                if (opponentQueue == null || opponentQueue.isEmpty())
+                    continue;
 
-            double opponentElo = 0;
-            if (opponentQueue.size() >= 1) {
-                Map<Object, Object> whaitingList = redisClient.opsForHash().entries("Matchmaking:bullet:Time");
-                Long diffTime = (long) 0;
-                for (int k = 0; k < opponentList.size(); k++) {
-                    Instant timeWhite = Instant.parse(whaitingList.get(opponentList.get(k).getValue()).toString());
-                    Duration duration = Duration.between(timeWhite, timeNow);
-                    Long waiteScound = duration.toSeconds();
-                    if (waiteScound >= 10 && waiteScound > diffTime) {
-                        diffTime = waiteScound;
-                        bestEnemy = opponentList.get(k).getValue();
-                        opponentElo = opponentList.get(k).getScore();
+                opponentQueue.removeIf(opp -> opp.getValue().equals(key));
+
+                if (opponentQueue.isEmpty())
+                    continue;
+
+                List<TypedTuple<String>> opponentList = new ArrayList<>(opponentQueue);
+
+                double opponentElo = 0;
+                if (opponentQueue.size() >= 1) {
+                    Map<Object, Object> whaitingList = redisClient.opsForHash().entries("Matchmaking:bullet:Time");
+                    Long diffTime = (long) 0;
+                    for (int k = 0; k < opponentList.size(); k++) {
+                        System.out.println("::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::5");
+                        Instant timeWhite = Instant.parse(whaitingList.get(opponentList.get(k).getValue()).toString());
+                        Duration duration = Duration.between(timeWhite, timeNow);
+                        Long waiteScound = duration.toSeconds();
+
+                        if (waiteScound >= 10 && waiteScound > diffTime) {
+                            diffTime = waiteScound;
+                            if (!opponentList.get(k).getValue().contains(":"))
+                                continue;
+
+                            String[] splitkey = opponentList.get(k).getValue().split(":");
+
+                            if (baseTimeMills != Long.parseLong(splitkey[1])
+                                    || additionTimeMills != Long.parseLong(splitkey[2]))
+                                continue;
+
+                            bestEnemy = splitkey[0];
+                            opponentElo = opponentList.get(k).getScore();
+                        }
+                    }
+
+                    if (bestEnemy == null && opponentList.size() > 1) {
+
+                        String liftOpponet = opponentList.get((opponentList.size() / 2) - 1).getValue().split(":")[0];
+                        double liftElo = opponentList.get((opponentList.size() / 2) - 1).getScore();
+                        String rightOpponet = opponentList.get(opponentList.size() / 2).getValue().split(":")[0];
+                        double rightElo = opponentList.get(opponentList.size() / 2).getScore();
+                        double liftDiff = Math.abs(liftElo - playerElo);
+                        double rightDiff = Math.abs(rightElo - playerElo);
+                        if (liftDiff > rightDiff) {
+                            if (rightDiff <= 50) {
+                                bestEnemy = rightOpponet;
+                                opponentElo = rightElo;
+
+                            }
+                        } else {
+                            if (liftDiff <= 50) {
+                                bestEnemy = liftOpponet;
+                                opponentElo = liftElo;
+
+                            }
+                        }
+                    } else if (bestEnemy == null && opponentList.size() == 1) {
+                        String possibleOpponet = opponentList.get(0).getValue().split(":")[0];
+                        double oppoElo = opponentList.get(0).getScore();
+
+                        if (Math.abs(oppoElo - playerElo) <= 50) {
+                            bestEnemy = possibleOpponet;
+                            opponentElo = oppoElo;
+                        }
                     }
                 }
-                if (bestEnemy == null && opponentList.size() > 1) {
-                    String liftOpponet = opponentList.get((opponentList.size() / 2) - 1).getValue();
-                    double liftElo = opponentList.get((opponentList.size() / 2) - 1).getScore();
-                    String rightOpponet = opponentList.get(opponentList.size() / 2).getValue();
-                    double rightElo = opponentList.get(opponentList.size() / 2).getScore();
-                    double liftDiff = Math.abs(liftElo - playerElo);
-                    double rightDiff = Math.abs(rightElo - playerElo);
-                    if (liftDiff > rightDiff) {
-                        if (rightDiff <= 50) {
-                            bestEnemy = rightOpponet;
-                            opponentElo = rightElo;
-                        }
-                    } else {
-                        if (liftDiff <= 50) {
-                            bestEnemy = liftOpponet;
-                            opponentElo = liftElo;
+
+                if (bestEnemy != null) {
+                    match.add(playerId);
+                    match.add(bestEnemy);
+
+                    redisClient.opsForZSet().remove("Matchmaking:bullet", key, bestEnemy);
+                    redisClient.opsForHash().delete("Matchmaking:bullet:Time", key, bestEnemy);
+
+                    gameService.createNewGame(Long.parseLong(playerId), Long.parseLong(bestEnemy), playerElo,
+                            opponentElo,
+                            "bullet", baseTimeMills + ":" + additionTimeMills);
+                }
+
+            } else {
+
+                playerId = key;
+                double playerElo = player.getScore();
+
+                if (match.contains(playerId))
+                    continue;
+
+                // double closerElo = Double.MAX_VALUE;
+                String bestEnemy = null;
+                Instant timeNow = Instant.now();
+
+                Set<TypedTuple<String>> opponentQueue = redisClient.opsForZSet()
+                        .rangeByScoreWithScores("Matchmaking:bullet", playerElo - 200, playerElo + 200);
+                if (opponentQueue == null || opponentQueue.isEmpty())
+                    continue;
+                opponentQueue.removeIf(opp -> opp.getValue().equals(playerId));
+
+                if (opponentQueue.isEmpty())
+                    continue;
+                List<TypedTuple<String>> opponentList = new ArrayList<>(opponentQueue);
+
+                double opponentElo = 0;
+                if (opponentQueue.size() >= 1) {
+                    Map<Object, Object> whaitingList = redisClient.opsForHash().entries("Matchmaking:bullet:Time");
+                    Long diffTime = (long) 0;
+                    for (int k = 0; k < opponentList.size(); k++) {
+                        Instant timeWhite = Instant.parse(whaitingList.get(opponentList.get(k).getValue()).toString());
+                        Duration duration = Duration.between(timeWhite, timeNow);
+                        Long waiteScound = duration.toSeconds();
+                        if (waiteScound >= 10 && waiteScound > diffTime) {
+                            diffTime = waiteScound;
+                            bestEnemy = opponentList.get(k).getValue();
+                            opponentElo = opponentList.get(k).getScore();
                         }
                     }
-                } else if (bestEnemy == null && opponentList.size() == 1) {
-                    String possibleOpponet = opponentList.get(0).getValue();
-                    double oppoElo = opponentList.get(0).getScore();
+                    if (bestEnemy == null && opponentList.size() > 1) {
+                        String liftOpponet = opponentList.get((opponentList.size() / 2) - 1).getValue();
+                        double liftElo = opponentList.get((opponentList.size() / 2) - 1).getScore();
+                        String rightOpponet = opponentList.get(opponentList.size() / 2).getValue();
+                        double rightElo = opponentList.get(opponentList.size() / 2).getScore();
+                        double liftDiff = Math.abs(liftElo - playerElo);
+                        double rightDiff = Math.abs(rightElo - playerElo);
+                        if (liftDiff > rightDiff) {
+                            if (rightDiff <= 50) {
+                                bestEnemy = rightOpponet;
+                                opponentElo = rightElo;
+                            }
+                        } else {
+                            if (liftDiff <= 50) {
+                                bestEnemy = liftOpponet;
+                                opponentElo = liftElo;
+                            }
+                        }
+                    } else if (bestEnemy == null && opponentList.size() == 1) {
+                        String possibleOpponet = opponentList.get(0).getValue();
+                        double oppoElo = opponentList.get(0).getScore();
 
-                    if (Math.abs(oppoElo - playerElo) <= 50) {
-                        bestEnemy = possibleOpponet;
-                        opponentElo = oppoElo;
+                        if (Math.abs(oppoElo - playerElo) <= 50) {
+                            bestEnemy = possibleOpponet;
+                            opponentElo = oppoElo;
+                        }
                     }
                 }
-            }
 
-            if (bestEnemy != null) {
-                match.add(playerId);
-                match.add(bestEnemy);
+                if (bestEnemy != null) {
+                    match.add(playerId);
+                    match.add(bestEnemy);
 
-                redisClient.opsForZSet().remove("Matchmaking:bullet", playerId, bestEnemy);
-                redisClient.opsForHash().delete("Matchmaking:bullet:Time", playerId, bestEnemy);
-                gameService.createNewGame(Long.parseLong(playerId), Long.parseLong(bestEnemy), playerElo, opponentElo,
-                        "bullet");
+                    redisClient.opsForZSet().remove("Matchmaking:bullet", playerId, bestEnemy);
+                    redisClient.opsForHash().delete("Matchmaking:bullet:Time", playerId, bestEnemy);
+                    gameService.createNewGame(Long.parseLong(playerId), Long.parseLong(bestEnemy), playerElo,
+                            opponentElo,
+                            "bullet", null);
+                }
             }
         }
     }
@@ -239,77 +463,196 @@ public class MatchmakingService {
 
         for (int i = 0; i < queueList.size(); i++) {
             TypedTuple<String> player = queueList.get(i);
-            String playerId = player.getValue();
-            double playerElo = player.getScore();
+            String key = player.getValue();
+            String playerId;
 
-            if (match.contains(playerId))
-                continue;
+            if (key.contains(":")) { // 1:60000:1
+                System.out.println("::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::1");
+                String[] split = key.split(":");
+                Long baseTimeMills = Long.parseLong(split[1]);
+                Long additionTimeMills = Long.parseLong(split[2]);
+                playerId = split[0];
+                String username = userRepo.findFirstByUserId(Long.parseLong(playerId)).getUsername();
 
-            // double closerElo = Double.MAX_VALUE;
-            String bestEnemy = null;
-            Instant timeNow = Instant.now();
+                double playerElo = player.getScore();
 
-            Set<TypedTuple<String>> opponentQueue = redisClient.opsForZSet().rangeByScoreWithScores("Matchmaking:blitz",
-                    playerElo - 200, playerElo + 200);
-            if (opponentQueue == null || opponentQueue.isEmpty())
-                continue;
-            opponentQueue.removeIf(opp -> opp.getValue().equals(playerId));
+                if (redisClient.opsForZSet().score("Online:Players", username) == null)
+                    continue; // I should here to remove the player for the matchmacking queue !!!!!!!!!!!!!!1
 
-            if (opponentQueue.isEmpty())
-                continue;
-            List<TypedTuple<String>> opponentList = new ArrayList<>(opponentQueue);
+                System.out.println("HHHHHHHHHHHHHHHHHHHHHHHHHHHHHH");
 
-            double opponentElo = 0;
-            if (opponentQueue.size() >= 1) {
-                Map<Object, Object> whaitingList = redisClient.opsForHash().entries("Matchmaking:blitz:Time");
-                Long diffTime = (long) 0;
-                for (int k = 0; k < opponentList.size(); k++) {
-                    Instant timeWhite = Instant.parse(whaitingList.get(opponentList.get(k).getValue()).toString());
-                    Duration duration = Duration.between(timeWhite, timeNow);
-                    Long waiteScound = duration.toSeconds();
-                    if (waiteScound >= 10 && waiteScound > diffTime) {
-                        diffTime = waiteScound;
-                        bestEnemy = opponentList.get(k).getValue();
-                        opponentElo = opponentList.get(k).getScore();
+                if (match.contains(playerId))
+                    continue;
+
+                System.out.println("::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::2");
+
+                // double closerElo = Double.MAX_VALUE;
+                String bestEnemy = null;
+                Instant timeNow = Instant.now();
+
+                Set<TypedTuple<String>> opponentQueue = redisClient.opsForZSet().rangeByScoreWithScores(
+                        "Matchmaking:blitz",
+                        playerElo - 200, playerElo + 200);
+                if (opponentQueue == null || opponentQueue.isEmpty())
+                    continue;
+
+                opponentQueue.removeIf(opp -> !opp.getValue().contains(":"));
+                if (opponentQueue == null || opponentQueue.isEmpty())
+                    continue;
+
+                opponentQueue.removeIf(opp -> opp.getValue().equals(key));
+
+                if (opponentQueue.isEmpty())
+                    continue;
+
+                System.out.println("::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::3");
+                List<TypedTuple<String>> opponentList = new ArrayList<>(opponentQueue);
+
+                double opponentElo = 0;
+                if (opponentQueue.size() >= 1) {
+
+                    Map<Object, Object> whaitingList = redisClient.opsForHash().entries("Matchmaking:blitz:Time");
+                    Long diffTime = (long) 0;
+                    for (int k = 0; k < opponentList.size(); k++) {
+                        Instant timeWhite = Instant.parse(whaitingList.get(opponentList.get(k).getValue()).toString());
+                        Duration duration = Duration.between(timeWhite, timeNow);
+                        Long waiteScound = duration.toSeconds();
+
+                        if (waiteScound >= 10 && waiteScound > diffTime) {
+                            diffTime = waiteScound;
+                            if (!opponentList.get(k).getValue().contains(":"))
+                                continue;
+
+                            String[] splitkey = opponentList.get(k).getValue().split(":");
+
+                            if (baseTimeMills != Long.parseLong(splitkey[1])
+                                    || additionTimeMills != Long.parseLong(splitkey[2]))
+                                continue;
+
+                            bestEnemy = splitkey[0];
+                            opponentElo = opponentList.get(k).getScore();
+                        }
+                    }
+                    if (bestEnemy == null && opponentList.size() > 1) {
+
+                        String liftOpponet = opponentList.get((opponentList.size() / 2) - 1).getValue().split(":")[0];
+                        double liftElo = opponentList.get((opponentList.size() / 2) - 1).getScore();
+                        String rightOpponet = opponentList.get(opponentList.size() / 2).getValue().split(":")[0];
+                        double rightElo = opponentList.get(opponentList.size() / 2).getScore();
+                        double liftDiff = Math.abs(liftElo - playerElo);
+                        double rightDiff = Math.abs(rightElo - playerElo);
+                        if (liftDiff > rightDiff) {
+                            if (rightDiff <= 50) {
+                                bestEnemy = rightOpponet;
+                                opponentElo = rightElo;
+
+                            }
+                        } else {
+                            if (liftDiff <= 50) {
+                                bestEnemy = liftOpponet;
+                                opponentElo = liftElo;
+
+                            }
+                        }
+                    } else if (bestEnemy == null && opponentList.size() == 1) {
+                        String possibleOpponet = opponentList.get(0).getValue().split(":")[0];
+                        double oppoElo = opponentList.get(0).getScore();
+
+                        if (Math.abs(oppoElo - playerElo) <= 50) {
+                            bestEnemy = possibleOpponet;
+                            opponentElo = oppoElo;
+                        }
                     }
                 }
-                if (bestEnemy == null && opponentList.size() > 1) {
-                    String liftOpponet = opponentList.get((opponentList.size() / 2) - 1).getValue();
-                    double liftElo = opponentList.get((opponentList.size() / 2) - 1).getScore();
-                    String rightOpponet = opponentList.get(opponentList.size() / 2).getValue();
-                    double rightElo = opponentList.get(opponentList.size() / 2).getScore();
-                    double liftDiff = Math.abs(liftElo - playerElo);
-                    double rightDiff = Math.abs(rightElo - playerElo);
-                    if (liftDiff > rightDiff) {
-                        if (rightDiff <= 50) {
-                            bestEnemy = rightOpponet;
-                            opponentElo = rightElo;
-                        }
-                    } else {
-                        if (liftDiff <= 50) {
-                            bestEnemy = liftOpponet;
-                            opponentElo = liftElo;
+
+                if (bestEnemy != null) {
+                    match.add(playerId);
+                    match.add(bestEnemy);
+
+                    redisClient.opsForZSet().remove("Matchmaking:blitz", key, bestEnemy);
+                    redisClient.opsForHash().delete("Matchmaking:blitz:Time", key, bestEnemy);
+
+                    gameService.createNewGame(Long.parseLong(playerId), Long.parseLong(bestEnemy), playerElo,
+                            opponentElo,
+                            "blitz", baseTimeMills + ":" + additionTimeMills);
+                }
+
+            } else {
+                playerId = key;
+
+                double playerElo = player.getScore();
+
+                if (match.contains(playerId))
+                    continue;
+
+                // double closerElo = Double.MAX_VALUE;
+                String bestEnemy = null;
+                Instant timeNow = Instant.now();
+
+                Set<TypedTuple<String>> opponentQueue = redisClient.opsForZSet().rangeByScoreWithScores(
+                        "Matchmaking:blitz",
+                        playerElo - 200, playerElo + 200);
+                if (opponentQueue == null || opponentQueue.isEmpty())
+                    continue;
+                opponentQueue.removeIf(opp -> opp.getValue().equals(playerId));
+
+                if (opponentQueue.isEmpty())
+                    continue;
+                List<TypedTuple<String>> opponentList = new ArrayList<>(opponentQueue);
+
+                double opponentElo = 0;
+                if (opponentQueue.size() >= 1) {
+                    Map<Object, Object> whaitingList = redisClient.opsForHash().entries("Matchmaking:blitz:Time");
+                    Long diffTime = (long) 0;
+                    for (int k = 0; k < opponentList.size(); k++) {
+                        Instant timeWhite = Instant.parse(whaitingList.get(opponentList.get(k).getValue()).toString());
+                        Duration duration = Duration.between(timeWhite, timeNow);
+                        Long waiteScound = duration.toSeconds();
+                        if (waiteScound >= 10 && waiteScound > diffTime) {
+                            diffTime = waiteScound;
+                            bestEnemy = opponentList.get(k).getValue();
+                            opponentElo = opponentList.get(k).getScore();
                         }
                     }
-                } else if (bestEnemy == null && opponentList.size() == 1) {
-                    String possibleOpponet = opponentList.get(0).getValue();
-                    double oppoElo = opponentList.get(0).getScore();
+                    if (bestEnemy == null && opponentList.size() > 1) {
+                        String liftOpponet = opponentList.get((opponentList.size() / 2) - 1).getValue();
+                        double liftElo = opponentList.get((opponentList.size() / 2) - 1).getScore();
+                        String rightOpponet = opponentList.get(opponentList.size() / 2).getValue();
+                        double rightElo = opponentList.get(opponentList.size() / 2).getScore();
+                        double liftDiff = Math.abs(liftElo - playerElo);
+                        double rightDiff = Math.abs(rightElo - playerElo);
+                        if (liftDiff > rightDiff) {
+                            if (rightDiff <= 50) {
+                                bestEnemy = rightOpponet;
+                                opponentElo = rightElo;
+                            }
+                        } else {
+                            if (liftDiff <= 50) {
+                                bestEnemy = liftOpponet;
+                                opponentElo = liftElo;
+                            }
+                        }
+                    } else if (bestEnemy == null && opponentList.size() == 1) {
+                        String possibleOpponet = opponentList.get(0).getValue();
+                        double oppoElo = opponentList.get(0).getScore();
 
-                    if (Math.abs(oppoElo - playerElo) <= 50) {
-                        bestEnemy = possibleOpponet;
-                        opponentElo = oppoElo;
+                        if (Math.abs(oppoElo - playerElo) <= 50) {
+                            bestEnemy = possibleOpponet;
+                            opponentElo = oppoElo;
+                        }
                     }
                 }
-            }
 
-            if (bestEnemy != null) {
-                match.add(playerId);
-                match.add(bestEnemy);
+                if (bestEnemy != null) {
+                    match.add(playerId);
+                    match.add(bestEnemy);
 
-                redisClient.opsForZSet().remove("Matchmaking:blitz", playerId, bestEnemy);
-                redisClient.opsForHash().delete("Matchmaking:blitz:Time", playerId, bestEnemy);
-                gameService.createNewGame(Long.parseLong(playerId), Long.parseLong(bestEnemy), playerElo, opponentElo,
-                        "blitz");
+                    redisClient.opsForZSet().remove("Matchmaking:blitz", playerId, bestEnemy);
+                    redisClient.opsForHash().delete("Matchmaking:blitz:Time", playerId, bestEnemy);
+                    gameService.createNewGame(Long.parseLong(playerId), Long.parseLong(bestEnemy), playerElo,
+                            opponentElo,
+                            "blitz", null);
+                }
             }
         }
     }

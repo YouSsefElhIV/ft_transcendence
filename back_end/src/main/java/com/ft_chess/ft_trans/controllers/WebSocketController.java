@@ -163,6 +163,14 @@ public class WebSocketController {
                     wtime = Math.max(0, prevWTime - timenow);
                     btime = prevBTime;
 
+
+                    // adding time if the player have addition time
+
+                    if (gameRedis.get("addTime") != null) {
+                        wtime = wtime + Long.parseLong(gameRedis.get("addTime").toString());
+                    }
+
+
                     if (symbole != null) {
                         String newPiece = moveRedis.containsKey("whiteCapture")
                                 ? moveRedis.get("whiteCapture") + ":" + symbole
@@ -179,6 +187,14 @@ public class WebSocketController {
 
                     btime = Math.max(0, prevBTime - timenow);
                     wtime = prevWTime;
+
+                     // adding time if the player have addition time
+
+                    if (gameRedis.get("addTime") != null) {
+                        btime = btime + Long.parseLong(gameRedis.get("addTime").toString());
+                    }
+                    
+
                     if (symbole != null) {
                         String newPiece = moveRedis.containsKey("blackCapture")
                                 ? moveRedis.get("blackCapture") + ":" + symbole
@@ -294,7 +310,7 @@ public class WebSocketController {
             if (status.equals("accept") && redis.hasKey(GameKey + ":draw")) {
                 String sender = redis.opsForHash().get(GameKey + ":draw", "username").toString();
                 if (username.equals(sender))
-                    return  ;
+                    return;
                 Long whiteId = Long.parseLong(gameRedis.get("whiteId").toString());
                 Long blackId = Long.parseLong(gameRedis.get("blackId").toString());
 
@@ -445,15 +461,20 @@ public class WebSocketController {
     }
 
     @MessageMapping("/matchmaking/join")
-    public void join(Principal principal, Map<String, String> msg) {
+    public void join(Principal principal, Map<String, Object> msg) {
         String username = principal.getName();
-        String type = msg.get("type");
-        System.out.println("the  type ===> " + type);
+        String type = msg.get("type").toString();
+        System.out.println("the type ===> " + type);
+        boolean isCustom = false;
 
-        if (!"rapid".equals(type) && !"blitz".equals(type) && !"bullet".equals(type))
+        if (!"rapid".equals(type) && !"blitz".equals(type) && !"bullet".equals(type) && !"custom".equals(type))
             return; // I need to costum message for palyer how doesn't send type correct !!!!!
 
         // System.out.println(username);
+        if ("custom".equals(type)) {
+            type = msg.get("gameType").toString();
+            isCustom = true;
+        }
 
         Player player = playerRepo.findByPlayerId(
                 userRepo.findFirstByUsername(username).getUserId()).orElseThrow();
@@ -515,8 +536,30 @@ public class WebSocketController {
                 redis.opsForZSet().score("Matchmaking:blitz", userId.toString()) != null)
             return; // I need to send message to user!!!!!!!!!!!!!!!!!
 
-        redis.opsForZSet().add("Matchmaking:" + type, userId.toString(), playerElo);
-        redis.opsForHash().put("Matchmaking:" + type + ":Time", userId.toString().toString(), Instant.now().toString());
+        if (!isCustom) {
+            redis.opsForZSet().add("Matchmaking:" + type, userId.toString(), playerElo);
+            redis.opsForHash().put("Matchmaking:" + type + ":Time", userId.toString().toString(),
+                    Instant.now().toString());
+        } else if (isCustom) {
+            Object baseTimeObject = msg.get("min");
+            Object additionTimeObject = msg.get("sec");
+            if (baseTimeObject != null && baseTimeObject instanceof Number baseTime && additionTimeObject != null
+                    && additionTimeObject instanceof Number additionTime) {
+
+                Long baseTimeMills = baseTime.longValue() * 1000;
+                Long additionTimeMills = additionTime.longValue() * 1000;
+                String value = userId.toString() + ":" + baseTimeMills.toString() + ":" + additionTimeMills.toString();
+                redis.opsForZSet().add("Matchmaking:" + type, value, playerElo);
+                redis.opsForHash().put("Matchmaking:" + type + ":Time", value, Instant.now().toString());
+            } else {
+                Map<String, String> response = new HashMap<>();
+                response.put("status", "Error");
+                response.put("messgae", "Time should be a number !");
+                message.convertAndSendToUser(username, "/queue/matchmaking", response);
+                return ;
+            }
+
+        }
         Map<String, String> response = new HashMap<>();
         response.put("status", "SEARCHING");
         response.put("messgae", "WAITING FOR PLAYERS.....");
@@ -682,10 +725,11 @@ public class WebSocketController {
             String gameType = msg.get("gameType");
             String hashKey = "Match:" + gameType;
 
-            String[] piar = username.compareTo(desUser) < 0 ? new String[]{username, desUser}: new String[]{desUser, username};
+            String[] piar = username.compareTo(desUser) < 0 ? new String[] { username, desUser }
+                    : new String[] { desUser, username };
 
             String acceptKey = "MatchAccept:" + gameType + ":" + piar[0] + ":" + piar[1];
-            
+
             if (!redis.opsForValue().setIfAbsent(acceptKey, "1", Duration.ofSeconds(5)))
                 return;
 
@@ -704,7 +748,7 @@ public class WebSocketController {
             double playerElo = eloRepo.findByKeyPlayerIdAndKeyRatingType(playerId, gameType).get().getRatingValue();
             double opponentElo = eloRepo.findByKeyPlayerIdAndKeyRatingType(opponentId, gameType).get().getRatingValue();
 
-            gameService.createNewGame(playerId, opponentId, playerElo, opponentElo, gameType);
+            gameService.createNewGame(playerId, opponentId, playerElo, opponentElo, gameType, null);
 
         } else if ("cancel".equals(type)) {
             String gameType = msg.get("gameType");
@@ -721,7 +765,7 @@ public class WebSocketController {
         Users Sender = userRepo.findFirstByUsername(SenderUsername);
         Users Reciver = userRepo.findFirstByUsername(msg.get("username"));
         if (Sender == null || Reciver == null)
-            return ;
+            return;
         Map<String, String> res = new HashMap<>();
 
         Optional<Friends> friendsOne = friendsRepo.findBySenderIdAndRecieverId(Sender.getUserId(), Reciver.getUserId());

@@ -9,7 +9,7 @@ import { Client } from "@stomp/stompjs";
 import { useWebsocket } from "../../WebSocket/websocketContext";
 import matchMicking, { cancelMatchmaking, joinMatchmaking } from "../../WebSocket/matchMaking";
 import { toast } from "sonner";
-import { Flame, Gamepad2, Handshake, LandPlot, Play, Settings, Timer, Trophy, User, UserRoundPlus, X, Zap } from "lucide-react";
+import { ArrowBigUp, ArrowBigUpDash, Award, ChevronRight, Flame, Gamepad2, Handshake, LandPlot, Medal, Play, Settings, SquareChevronUp, Timer, TrendingUp, Trophy, User, UserRoundPlus, X, Zap } from "lucide-react";
 import Board, { RandomBoard } from "../gameComponents/board/board";
 import { Chessboard } from "react-chessboard";
 import { boardOptions } from "../gameComponents/board/boardOptions";
@@ -27,12 +27,15 @@ export default function HomePage() {
   const { username, rapidElo, blitzElo, bulletElo, totalGames } = useUserStore();
   const randomGames = useUserStore((state) => state.playedGames);
   const online = useUserStore((state) => state.online);
+  const [type, setType] = useState("Top 5 Leaderboard");
+  const [topRated, setTopRated] = useState([]);
 
   function startGame(type) {
     if (type === "bullet") {
       if (isTrue(bullet)) {
         if (cancelMatchmaking(Websocket, connect, "bullet")) {
           setBullet(false)
+          setType("Top 5 Leaderboard");
         }
       }
       else {
@@ -42,12 +45,14 @@ export default function HomePage() {
         }
         if (joinMatchmaking(Websocket, connect, "bullet")) {
           setBullet(true);
+          setType("search");
         }
       }
     } else if (type === "blitz") {
       if (isTrue(blitz)) {
         if (cancelMatchmaking(Websocket, connect, type)) {
           setBlitz(false)
+          setType("Top 5 Leaderboard");
         }
       }
       else {
@@ -57,12 +62,14 @@ export default function HomePage() {
         }
         if (joinMatchmaking(Websocket, connect, type)) {
           setBlitz(true);
+          setType("search");
         }
       }
     } else if (type === "rapid") {
       if (isTrue(rapid)) {
         if (cancelMatchmaking(Websocket, connect, type)) {
           setRapid(false)
+          setType("Top 5 Leaderboard");
         }
       }
       else {
@@ -72,6 +79,7 @@ export default function HomePage() {
         }
         if (joinMatchmaking(Websocket, connect, type)) {
           setRapid(true);
+          setType("search");
         }
       }
     }
@@ -107,8 +115,23 @@ export default function HomePage() {
           ...userData,
           playedGames: data?.playedGames ?? []
         })
+        const add = [];
 
+        const d = data?.leader?.content.map((value, i) => {
+          // { rank: 1, name: "Magnus Carlsen", title: "GM", rating: 2882 },
+          const res = {
+            // rank: i + 1,
+            name: value.username,
+            rating: Math.trunc((value.rapidElo + value.blitzElo + value.bulletElo) / 3)
+          }
+          add.push(res);
+        })
 
+        add.sort((a, b) => b.rating - a.rating);
+
+        console.log(add);
+
+        setTopRated(add)
 
         Websocket.activate();
 
@@ -144,8 +167,8 @@ export default function HomePage() {
         <div className="hidden md:flex items-center gap-5 bg-[#FFC300] hover:bg-[#FFD640] text-black font-bold py-3 px-5 rounded-full
         transition-transform hover:scale-105 active:scale-95 shadow-[0_0_15px_rgba(255,195,0,0.4)] w-full md:w-auto justify-between">
           {/* <div className="flex"> */}
-            <User className="w-5 h-5" />
-            {online > 999 ? online + "k" : online}
+          <User className="w-5 h-5" />
+          {online > 999 ? online + "k" : online}
           {/* </div> */}
           {/* <div className=" size-3 relative flex justify-center items-center">
             <span className=" rounded-full bg-success_text animate-ping size-4 absolute"></span>
@@ -223,17 +246,48 @@ export default function HomePage() {
                 hoverColor="hover:border-green-500 hover:shadow-[0_0_20px_rgba(34,197,94,0.2)]"
                 iconColor="text-green-500"
               />
-              <GameModeCard
-                title="Custom"
-                time="Any time"
-                icon={<Settings className="w-6 h-6 md:w-8 md:h-8" />}
-                onClick={() => console.log("Open custom lobby")}
-                hoverColor="hover:border-[#FFC300] hover:shadow-[0_0_20px_rgba(255,195,0,0.2)]"
-                iconColor="text-[#FFC300]"
-              />
+              {type === "Top 5 Leaderboard" ?
+                <GameModeCard
+                  title="Custom"
+                  time="Any time"
+                  icon={<Settings className="w-6 h-6 md:w-8 md:h-8" />}
+                  onClick={() => setType("Custom Game")}
+                  hoverColor="hover:border-[#FFC300] hover:shadow-[0_0_20px_rgba(255,195,0,0.2)]"
+                  iconColor="text-[#FFC300]"
+                /> :
+                <GameModeCard
+                  title={type === "search" && !isTrue(bullet || rapid || blitz) ? "Cancel" : "Play"}
+                  time=""
+                  icon={type === "search" && !isTrue(bullet || rapid || blitz) ? <X className="w-6 h-6 md:w-8 md:h-8 fill-[#FFC300]" /> : <Play className="w-6 h-6 md:w-8 md:h-8 fill-[#FFC300]" />}
+                  onClick={() => {
+
+                    if (isTrue(bullet || rapid || blitz)) {
+                      toast.error("Pls cancel your searching to make a custom game !");
+                      return;
+                    }
+                    if (type === "search") {
+                      setType("Custom Game")
+                    } else if (type === "Custom Game") {
+                      console.log(type);
+                      setType("search");
+                      console.log();
+                    }
+                  }}
+                  hoverColor="hover:border-[#FFC300] hover:shadow-[0_0_20px_rgba(255,195,0,0.2)]"
+                  iconColor="text-[#FFC300]"
+                />
+              }
             </div>
           </div>
 
+          {/* Custom Games */}
+          {
+            <CostumGames mainType={type} setMainType={setType} topRated={topRated} />
+          }
+
+
+
+          {/* Live Games */}
           <div className="w-full hidden lg:flex flex-col gap-4 rounded-lg">
             <div className="flex justify-between items-center px-2">
               <h2 className="text-2xl font-bold text-white">Live Games</h2>
@@ -307,7 +361,8 @@ function GameModeCard({ title, time, icon, onClick, hoverColor, iconColor }) {
   return (
     <button
       onClick={onClick}
-      className={`group bg-gray-900/60 border border-gray-800 gap-2 md:gap-3 rounded-xl lg:rounded-3xl p-3 md:p-4 lg:p-6 flex flex-col justify-center items-center transition-all duration-300 ${hoverColor}`}
+      className={`group bg-gray-900/60 border border-gray-800 gap-2 md:gap-3 rounded-xl lg:rounded-3xl p-3
+        md:p-4 lg:p-6 flex flex-col justify-center items-center transition-all duration-300 ${hoverColor} `}
     >
       <div className={`p-2 md:p-3 lg:p-4 rounded-full bg-gray-800/50 group-hover:scale-110 transition-transform duration-300 ${iconColor}`}>
         {icon}
@@ -319,3 +374,364 @@ function GameModeCard({ title, time, icon, onClick, hoverColor, iconColor }) {
     </button>
   );
 }
+
+
+function CostumGames({ mainType, setMainType, topRated }) {
+  const [type, setType] = useState("bullet");
+  const [minutes, setMinutes] = useState(60); // base time in secounds
+  const [secound, setSecound] = useState(0); // addition time
+
+  const { Websocket, connect } = useWebsocket();
+
+  console.log("main type is => " + mainType);
+  console.log("game type is => " + type);
+  console.log("game in minuts is => " + minutes);
+  console.log("add time in secound is => " + secound);
+
+  useEffect(() => {
+    if (mainType === "search") {
+      console.log("IIIIIIIII");
+      joinMatchmaking(Websocket, connect, "custom", minutes, secound, type);
+    }
+
+  }, [mainType])
+
+  return (
+    <div className={`w-full h-full bg-gray-950/80 border border-gray-800 rounded-xl
+          md:rounded-2xl p-4 md:p-6 flex flex-col items-center xl:items-start text-center xl:text-left gap-4
+          hover:border-gray-700 transition-all shadow-xl `}>
+      {
+        mainType === "Top 5 Leaderboard" ?
+          <div className="flex w-full justify-between items-center pb-2 border-b border-gray-800/60 ">
+            <h1 className="text-2xl font-semibold uppercase tracking-wider text-amber-400 flex items-center gap-1.5">
+              <Trophy className="w-5 h-5 text-amber-400" /> Top 5 Leaderboard
+            </h1>
+            <span className="text-xs font-mono text-gray-500">Global ELO</span>
+          </div> :
+          <div className="flex justify-between items-center w-full pb-2 border-b border-gray-800/50  ">
+            <div className="text-2xl font-semibold uppercase tracking-wider text-amber-400 flex items-center gap-1.5">
+              <Settings className="w-6 h-6 text-amber-400" />
+              <h2 className="text-2xl font-bold  tracking-wide">Custom Game</h2>
+            </div>
+            <ChevronRight className="hover:border hover:border-bright_golden hover:text-bright_golden h-8 w-8 transition-all duration-300 rounded-md"
+              onClick={() => setMainType("Top 5 Leaderboard")} />
+          </div>
+      }
+      {
+        mainType === "Custom Game"
+      }
+
+      {
+        mainType === "Top 5 Leaderboard" &&
+        <div className="w-full flex flex-col gap-3 mt-2 ">
+          <div className="bg-gray-900/60 border border-gray-800 rounded-xl p-4 flex flex-col gap-3">
+            <div className="flex flex-col gap-2">
+              {topRated.map((player, rank) => (
+                <div
+                  key={rank + 1}
+                  className="flex items-center justify-between p-2.5 bg-gray-950/50 border border-gray-800/80 rounded-lg hover:border-gray-700 transition-colors"
+                >
+                  <div className="flex items-center gap-3">
+                    <span
+                      className={`w-5 text-center text-xs font-bold font-mono ${rank + 1 === 1
+                        ? "text-amber-400"
+                        : rank + 1 === 2
+                          ? "text-gray-300"
+                          : rank + 1 === 3
+                            ? "text-amber-600"
+                            : "text-gray-500"
+                        }`}
+                    >
+                      #{rank + 1}
+                    </span>
+                    <div className="flex items-center gap-2">
+                      <span className="text-[10px] font-bold px-1.5 py-0.5 bg-amber-500/10 text-amber-400 border border-amber-500/20 rounded">
+                        {
+                          rank + 1 === 1 ?
+                            <Trophy /> :
+                            rank + 1 === 2 ?
+                            <Medal className="text-gray-300"/>
+                            : rank + 1 === 3 ?
+                            <Award className="text-amber-600"/>
+                            : <TrendingUp className="text-gray-500" />
+                          }
+                      </span>
+                      <span className="text-xs md:text-sm font-medium text-gray-200">
+                        {player.name}
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Rating */}
+                  <span className="text-xs font-mono font-bold text-gray-400">
+                    {player.rating}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      }
+      {
+        mainType !== "Top 5 Leaderboard" &&
+
+        <div className="w-full flex flex-col gap-6 mt-2 relative">
+          <div className={`w-full h-full z-50 absolute items-center justify-center ${mainType === "search" ? "flex flex-col gap-4" : "hidden"}`}>
+            <h1 className="text-6xl">Searching For Opponent ...</h1>
+            <img src="/src/assets/images/logo.png" className="animate-bounce size-11 "></img>
+          </div>
+          <div className={`grid grid-cols-3 gap-2 md:gap-4 w-full ${mainType === "search" ? " opacity-35" : ""}`}>
+            <GameModeCard
+              title="Bullet"
+              time=""
+              icon={<Flame className="w-5 h-5 md:w-8 md:h-8" />}
+              onClick={() => {
+                setType("bullet")
+                setMinutes(60);
+                setSecound(0);
+              }}
+              hoverColor={type === "bullet" ? "border-b border-red-500 hover:border-red-500 hover:shadow-[0_0_20px_rgba(239,68,68,0.2)]" :
+                "hover:border-red-500 hover:shadow-[0_0_20px_rgba(239,68,68,0.2)]"}
+              iconColor={type === "bullet" ? "text-red-500" : "text-gray-500"}
+            />
+            <GameModeCard
+              title="Blitz"
+              time=""
+              icon={<Zap className="w-5 h-5 md:w-8 md:h-8" />}
+              onClick={() => {
+                setType("blitz");
+                setMinutes(180);
+                setSecound(0);
+              }}
+              hoverColor={type === "blitz" ? "border-b border-yellow-500 hover:border-yellow-500 hover:shadow-[0_0_20px_rgba(234,179,8,0.2)]" :
+                "hover:border-yellow-500 hover:shadow-[0_0_20px_rgba(234,179,8,0.2)]"
+              }
+              iconColor={type === "blitz" ? "text-yellow-500" : "text-gray-500"}
+            />
+            <GameModeCard
+              title="Rapid"
+              time=""
+              icon={<Timer className="w-5 h-5 md:w-8 md:h-8" />}
+              onClick={() => {
+                setType("rapid");
+                setMinutes(600);
+                setSecound(0);
+              }}
+              hoverColor={type === "rapid" ? "border-b border-green-500 hover:border-green-500 hover:shadow-[0_0_20px_rgba(34,197,94,0.2)]" :
+                "hover:border-green-500 hover:shadow-[0_0_20px_rgba(34,197,94,0.2)]"}
+              iconColor={type === "rapid" ? "text-green-500" : "text-gray-500"}
+            />
+          </div>
+
+          <div className={`w-full ${mainType === "search" ? " opacity-35" : ""}`}>
+            <GetTime type={type} setMin={setMinutes} setSec={setSecound} min={minutes} sec={secound}/>
+          </div>
+        </div>
+      }
+    </div>
+  );
+}
+
+function GetTime({ type, setMin, setSec, min, sec }) {
+  const [bulletMax, setBulletMax] = useState(() => Math.trunc((180 - 0.5 * 60) / 60));
+  const [blitzMax, setBlitzMax] = useState(() => 10 - 3);
+  const [rapidMax, setRapidMax] = useState(() => 25 - 10);
+
+  const [bulletMinut, setBulletMinut] = useState(0.5);
+  const [blitzMinut, setBlitzMinut] = useState(3);
+  const [rapidMinut, setRapidMinut] = useState(10);
+
+  const [bulletSec, setBulletSec] = useState(0);
+  const [blitzSec, setBlitzSec] = useState(0);
+  const [rapidSec, setRapidSec] = useState(0);
+
+  const [stepsSec, setStepsSec] = useState(1);
+  const [stepMin, setStepMin] = useState(1);
+
+  function Stepts() {
+    if (type === "bullet")
+      return (
+        <div className="w-full flex justify-between text-[10px] md:text-xs font-mono text-gray-500 px-1 mb-2">
+          <span>0.5</span>
+          <span>1.0</span>
+          <span>1.5</span>
+          <span>2.0</span>
+          <span>2.5</span>
+        </div>
+      );
+    else if (type === "blitz") {
+      return (
+        <div className="w-full flex justify-between text-[10px] md:text-xs font-mono text-gray-500 px-1 mb-2">
+          <span>3</span>
+          <span>4</span>
+          <span>5</span>
+          <span>6</span>
+          <span>7</span>
+          <span>8</span>
+          <span>9</span>
+        </div>
+      );
+    } else if (type === "rapid") {
+      return (
+        <div className="w-full flex justify-between text-[10px] md:text-xs font-mono text-gray-500 px-1 mb-2">
+          <span>10</span>
+          <span>11</span>
+          <span>12</span>
+          <span>13</span>
+          <span>14</span>
+          <span>15</span>
+          <span>16</span>
+          <span>17</span>
+          <span>18</span>
+          <span>19</span>
+          <span>20</span>
+          <span>21</span>
+          <span>22</span>
+          <span>23</span>
+          <span>24</span>
+          <span>25</span>
+        </div>
+      );
+    }
+  }
+
+  if (type === "rapid")
+    return (
+      <div className="w-full flex flex-col sm:flex-row justify-center items-center gap-4 md:gap-6">
+        {/* range in Minutes */}
+        <div className="w-full flex flex-col justify-center items-center bg-gray-900/60 border border-gray-800 p-4 md:p-5 rounded-xl hover:border-gray-700 transition-all">
+          <Stepts />
+          <input type="range" min="10" max="25" step="1"
+            className="w-full h-1.5 bg-gray-800 rounded-lg appearance-none cursor-pointer accent-green-500"
+            onChange={(e) => {
+              const value = Number(e.target.value);
+              setMin(Number(value * 60));
+              const max = Math.trunc(Number(25 - value));
+              setRapidMax(Math.trunc(max));
+              if (max <= 0)
+                setSec(0);
+            }}
+            value={Number(min / 60)}
+          />
+          <p className="mt-3 text-xs md:text-sm font-semibold text-gray-400 tracking-wider uppercase">Minutes</p>
+        </div>
+
+        {/* Range in Seconds */}
+        {rapidMax > 0 ?
+          <div className="w-full flex flex-col justify-center items-center bg-gray-900/60 border border-gray-800 p-4 md:p-5 rounded-xl hover:border-gray-700 transition-all">
+            <div className="w-full flex justify-between text-[10px] md:text-xs font-mono text-gray-500 px-1 mb-2">
+              <span>0</span>
+              <span>{rapidMax}</span>
+            </div>
+            <input type="range" min="0" max={rapidMax} step="1"
+              className="w-full h-1.5 bg-gray-800 rounded-lg appearance-none cursor-pointer accent-green-500"
+              onChange={(e) => setSec(e.target.value)}
+              value={Number(sec)}
+            />
+            <p className="mt-3 text-xs md:text-sm font-semibold text-gray-400 tracking-wider uppercase">Seconds</p>
+          </div> :
+          <div className="hover:cursor-not-allowed opacity-45 w-full flex flex-col justify-center items-center bg-gray-900/60 border border-gray-800 p-4 md:p-5 rounded-xl hover:border-gray-700 transition-all">
+            <div className="w-full flex justify-between text-[10px] md:text-xs font-mono text-gray-500 px-1 mb-2">
+              <span>0</span>
+              <span>{rapidMax}</span>
+            </div>
+            <input type="range" min="0" max={rapidMax} step="1"
+              className="hover:cursor-not-allowed w-full h-1.5 bg-gray-800 rounded-lg appearance-none cursor-pointer accent-green-500"
+              onChange={(e) => setSec(e.target.value)}
+              value={Number(sec)}
+            />
+            <p className="mt-3 text-xs md:text-sm font-semibold text-gray-400 tracking-wider uppercase">Seconds</p>
+          </div>
+        }
+      </div>
+    );
+  else if (type === "blitz")
+    return (
+      <div className="w-full flex flex-col sm:flex-row justify-center items-center gap-4 md:gap-6">
+        {/* range in Minutes */}
+        <div className="w-full flex flex-col justify-center items-center bg-gray-900/60 border border-gray-800 p-4 md:p-5 rounded-xl hover:border-gray-700 transition-all">
+          <Stepts />
+          <input type="range" min="3" max="9" step="1"
+            className="w-full h-1.5 bg-gray-800 rounded-lg appearance-none cursor-pointer accent-yellow-500"
+            onChange={(e) => {
+              const value = Number(e.target.value);
+              setMin(Number(value * 60));
+              const max = Number(10 - value);
+              setBlitzMax(Math.trunc(max));
+            }}
+            value={Number(min / 60)}
+          />
+          <p className="mt-3 text-xs md:text-sm font-semibold text-gray-400 tracking-wider uppercase">Minutes</p>
+        </div>
+
+        {/* Range in Seconds */}
+        <div className="w-full flex flex-col justify-center items-center bg-gray-900/60 border border-gray-800 p-4 md:p-5 rounded-xl hover:border-gray-700 transition-all">
+          <div className="w-full flex justify-between text-[10px] md:text-xs font-mono text-gray-500 px-1 mb-2">
+            <span>0</span>
+            <span>{blitzMax}</span>
+          </div>
+          <input type="range" min="0" max={blitzMax} step={stepsSec}
+            className="w-full h-1.5 bg-gray-800 rounded-lg appearance-none cursor-pointer accent-yellow-500"
+            onChange={(e) => setSec(Number(e.target.value))}
+            value={Number(sec)}
+          />
+          <p className="mt-3 text-xs md:text-sm font-semibold text-gray-400 tracking-wider uppercase">Seconds</p>
+        </div>
+      </div>
+    );
+  else if (type === "bullet") {
+    return (
+      <div className="w-full flex flex-col sm:flex-row justify-center items-center gap-4 md:gap-6">
+        {/* range in Minutes */}
+        <div className="w-full flex flex-col justify-center items-center bg-gray-900/60 border border-gray-800 p-4 md:p-5 rounded-xl hover:border-gray-700 transition-all">
+          <Stepts />
+          <input type="range" min="0.5" max="2.5" step="0.5"
+            className="w-full h-1.5 bg-gray-800 rounded-lg appearance-none cursor-pointer accent-red-500"
+            onChange={(e) => {
+              const value = Number(e.target.value);
+              setMin(Number(value * 60));
+              const max = Math.trunc(Number(180 - Number(value * 60)) / 60);
+              setBulletMax(max);
+              if (max <= 0)
+                setSec(0);
+            }}
+            value={Number(min / 60)}
+          />
+          <p className="mt-3 text-xs md:text-sm font-semibold text-gray-400 tracking-wider uppercase">Minutes</p>
+        </div>
+
+        {/* Range in Seconds */}
+        {bulletMax > 0 ?
+          <div className="w-full flex flex-col justify-center items-center bg-gray-900/60 border border-gray-800 p-4 md:p-5 rounded-xl hover:border-gray-700 transition-all">
+            <div className="w-full flex justify-between text-[10px] md:text-xs font-mono text-gray-500 px-1 mb-2">
+              <span>0</span>
+              <span>{bulletMax}</span>
+            </div>
+            <input type="range" min="0" max={bulletMax} step={stepsSec}
+              className="w-full h-1.5 bg-gray-800 rounded-lg appearance-none cursor-pointer accent-red-500"
+              onChange={(e) => setSec(Number(e.target.value))}
+              value={Number(sec)}
+            />
+            <p className="mt-3 text-xs md:text-sm font-semibold text-gray-400 tracking-wider uppercase">Seconds</p>
+          </div>
+          :
+          <div className=" hover:cursor-not-allowed opacity-45 w-full flex flex-col justify-center items-center bg-gray-900/60 border border-gray-800 p-4 md:p-5 rounded-xl hover:border-gray-700 transition-all">
+            <div className="w-full flex justify-between text-[10px] md:text-xs font-mono text-gray-500 px-1 mb-2">
+              <span>0</span>
+              <span>{bulletMax}</span>
+            </div>
+            <input type="range" min="0" max={bulletMax} step={stepsSec}
+              className="hover:cursor-not-allowed w-full h-1.5 bg-gray-800 rounded-lg appearance-none cursor-pointer accent-red-500"
+              onChange={(e) => setSec(e.target.value)}
+              value={Number(sec)}
+            />
+            <p className="mt-3 text-xs md:text-sm font-semibold text-gray-400 tracking-wider uppercase">Seconds</p>
+          </div>
+        }
+      </div>
+    );
+  }
+}
+
+
+
