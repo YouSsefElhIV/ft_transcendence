@@ -70,12 +70,24 @@ export default function MatchmakingListener() {
   return null;
 }
 
-export function joinMatchmaking(Websocket, connect, type) {
+export function joinMatchmaking(Websocket, connect, type, min, sec, gameType) { // min in secound 1m => 60s
   if (!connect)
     return false;
-  if (!["rapid", "blitz", "bullet"].includes(type))
+  if (!["rapid", "blitz", "bullet", "custom"].includes(type))
     return false;
-  Websocket.publish("/app/matchmaking/join", { type });
+  if (type === "custom") {
+    const data = {
+      type: type,
+      min: Number(min),
+      sec: Number(sec),
+      gameType: gameType
+    }
+    Websocket.publish("/app/matchmaking/join", data);
+    return (true);
+  }
+  else {
+    Websocket.publish("/app/matchmaking/join", { type });
+  }
   return true;
 }
 

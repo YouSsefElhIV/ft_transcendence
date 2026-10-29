@@ -40,7 +40,6 @@ public class GameService {
     private final MoveRepository moveRepo;
     private final ObjectMapper mapper;
 
-
     public Map<String, Long> getPlayersTime(String GameType, Long GameId, String color) {
         Map<String, Long> res = new HashMap<>();
         String MoveKey = "Moves:" + GameType + ":" + GameId;
@@ -73,7 +72,8 @@ public class GameService {
         return res;
     }
 
-    public void createNewGame(Long playerId, Long opponentId, double playerElo, double opponentElo, String gameType) {
+    public void createNewGame(Long playerId, Long opponentId, double playerElo, double opponentElo, String gameType,
+            String customTime) {
 
         List<Games> playing1 = gameRepo.findByBlackIdAndStatus(playerId, "PLAYING");
         List<Games> playing2 = gameRepo.findByWhiteIdAndStatus(playerId, "PLAYING");
@@ -168,9 +168,21 @@ public class GameService {
         values.put("Blos", String.valueOf(Blos));
 
         // values.put("move", null);
+
         if ("rapid".equals(gameType)) { // time = 10 - 60 min
-            values.put("blackTime", "600000");
-            values.put("whiteTime", "600000");
+            
+            if (customTime != null) {
+                String[] config = customTime.split(":");
+                String baseTime = config[0];
+                String additionTime = config[1];
+                values.put("blackTime", baseTime);
+                values.put("whiteTime", baseTime);
+                values.put("addTime", additionTime);
+            } else {
+                values.put("blackTime", "600000");
+                values.put("whiteTime", "600000");
+            }
+
         } else if ("blitz".equals(gameType)) { // time = 3 - 10 min
             values.put("blackTime", "180000");
             values.put("whiteTime", "180000");

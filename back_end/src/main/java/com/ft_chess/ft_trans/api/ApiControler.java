@@ -16,6 +16,7 @@ import com.ft_chess.ft_trans.entities.Moves;
 import com.ft_chess.ft_trans.entities.Notification;
 import com.ft_chess.ft_trans.entities.Users;
 import com.ft_chess.ft_trans.repositories.UserRepo;
+import com.ft_chess.ft_trans.services.AdminService;
 
 import lombok.AllArgsConstructor;
 
@@ -24,6 +25,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import org.apache.commons.lang3.ObjectUtils.Null;
 import org.springframework.boot.autoconfigure.security.SecurityProperties.User;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -49,6 +51,7 @@ public class ApiControler {
     private final JwtUtils jwt;
     private final StringRedisTemplate redis;
     private final MoveRepository moveRepo;
+    private final AdminService adminService;
 
     @PostMapping("/search")
     public ResponseEntity<List<String>> postMethodName(@RequestBody Map<String, String> entity) {
@@ -141,6 +144,10 @@ public class ApiControler {
             List<Games> allBlackGames = gameRepo.findByBlackId(userId);
             List<Games> allWhiteGames = gameRepo.findByWhiteId(userId);
             String matchMaking = null;
+
+            ResponseEntity<?> leaderBoard = adminService.getUsers(0, 5, "username", null, "DESC");
+
+
             // if (redis.opsForZSet().score("Matchmaking:rapid", userId.toString()) != null)
             // matchMaking = "rapid";
             // else if (redis.opsForZSet().score("Matchmaking:bullet", userId.toString()) !=
@@ -149,6 +156,23 @@ public class ApiControler {
             // else if (redis.opsForZSet().score("Matchmaking:blitz", userId.toString()) !=
             // null)
             // matchMaking = "blitz";
+
+            // List<Elo> leaderBord = eloRepo.findAllOrderByRatingValue();
+            // List<Map<String, Object>> leaderBordList = new ArrayList<>();
+
+            // if (leaderBord != null && !leaderBord.isEmpty()) {
+            //     int i = 0;
+            //     for (Elo board : leaderBord) {
+            //         if (i >= 5)
+            //             break ;
+            //         Map<String, Object> one = new HashMap<>();
+            //         Users user1 = userRepo.findFirstByUserId(board.getKey().getPlayerId());
+            //         one.put("user", user1.getUsername());
+            //         one.put("rating", board.getRatingValue());
+            //         leaderBordList.add(one);
+            //         i++;
+            //     }
+            // }
 
             for (String mode : List.of("rapid", "bullet", "blitz")) {
                 if (redis.opsForZSet().score("Matchmaking:" + mode, userId.toString()) != null) {
@@ -191,6 +215,8 @@ public class ApiControler {
             res.put("matchMaking", matchMaking);
             res.put("playedGames", randomGames);
             res.put("online", OnlinePlayers);
+            res.put("leader", leaderBoard.getBody());
+
     
 
             return ResponseEntity.ok(res);
