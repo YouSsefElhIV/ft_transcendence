@@ -52,7 +52,8 @@ export default function Profile ( ){
 
             {/* { playerData } */}
 
-            <TopProfile username={ playerData.username } image={playerData.image} bio={ playerData.bio } joiningDate={ playerData.joiningDate.split('T')[0] } />
+            <TopProfile username={ playerData.username } image={playerData.image} bio={ playerData.bio }
+                joiningDate={ playerData.joiningDate.split('T')[0] } totalFriends={playerData.totalFriends} />
             
             <div className="h-auto gap-2 flex flex-col">
                 <Tabs tabSelected={tabSelected} setTabSelected={setTabSelected} />

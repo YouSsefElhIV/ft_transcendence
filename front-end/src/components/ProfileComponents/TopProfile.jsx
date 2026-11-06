@@ -1,6 +1,6 @@
 import { CalendarDays, Pencil, Contact } from "lucide-react";
 
-export default function TopProfile( { username, image, bio, joiningDate } ){
+export default function TopProfile( { username, image, bio, joiningDate, totalFriends } ){
     return (
         <div className=" min-h-[112px] gap-3 p-3 sm:gap-4 sm:px-5 mb-4 border-[1px] border-border_color flex items-center shadow-black/30 shadow-md rounded-md bg-[url('/src/assets/images/test1.png')] bg-cover bg-center">
             <img className="h-[64px] w-[64px] sm:h-[76px] sm:w-[76px] rounded-full object-cover ring-1 ring-[#37345b]" src={ image }></img>
@@ -19,7 +19,7 @@ export default function TopProfile( { username, image, bio, joiningDate } ){
                         <div className="flex flex-row gap-1 items-center">
                             <Contact className="text-text_primary opacity-80" size={10} strokeWidth={1} />
                             <label className="text-[clamp(6px,1vw,10px)] text-text_primary opacity-50"> FRIEND: </label>
-                            <label className="text-[clamp(6px,1vw,10px)] font-bold text-text_primary opacity-50"> 3 </label>
+                            <label className="text-[clamp(6px,1vw,10px)] font-bold text-text_primary opacity-50"> { totalFriends } </label>
                         </div>
                         <div className="text-[clamp(6px,1vw,10px)] flex items-center gap-1 ">
                             <div className="sm:w-2 sm:h-2 w-1 h-1 rounded-md bg-success_text opacity-70"></div>
