@@ -187,4 +187,9 @@ public interface UserRepo extends JpaRepository<Users, Long>{
                     """,
             nativeQuery=true)
     Page<GamesRecord> getAllPlayersGameWithSorting(@Param("userId") Long userId, @Param("gameMode") String gameMode, @Param("gameResult") String gameResult, Pageable page );
+
+
+    @Query("SELECT u.username FROM Users u WHERE u.username LIKE CONCAT(:search, '%')")
+    List<String> SearchByUsername(@Param("search") String search);
+
 }

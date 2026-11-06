@@ -407,7 +407,6 @@ import dayjs from "dayjs"
 import relativeTime from 'dayjs/plugin/relativeTime';
 import { isTrue } from "../../store/gameSettingStore";
 import api from "../AuthComponents/axiosInstance";
-import api from "../AuthComponents/axiosInstance";
 
 dayjs.extend(relativeTime)
 

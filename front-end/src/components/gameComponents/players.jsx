@@ -419,7 +419,6 @@ import Skeleton from 'react-loading-skeleton'
 import PlayerImage from "../PlayerComponents/PlayerImage";
 import PlayerClock from "../PlayerComponents/PlayerClock";
 import { useSignal } from "@preact/signals-react";
-import { useSignal } from "@preact/signals-react";
 
 let time = 10;
 
@@ -795,5 +794,4 @@ export default function Players({ color }) {
       )}
     </div>
   );
-  );
-}
+}}
