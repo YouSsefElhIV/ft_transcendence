@@ -36,6 +36,8 @@ import 'react-loading-skeleton/dist/skeleton.css'
 import { Notification } from './WebSocket/notification'
 import { Toaster } from 'sonner'
 import Leaderboard from './components/LeaderboardComponents/Leaderboard'
+import Profile from './components/ProfileComponents/Profile'
+import PlayerProfilePage from './components/ProfileComponents/ProfileTest'
 import MatchmakingListener from './WebSocket/matchMaking'
 import GamePage from './components/gameComponents/GamePage/gamePage'
 
@@ -59,6 +61,7 @@ function App() {
   const [ reseting, setReseting ] = useState()
   const [ twoFa, setTwoFa ] = useState()
   const [ role, setRole ] = useState("")
+  const [ username, setUsername ] = useState("")
 
   return (
     <>
@@ -69,6 +72,7 @@ function App() {
         <Notification />
         <MatchmakingListener/>
         <AuthContext.Provider value={{ authenticated, setAuthenticated, setup, setSetup, loading, setLoading, otpTimer, setOtpTimer, reseting, setReseting, twoFa, setTwoFa, role, setRole }}>
+        <AuthContext.Provider value={{ authenticated, setAuthenticated, setup, setSetup, loading, setLoading, otpTimer, setOtpTimer, reseting, setReseting, twoFa, setTwoFa, role, setRole, username, setUsername }}>
           <ErrorContext.Provider value={{ errorTitle, setErrorTitle, errorMessage, setErrorMessage, successMessage, setSuccessMessage }}>
             <Routes>
 
@@ -100,6 +104,8 @@ function App() {
                     <Route path="/admin-dashboard" element={<AdminPanel />}/>
                     <Route path="/home" element={<HomePage />}/>
                     <Route path="/leaderboard" element={<Leaderboard />}/>
+                    <Route path="/players/:username" element={<Profile />}/>
+                    <Route path="/players" element={<PlayerProfilePage />}/>
                     {/* <Route path="/user/{username}" element={<Profile />}/> */}
                       <Route path='/game/:gameType/:gameId' element={<Game />} />
                       <Route path='/game' element={<GamePage/>}/>

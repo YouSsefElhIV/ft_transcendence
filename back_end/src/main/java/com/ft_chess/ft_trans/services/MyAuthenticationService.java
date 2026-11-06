@@ -2,7 +2,6 @@ package com.ft_chess.ft_trans.services;
 
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.data.domain.Sort;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -580,7 +579,7 @@ public class MyAuthenticationService {
 
         String userRole = user.getRole();
 
-        return ResponseEntity.status(200).body(Map.of("authenticed", true, "setup", isSetUp, "reseting", reseting, "twoFa", twoFa, "role", userRole));
+        return ResponseEntity.status(200).body(Map.of("authenticed", true, "setup", isSetUp, "reseting", reseting, "twoFa", twoFa, "role", userRole, "username", username));
     }
 
     public ResponseEntity<?> otpStatus( String email, String type ) {

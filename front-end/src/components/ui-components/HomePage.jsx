@@ -142,11 +142,11 @@ export default function HomePage() {
         } else {
           console.error(err);
 
-        }
-      }
-    };
-    login();
-  }, [])
+  //       }
+  //     }
+  //   };
+  //   login();
+  // }, [])
 
   const validGames = randomGames.filter((e) => e?.id && e?.type).slice(0, 4);
   const skeletonCount = 4 - validGames.length;

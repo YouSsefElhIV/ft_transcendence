@@ -49,8 +49,8 @@ export function updateStyle(setSquareStyle, style) {
 
             }
         }
-        if (isTrue(sound_effects))
-            play("check");
+        // if (isTrue(sound_effects))
+        //     play("check");
     }
 
     const s = {...newstyle, ...style};

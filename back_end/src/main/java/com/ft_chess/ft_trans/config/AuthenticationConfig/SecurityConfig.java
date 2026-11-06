@@ -33,7 +33,6 @@ public class SecurityConfig {
     private final MyUserDetailsService userDetailsService;
     private final SetUpAuthorization setUpAuthorization;
     private final MyOauth2AuthenticationSuccessHandler oauth2SuccessHandler;
-    // private final JwtExceptions jwtExceptions;
 
     @Bean
     public JwtFilter jwtFilter(){
@@ -62,8 +61,6 @@ public class SecurityConfig {
         .addFilterBefore(jwtFilter(), UsernamePasswordAuthenticationFilter.class)
         .logout(logout -> logout.disable())
         .oauth2Login(oauth -> oauth.successHandler(oauth2SuccessHandler))
-        // .exceptionHandling(ex -> ex.authenticationEntryPoint(jwtExceptions))
-
         .exceptionHandling(exception -> exception // a config to custom handle error in spring security.
         .authenticationEntryPoint( // the place responsible for 401 that why we are exactly using authenticationEntryPoint
             (request, response, authException) -> // these are the parameters that the method uses/need. (method: commence)

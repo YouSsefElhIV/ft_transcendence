@@ -44,14 +44,10 @@ export default function Leaderboard (){
             setUsers(response?.data?.content)
             setTotalPages(response?.data?.totalPages)
             if (response?.data?.totalPages === 1){
-                console.log("only one")
                 setCurrPage(0)
             }
-            else{
-
-                console.log("more than one")
+            else
                 setCurrPage(response?.data?.number)
-            }
             console.log("TOTAL PAGES ===== " + response?.data?.totalPages)
             console.log("CURR PAGES ===== " + response?.data?.number)
 
@@ -70,7 +66,7 @@ export default function Leaderboard (){
 
 
     return (
-        <div className='overflow-auto flex items-center flex-col w-[80%] lg:w-[60%] xl:w-[50%] h-full m-1 md:m-5 p-1 md:p-5 pt-0 gap-0 md:gap-5'>
+        <div className='overflow-auto flex items-center flex-col w-[80%] lg:w-[60%] xl:w-[50%] m-1 md:m-5 p-1 md:p-5 pt-0 gap-0 md:gap-5 h-full min-h-screen'>
 
             <div className='w-full flex flex-col xl:flex-row items-center pl-2 pr-2 lg:pl-10 lg:pr-10 '>
                 <PanelTitle title={ "Leaderboard" } subtitle={" Play, Improve, and climb higher in the rankings."}/>

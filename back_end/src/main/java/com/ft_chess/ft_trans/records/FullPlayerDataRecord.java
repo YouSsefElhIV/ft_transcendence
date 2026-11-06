@@ -1,0 +1,29 @@
+package com.ft_chess.ft_trans.records;
+
+import java.util.Date;
+import java.util.List;
+
+import jakarta.validation.constraints.NotBlank;
+
+public record FullPlayerDataRecord(
+    @NotBlank String username,
+    @NotBlank String image,
+    @NotBlank Date joiningDate,
+    String bio,
+    Long rapidElo,
+    Long blitzElo,
+    Long bulletElo,
+    Long win,
+    Long lost,
+    Long draw,
+    Long totalGamesPlayed,
+    List<GamesRecord> games,
+    boolean self)
+{
+    public FullPlayerDataRecord(
+        PlayerDataRecord player, List<GamesRecord> games, boolean self
+    ){
+        this(player.username(), player.image(), player.joiningDate(), player.bio(),
+        player.rapidElo(), player.blitzElo(), player.bulletElo(), player.win(), player.lost(), player.draw(), player.totalGamesPlayed(), games, self);
+    }
+}
