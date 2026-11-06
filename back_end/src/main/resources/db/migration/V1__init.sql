@@ -740,3 +740,50 @@ INSERT INTO elo (player_id, rating_type, rating_value) VALUES
 -- (3, 34, 'blitz', NOW() - INTERVAL '30 hours',
 --  'white win', 'FINISHED', 'time',
 --  'Opponent ran out of time', 0.65, 0.35, 20);
+
+
+
+WITH new_friends(sender_id, reciever_id, status) AS (
+    VALUES
+        (3,  5, 'friends'),
+        (3,  6, 'friends'),
+        (3,  7, 'friends'),
+        (3,  8, 'friends'),
+        (3,  9, 'friends'),
+        (3, 10, 'friends'),
+        (3, 11, 'friends'),
+        (3, 12, 'friends'),
+        (3, 13, 'friends'),
+        (3, 14, 'friends'),
+        (3, 15, 'friends'),
+        (3, 16, 'friends'),
+        (3, 17, 'pending'),
+        (3, 18, 'pending'),
+        (3, 19, 'pending'),
+        (3, 20, 'pending'),
+        (3, 21, 'pending'),
+        (3, 22, 'pending'),
+        (3, 23, 'pending'),
+        (3, 24, 'pending')
+),
+base AS (
+    SELECT COALESCE(MAX(id), 0) AS max_id
+    FROM friends
+)
+INSERT INTO friends (id, sender_id, reciever_id, status)
+SELECT
+    base.max_id + ROW_NUMBER() OVER (ORDER BY nf.reciever_id),
+    nf.sender_id,
+    nf.reciever_id,
+    nf.status
+FROM new_friends nf
+CROSS JOIN base
+WHERE EXISTS (
+    SELECT 1 FROM users u WHERE u.user_id = nf.reciever_id
+)
+AND NOT EXISTS (
+    SELECT 1
+    FROM friends f
+    WHERE f.sender_id = nf.sender_id
+      AND f.reciever_id = nf.reciever_id
+);

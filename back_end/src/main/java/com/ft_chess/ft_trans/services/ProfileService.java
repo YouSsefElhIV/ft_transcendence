@@ -10,15 +10,17 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 import com.ft_chess.ft_trans.entities.Users;
+import com.ft_chess.ft_trans.records.FriendsRecord;
 import com.ft_chess.ft_trans.records.FullPlayerDataRecord;
 import com.ft_chess.ft_trans.records.GamesRecord;
 import com.ft_chess.ft_trans.records.PlayerDataRecord;
-import com.ft_chess.ft_trans.records.PlayerRecord;
 import com.ft_chess.ft_trans.repositories.UserRepo;
 import com.ft_chess.ft_trans.config.AuthenticationConfig.JwtUtils;
 
 import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
 import lombok.AllArgsConstructor;
 
 @Service
@@ -52,20 +54,21 @@ public class ProfileService {
              + requestOwner.getUsername() + " i have the taret = username = " + userSeached.getUsername() );
             System.out.println("is it null ? " + userSeached.getUserId());
             PlayerDataRecord player = userRepo.getPlayerData(username, userSeached.getUserId());
+           
             if (player == null){
-System.out.println("IDK why its null");
-return ResponseEntity.status(404).body("User not found");
-}
-System.out.println("well AT LEAST ITS NOT NULL");
+                return ResponseEntity.status(404).body("User not found");
+            }
+
             List<GamesRecord> games = userRepo.getPlayerGames(userSeached.getUserId(), 10);
+            List<FriendsRecord> friends = userRepo.getPlayerFriends(userSeached.getUserId(), 3);
             if (requestOwner.getUsername().equals(username)){
-                FullPlayerDataRecord data = new FullPlayerDataRecord(player, games, true);
+                FullPlayerDataRecord data = new FullPlayerDataRecord(player, games, friends, true);
 
                 return ResponseEntity.status(HttpStatus.OK).body( data );
                 
             }else{
 
-                FullPlayerDataRecord data = new FullPlayerDataRecord(player, games, false);
+                FullPlayerDataRecord data = new FullPlayerDataRecord(player, games, friends, false);
 
                 return ResponseEntity.status(HttpStatus.OK).body( data );
             }
@@ -90,4 +93,21 @@ System.out.println("well AT LEAST ITS NOT NULL");
 
 
 	}
+
+    public ResponseEntity<?> getPlayerFriends(String username, HttpServletRequest request, int pageNo, int pageSize) {
+
+        if (userRepo.existsByUsername(username) == false)
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("User does not exist");
+
+        Users user = userRepo.getUsersByUsername(username).orElseThrow( () -> new UsernameNotFoundException("User nor found"));
+
+        Pageable userPage = PageRequest.of(pageNo, pageSize);
+
+        Page<FriendsRecord> friends = userRepo.getPlayerAllFriends(user.getUserId(), userPage);
+
+        System.out.println("");
+
+        return ResponseEntity.status(HttpStatus.OK).body( friends );
+
+    }
 }
