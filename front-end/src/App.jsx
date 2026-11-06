@@ -37,7 +37,6 @@ import { Notification } from './WebSocket/notification'
 import { Toaster } from 'sonner'
 import Leaderboard from './components/LeaderboardComponents/Leaderboard'
 import Profile from './components/ProfileComponents/Profile'
-import PlayerProfilePage from './components/ProfileComponents/ProfileTest'
 import MatchmakingListener from './WebSocket/matchMaking'
 
 
@@ -102,8 +101,6 @@ function App() {
                     <Route path="/home" element={<HomePage />}/>
                     <Route path="/leaderboard" element={<Leaderboard />}/>
                     <Route path="/players/:username" element={<Profile />}/>
-                    <Route path="/players" element={<PlayerProfilePage />}/>
-                    {/* <Route path="/user/{username}" element={<Profile />}/> */}
                       <Route path='/game/:gameType/:gameId' element={<Game />} />
                   </Route>
                   <Route element={<ProtectedRouteWithoutBar/>}>

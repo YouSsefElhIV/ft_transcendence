@@ -21,13 +21,13 @@ function LoginCard(){
     const [show, setShow] = useState(false);
     const [emptyUsername, setEmptyUsername] = useState(false);
     const [emptyPassword, setEmptyPassword] = useState(false);
-    const [username, setUsername] = useState("");
+    const [loginUsername, setLoginUsername] = useState("");
     const [password, setPassword] = useState("");
     const [timerId, setTimerId] = useState(null)
     const nav = useNavigate()
     
     const {setErrorTitle, setErrorMessage } = useContext(ErrorContext)
-    const { loading, setAuthenticated, setSetup, setLoading, setTwoFa, setRole } = useContext(AuthContext)
+    const { loading, setAuthenticated, setSetup, setLoading, setTwoFa, setRole, setUsername } = useContext(AuthContext)
     const oauthError = new URLSearchParams(window.location.search).get("error");
 
 
@@ -35,15 +35,15 @@ function LoginCard(){
       try {
         setEmptyUsername(false)
         setEmptyPassword(false)
-        if (username.length == 0)
+        if (loginUsername.length == 0)
             setEmptyUsername(true)
         if (password.length == 0)
             setEmptyPassword(true)
-        if (username.length > 0 && password.length > 0){
+        if (loginUsername.length > 0 && password.length > 0){
             setLoading(true)
             await api.post("/login",
                 {
-                username: username,
+                username: loginUsername,
                 password: password,
                 }
             );
@@ -54,6 +54,7 @@ function LoginCard(){
             setSetup(response?.data?.setup)
             setTwoFa(response?.data?.twoFa)
             setRole(response?.data?.role)
+            setUsername(response?.data?.username)
         }
         } catch (err) {
             if (axios.isAxiosError(err)) {
@@ -96,7 +97,7 @@ function LoginCard(){
             <div className='w-full'>
                 <MyLabel text="Username"/>
                 <div className='relative mt-1 w-full'>
-                    <Input empty={emptyUsername} placeholder="Username" type="text" onChange={(e) => {setUsername(e.currentTarget.value)}} />
+                    <Input empty={emptyUsername} placeholder="Username" type="text" onChange={(e) => {setLoginUsername(e.currentTarget.value)}} />
                     <User color="#F5F5F5" className='absolute left-7 lg:left-10 top-6 lg:top-7 -translate-y-1/2 lg:h-[35%] h-[25%]'/>
                     {emptyUsername && <ErrorComponent text="Filed should not be empty" />}
                 </div>
