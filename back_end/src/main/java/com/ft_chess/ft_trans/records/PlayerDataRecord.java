@@ -17,5 +17,6 @@ public record PlayerDataRecord(
     Long win,
     Long lost,
     Long draw,
-    Long totalGamesPlayed
+    Long totalGamesPlayed,
+    Long totalFriends
 ){}

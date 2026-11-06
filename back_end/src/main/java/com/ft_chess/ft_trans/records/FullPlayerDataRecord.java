@@ -17,13 +17,16 @@ public record FullPlayerDataRecord(
     Long lost,
     Long draw,
     Long totalGamesPlayed,
+    Long totalFriends,
     List<GamesRecord> games,
-    boolean self)
+    List<FriendsRecord> friends,
+    boolean self
+)
 {
     public FullPlayerDataRecord(
-        PlayerDataRecord player, List<GamesRecord> games, boolean self
+        PlayerDataRecord player, List<GamesRecord> games, List<FriendsRecord> friends, boolean self
     ){
         this(player.username(), player.image(), player.joiningDate(), player.bio(),
-        player.rapidElo(), player.blitzElo(), player.bulletElo(), player.win(), player.lost(), player.draw(), player.totalGamesPlayed(), games, self);
+        player.rapidElo(), player.blitzElo(), player.bulletElo(), player.win(), player.lost(), player.draw(), player.totalGamesPlayed(), player.totalFriends(), games, friends, self);
     }
 }

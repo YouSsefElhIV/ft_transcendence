@@ -60,7 +60,7 @@ export default function Profile ( ){
 
                 { tabSelected === "OVERVIEW" && <OverviewTab setTabSelected={setTabSelected} playerData={ playerData } /> }
                 { tabSelected === "GAME HISTORY" && <GameHistoryTab username={username} /> }
-                { tabSelected === "FRIENDS" && <FriendsTab /> }
+                { tabSelected === "FRIENDS" && <FriendsTab username={username}/> }
                 { tabSelected === "STATS" && <StatsTab playerData={playerData} /> }
             </div>
         </div>)

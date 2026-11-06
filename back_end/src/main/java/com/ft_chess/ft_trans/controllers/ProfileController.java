@@ -33,4 +33,11 @@ public class ProfileController {
         @RequestParam(required=false, defaultValue="all") String sortByResult){
         return profileService.getPlayerGames(username, request, pageNo, pageSize, sortByMode, sortByResult);
     }
+
+    @GetMapping("/friends/{username}")
+    public ResponseEntity<?> getPlayerFriends(HttpServletRequest request, @PathVariable String username,
+        @RequestParam(defaultValue="0", required=false) @Min(0) @Max(10000) int pageNo,
+        @RequestParam(defaultValue="10", required=false) @Min(1) @Max(100) int pageSize){
+        return profileService.getPlayerFriends(username, request, pageNo, pageSize);
+    }
 }
