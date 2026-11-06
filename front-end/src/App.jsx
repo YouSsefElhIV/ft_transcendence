@@ -36,6 +36,8 @@ import 'react-loading-skeleton/dist/skeleton.css'
 import { Notification } from './WebSocket/notification'
 import { Toaster } from 'sonner'
 import Leaderboard from './components/LeaderboardComponents/Leaderboard'
+import Profile from './components/ProfileComponents/Profile'
+import PlayerProfilePage from './components/ProfileComponents/ProfileTest'
 
 
 // --------------------------[ End loding skeleton ]-----------------------------
@@ -57,6 +59,7 @@ function App() {
   const [ reseting, setReseting ] = useState()
   const [ twoFa, setTwoFa ] = useState()
   const [ role, setRole ] = useState("")
+  const [ username, setUsername ] = useState("")
 
   return (
     <>
@@ -65,7 +68,7 @@ function App() {
 
         <Toaster theme="dark" />
         <Notification />
-        <AuthContext.Provider value={{ authenticated, setAuthenticated, setup, setSetup, loading, setLoading, otpTimer, setOtpTimer, reseting, setReseting, twoFa, setTwoFa, role, setRole }}>
+        <AuthContext.Provider value={{ authenticated, setAuthenticated, setup, setSetup, loading, setLoading, otpTimer, setOtpTimer, reseting, setReseting, twoFa, setTwoFa, role, setRole, username, setUsername }}>
           <ErrorContext.Provider value={{ errorTitle, setErrorTitle, errorMessage, setErrorMessage, successMessage, setSuccessMessage }}>
             <Routes>
 
@@ -98,7 +101,8 @@ function App() {
                     <Route path="/home" element={<HomePage />}/>
                     <Route path='/game/:gameType/:gameId' element={<Game />} />
                     <Route path="/leaderboard" element={<Leaderboard />}/>
-                    {/* <Route path="/user/{username}" element={<Profile />}/> */}
+                    <Route path="/players/:username" element={<Profile />}/>
+                    <Route path="/players" element={<PlayerProfilePage />}/>
                   </Route>
                     <Route path="/about" element={<About />}/>
                     <Route path="/terms-of-service" element={<TermsOfService />}/>

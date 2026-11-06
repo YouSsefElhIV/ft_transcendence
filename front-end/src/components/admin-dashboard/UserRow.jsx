@@ -1,6 +1,8 @@
 import { Ban, ChevronsDown, ChevronsUp, OctagonPause, Pen, TimerOff, Trash, UserShield } from "lucide-react"
 import Dialogs from "./Dialogs"
 import { useState } from "react"
+import { useGetOnline } from "../PlayerComponents/PlayerImage"
+import UserStatus from "./UserStatus"
 
 
 
@@ -9,6 +11,7 @@ export default function UserRow ( { loading, users, setSuccessMessage, getPlayer
 
     const [ timer, setTimer ] = useState()
     const [ nameTodelete, setNameTodelete ] = useState("")
+
 
     const setUpConfirmation = async (currUser, type) => {
 
@@ -50,40 +53,7 @@ export default function UserRow ( { loading, users, setSuccessMessage, getPlayer
 
                     
                     </div>
-
-                        { (currUser.suspendTime !== null && new Date(currUser.suspendTime) > new Date())
-                            && <div className='flex flex-row items-center gap-2 border-golden lg:border-[1px] p-1 lg:p-2 rounded-2xl lg:bg-light_golden
-                            lg:relative absolute left-8 bottom-3 group-hover:bottom-6 lg:left-0 lg:bottom-0 lg:group-hover:bottom-0'>
-                            <div className='bg-bright_golden h-2 w-2  rounded-full'></div>
-                            <label className='text-bright_golden text-[clamp(8px,1vw,12px)] hidden lg:block'>Suspended</label>
-                        </div>
-                        }
-
-                        { !currUser.isBanned && (currUser.suspendTime === null || new Date(currUser.suspendTime) < new Date()) && <div className='flex flex-row items-center gap-1 border-success_border lg:border-[1px] p-1 lg:p-2 rounded-2xl lg:bg-success_card_bg
-                        lg:relative absolute left-8 bottom-2 group-hover:bottom-6 lg:left-0 lg:bottom-0 lg:group-hover:bottom-0'>
-                            <div className='bg-success_text h-2 w-2  rounded-full'>
-                                
-                            </div>
-                            <label className='text-success_text text-[clamp(8px,1vw,12px)]  hidden lg:block'>Online</label>
-                        </div>}
-
-
-                        {/* <div className='flex flex-row items-center gap-2 border-gray-600 lg:border-[1px] p-1 lg:p-2 rounded-2xl
-                        lg:relative absolute left-8 bottom-3 group-hover:bottom-6 lg:left-0 lg:bottom-0 lg:group-hover:bottom-0'>
-                            <div className='bg-gray-600 h-2 w-2 rounded-full'>
-
-                            </div>
-                            <label className='text-gray-600 text-[clamp(8px,1vw,12px)]  hidden lg:block'>Offline</label>
-                        </div> */}
-
-
-                        {currUser.isBanned && <div className='flex flex-row items-center gap-2 border-error_border lg:border-[1px] p-1 lg:p-2 rounded-2xl lg:bg-error_card_bg
-                        lg:relative absolute left-8 bottom-3 group-hover:bottom-6 lg:left-0 lg:bottom-0 lg:group-hover:bottom-0'>
-                            <div className='bg-error_text h-2 w-2 rounded-full'>
-                                
-                            </div>
-                            <label className='text-error_text text-[clamp(8px,1vw,12px)]  hidden lg:block'>banned</label>
-                        </div>}
+                    <UserStatus currUser={ currUser }  />
 
                     <label className={`text-[#f5f5f5cb] text-[clamp(8px,1vw,12px)] font-normal ml-1 p-3 pb-5`} > { currUser.oauthProvider } </label>
                     <label className={`text-[#f5f5f5cb] text-[clamp(8px,1vw,12px)] font-extralight ml-1 p-3 pb-5`} > { currUser.joiningDate.slice(0,10) } </label>

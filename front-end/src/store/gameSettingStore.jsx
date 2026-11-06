@@ -25,4 +25,6 @@ export function setBoardPosition(value) {
     useGameSettingStore.setState({boardPosition: value});
 }
 
+
+
 export const isTrue = (value) => value === 'true' || value === true;

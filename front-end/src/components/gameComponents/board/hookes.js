@@ -82,37 +82,6 @@ export function useWebsocketHook({ setSquareStyle }) {
                     // setSound(body.effect ? body.effect : "move");
                     play(body.effect ? body.effect : "move");
                 }
-                // try {
-                //     const getMove = new Chess(body.oldfen);
-                //     const moves = getMove.move({ from: body.moveFrom, to: body.moveTo, promotion: body.promotion });
-                //     if (moves.isCapture() || moves.isEnPassant()) {
-                //         setSound("capture")
-                //         console.log("!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!")
-                //     }
-                //     else if (moves.isKingsideCastle() || moves.isQueensideCastle()) {
-                //         setSound("castle");
-                //     }
-
-                //     else if (moves.isPromotion()) {
-                //         setSound("promotion");
-                //     }
-                //     else
-                //         setSound("move");
-                //     getMove.load(body.newfen);
-                //     if (getMove.isGameOver()) {
-                //         if (isTrue(sound_effect)) {
-                //             const sound = new Audio(endGame);
-                //             sound.play();
-                //         }
-                //         setStatus("FINISHED");
-                //     }
-
-                // } catch (e) {
-                //     console.log(e);
-                // }
-
-                // setTime("black", Number(body.blackTime))
-                // setTime("white", Number(body.whiteTime));
                 // ------ send premoves ----------
 
                 if (isBlack && body.turn == "w" || !isBlack && body.turn == "b")

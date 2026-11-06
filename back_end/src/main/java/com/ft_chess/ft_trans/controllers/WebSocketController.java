@@ -223,6 +223,7 @@ public class WebSocketController {
         String MoveHistoryKey = MoveKey + ":SAN";
 
         if (drawAllow != null) {
+            System.out.println("====> " + drawAllow);
             if ("yes".equals(drawAllow)) {
                 Map<String, String> res = new HashMap<>();
                 res.put("status", "reject");
@@ -275,14 +276,6 @@ public class WebSocketController {
 
             ratingService.DrawRating(whiteId, blackId,
                     Long.parseLong(gameId), gameType, gameRedis);
-            // int Welo = (int) eloRepo.findByKeyPlayerIdAndKeyRatingType(whiteId, gameType)
-            //         .orElseThrow(() -> new IllegalStateException("No elo in DB!!!")).getRatingValue();
-
-            // int Belo = (int) eloRepo.findByKeyPlayerIdAndKeyRatingType(blackId, gameType)
-            //         .orElseThrow(() -> new IllegalStateException("No elo in DB!!!")).getRatingValue();
-
-            // res.put("welo", String.valueOf(Welo));
-            // res.put("belo", String.valueOf(Belo));
             res.put("message", "Mutual peace. The match is a draw.");
 
             message.convertAndSend("/topic/game/" + gameType + "/" + gameId + "/status", res);

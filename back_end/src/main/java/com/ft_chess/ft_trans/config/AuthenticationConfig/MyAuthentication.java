@@ -1,6 +1,7 @@
 package com.ft_chess.ft_trans.config.AuthenticationConfig;
 
 import org.springframework.http.ResponseEntity;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -21,6 +22,8 @@ import com.ft_chess.ft_trans.services.MyAuthenticationService;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
 import lombok.AllArgsConstructor;
 
 
@@ -40,6 +43,7 @@ import lombok.AllArgsConstructor;
 
 @AllArgsConstructor
 @RestController
+@Validated 
 public class MyAuthentication {
     
     MyAuthenticationService myAuthenticationService;
@@ -144,7 +148,7 @@ public class MyAuthentication {
     }
 
     @GetMapping("/get-users")
-    public ResponseEntity<?> getUsers(@RequestParam(defaultValue="0", required=false) int pageNo, @RequestParam(defaultValue="20", required=false) int pageSize,
+    public ResponseEntity<?> getUsers(@RequestParam(defaultValue="0", required=false) @Min(0) @Max(10000) int pageNo, @RequestParam(defaultValue="20", required=false) @Min(0) @Max(10000) int pageSize,
                                         @RequestParam(required=false, defaultValue="rapid") String sortBy, @RequestParam(required=false) String searchFor){
         return myAuthenticationService.getUsers(pageNo, pageSize, sortBy, searchFor);
     }

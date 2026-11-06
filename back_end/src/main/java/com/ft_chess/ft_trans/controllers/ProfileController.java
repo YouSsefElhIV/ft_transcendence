@@ -1,0 +1,36 @@
+package com.ft_chess.ft_trans.controllers;
+
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.ft_chess.ft_trans.services.ProfileService;
+
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
+import lombok.AllArgsConstructor;
+
+@RestController 
+@RequestMapping ("/")
+@AllArgsConstructor 
+public class ProfileController {
+    ProfileService profileService;
+
+    @GetMapping("/players/{username}")
+    public ResponseEntity<?> getPlayerData(HttpServletRequest request, @PathVariable String username){
+        return profileService.getPlayerData(username, request);
+    }
+
+    @GetMapping("/games/{username}")
+    public ResponseEntity<?> getPlayerGames(HttpServletRequest request, @PathVariable String username,
+        @RequestParam(defaultValue="0", required=false) @Min(0) @Max(10000) int pageNo,
+        @RequestParam(defaultValue="10", required=false) @Min(1) @Max(100) int pageSize,
+        @RequestParam(required=false, defaultValue="all") String sortByMode,
+        @RequestParam(required=false, defaultValue="all") String sortByResult){
+        return profileService.getPlayerGames(username, request, pageNo, pageSize, sortByMode, sortByResult);
+    }
+}

@@ -9,7 +9,8 @@ import drawDialog from "../dialog/drawDialog";
 import { setGame, setGameMessage, setGameStatus, setSpectators, setWinner, useGameStore } from "../../../store/gameStore";
 import { resetStatus, setStatusMessage, setStatusStore, useStatusStore } from "../../../store/StatusStore";
 import { Chess } from "chess.js";
-import { setBoardPosition, setGameSetting, useGameSettingStore } from "../../../store/gameSettingStore";
+import { isTrue, setBoardPosition, setGameSetting, useGameSettingStore } from "../../../store/gameSettingStore";
+import api from "../../AuthComponents/axiosInstance";
 
 
 const stat = {
@@ -36,45 +37,19 @@ export default function useGame(gameId, gameType, endRef) {
   useEffect(() => {
     const login = async () => {
       try {
-        const response = await axios.post(
-          "http://localhost:8080/api/v1/game/start",
+        const response = await api.post(
+          "/api/v1/game/start",
           {
             id: gameId,
             type: gameType
-          },
-          {
-            withCredentials: true,
           }
         );
-        // const data = JSON.parse(response.data);
         if (!response.data.id) {
           nav("/home");
+          return;
         }
-        try {
-        const setting = await axios.post(
-          "http://localhost:8080/api/v1/game/setting",
-          {
-            id: gameId,
-            type: gameType
-          },
-          {
-            withCredentials: true,
-          }
-        );
 
-        setGameSetting({
-          boardPosition: response.data.you,
-          premove: setting.data.preMove,
-          auto_Queen: setting.data.autoQueen,
-          sound_effects: setting.data.soundEffect,
-          legalMoves: setting.data.legalMoves,
-          animation: setting.data.animation
-        })
-        console.log(setting.data);
-      } catch (e) {
-
-      }
-
+        setBoardPosition(response.data.you);
         const game = {
           id: response.data.id,
           gameType: response.data.game_type,
@@ -86,21 +61,8 @@ export default function useGame(gameId, gameType, endRef) {
         setGameStatus(response.data.status);
         setGameMessage(response.data.message);
 
+
         setGame(game);
-        // setPlayerMessage(response.data.message);
-
-        // const board = {
-        //   fen: response.data.fen,
-        //   from: response.data.from,
-        //   to: response.data.to,
-        //   whiteCapture: response.data.whiteCapture,
-        //   blackCapture: response.data.blackCapture,
-        //   san: response.data.from,
-        //   moves: response.data.moves,
-        //   blackTime: response.data.btime,
-        //   whitTime: response.data.wtime,
-        // }
-
         setBoard({
           fen: response.data.fen,
           from: response.data.from || "",
@@ -119,9 +81,6 @@ export default function useGame(gameId, gameType, endRef) {
           image: response.data.wimage,
           elo: response.data.welo,
           isYou: response.data.you === "white",
-          // rapidElo: response.data.weloRapid,
-          // blitzElo: response.data.weloBlitz,
-          // bulletElo: response.data.weloBullet,
           win: response.data.wwin,
           draw: response.data.wdraw,
           los: response.data.wlose
@@ -131,32 +90,75 @@ export default function useGame(gameId, gameType, endRef) {
           image: response.data.bimage,
           elo: response.data.belo,
           isYou: response.data.you === "black",
-          // rapidElo: response.data.beloRapid,
-          // blitzElo: response.data.beloBlitz,
-          // bulletElo: response.data.beloBullet,
           win: response.data.bwin,
           draw: response.data.bdraw,
           los: response.data.blose
         }
-        if (Wplayer.isYou || Bplayer.isYou) {
+        if (Wplayer.isYou || Bplayer.isYou && response.data.status != "FINISHED") {
           const mess = `winne ${Wplayer.isYou ? Wplayer.win : Bplayer.win} / draw ${Wplayer.isYou ? Wplayer.draw : Bplayer.draw} / los ${Wplayer.isYou ? Wplayer.los : Bplayer.los}`
           setPlayerMessage(mess);
         }
         console.log(response.data);
+        
+        // if (response.data.playerstatus === "disconnect") {
+
+        //   let newstat = {
+        //     player: response.data.player,
+        //     status: response.data.playerStatus,
+        //     time: response.data.playerTime,
+        //   };
+        //   setStatusStore(newstat);
+        //   localStorage.setItem("status", "disconnect");
+        //   localStorage.setItem("player", response.data.player);
+        //   localStorage.setItem("time", response.data.playerTime);
+        // }
+
         setWhitePlayer(Wplayer);
         setBlackPlayer(Bplayer);
         setUserName(response.data.username);
       } catch (error) {
-        // if (axios.isAxiosError(error)) {
-        //   nav("/login");
-        // }
-        // endRef.current.show()
-        console.log(axios.isAxiosError(error));
-        // toast.error("Failed to load game data");
-        // nav("/404");
+        nav("/404");
       }
     };
-    login();
+
+    const settings = async () => {
+      try {
+        const setting = await api.post(
+          "/api/v1/game/setting",
+          {
+            id: gameId,
+            type: gameType
+          }
+        );
+        // const data = JSON.parse(setting.data);
+
+        const data = setting.data;
+
+
+        setGameSetting({
+          premove: isTrue(data.preMove),
+          auto_Queen: isTrue(data.autoQueen),
+          sound_effects: isTrue(data.soundEffect),
+          legalMoves: isTrue(data.legalMoves),
+          animation: isTrue(data.animation)
+        })
+      }
+      catch (e) {
+        // nav("/zisss");
+        console.log(e);
+
+      }
+    }
+
+    const wait = async () => {
+      try {
+        if (localStorage.getItem("status"))
+          setStatusStore("disconnect");
+        await login();
+        await settings();
+      } catch(e) {}
+    }
+    wait();
   }, [gameId, gameType]);
 
 
@@ -175,8 +177,10 @@ export default function useGame(gameId, gameType, endRef) {
           setGameStatus(body.status);
           setWinner(body.winner);
           setGameMessage(body.message);
-          // setBlackElo(body.belo);
-          // setWhiteElo(body.welo);
+
+          localStorage.removeItem("time");
+          localStorage.removeItem("status");
+          localStorage.removeItem("player");
 
           endRef.current.open
             ? endRef.current.close()
@@ -184,12 +188,12 @@ export default function useGame(gameId, gameType, endRef) {
         }
         if (body.status == "DRAW") {
 
-          setGameStatus("DRAW");
-          // setTime("black", body.btime);
-          // setTime("white", body.wtime);
+          setGameStatus("FINISHED"); // old DRAW
           setGameMessage(body.message);
-          // setBlackElo(body.Belo);
-          // setWhiteElo(body.Welo);
+
+          localStorage.removeItem("time");
+          localStorage.removeItem("status");
+          localStorage.removeItem("player");
         }
         if (body.status == "disconnect") {
           let newstat = {
@@ -198,6 +202,9 @@ export default function useGame(gameId, gameType, endRef) {
             time: body.time,
           };
           setStatusStore(newstat);
+          // localStorage.setItem("status", body.status);
+          // localStorage.setItem("time", Date.now().toString());
+          // localStorage.setItem("player", body.player);
         }
         if (body.status == "connected") {
           let newstat = {
@@ -205,6 +212,11 @@ export default function useGame(gameId, gameType, endRef) {
             status: body.status,
           };
           setStatusStore(newstat);
+          try {
+            localStorage.removeItem("status");
+            localStorage.removeItem("player");
+            localStorage.removeItem("time");
+          } catch (e) { }
         }
         if (body.status == "autoAbort") {
           resetStatus();

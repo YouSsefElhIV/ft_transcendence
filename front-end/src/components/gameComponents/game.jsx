@@ -59,9 +59,6 @@ export const data = {
 
 export default function Game() {
   const { gameType, gameId } = useParams();
-  // const [player, setPlayer] = useState(data);
-  // const [moves, setMoves] = useState(null);
-  const { authenticated, setup, reseting } = useContext(AuthContext)
   const [full, setFull] = useState(false);
   const position = useGameSettingStore(state => state.boardPosition);
   const sound_effects = useGameSettingStore.getState().sound_effects;
@@ -86,7 +83,6 @@ export default function Game() {
     }
   }, [GameStatus])
 
-  const game = "kldsjfkldjs"
 
   useEffect(() => {
     if (isTrue(sound_effects)) {

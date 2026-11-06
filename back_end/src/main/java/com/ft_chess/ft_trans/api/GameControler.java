@@ -170,7 +170,6 @@ public class GameControler {
                             game.setWinner(game.getBusername());
 
                     }
-                    System.out.println("=====> Game Time" + lastMove.getWhiteTime());
                     game.setWtime(lastMove.getWhiteTime().toString());
 
 
@@ -178,13 +177,13 @@ public class GameControler {
                     // double ExSc = 1.0 / div;
                     double ExSc = theGame.getWhiteEx();
 
-                    // int BlackGames = gameRepo.findByBlackIdAndStatus(Long.parseLong(game.getBlack_id()), "FINISHED")
-                    //         .size();
-                    // int WhiteGames = gameRepo.findByWhiteIdAndStatus(Long.parseLong(game.getWhite_id()), "FINISHED")
-                    //         .size();
+                    int BlackGames = gameRepo.findByBlackIdAndStatus(Long.parseLong(game.getBlack_id()), "FINISHED")
+                            .size();
+                    int WhiteGames = gameRepo.findByWhiteIdAndStatus(Long.parseLong(game.getWhite_id()), "FINISHED")
+                            .size();
 
-                    // int K = theGame.getKfact();
-                    int K = 20;
+                    int K = theGame.getKfact();
+                    // int K = 20;
 
                     double Wwin = K * (1 - ExSc);
                     double Wdraw = K * (0.5 - ExSc);
@@ -400,10 +399,27 @@ public class GameControler {
             // game.setBwin(String.valueOf(Math.round(win)));
 
         }
+
         game.setBimage((String) GameRedis.get("blackImage"));
         game.setBusername((String) GameRedis.get("black"));
         elo = String.valueOf((int) Double.parseDouble((String) GameRedis.get("blackElo")));
         game.setBelo(elo);
+
+
+
+// player => "color : gameId : game type" => "white:1:rapid";
+        // String keyW = "white:" + game.getId() + ":" + game.getGame_type();
+        // String keyB = "black:" + game.getId() + ":" + game.getGame_type();
+        // if (redis.opsForZSet().score(OfflineKey, keyW) != null) {
+        //     game.setPlayerStatus("disconnect");
+        //     game.setPlayer("white");
+        //     game.setPlayerTime(redis.opsForZSet().score(OfflineKey, keyW).toString());
+        // }
+        // else if (redis.opsForZSet().score(OfflineKey, keyB) != null) {
+        //     game.setPlayerStatus("disconnect");
+        //     game.setPlayer("black");
+        //     game.setPlayerTime(redis.opsForZSet().score(OfflineKey, keyB).toString());
+        // }
 
         System.out.println("WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW");
         // game.printGame();

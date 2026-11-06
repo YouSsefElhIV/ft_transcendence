@@ -14,6 +14,7 @@ CREATE TABLE player
 (
     player_id  bigint   primary key REFERENCES "users"(user_id) ON DELETE CASCADE,
     username_last_update timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    bio varchar(20),
     joining_date timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
@@ -455,3 +456,216 @@ INSERT INTO elo (player_id, rating_type, rating_value) VALUES
 (54, 'blitz', 1470),
 (54, 'rapid', 1510),
 (54, 'bullet', 1390);
+
+
+-- INSERT INTO games (
+--     white_id, black_id, game_type, time_stamp,
+--     result, status, reason, message,
+--     whiteEx, blackEx, KFact
+-- )
+-- VALUES
+-- -- 1. Admin wins (Blitz, White)
+-- (3, 4, 'blitz', NOW() - INTERVAL '1 day',
+--  'white win', 'FINISHED', 'checkmate',
+--  'Admin won by checkmate', 0.65, 0.35, 20),
+
+-- -- 2. Client wins (Rapid, Black)
+-- (3, 4, 'rapid', NOW() - INTERVAL '2 days',
+--  'black win', 'FINISHED', 'resign',
+--  'Admin resigned', 0.65, 0.35, 20),
+
+-- -- 3. Draw (Bullet)
+-- (4, 3, 'bullet', NOW() - INTERVAL '3 days',
+--  'draw', 'FINISHED', NULL,
+--  'Game ended in a draw', 0.50, 0.50, 20),
+
+-- -- 4. Client wins (Blitz, White)
+-- (4, 3, 'blitz', NOW() - INTERVAL '4 days',
+--  'white win', 'FINISHED', 'time',
+--  'Admin ran out of time', 0.45, 0.55, 20),
+
+-- -- 5. Admin wins (Rapid, Black)
+-- (4, 3, 'rapid', NOW() - INTERVAL '5 days',
+--  'black win', 'FINISHED', 'checkmate',
+--  'Admin won by checkmate', 0.40, 0.60, 20),
+
+-- -- 6. Admin wins (Bullet, White)
+-- (3, 4, 'bullet', NOW() - INTERVAL '6 days',
+--  'white win', 'FINISHED', 'resign',
+--  'Client resigned', 0.55, 0.45, 20),
+
+-- -- 7. Draw (Rapid)
+-- (3, 4, 'rapid', NOW() - INTERVAL '8 days',
+--  'draw', 'FINISHED', NULL,
+--  'Game ended in a draw', 0.50, 0.50, 20),
+
+-- -- 8. Client wins (Blitz, Black)
+-- (4, 3, 'blitz', NOW() - INTERVAL '10 days',
+--  'black win', 'FINISHED', 'checkmate',
+--  'Client won by checkmate', 0.45, 0.55, 20),
+
+-- -- 9. Admin wins (Rapid, White)
+-- (3, 4, 'rapid', NOW() - INTERVAL '12 days',
+--  'white win', 'FINISHED', 'time',
+--  'Client ran out of time', 0.60, 0.40, 20),
+
+-- -- 10. Client wins (Bullet, Black)
+-- (3, 4, 'bullet', NOW() - INTERVAL '15 days',
+--  'black win', 'FINISHED', 'resign',
+--  'Admin resigned', 0.50, 0.50, 20);
+
+--  INSERT INTO games (
+--     white_id, black_id, game_type, time_stamp,
+--     result, status, reason, message,
+--     whiteEx, blackEx, KFact
+-- )
+-- VALUES
+-- -- Game 1: Admin wins as White
+-- (3, 5, 'blitz', NOW() - INTERVAL '1 hour',
+--  'white win', 'FINISHED', 'checkmate',
+--  'Admin won by checkmate', 0.65, 0.35, 20),
+
+-- -- Game 2: Admin loses as Black
+-- (6, 3, 'rapid', NOW() - INTERVAL '2 hours',
+--  'white win', 'FINISHED', 'resign',
+--  'Admin resigned', 0.40, 0.60, 20),
+
+-- -- Game 3: Draw
+-- (3, 7, 'bullet', NOW() - INTERVAL '3 hours',
+--  'draw', 'FINISHED', NULL,
+--  'Game ended in a draw', 0.50, 0.50, 20),
+
+-- -- Game 4: Admin wins as Black
+-- (8, 3, 'blitz', NOW() - INTERVAL '4 hours',
+--  'black win', 'FINISHED', 'checkmate',
+--  'Admin won by checkmate', 0.35, 0.65, 20),
+
+-- -- Game 5: Admin loses as White
+-- (3, 9, 'rapid', NOW() - INTERVAL '5 hours',
+--  'black win', 'FINISHED', 'time',
+--  'Admin ran out of time', 0.55, 0.45, 20),
+
+-- -- Game 6: Admin wins as White
+-- (3, 10, 'bullet', NOW() - INTERVAL '6 hours',
+--  'white win', 'FINISHED', 'resign',
+--  'Opponent resigned', 0.60, 0.40, 20),
+
+-- -- Game 7: Draw
+-- (11, 3, 'rapid', NOW() - INTERVAL '7 hours',
+--  'draw', 'FINISHED', NULL,
+--  'Game ended in a draw', 0.50, 0.50, 20),
+
+-- -- Game 8: Admin wins as Black
+-- (12, 3, 'bullet', NOW() - INTERVAL '8 hours',
+--  'black win', 'FINISHED', 'time',
+--  'Opponent ran out of time', 0.45, 0.55, 20),
+
+-- -- Game 9: Admin loses as Black
+-- (13, 3, 'blitz', NOW() - INTERVAL '9 hours',
+--  'white win', 'FINISHED', 'checkmate',
+--  'Opponent won by checkmate', 0.40, 0.60, 20),
+
+-- -- Game 10: Admin wins as White
+-- (3, 14, 'rapid', NOW() - INTERVAL '10 hours',
+--  'white win', 'FINISHED', 'checkmate',
+--  'Admin won by checkmate', 0.70, 0.30, 20),
+
+-- -- Game 11: Admin loses as White
+-- (3, 15, 'bullet', NOW() - INTERVAL '11 hours',
+--  'black win', 'FINISHED', 'resign',
+--  'Admin resigned', 0.45, 0.55, 20),
+
+-- -- Game 12: Draw
+-- (16, 3, 'blitz', NOW() - INTERVAL '12 hours',
+--  'draw', 'FINISHED', NULL,
+--  'Game ended in a draw', 0.50, 0.50, 20),
+
+-- -- Game 13: Admin wins as Black
+-- (17, 3, 'rapid', NOW() - INTERVAL '13 hours',
+--  'black win', 'FINISHED', 'checkmate',
+--  'Admin won by checkmate', 0.35, 0.65, 20),
+
+-- -- Game 14: Admin wins as White
+-- (3, 18, 'blitz', NOW() - INTERVAL '14 hours',
+--  'white win', 'FINISHED', 'time',
+--  'Opponent ran out of time', 0.60, 0.40, 20),
+
+-- -- Game 15: Admin loses as Black
+-- (19, 3, 'bullet', NOW() - INTERVAL '15 hours',
+--  'white win', 'FINISHED', 'resign',
+--  'Admin resigned', 0.40, 0.60, 20),
+
+-- -- Game 16: Draw
+-- (3, 20, 'rapid', NOW() - INTERVAL '16 hours',
+--  'draw', 'FINISHED', NULL,
+--  'Game ended in a draw', 0.50, 0.50, 20),
+
+-- -- Game 17: Admin wins as White
+-- (3, 21, 'bullet', NOW() - INTERVAL '17 hours',
+--  'white win', 'FINISHED', 'checkmate',
+--  'Admin won by checkmate', 0.65, 0.35, 20),
+
+-- -- Game 18: Admin loses as Black
+-- (22, 3, 'blitz', NOW() - INTERVAL '18 hours',
+--  'white win', 'FINISHED', 'time',
+--  'Admin ran out of time', 0.40, 0.60, 20),
+
+-- -- Game 19: Admin wins as Black
+-- (23, 3, 'rapid', NOW() - INTERVAL '19 hours',
+--  'black win', 'FINISHED', 'resign',
+--  'Opponent resigned', 0.45, 0.55, 20),
+
+-- -- Game 20: Admin loses as White
+-- (3, 24, 'bullet', NOW() - INTERVAL '20 hours',
+--  'black win', 'FINISHED', 'checkmate',
+--  'Opponent won by checkmate', 0.55, 0.45, 20),
+
+-- -- Game 21: Draw
+-- (25, 3, 'blitz', NOW() - INTERVAL '21 hours',
+--  'draw', 'FINISHED', NULL,
+--  'Game ended in a draw', 0.50, 0.50, 20),
+
+-- -- Game 22: Admin wins as White
+-- (3, 26, 'rapid', NOW() - INTERVAL '22 hours',
+--  'white win', 'FINISHED', 'checkmate',
+--  'Admin won by checkmate', 0.70, 0.30, 20),
+
+-- -- Game 23: Admin loses as Black
+-- (27, 3, 'bullet', NOW() - INTERVAL '23 hours',
+--  'white win', 'FINISHED', 'resign',
+--  'Admin resigned', 0.40, 0.60, 20),
+
+-- -- Game 24: Admin wins as Black
+-- (28, 3, 'blitz', NOW() - INTERVAL '24 hours',
+--  'black win', 'FINISHED', 'time',
+--  'Opponent ran out of time', 0.35, 0.65, 20),
+
+-- -- Game 25: Draw
+-- (3, 29, 'rapid', NOW() - INTERVAL '25 hours',
+--  'draw', 'FINISHED', NULL,
+--  'Game ended in a draw', 0.50, 0.50, 20),
+
+-- -- Game 26: Admin wins as White
+-- (3, 30, 'bullet', NOW() - INTERVAL '26 hours',
+--  'white win', 'FINISHED', 'resign',
+--  'Opponent resigned', 0.60, 0.40, 20),
+
+-- -- Game 27: Admin loses as White
+-- (3, 31, 'blitz', NOW() - INTERVAL '27 hours',
+--  'black win', 'FINISHED', 'checkmate',
+--  'Opponent won by checkmate', 0.45, 0.55, 20),
+
+-- -- Game 28: Admin wins as Black
+-- (32, 3, 'rapid', NOW() - INTERVAL '28 hours',
+--  'black win', 'FINISHED', 'checkmate',
+--  'Admin won by checkmate', 0.40, 0.60, 20),
+
+-- -- Game 29: Draw
+-- (33, 3, 'bullet', NOW() - INTERVAL '29 hours',
+--  'draw', 'FINISHED', NULL,
+--  'Game ended in a draw', 0.50, 0.50, 20),
+
+-- -- Game 30: Admin wins as White
+-- (3, 34, 'blitz', NOW() - INTERVAL '30 hours',
+--  'white win', 'FINISHED', 'time',
+--  'Opponent ran out of time', 0.65, 0.35, 20);

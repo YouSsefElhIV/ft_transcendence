@@ -17,4 +17,6 @@ public interface GameRepo extends JpaRepository<Games, Long> {
     List<Games> findByBlackIdAndStatus(Long blackId, String status);
     List<Games> findByWhiteIdAndStatus(Long whiteId, String status);
     Optional<Games> findByGameIdAndStatus(Long gameId, String status);
+
+    List<Games> findAllByStatus(String status);
 }
