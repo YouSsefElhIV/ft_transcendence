@@ -1,6 +1,7 @@
 package com.ft_chess.ft_trans.controllers;
 
 import org.springframework.http.ResponseEntity;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -15,17 +16,21 @@ import com.ft_chess.ft_trans.records.UsernameRecord;
 import com.ft_chess.ft_trans.services.AdminService;
 
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
 import lombok.AllArgsConstructor;
 
 @RestController
 @RequestMapping("/admin")
 @AllArgsConstructor
+@Validated
 public class AdminController {
 
     AdminService adminService;
 
     @GetMapping("/get-users")
-    public ResponseEntity<?> getUsers(@RequestParam(defaultValue="0", required=false) int pageNo, @RequestParam(defaultValue="20", required=false) int pageSize,
+    public ResponseEntity<?> getUsers(@RequestParam(defaultValue="0", required=false) @Min(0) @Max(10000) int pageNo,
+        @RequestParam(defaultValue="20", required=false) @Min(1) @Max(100) int pageSize,
                                         @RequestParam(required=false, defaultValue="username") String sortBy, @RequestParam(required=false, defaultValue="ASC") String sortDirection, @RequestParam(required=false) String searchFor){
         return adminService.getUsers(pageNo, pageSize, sortBy, searchFor, sortDirection);
     }
@@ -65,16 +70,6 @@ public class AdminController {
     public ResponseEntity<?> revokeAdmin(@Valid @RequestBody UsernameRecord req){
         return adminService.revokeAdmin(req);
     }
-
-    // @PostMapping("/update-username")
-    // public ResponseEntity<?> updateUsername(@Valid @RequestBody UpdateUsernameRecord req){
-    //     return adminService.deleteUser(request);
-    // }
-
-    // @PostMapping("/update-picture")
-    // public ResponseEntity<?> updatePicture(@Valid @RequestBody UpdatePictureRecord req){
-    //     return adminService.deleteUser(request);
-    // }
 
     @PostMapping("/update-rating")
     public ResponseEntity<?> updateRating(@Valid @RequestBody UpdateRatingRecord req){

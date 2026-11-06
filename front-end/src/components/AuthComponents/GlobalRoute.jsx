@@ -5,7 +5,7 @@ import api from './axiosInstance'
 
 function GlobalRoute(){
 
-    const { setAuthenticated, authenticated, setSetup, loading, setLoading, setReseting, reseting, setup, twoFa, setTwoFa, role, setRole} = useContext(AuthContext)
+    const { setAuthenticated, authenticated, setSetup, loading, setLoading, setReseting, reseting, setup, twoFa, setTwoFa, role, setRole, username, setUsername} = useContext(AuthContext)
 
     useEffect ( () => {
         console.log("i am at GLOBAL ROUTE............................")
@@ -19,6 +19,7 @@ function GlobalRoute(){
                 setReseting(response?.data?.reseting)
                 setTwoFa(response?.data?.twoFa)
                 setRole(response?.data?.role)
+                setUsername(response?.data?.username)
 
             }catch(e){
                 console.log("erroooooooor: ")
@@ -34,7 +35,7 @@ function GlobalRoute(){
         verify()
     }, [])
 
-    if (authenticated === undefined || setup === undefined || reseting === undefined || twoFa === undefined || role === undefined)
+    if (authenticated === undefined || setup === undefined || reseting === undefined || twoFa === undefined || role === undefined || username === undefined)
         return <div> Waiting... </div>
     else
         return (<Outlet />)

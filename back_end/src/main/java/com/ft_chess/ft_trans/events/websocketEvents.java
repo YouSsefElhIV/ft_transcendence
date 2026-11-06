@@ -80,11 +80,19 @@ public class websocketEvents {
 
         String value = redisClient.opsForValue().get(sessionKey);
 
+
         if (value != null) {
             String[] gameInfo = value.split(":");
             String SpctitorKey = "spctatore:" + gameInfo[0] + ":" + gameInfo[1];
 
             redisClient.opsForSet().remove(SpctitorKey, hashKey);
+
+            Map<String, String> res = new HashMap<>();
+
+            res.put("status", "spectators");
+            res.put("count", "0");
+            message.convertAndSend("/topic/game/" + gameInfo[0] + "/" + gameInfo[1] + "/status", res);
+
 
             Map<String, String> res = new HashMap<>();
 
@@ -127,8 +135,11 @@ public class websocketEvents {
             redisClient.opsForZSet().addIfAbsent(OfflineKey, offlineHashKey, System.currentTimeMillis());
             res.clear();
             res.put("status", "disconnect");
+            res.put("status", "disconnect");
             res.put("username", username.getName());
             res.put("player", "black");
+            message.convertAndSend("/topic/game/" + blackGame.getGameType() + "/" + blackGame.getGameId() + "/status",
+                    res);
             message.convertAndSend("/topic/game/" + blackGame.getGameType() + "/" + blackGame.getGameId() + "/status",
                     res);
         } else if (whitePlayerGames != null && !whitePlayerGames.isEmpty()) {
@@ -137,8 +148,11 @@ public class websocketEvents {
             redisClient.opsForZSet().addIfAbsent(OfflineKey, offlineHashKey, System.currentTimeMillis());
             res.clear();
             res.put("status", "disconnect");
+            res.put("status", "disconnect");
             res.put("username", username.getName());
             res.put("player", "white");
+            message.convertAndSend("/topic/game/" + whiteGame.getGameType() + "/" + whiteGame.getGameId() + "/status",
+                    res);
             message.convertAndSend("/topic/game/" + whiteGame.getGameType() + "/" + whiteGame.getGameId() + "/status",
                     res);
         }
@@ -250,15 +264,20 @@ public class websocketEvents {
             }
             message.convertAndSend(destination, res);
         } else if (destination.contains(specPrefix)) { // destination => [/topic/game/{gameType}/{gameId}/move]
+        } else if (destination.contains(specPrefix)) { // destination => [/topic/game/{gameType}/{gameId}/move]
             String[] paths = destination.split("/");
             String gameType = paths[3];
             String gameId = paths[4];
 
             // I need to check if the destination is playing game to let user to subscribe
             // if not reject it. "for performece !!!!!"
+
+            // I need to check if the destination is playing game to let user to subscribe
+            // if not reject it. "for performece !!!!!"
             Map<Object, Object> gameRedis = redisClient.opsForHash().entries("Games:" + gameType + ":" + gameId);
             System.out.println("===> " + "Games:" + gameType + ":" + gameId);
             if (!gameRedis.containsKey("white"))
+                return;
                 return;
 
             if ("move".equals(paths[5])) {
@@ -267,6 +286,7 @@ public class websocketEvents {
                 String Buser = gameRedis.get("black").toString();
 
                 if (username.equals(Wuser) || username.equals(Buser))
+                    return;
                     return;
                 String SpctitorKey = "spctatore:" + gameType + ":" + gameId;
                 redisClient.opsForSet().add(SpctitorKey, username);
@@ -278,6 +298,9 @@ public class websocketEvents {
         }
 
         // if (destination != null && !destination.isEmpty()) {
+        // count.merge(destination, 1, Integer::sum);
+        // subscriptionId.put(accessor.getSessionId() + ":" +
+        // accessor.getSubscriptionId() + ":" + principal.getName(), destination);
         // count.merge(destination, 1, Integer::sum);
         // subscriptionId.put(accessor.getSessionId() + ":" +
         // accessor.getSubscriptionId() + ":" + principal.getName(), destination);

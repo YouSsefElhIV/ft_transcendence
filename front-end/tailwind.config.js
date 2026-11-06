@@ -10,7 +10,7 @@ module.exports = {
         chess: ['"Noto Sans Symbols 2"', 'sans-serif'],
       },
       colors:{
-        primary: "#10182B",
+        primary: "#171630",
         secondary: "#16233e85",
         text_primary: "#F5F5F5",
         text_secondary: "#B8C0CC",
@@ -22,9 +22,9 @@ module.exports = {
         success_border: "#146B2E",
         success_card_bg: "#062B14",
         hover_border: "#b8c0cc31",
-        golden: "#997E25",
+        golden: "#c5b500",
         bright_golden: "#FFC300",
-        border_color: "#ffffff23",
+        border_color: "#302e55",
         light_golden: "#3E3A00"
       },
       keyframes: {

@@ -57,11 +57,15 @@ export function ProtectedRouteWithoutBar() {
         return (
             <>
 
-                <div className="h-screen w-full flex items-center flex-col bg-gradient-to-tr from-[#222e4a] to-[#121829]">
-                    <Outlet />
-                </div>
-            </>
-        )
+                    <div className="min-h-screen w-full overflow-auto flex items-center flex-col bg-gradient-to-tr from-[#222e4a] to-[#121829]">
+                        <TopBar/>
+
+                        <Outlet />
+
+                        <Footer/>
+                    </div>
+                </>
+                )
 
 }
 

@@ -11,6 +11,8 @@ import { resetStatus, setStatusMessage, setStatusStore, useStatusStore } from ".
 import { Chess } from "chess.js";
 import { isTrue, setBoardPosition, setGameSetting, useGameSettingStore } from "../../../store/gameSettingStore";
 import api from "../../AuthComponents/axiosInstance";
+import { isTrue, setBoardPosition, setGameSetting, useGameSettingStore } from "../../../store/gameSettingStore";
+import api from "../../AuthComponents/axiosInstance";
 
 
 const stat = {
@@ -39,6 +41,8 @@ export default function useGame(gameId, gameType, endRef) {
       try {
         const response = await api.post(
           "/api/v1/game/start",
+        const response = await api.post(
+          "/api/v1/game/start",
           {
             id: gameId,
             type: gameType
@@ -46,6 +50,10 @@ export default function useGame(gameId, gameType, endRef) {
         );
         if (!response.data.id) {
           nav("/home");
+          return;
+        }
+
+        setBoardPosition(response.data.you);
           return;
         }
 
@@ -60,6 +68,7 @@ export default function useGame(gameId, gameType, endRef) {
         }
         setGameStatus(response.data.status);
         setGameMessage(response.data.message);
+
 
 
         setGame(game);
@@ -95,10 +104,25 @@ export default function useGame(gameId, gameType, endRef) {
           los: response.data.blose
         }
         if (Wplayer.isYou || Bplayer.isYou && response.data.status != "FINISHED") {
+        if (Wplayer.isYou || Bplayer.isYou && response.data.status != "FINISHED") {
           const mess = `winne ${Wplayer.isYou ? Wplayer.win : Bplayer.win} / draw ${Wplayer.isYou ? Wplayer.draw : Bplayer.draw} / los ${Wplayer.isYou ? Wplayer.los : Bplayer.los}`
           setPlayerMessage(mess);
         }
         console.log(response.data);
+        
+        // if (response.data.playerstatus === "disconnect") {
+
+        //   let newstat = {
+        //     player: response.data.player,
+        //     status: response.data.playerStatus,
+        //     time: response.data.playerTime,
+        //   };
+        //   setStatusStore(newstat);
+        //   localStorage.setItem("status", "disconnect");
+        //   localStorage.setItem("player", response.data.player);
+        //   localStorage.setItem("time", response.data.playerTime);
+        // }
+
         
         // if (response.data.playerstatus === "disconnect") {
 
@@ -160,6 +184,17 @@ export default function useGame(gameId, gameType, endRef) {
       } catch(e) {}
     }
     wait();
+    }
+
+    const wait = async () => {
+      try {
+        if (localStorage.getItem("status"))
+          setStatusStore("disconnect");
+        await login();
+        await settings();
+      } catch(e) {}
+    }
+    wait();
   }, [gameId, gameType]);
 
 
@@ -183,6 +218,10 @@ export default function useGame(gameId, gameType, endRef) {
           localStorage.removeItem("status");
           localStorage.removeItem("player");
 
+          localStorage.removeItem("time");
+          localStorage.removeItem("status");
+          localStorage.removeItem("player");
+
           endRef.current.open
             ? endRef.current.close()
             : endRef.current.show();
@@ -190,7 +229,12 @@ export default function useGame(gameId, gameType, endRef) {
         if (body.status == "DRAW") {
 
           setGameStatus("FINISHED"); // old DRAW
+          setGameStatus("FINISHED"); // old DRAW
           setGameMessage(body.message);
+
+          localStorage.removeItem("time");
+          localStorage.removeItem("status");
+          localStorage.removeItem("player");
 
           localStorage.removeItem("time");
           localStorage.removeItem("status");
@@ -206,6 +250,9 @@ export default function useGame(gameId, gameType, endRef) {
           // localStorage.setItem("status", body.status);
           // localStorage.setItem("time", Date.now().toString());
           // localStorage.setItem("player", body.player);
+          // localStorage.setItem("status", body.status);
+          // localStorage.setItem("time", Date.now().toString());
+          // localStorage.setItem("player", body.player);
         }
         if (body.status == "connected" || body.status == "connect") {
           let newstat = {
@@ -213,6 +260,11 @@ export default function useGame(gameId, gameType, endRef) {
             status: body.status,
           };
           setStatusStore(newstat);
+          try {
+            localStorage.removeItem("status");
+            localStorage.removeItem("player");
+            localStorage.removeItem("time");
+          } catch (e) { }
           try {
             localStorage.removeItem("status");
             localStorage.removeItem("player");

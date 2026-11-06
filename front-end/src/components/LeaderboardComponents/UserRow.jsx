@@ -26,7 +26,7 @@ export default function UserRow ( { loading, users, sortBy} ){
                     { currUser.rank === 1 ? <Crown strokeWidth={2} className='text-golden 2xl:w-[35px] w-[25px] h-[25px] 2xl:h-[35px]'/> : currUser.rank === 2 ?
                         <Medal strokeWidth={1} className='text-[#C0C0C0] 2xl:w-[35px] w-[25px] h-[25px] 2xl:h-[35px]'/> : currUser.rank === 3 ?
                         <Award strokeWidth={2} className='text-[#CD7F32] 2xl:w-[35px] w-[25px] h-[25px] 2xl:h-[35px]'/>
-                        : <label > { currUser.rank } </label> }
+                        : <label > #{ currUser.rank } </label> }
                     
                     <div className='self-center justify-start flex group lg:ml-5 w-full'> { /* this s the div for the user which is username + pfp */}
                         <img className="w-6 h-6 lg:w-12 lg:h-12 rounded-full object-cover ring-1 ring-gray-600" src={ currUser.image }/>
