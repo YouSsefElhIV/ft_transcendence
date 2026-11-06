@@ -94,11 +94,11 @@ public class websocketEvents {
             message.convertAndSend("/topic/game/" + gameInfo[0] + "/" + gameInfo[1] + "/status", res);
 
 
-            Map<String, String> res = new HashMap<>();
+            // Map<String, String> res = new HashMap<>();
 
-            res.put("status", "spectators");
-            res.put("count", "0");
-            message.convertAndSend("/topic/game/" + gameInfo[0] + "/" + gameInfo[1] + "/status", res);
+            // res.put("status", "spectators");
+            // res.put("count", "0");
+            // message.convertAndSend("/topic/game/" + gameInfo[0] + "/" + gameInfo[1] + "/status", res);
 
             redisClient.unlink(sessionKey);
 
@@ -278,7 +278,6 @@ public class websocketEvents {
             System.out.println("===> " + "Games:" + gameType + ":" + gameId);
             if (!gameRedis.containsKey("white"))
                 return;
-                return;
 
             if ("move".equals(paths[5])) {
 
@@ -286,7 +285,6 @@ public class websocketEvents {
                 String Buser = gameRedis.get("black").toString();
 
                 if (username.equals(Wuser) || username.equals(Buser))
-                    return;
                     return;
                 String SpctitorKey = "spctatore:" + gameType + ":" + gameId;
                 redisClient.opsForSet().add(SpctitorKey, username);
