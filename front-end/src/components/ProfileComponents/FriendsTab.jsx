@@ -54,7 +54,7 @@ export default function FriendsTab( { username } ){
         <div className="flex flex-2 justify-between px-2 py-3">
             <DivLabel icon={Users} title="Friends" viewAll="false" />
         </div>
-        <div className={`grid ${(friends === null || friends.length === 0) ? "grid-rows" : "grid-cols-2" }`}>
+        <div className={`grid mb-2 ${(friends === null || friends.length === 0) ? "grid-rows" : "grid-cols-2" }`}>
             {
                 (friends === null || friends.length === 0)
                 ? <span className="text-[8px] flex items-center justify-center p-4 border-t-[1px] border-border_color text-text_primary opacity-50"> No friends yet </span>

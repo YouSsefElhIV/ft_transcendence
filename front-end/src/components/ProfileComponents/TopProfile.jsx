@@ -1,9 +1,9 @@
 import { CalendarDays, Pencil, Contact } from "lucide-react";
 
-export default function TopProfile( { username, bio, joiningDate } ){
+export default function TopProfile( { username, image, bio, joiningDate } ){
     return (
         <div className=" min-h-[112px] gap-3 p-3 sm:gap-4 sm:px-5 mb-4 border-[1px] border-border_color flex items-center shadow-black/30 shadow-md rounded-md bg-[url('/src/assets/images/test1.png')] bg-cover bg-center">
-            <img className="h-[64px] w-[64px] sm:h-[76px] sm:w-[76px] rounded-full object-cover ring-1 ring-[#37345b]" src={ "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTBVdVHUBlix6kNBk5t9I2kylD6OM8Y8obHeySv9mSA03hxUsCpf6fYF38W&s=10" }></img>
+            <img className="h-[64px] w-[64px] sm:h-[76px] sm:w-[76px] rounded-full object-cover ring-1 ring-[#37345b]" src={ image }></img>
             <div className="flex items-center flex-1">
                 <div className="flex flex-col pl-2 max-w-96 overflow-ellipsis sm:gap-2 gap-1">
                     <h1 className="font-bold text-[clamp(12px,1vw,15px)] text-text_primary"> { username } </h1>
