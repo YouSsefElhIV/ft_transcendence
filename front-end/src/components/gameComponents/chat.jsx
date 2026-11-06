@@ -17,6 +17,7 @@ import axios from "axios";
 import dayjs from "dayjs"
 import relativeTime from 'dayjs/plugin/relativeTime';
 import { isTrue } from "../../store/gameSettingStore";
+import api from "../AuthComponents/axiosInstance";
 
 dayjs.extend(relativeTime)
 
@@ -75,11 +76,8 @@ export default function Chat() {
     const chat = async (pageNumber) => {
       setLoding(true);
       try {
-        const res = await axios.get(`http://localhost:8080/api/v1/game/${id}/chat?pageNumber=${pageNumber}`,
-          {
-            withCredentials: true,
-          }
-        );
+        // const res = await axios.get(`http:///api/v1/game/${id}/chat?pageNumber=${pageNumber}`,
+        const res = await api.get(`/api/v1/game/${id}/chat?pageNumber=${pageNumber}`);
 
         console.log(res.data);
         console.log(res.data.message);
@@ -165,16 +163,7 @@ export default function Chat() {
 
       return (
         <div key={index} className={` flex gap-2 items-center`}>
-          {/* <h5 className="text-white">{value.username}</h5>
-
-          <div className="flex relative w-fit">
-            <p className={`p-2 bg-bright_golden ${round} rounded-bl-xl w-fit pr-4 font-semibold`}>{value.message}</p>
-          </div>
-
-          <small className="text-[10px] text-gray-400 "><GetTimeByDayjs time={value.time}></GetTimeByDayjs></small> */}
-
-
-          <p className="font-bold text-md pt-1 pb-1">{value.username}:</p>
+          <p className="font-bold text-md pt-1 pb-1 text-bright_golden">{value.username}:</p>
           <p>{value.message}</p>
         </div>
       )
@@ -204,11 +193,6 @@ export default function Chat() {
 
       return (
         <div key={index} className={`flex items-center gap-2`}>
-          {/* <h5 className="text-white">{value.username}</h5>
-          <div className="flex relative w-fit">
-            <p className={`p-2 bg-bright_golden ${round} rounded-bl-xl w-fit pr-4 font-semibold`}>{value.message}</p>
-          </div>
-          <small className="text-[10px] text-gray-400 "><GetTimeByDayjs time={value.time}></GetTimeByDayjs></small> */}
           <p className="font-bold text-md pt-1 pb-1">{value.username}:</p>
           <p>{value.message}</p>
         </div>

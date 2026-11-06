@@ -16,58 +16,41 @@ export default function HomePage(){
     const [data, setData] = useState(null)
     const { setAuthenticated } = useContext(AuthContext)
     const nav = useNavigate()
-
-
-  const logout = async () => {
-    try {
-      const response = await api.post("/logout")
-      console.log(response.status)
-      console.log(response.data)
-      setAuthenticated(false)
-    } catch (e) {
-      if (axios.isAxiosError()) {
-        console.log("Axios error: " + e)
-      } else {
-        console.log("another: " + e)
-      }
-    }
-  }
-
-  const { Websocket, connect } = useWebsocket();
+    const { Websocket, connect } = useWebsocket();
 
 
 
 
 
-  useEffect(() => {
-    const login = async () => {
-      console.log("----HOME RESPONSE---")
-      try {
-        const response = await api.get("/");
 
-        setData(response?.data);
+  // useEffect(() => {
+  //   const login = async () => {
+  //     console.log("----HOME RESPONSE---")
+  //     try {
+  //       const response = await api.get("/");
 
-      } catch (err) {
-        if (axios.isAxiosError(err)) {
-          console.error("Status:", err.response?.status);
-          console.error("Response:", err.response?.data);
-        } else {
-          console.error(err);
+  //       setData(response?.data);
+  //       Websocket.activate();
 
-        }
-      }
-    };
-    login();
-  }, [])
+  //     } catch (err) {
+  //       if (axios.isAxiosError(err)) {
+  //         console.error("Status:", err.response?.status);
+  //         console.error("Response:", err.response?.data);
+  //       } else {
+  //         console.error(err);
+
+  //       }
+  //     }
+  //   };
+  //   login();
+  // }, [])
 
 
     return (
       <div className="bg-red-800 h-screen text-[50px] font-bold text-[#ffffff]">
-        {data}
         <button onClick={() => { matchMicking(Websocket, connect, nav, "rapid") }}>Start RAPID</button>
         <button onClick={() => { matchMicking(Websocket, connect, nav, "blitz") }}>Start BLITZ</button>
         <button onClick={() => { matchMicking(Websocket, connect, nav, "bullet") }}>Start BULLET</button>
-        <GoldenButton placeholder="logout" onClick={ () => logout() }></GoldenButton>
       </div>
   );
 }

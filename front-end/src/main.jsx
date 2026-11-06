@@ -8,9 +8,9 @@ import { Toaster } from "sonner";
 import { Notification } from "./WebSocket/notification.jsx";
 
 createRoot(document.getElementById("root")).render(
-  <StrictMode>
+  // <StrictMode>
     <WebsocketProvider>
       <App />
     </WebsocketProvider>
-  </StrictMode>
+  // </StrictMode>
 );

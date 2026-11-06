@@ -1,0 +1,37 @@
+import { CalendarDays, Pencil, Contact } from "lucide-react";
+
+export default function TopProfile( { username, bio, joiningDate } ){
+    return (
+        <div className=" min-h-[112px] gap-3 p-3 sm:gap-4 sm:px-5 mb-4 border-[1px] border-border_color flex items-center shadow-black/30 shadow-md rounded-md bg-[url('/src/assets/images/test1.png')] bg-cover bg-center">
+            <img className="h-[64px] w-[64px] sm:h-[76px] sm:w-[76px] rounded-full object-cover ring-1 ring-[#37345b]" src={ "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTBVdVHUBlix6kNBk5t9I2kylD6OM8Y8obHeySv9mSA03hxUsCpf6fYF38W&s=10" }></img>
+            <div className="flex items-center flex-1">
+                <div className="flex flex-col pl-2 max-w-96 overflow-ellipsis sm:gap-2 gap-1">
+                    <h1 className="font-bold text-[clamp(12px,1vw,15px)] text-text_primary"> { username } </h1>
+                    <p className="line-clamp-2 whitespace-normal break-words font-light text-[clamp(10px,1vw,14px)] text-text_secondary">
+                        { bio }    
+                    </p>
+                    <div className="flex sm:flex-row sm:gap-3 gap-1 sm:items-center flex-col">
+                        <div className="flex items-center gap-1">
+                            <CalendarDays className="text-text_primary opacity-80" size={10} strokeWidth={1} />
+                            <label className="text-[clamp(6px,1vw,10px)] text-text_primary opacity-50"> JOINED: </label>
+                            <label className="text-[clamp(6px,1vw,10px)] font-bold text-text_primary opacity-50"> { joiningDate } </label>
+                        </div>
+                        <div className="flex flex-row gap-1 items-center">
+                            <Contact className="text-text_primary opacity-80" size={10} strokeWidth={1} />
+                            <label className="text-[clamp(6px,1vw,10px)] text-text_primary opacity-50"> FRIEND: </label>
+                            <label className="text-[clamp(6px,1vw,10px)] font-bold text-text_primary opacity-50"> 3 </label>
+                        </div>
+                        <div className="text-[clamp(6px,1vw,10px)] flex items-center gap-1 ">
+                            <div className="sm:w-2 sm:h-2 w-1 h-1 rounded-md bg-success_text opacity-70"></div>
+                            <label className="rounded-md text-success_text">online</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div className="flex border-1px border-[1px] border-border_color items-center bg-primary px-3 py-2 rounded-md gap-2 hover:opacity-70 cursor-pointer ">
+                <Pencil strokeWidth={1} size={10} className="text-text_secondary" />
+                <button className="flex text-[clamp(6px,1vw,10px)] text-text_secondary" >Edit Profile</button>
+            </div>
+        </div>
+    )
+}

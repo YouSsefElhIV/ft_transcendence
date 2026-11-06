@@ -60,9 +60,9 @@ public class traceGame {
         String OfflineKey = "Offline:Players";
 
         Set<String> allOfflinePlayers = redis.opsForZSet().rangeByScore(OfflineKey, 0, timeNow - TimeOut);
+
         if (allOfflinePlayers == null || allOfflinePlayers.isEmpty())
             return;
-
         for (String player : allOfflinePlayers) { // player => "color : gameId : game type" => "white:1:rapid";
 
             try {
@@ -103,7 +103,7 @@ public class traceGame {
                         // res.put("Belo", String.valueOf(Belo));
                         res.put("message", "Opponent has fled. Victory by default.");
 
-                        message.convertAndSend("/topic/game/" + gameId + "/status", res);
+                        message.convertAndSend("/topic/game/" + gameType + "/" + gameId + "/status", res);
                         redis.unlink(gameKey);
                         redis.unlink("Moves:" + gameType + ":" + gameId);
                         redis.unlink("Moves:" + gameType + ":" + gameId + ":SAN");
@@ -133,8 +133,12 @@ public class traceGame {
 
                         // res.put("Welo", String.valueOf(Welo));
                         // res.put("Belo", String.valueOf(Belo));
+
+
+                        // HERE !!!!!!!!!
+
                         res.put("message", "Opponent has fled. Victory by default.");
-                        message.convertAndSend("/topic/game/" + gameId + "/status", res);
+                        message.convertAndSend("/topic/game/" + gameType + "/" + gameId + "/status", res);
                         redis.unlink(gameKey);
                         redis.unlink("Moves:" + gameType + ":" + gameId);
                         redis.unlink("Moves:" + gameType + ":" + gameId + ":SAN");
@@ -365,33 +369,6 @@ public class traceGame {
                     res.put("count", count.toString());
                     message.convertAndSend("/topic/game/" + gameType + "/" + gameId + "/status", res);
                 }
-
-                // /topic/game/rapid/111/move
-                // Integer count = event.getCount("/topic/game/" + game.getGameType() + "/" + game.getGameId() + "/move");
-                // System.out.println("Count is ==> " + count);
-                // if (count == null)
-                //     count = 0;
-
-                // Integer num = Math.max(0, count - 2);
-                // // if (count != 0) {
-                // if (lastCount.containsKey(game.getGameId().toString())) {
-                //     if (lastCount.get(game.getGameId().toString()) != count) {
-                //         lastCount.put(game.getGameId().toString(), count);
-                //         Map<String, String> res = new HashMap<>();
-                //         res.put("status", "spectators");
-                //         res.put("count", num.toString());
-                //         message.convertAndSend("/topic/game/" + game.getGameType() + "/" + game.getGameId() + "/status",
-                //                 res);
-                //     }
-                // } else if (count != 0) {
-                //     lastCount.put(game.getGameId().toString(), count);
-                //     Map<String, String> res = new HashMap<>();
-                //     res.put("status", "spectators");
-                //     res.put("count", num.toString());
-                //     message.convertAndSend("/topic/game/" + game.getGameType() + "/" + game.getGameId() + "/status",
-                //             res);
-                // }
-                // }
             }
         }
 

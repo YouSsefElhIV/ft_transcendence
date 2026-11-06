@@ -79,7 +79,7 @@ export default function AdminPanel(){
 
 
     return (
-        <div className='overflow-auto flex items-center flex-col w-[100%] lg:w-[80%] xl:w-[70%] h-full m-1 md:m-5 p-1 md:p-5 pt-0 gap-0 md:gap-5'>
+        <div className='overflow-auto flex items-center flex-col w-[100%] lg:w-[80%] xl:w-[70%] h-full min-h-screen m-1 md:m-5 p-1 md:p-5 pt-0 gap-0 md:gap-5'>
             { successMessage && <SuccessPopUp successMessage={ successMessage } /> }
 
             <div className='w-full flex flex-col xl:flex-row items-center pl-2 pr-2 lg:pl-10 lg:pr-10 '>
