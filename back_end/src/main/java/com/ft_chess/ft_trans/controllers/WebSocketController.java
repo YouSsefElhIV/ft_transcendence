@@ -163,13 +163,11 @@ public class WebSocketController {
                     wtime = Math.max(0, prevWTime - timenow);
                     btime = prevBTime;
 
-
                     // adding time if the player have addition time
 
                     if (gameRedis.get("addTime") != null) {
                         wtime = wtime + Long.parseLong(gameRedis.get("addTime").toString());
                     }
-
 
                     if (symbole != null) {
                         String newPiece = moveRedis.containsKey("whiteCapture")
@@ -188,12 +186,11 @@ public class WebSocketController {
                     btime = Math.max(0, prevBTime - timenow);
                     wtime = prevWTime;
 
-                     // adding time if the player have addition time
+                    // adding time if the player have addition time
 
                     if (gameRedis.get("addTime") != null) {
                         btime = btime + Long.parseLong(gameRedis.get("addTime").toString());
                     }
-                    
 
                     if (symbole != null) {
                         String newPiece = moveRedis.containsKey("blackCapture")
@@ -556,7 +553,7 @@ public class WebSocketController {
                 response.put("status", "Error");
                 response.put("messgae", "Time should be a number !");
                 message.convertAndSendToUser(username, "/queue/matchmaking", response);
-                return ;
+                return;
             }
 
         }
@@ -783,7 +780,6 @@ public class WebSocketController {
         friendsRepo.save(newFriend);
         Notification newNotification = new Notification();
 
-        newNotification.setIsRead(false);
         newNotification.setPlayerId(Reciver.getUserId());
         newNotification.setIsRead(false);
         newNotification.setMessage(SenderUsername + " send you a friend request");
@@ -795,6 +791,81 @@ public class WebSocketController {
         res.put("user", SenderUsername);
         res.put("message", newNotification.getMessage());
         message.convertAndSendToUser(Reciver.getUsername(), "/topic/notification", res);
+    }
+
+    @MessageMapping("/chat")
+    public void chat(Principal principal, Map<String, Object> data) {
+        String username = principal.getName();
+        Object recieverObject = data.get("username");
+        Object idObject = data.get("id");
+        Object messageObject = data.get("message");
+
+        try {
+
+            if (idObject == null || messageObject == null)
+                return;
+
+            String msg = messageObject.toString().trim();
+            if (msg.isEmpty() || msg.length() > 256)
+                return;
+
+            if (recieverObject != null && idObject != null && messageObject != null) {
+                String reciever = recieverObject.toString();
+                Long roomId = Long.parseLong(idObject.toString());
+                Users reciverUser = userRepo.findFirstByUsername(reciever);
+                Users SenderUser = userRepo.findFirstByUsername(username);
+
+                Friends room = friendsRepo.findById(roomId).orElseThrow(() -> new Exception("No friends found"));
+                if (room != null) {
+                    if ((reciverUser.getUserId().equals(room.getRecieverId())
+                            || reciverUser.getUserId().equals(room.getSenderId()))
+                            && (SenderUser.getUserId().equals(room.getRecieverId())
+                                    || SenderUser.getUserId().equals(room.getSenderId()))) {
+                        if (msg.length() > 256)
+                            return;
+
+                        Chat chat = new Chat();
+                        LocalDateTime now = LocalDateTime.now();
+                        chat.setMessage(msg);
+                        chat.setReceiverId(reciverUser.getUserId());
+                        chat.setRoomId(roomId);
+                        chat.setSenderId(SenderUser.getUserId());
+                        chat.setType("friends");
+                        chat.setTime(Timestamp.valueOf(now));
+
+                        chatRepo.save(chat);
+
+                        Map<String, Object> res = new HashMap<>();
+                        res.put("type", "message");
+                        res.put("sender", username);
+                        res.put("reciever", reciverUser.getUsername());
+                        res.put("message", msg);
+                        res.put("id", roomId);
+                        res.put("time", Timestamp.valueOf(now));
+
+                        Notification newNotification = new Notification();
+                        newNotification.setPlayerId(reciverUser.getUserId());
+                        newNotification.setIsRead(false);
+                        newNotification.setMessage("You have new message from " + username);
+                        newNotification.setType("message");
+                        newNotification.setSender(username);
+                        notiRepo.save(newNotification);
+                        Map<String, Object> Notification = new HashMap<>();
+
+                        Notification.put("type", "message");
+                        Notification.put("user", username);
+                        Notification.put("message", newNotification.getMessage());
+                        message.convertAndSendToUser(reciever, "/topic/notification", Notification);
+
+                        message.convertAndSendToUser(reciever, "/topic/chat", res);
+                        message.convertAndSendToUser(username, "/topic/chat", res);
+                    }
+                }
+            }
+        } catch (Exception e) {
+            
+        }
+
     }
 
 }

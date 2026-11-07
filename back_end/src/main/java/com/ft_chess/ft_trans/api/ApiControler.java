@@ -1,5 +1,7 @@
 package com.ft_chess.ft_trans.api;
 
+import com.ft_chess.ft_trans.exceptions.GlobalExceptioonHandler;
+import com.ft_chess.ft_trans.repositories.ChatRepo;
 import com.ft_chess.ft_trans.repositories.EloRepo;
 import com.ft_chess.ft_trans.repositories.FriendsRepo;
 import com.ft_chess.ft_trans.repositories.GameRepo;
@@ -10,7 +12,9 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.fasterxml.jackson.databind.cfg.MapperBuilder;
 import com.ft_chess.ft_trans.config.AuthenticationConfig.JwtUtils;
+import com.ft_chess.ft_trans.entities.Chat;
 import com.ft_chess.ft_trans.entities.Elo;
+import com.ft_chess.ft_trans.entities.Friends;
 import com.ft_chess.ft_trans.entities.Games;
 import com.ft_chess.ft_trans.entities.Moves;
 import com.ft_chess.ft_trans.entities.Notification;
@@ -18,14 +22,19 @@ import com.ft_chess.ft_trans.entities.Users;
 import com.ft_chess.ft_trans.repositories.UserRepo;
 import com.ft_chess.ft_trans.services.AdminService;
 
+import jakarta.websocket.server.PathParam;
 import lombok.AllArgsConstructor;
 
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 import org.apache.commons.lang3.ObjectUtils.Null;
+// import org.springframework.boot.autoconfigure.data.web.SpringDataWebProperties.Pageable;
+import org.springframework.data.domain.Pageable;
+// import org.springframework.data.domain.PageRequest;
 import org.springframework.boot.autoconfigure.security.SecurityProperties.User;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -36,6 +45,7 @@ import org.springframework.web.bind.annotation.CookieValue;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestParam;
 
 @AllArgsConstructor
@@ -43,6 +53,8 @@ import org.springframework.web.bind.annotation.RequestParam;
 @RequestMapping("/api/v1/")
 public class ApiControler {
 
+    private final GlobalExceptioonHandler globalExceptioonHandler;
+    private final ChatRepo chatRepo;
     private final FriendsRepo friendsRepo;
     private final GameRepo gameRepo;
     private final EloRepo eloRepo;
@@ -147,7 +159,6 @@ public class ApiControler {
 
             ResponseEntity<?> leaderBoard = adminService.getUsers(0, 5, "username", null, "DESC");
 
-
             // if (redis.opsForZSet().score("Matchmaking:rapid", userId.toString()) != null)
             // matchMaking = "rapid";
             // else if (redis.opsForZSet().score("Matchmaking:bullet", userId.toString()) !=
@@ -161,17 +172,17 @@ public class ApiControler {
             // List<Map<String, Object>> leaderBordList = new ArrayList<>();
 
             // if (leaderBord != null && !leaderBord.isEmpty()) {
-            //     int i = 0;
-            //     for (Elo board : leaderBord) {
-            //         if (i >= 5)
-            //             break ;
-            //         Map<String, Object> one = new HashMap<>();
-            //         Users user1 = userRepo.findFirstByUserId(board.getKey().getPlayerId());
-            //         one.put("user", user1.getUsername());
-            //         one.put("rating", board.getRatingValue());
-            //         leaderBordList.add(one);
-            //         i++;
-            //     }
+            // int i = 0;
+            // for (Elo board : leaderBord) {
+            // if (i >= 5)
+            // break ;
+            // Map<String, Object> one = new HashMap<>();
+            // Users user1 = userRepo.findFirstByUserId(board.getKey().getPlayerId());
+            // one.put("user", user1.getUsername());
+            // one.put("rating", board.getRatingValue());
+            // leaderBordList.add(one);
+            // i++;
+            // }
             // }
 
             for (String mode : List.of("rapid", "bullet", "blitz")) {
@@ -190,8 +201,9 @@ public class ApiControler {
                 int i = 0;
                 for (Games playedGame : allPlayingGames) {
                     if (i >= 4)
-                        break ;
-                    // List<Moves> moves = moveRepo.findByGameIdOrderByMoveId(playedGame.getGameId());
+                        break;
+                    // List<Moves> moves =
+                    // moveRepo.findByGameIdOrderByMoveId(playedGame.getGameId());
                     // if (moves != null && !moves.isEmpty()) {
 
                     // }
@@ -217,11 +229,123 @@ public class ApiControler {
             res.put("online", OnlinePlayers);
             res.put("leader", leaderBoard.getBody());
 
-    
-
             return ResponseEntity.ok(res);
         } catch (Exception e) {
             return ResponseEntity.notFound();
         }
     }
+
+    @GetMapping("/messages")
+    public Object getMessages(@CookieValue("accessToken") String cookie,
+            @RequestParam(defaultValue = "0") Integer page) {
+        try {
+            Long userId = jwt.extractUserId(cookie);
+
+            int pageN = Math.max(page, 0);
+
+            Pageable pageable = PageRequest.of(pageN, 10);
+
+            // Page<Chat> allChat = chatRepo.findBySenderIdOrReceiverId(userId, "friends",
+            // pageable);
+            // Page<Chat> allChat = chatRepo.findLatestChatsByUserAndType(userId, "friends",
+            // pageable);
+            Page<Friends> allChat = friendsRepo.findAllFriendsForUser(userId, "friends",
+                    pageable);
+
+            // pageable = PageRequest.of(pageN, 1);
+
+            if (allChat != null && !allChat.isEmpty()) {
+
+                // Map<String, Object> list = new HashMap<>();
+                List<Map<String, Object>> list = new ArrayList<>();
+
+                for (Friends chat : allChat) {
+                    Map<String, Object> object = new HashMap<>();
+
+                    // Long id = chat.getReceiverId();
+                    Long id = chat.getId();
+                    Optional<Chat> chatOrders = chatRepo.findFirstByRoomIdAndTypeOrderByTimeDesc(id, "friends");
+                    String lastMessage = "No Messages";
+                    String time = null;
+                    Long friendId = chat.getSenderId().equals(userId) ? chat.getRecieverId() : chat.getSenderId();
+                    if (chatOrders != null && !chatOrders.isEmpty() && chatOrders.isPresent()) {
+                        Chat lastChat = chatOrders.get();
+                        lastMessage = lastChat.getMessage();
+                        time = lastChat.getTime().toString();
+                    }
+
+                    String image = userRepo.findFirstByUserId(friendId).getImage();
+
+                    // now I need to test this in front end and see the result ??????
+
+                    object.put("id", id);
+                    object.put("message", lastMessage);
+                    object.put("time", time);
+                    object.put("username", userRepo.findFirstByUserId(friendId).getUsername());
+                    object.put("image", image);
+
+                    list.add(object);
+                }
+                Map<String, Object> result = new HashMap<>();
+                result.put("data", list);
+                result.put("isLast", allChat.isLast());
+
+                return ResponseEntity.ok().body(result);
+
+            }
+
+            return ResponseEntity.noContent().build();
+        } catch (Exception e) {
+
+            return ResponseEntity.badRequest().build();
+
+        }
+
+    }
+
+    @GetMapping("/messages/{id}")
+    public Object getMethodName(@RequestParam(defaultValue = "0") Integer page, @PathVariable Long id,
+            @CookieValue("accessToken") String cookie) {
+
+        try {
+            Long userid = jwt.extractUserId(cookie);
+            Integer pageN = page >= 0 ? page : 0;
+            if (id < 0)
+                throw new Exception("No valid id");
+
+            PageRequest pageable = PageRequest.of(pageN, 15);
+
+            Page<Chat> chats = chatRepo.findPrivateChatsForUser(id, userid, "friends", pageable);
+
+            List<Map<String, Object>> add = new ArrayList<>();
+
+            if (chats != null && !chats.isEmpty()) {
+                for (Chat chat : chats) {
+                    Map<String, Object> newChat = new HashMap<>();
+                    Users sender = userRepo.findFirstByUserId(chat.getSenderId());
+                    Users resever = userRepo.findFirstByUserId(chat.getReceiverId());
+                    newChat.put("senderId", chat.getSenderId());
+                    newChat.put("sender", sender.getUsername());
+                    newChat.put("senderImage", sender.getImage());
+                    newChat.put("receiverId", resever.getUserId());
+                    newChat.put("receiver", resever.getUsername());
+                    newChat.put("receiverImage", resever.getImage());
+                    newChat.put("time", chat.getTime());
+                    newChat.put("message", chat.getMessage());
+                    add.add(newChat);
+                }
+                Map<String, Object> res = new HashMap<>();
+
+                res.put("messages", add);
+                res.put("isLast", chats.isLast());
+                return ResponseEntity.ok().body(res);
+            }
+
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().build();
+        }
+
+        return new String();
+    }
+
 }
