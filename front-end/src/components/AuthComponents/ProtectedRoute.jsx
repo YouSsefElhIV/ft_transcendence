@@ -26,7 +26,7 @@ function ProtectedRoute() {
             <>
 
                 {/* <div className="h-screen w-full flex items-center flex-col bg-gradient-to-tr from-[#222e4a] to-[#121829]"> */}
-                <div className="h-full md:min-h-screen w-full flex items-center flex-col bg-gradient-to-tr from-[#222e4a] to-[#121829]">
+                <div className="h-full md:min-h-z w-full flex items-center flex-col bg-gradient-to-tr from-[#222e4a] to-[#121829]">
                     <TopBar />
 
                     <Outlet />

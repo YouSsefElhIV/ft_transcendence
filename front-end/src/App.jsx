@@ -37,7 +37,7 @@ import { Notification } from './WebSocket/notification'
 import { Toaster } from 'sonner'
 import Leaderboard from './components/LeaderboardComponents/Leaderboard'
 import MatchmakingListener from './WebSocket/matchMaking'
-import GamePage from './components/gameComponents/GamePage/gamePage'
+import ChatPage from './components/Chat/chat'
 
 
 // --------------------------[ End loding skeleton ]-----------------------------
@@ -102,7 +102,7 @@ function App() {
                     <Route path="/leaderboard" element={<Leaderboard />}/>
                     {/* <Route path="/user/{username}" element={<Profile />}/> */}
                       <Route path='/game/:gameType/:gameId' element={<Game />} />
-                      <Route path='/game' element={<GamePage/>}/>
+                      <Route path='/chat' element={<ChatPage/>} />
                   </Route>
                   <Route element={<ProtectedRouteWithoutBar/>}>
 

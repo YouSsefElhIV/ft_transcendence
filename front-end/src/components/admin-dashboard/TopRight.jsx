@@ -1,4 +1,4 @@
-import { Search, Bell, Flag, Sword, UserRoundPlus, UserRoundCheck, UserRoundMinus, UserRoundX, X, Loader2, ChevronRight } from "lucide-react";
+import { Search, Bell, Flag, Sword, UserRoundPlus, UserRoundCheck, UserRoundMinus, UserRoundX, X, Loader2, ChevronRight, MessageSquareText } from "lucide-react";
 import ProfileImage from "../../assets/images/winner.png"
 import { AuthContext } from "../../App";
 import { useWebsocket } from "../../WebSocket/websocketContext";
@@ -11,6 +11,7 @@ import { useNotificationStore } from "../../store/notificationStore";
 import { GetTimeByDayjs } from "../gameComponents/chat";
 import { isTrue } from "../../store/gameSettingStore";
 import { useNavigate } from "react-router-dom";
+import { setUserStore } from "../../store/userStore";
 
 
 const ICONS = {
@@ -21,6 +22,7 @@ const ICONS = {
   removeFriend: { Icon: UserRoundMinus, color: "text-error_text" },
   rejectFriend: { Icon: UserRoundX, color: "text-error_text" },
   reject: { Icon: X, color: "text-error_text" },
+  message: { Icon: MessageSquareText, color: "text-bright_golden"}
 };
 
 function GetIcon({ type }) {
@@ -75,6 +77,41 @@ export default function TopRight() {
     setSearchLoading(false);
     return () => { clearTimeout(t); }
   }, [value])
+
+  useEffect(() => {
+    const login = async () => {
+      console.log("----HOME RESPONSE---")
+      try {
+        const response = await api.get("/api/v1/user");
+        const data = response?.data;
+        const userData = {
+          username: data?.username,
+          image: data?.image,
+          rapidElo: Math.round(Number(data?.rapid)),
+          blitzElo: Math.round(Number(data?.blitz)),
+          bulletElo: Math.round(Number(data?.bullet)),
+          totalGames: Number(data?.totalGames),
+          online: Number(data?.online)
+        }
+
+        setUserStore(userData);
+        setUserStore({
+          ...userData,
+          playedGames: data?.playedGames ?? []
+        })
+
+      } catch (err) {
+        if (axios.isAxiosError(err)) {
+          console.error("Status:", err.response?.status);
+          console.error("Response:", err.response?.data);
+        } else {
+          console.error(err);
+
+        }
+      }
+    };
+    login();
+  }, [])
 
   useEffect(() => {
     if (isEnd)
@@ -153,22 +190,6 @@ export default function TopRight() {
   function getNotification() {
     return notificaion.map((e, i) => {
       return (
-        // <div key={i} className=" relative w-full h-fit p-1 hover:bg-gray-700/50 hover:text-bright_golden transition-colors truncate">
-        //   <Link to={"/user/" + e.sender}>
-        //     <div className="flex p-1">
-        //       <h3 className="font-bold text-sm">{e.type}.</h3>
-        //       {/* <p className="text-sm">{GetTimeByDayjs(e.time)}</p>
-        //      */}
-        //       <p className=" text-sm font-chess text-[11px]"><GetTimeByDayjs time={e.time} /></p>
-        //     </div>
-        //     <p className="p-1 text-sm">{e.message}</p>
-        //     {
-        //       isTrue(e.isRead) ? <></> :
-        //         <span className="m-2 rounded-full bg-bright_golden size-3 absolute end-0 top-0"></span>
-        //     }
-        //   </Link>
-
-        // </div>
         <button
           key={`${e.time}-${i}`}
           onClick={() => {
@@ -365,9 +386,9 @@ export default function TopRight() {
         </div>
 
 
-        <img className="w-6 h-6 md:w-7 md:h-7 lg:w-12 lg:h-12 rounded-full object-cover ring-2 ring-gray-500" src={ProfileImage} onClick={() => show === true ? setShow(false) : setShow(true)} />
+        <img className="w-6 h-6 md:w-7 md:h-7 lg:w-10 lg:h-10 rounded-full object-cover ring-2 ring-gray-500" src={ProfileImage} onClick={() => show === true ? setShow(false) : setShow(true)} />
         {show === true && <div className="absolute top-full w-full bg-primary shadow-md shadow-black rounded-sm flex flex-col text-[clamp(10px,1vw,12px)]
-                text-text_secondary p-2 gap-1">
+                text-text_secondary p-2 gap-1 z-50">
           <button className="text-left hover:opacity-50 hover:bg-white hover:text-black hover:rounded-sm lg:pl-2 pl-1 font-light" onClick={() => console.log("going to /players/username")}> profile </button>
           <button className="text-left hover:opacity-50 hover:bg-white hover:text-black hover:rounded-sm lg:pl-2 pl-1 font-light" onClick={() => console.log("going to /settings")}> settings </button>
           <button className="text-left hover:opacity-50 hover:bg-white hover:text-black hover:rounded-sm lg:pl-2 pl-1 font-bold" onClick={() => logout()}> logout </button>
