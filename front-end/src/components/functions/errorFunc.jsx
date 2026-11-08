@@ -2,11 +2,13 @@
 
 
 export const errorFunc = (title, msg, setErrorTitle, setErrorMessage, timer, setTimer) => {
-            setErrorTitle(title)
+            if (title)
+                setErrorTitle(title)
             setErrorMessage(msg)
             clearTimeout(timer);
             setTimer(setTimeout(() => {
-                setErrorTitle("");
+                if (title)
+                    setErrorTitle("");
                 setErrorMessage("");
               }, 4000))}
 

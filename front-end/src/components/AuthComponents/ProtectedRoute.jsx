@@ -7,9 +7,12 @@ import Footer from '../admin-dashboard/Footer';
 
 
 function ProtectedRoute() {
+function ProtectedRoute() {
 
     const { authenticated, setup, reseting, twoFa, role } = useContext(AuthContext)
 
+    if (twoFa)
+        return <Navigate to="/login/verify" />
     if (twoFa)
         return <Navigate to="/login/verify" />
 
@@ -68,6 +71,7 @@ export function ProtectedRouteWithoutBar() {
                 )
 
 }
+
 
 
 export default ProtectedRoute;

@@ -3,8 +3,14 @@ import ProfileImage from "../../assets/images/winner.png"
 import { AuthContext } from "../../App";
 import { useWebsocket } from "../../WebSocket/websocketContext";
 import { useContext, useEffect, useState } from "react";
+import { useContext, useEffect, useState } from "react";
 import axios from "axios";
 import api from "../AuthComponents/axiosInstance";
+import Input from "../ui-components/Input";
+import { Link } from "react-router-dom";
+import { useNotificationStore } from "../../store/notificationStore";
+import { GetTimeByDayjs } from "../gameComponents/chat";
+import { isTrue } from "../../store/gameSettingStore";
 import Input from "../ui-components/Input";
 import { Link } from "react-router-dom";
 import { useNotificationStore } from "../../store/notificationStore";
@@ -163,11 +169,13 @@ export default function TopRight() {
 
 
   const logout = async () => {
+  const logout = async () => {
     try {
       const response = await api.post("/logout")
       console.log(response.status)
       setAuthenticated(false)
       Websocket.disconnect();
+
 
     } catch (e) {
       if (axios.isAxiosError()) {
@@ -397,3 +405,4 @@ export default function TopRight() {
     </>
   )
 }
+
