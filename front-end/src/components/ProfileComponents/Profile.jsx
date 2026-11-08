@@ -52,7 +52,8 @@ export default function Profile ( ){
 
             {/* { playerData } */}
 
-            <TopProfile username={ playerData.username } bio={ playerData.bio } joiningDate={ playerData.joiningDate.split('T')[0] } />
+            <TopProfile username={ playerData.username } image={playerData.image} bio={ playerData.bio }
+                joiningDate={ playerData.joiningDate.split('T')[0] } totalFriends={playerData.totalFriends} />
             
             <div className="h-auto gap-2 flex flex-col">
                 <Tabs tabSelected={tabSelected} setTabSelected={setTabSelected} />
@@ -60,7 +61,7 @@ export default function Profile ( ){
 
                 { tabSelected === "OVERVIEW" && <OverviewTab setTabSelected={setTabSelected} playerData={ playerData } /> }
                 { tabSelected === "GAME HISTORY" && <GameHistoryTab username={username} /> }
-                { tabSelected === "FRIENDS" && <FriendsTab /> }
+                { tabSelected === "FRIENDS" && <FriendsTab username={username}/> }
                 { tabSelected === "STATS" && <StatsTab playerData={playerData} /> }
             </div>
         </div>)

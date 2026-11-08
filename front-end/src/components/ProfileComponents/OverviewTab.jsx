@@ -109,11 +109,13 @@ export default function OverviewTab( { setTabSelected, playerData } ){
                         </div>
                         <div className="bg-primary border-[1px] border-border_color rounded-md">
                             <DivLabel title="Friends" icon={Users} setTabSelected={setTabSelected} viewAll="true" />
-                            {/* <span className="text-[8px] flex items-center justify-center p-4 border-t-[1px] border-border_color text-text_primary opacity-50"> No friends yet </span> */}
-                            <OneFriend username="test" image="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTBVdVHUBlix6kNBk5t9I2kylD6OM8Y8obHeySv9mSA03hxUsCpf6fYF38W&s=10" elo="1900" />
-                            <OneFriend username="test" image="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTBVdVHUBlix6kNBk5t9I2kylD6OM8Y8obHeySv9mSA03hxUsCpf6fYF38W&s=10" elo="1900" />
-                            <OneFriend username="test" image="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTBVdVHUBlix6kNBk5t9I2kylD6OM8Y8obHeySv9mSA03hxUsCpf6fYF38W&s=10" elo="1900" />
-                            <OneFriend username="test" image="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTBVdVHUBlix6kNBk5t9I2kylD6OM8Y8obHeySv9mSA03hxUsCpf6fYF38W&s=10" elo="1900" />
+                            {
+                                playerData.totalFrinds === 0
+                                ? <span className="text-[8px] flex items-center justify-center p-4 border-t-[1px] border-border_color text-text_primary opacity-50"> No friends yet </span>
+                                : playerData.friends.map( (friend) => {
+                                    return <OneFriend username={friend.username} image={friend.image} elo={friend.elo} key={friend.username}/>
+                                })
+                            }
 
                         </div>
 

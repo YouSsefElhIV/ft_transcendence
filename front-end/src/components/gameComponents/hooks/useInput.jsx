@@ -19,19 +19,13 @@ export default function useInput(url) {
             const sub = Websocket.subscribe(url, (msg) => {
                 setMessage(JSON.parse(msg.body));
             });
-
-            // return () => {
-            //     sub.unsubscribe();
-            // }
+        let specSub = null;
         if (!whitePlayer.isYou && !blackPlayer.isYou) {
-            const sub = Websocket.subscribe("/topic/game/" + gameType + "/" + id + "/chat/spectators", (msg) => {
+            specSub = Websocket.subscribe("/topic/game/" + gameType + "/" + id + "/chat/spectators", (msg) => {
                 setPrvMsg(JSON.parse(msg.body));
             });
-            return () => {
-                sub.unsubscribe();
-            }
         }
-        return () => {sub.unsubscribe()}
+        return () => {sub.unsubscribe(); specSub?.unsubscribe();}
 
     }, [connect, url, id, blackPlayer.isYou, whitePlayer.isYou])
 

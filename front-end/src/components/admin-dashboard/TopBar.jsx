@@ -12,7 +12,6 @@ export default function TopBar(){
                 <Logo/>
                 <Tabs/>
                 <TopRight />
-                
             </div>
         </>
     )

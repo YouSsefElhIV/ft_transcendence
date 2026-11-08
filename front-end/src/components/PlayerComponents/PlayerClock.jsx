@@ -112,3 +112,105 @@ export default function PlayerClock({ color }) {
 }
 
 // <Clock1 />
+
+
+
+
+
+// to update !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+
+// import { Chess } from "chess.js";
+// import { setTime, useBoardStore } from "../../store/boardStore";
+// import { format } from "../gameComponents/players";
+// import { Clock1, Clock2, Clock3, Clock4, Clock5, Clock6, Clock7, Clock8, Clock9, Clock10, Clock11, Clock12 } from "lucide-react";
+// import { useEffect, useRef, useState } from "react";
+// import useGame from "../gameComponents/hooks/useGame";
+// import { useGameStore } from "../../store/gameStore";
+
+// import { signal, useComputed, useSignal } from "@preact/signals-react";
+
+
+// // const Timer = (c) => signal(c);
+
+
+// export default function PlayerClock({ color }) {
+//     const turn = useBoardStore(state => state.fen.split(" ")[1]);
+
+//     const Time = useBoardStore(state => color === "white" ? state.whiteTime : state.blackTime);
+//     const Timer = useSignal(Time);
+//     const GameStatus = useGameStore(state => state.status);
+
+//     const startTimeRef = useRef(Date.now());
+//     const lastTimeRef = useRef(Time);
+
+//     const clocks = {
+//         // 1: Clock1,
+//         // 2: Clock2,
+//         1: Clock3,
+//         // 4: Clock4,
+//         // 5: Clock5,
+//         2: Clock6,
+//         // 7: Clock7,
+//         // 8: Clock8,
+//         3: Clock9,
+//         // 10: Clock10,
+//         // 11: Clock11,
+//         4: Clock12
+//     }
+
+//     const ClockIcon = clocks[1];
+//     const isTick = GameStatus === "PLAYING" && ((color === "white" && turn === 'w') || (color === "black" && turn === 'b'))
+
+//     const prevIsTick = useRef(isTick);
+
+//     useEffect(() => {
+//         // Timer.value = Time;
+//         if (isTick) {
+//             lastTimeRef.current = Time;
+//             startTimeRef.current = Date.now();
+//             Timer.value = Time;
+//         } else if (prevIsTick.current === true) {
+
+//         } else {
+//             Timer.value = Time;
+//         }
+//         prevIsTick.current = isTick;
+//     }, [Time, isTick])
+
+
+
+
+//     useEffect(() => {
+//         if (!isTick) {
+//             Timer.value = Time;
+//             return;
+//         }
+//         let animation;
+//         const tick = () => {
+//             const elapsed = Date.now() - startTimeRef.current;
+//             const currentTime = Math.max(0, lastTimeRef.current - elapsed);
+
+//             Timer.value = currentTime;
+//             if (currentTime > 0)
+//                 animation = requestAnimationFrame(tick);
+//         };
+//         animation = requestAnimationFrame(tick);
+//         return () => { cancelAnimationFrame(animation) }
+//     }, [isTick]);
+
+
+//     const timeColor = Timer.value <= 60000 && isTick ? "bg-red-600" : "bg-[#7a6932]";
+//     const formattedTime = useComputed(() => format(Timer.value));
+
+
+//     return (
+//         <div className={`p-1 h-7 sm:h-10 ${timeColor} border-2 border-gray-500 rounded-md items-center flex justify-center text-white gap-1`}>
+//             <ClockIcon size={16} className="md:size-7" />
+//             <p className="text-white text-sm sm:text-2xl font-mono">
+//                 {/* {format(Timer.value)}
+//                  */}
+//                 {formattedTime}
+//             </p>
+//         </div>
+//     )
+// }

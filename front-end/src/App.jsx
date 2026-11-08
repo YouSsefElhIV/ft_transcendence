@@ -16,7 +16,7 @@ import HomePage from './components/ui-components/HomePage'
 
 import GlobalRoute from './components/AuthComponents/GlobalRoute'
 import PublicRoute from './components/AuthComponents/PublicRoute'
-import ProtectedRoute from './components/AuthComponents/ProtectedRoute'
+import ProtectedRoute, { ProtectedRouteWithoutBar } from './components/AuthComponents/ProtectedRoute'
 import SetupRoute from './components/AuthComponents/SetupRoute'
 import NewUsername from './components/ui-components/NewUsername'
 import LoginRoute from './components/AuthComponents/LoginRoute'
@@ -37,7 +37,9 @@ import { Notification } from './WebSocket/notification'
 import { Toaster } from 'sonner'
 import Leaderboard from './components/LeaderboardComponents/Leaderboard'
 import Profile from './components/ProfileComponents/Profile'
-import PlayerProfilePage from './components/ProfileComponents/ProfileTest'
+import MatchmakingListener from './WebSocket/matchMaking'
+import Setting from './components/SettingsComponents/Setting'
+import SettingsPage from './components/SettingsComponents/SettingsTest'
 
 
 // --------------------------[ End loding skeleton ]-----------------------------
@@ -63,11 +65,11 @@ function App() {
 
   return (
     <>
-
       <BrowserRouter>
 
         <Toaster theme="dark" />
         <Notification />
+        <MatchmakingListener/>
         <AuthContext.Provider value={{ authenticated, setAuthenticated, setup, setSetup, loading, setLoading, otpTimer, setOtpTimer, reseting, setReseting, twoFa, setTwoFa, role, setRole, username, setUsername }}>
           <ErrorContext.Provider value={{ errorTitle, setErrorTitle, errorMessage, setErrorMessage, successMessage, setSuccessMessage }}>
             <Routes>
@@ -85,7 +87,7 @@ function App() {
                         <Route path="/register/verify" element={<VerifyEmail  title="Confirm your E-mail" type="register" email={email} />}/>
                         <Route path="/oauth2/register/" element={<NewUsername />} />
                       </Route>
-                    
+               
                         <Route element={ <SetupRoute/> }>
                           <Route path="/register/setup" element={<LevelInit />}/>
                         </Route>
@@ -99,10 +101,14 @@ function App() {
                   <Route element={ <ProtectedRoute/> }>
                     <Route path="/admin-dashboard" element={<AdminPanel />}/>
                     <Route path="/home" element={<HomePage />}/>
-                    <Route path='/game/:gameType/:gameId' element={<Game />} />
+                    <Route path="/settings" element={<Setting />}/>
                     <Route path="/leaderboard" element={<Leaderboard />}/>
                     <Route path="/players/:username" element={<Profile />}/>
-                    <Route path="/players" element={<PlayerProfilePage />}/>
+                      <Route path='/game/:gameType/:gameId' element={<Game />} />
+                      <Route path='/test' element={<SettingsPage />} />
+                  </Route>
+                  <Route element={<ProtectedRouteWithoutBar/>}>
+
                   </Route>
                     <Route path="/about" element={<About />}/>
                     <Route path="/terms-of-service" element={<TermsOfService />}/>
