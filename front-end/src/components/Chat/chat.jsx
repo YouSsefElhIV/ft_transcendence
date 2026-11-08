@@ -42,7 +42,7 @@ export default function ChatPage() {
     useEffect(() => {
         if (!connect)
             return;
-        Websocket.subscribe("/private/topic/chat", (msg) => {
+        const sub = Websocket.subscribe("/private/topic/chat", (msg) => {
             const body = JSON.parse(msg.body);
 
             setMessages(prevMessages => {
@@ -64,6 +64,7 @@ export default function ChatPage() {
             });
 
         })
+        return () => sub.unsubscribe();
     }, [connect])
 
 
