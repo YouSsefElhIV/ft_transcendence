@@ -26,10 +26,21 @@ function ProtectedRoute() {
             <>
 
                 {/* <div className="h-screen w-full flex items-center flex-col bg-gradient-to-tr from-[#222e4a] to-[#121829]"> */}
-                <div className="h-full md:min-h-z w-full flex items-center flex-col bg-gradient-to-tr from-[#222e4a] to-[#121829]">
+                {/* <div className="h-full md:min-h-z w-full flex items-center flex-col bg-gradient-to-tr from-[#222e4a] to-[#121829]">
                     <TopBar />
 
                     <Outlet />
+
+                    <Footer />
+                </div> */}
+
+                <div className="h-screen w-full flex flex-col bg-gradient-to-tr from-[#222e4a] to-[#121829] overflow-hidden">
+                    <TopBar />
+
+                    {/* Scrollable Main Wrapper */}
+                    <main className="flex-1 w-full min-h-0 overflow-y-auto">
+                        <Outlet />
+                    </main>
 
                     <Footer />
                 </div>
@@ -57,15 +68,15 @@ export function ProtectedRouteWithoutBar() {
         return (
             <>
 
-                    <div className="min-h-screen w-full overflow-auto flex items-center flex-col bg-gradient-to-tr from-[#222e4a] to-[#121829]">
-                        <TopBar/>
+                <div className="min-h-screen w-full overflow-auto flex items-center flex-col bg-gradient-to-tr from-[#222e4a] to-[#121829]">
+                    <TopBar />
 
-                        <Outlet />
+                    <Outlet />
 
-                        <Footer/>
-                    </div>
-                </>
-                )
+                    <Footer />
+                </div>
+            </>
+        )
 
 }
 
