@@ -243,12 +243,7 @@ public class ApiControler {
 
             int pageN = Math.max(page, 0);
 
-            Pageable pageable = PageRequest.of(pageN, 10);
-
-            // Page<Chat> allChat = chatRepo.findBySenderIdOrReceiverId(userId, "friends",
-            // pageable);
-            // Page<Chat> allChat = chatRepo.findLatestChatsByUserAndType(userId, "friends",
-            // pageable);
+            Pageable pageable = PageRequest.of(pageN, 15);
             Page<Friends> allChat = friendsRepo.findAllFriendsForUser(userId, "friends",
                     pageable);
 
