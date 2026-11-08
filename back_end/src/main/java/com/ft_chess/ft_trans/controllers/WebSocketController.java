@@ -810,7 +810,7 @@ public class WebSocketController {
                 return;
 
             if (recieverObject != null && idObject != null && messageObject != null) {
-                String reciever = recieverObject.toString();
+                String reciever = recieverObject.toString().trim();
                 Long roomId = Long.parseLong(idObject.toString());
                 Users reciverUser = userRepo.findFirstByUsername(reciever);
                 Users SenderUser = userRepo.findFirstByUsername(username);
@@ -843,6 +843,7 @@ public class WebSocketController {
                         res.put("id", roomId);
                         res.put("time", Timestamp.valueOf(now));
 
+                        // for Notification !
                         Notification newNotification = new Notification();
                         newNotification.setPlayerId(reciverUser.getUserId());
                         newNotification.setIsRead(false);
@@ -850,6 +851,17 @@ public class WebSocketController {
                         newNotification.setType("message");
                         newNotification.setSender(username);
                         notiRepo.save(newNotification);
+
+                        // For freinds !!!!
+                        Optional<Friends> optionalFriends = friendsRepo.findById(roomId);
+                        if (optionalFriends != null && !optionalFriends.isEmpty()) {
+                            Friends friends = optionalFriends.get();
+                            friends.setUpdateAt(Timestamp.valueOf(now));
+                            friendsRepo.save(friends);
+                        } else {
+                                System.out.printf("chat: friends row {} not found, skipping update_at", roomId);
+                        }
+
                         Map<String, Object> Notification = new HashMap<>();
 
                         Notification.put("type", "message");
