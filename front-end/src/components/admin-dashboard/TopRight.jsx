@@ -3,14 +3,8 @@ import ProfileImage from "../../assets/images/winner.png"
 import { AuthContext } from "../../App";
 import { useWebsocket } from "../../WebSocket/websocketContext";
 import { useContext, useEffect, useState } from "react";
-import { useContext, useEffect, useState } from "react";
 import axios from "axios";
 import api from "../AuthComponents/axiosInstance";
-import Input from "../ui-components/Input";
-import { Link } from "react-router-dom";
-import { useNotificationStore } from "../../store/notificationStore";
-import { GetTimeByDayjs } from "../gameComponents/chat";
-import { isTrue } from "../../store/gameSettingStore";
 import Input from "../ui-components/Input";
 import { Link } from "react-router-dom";
 import { useNotificationStore } from "../../store/notificationStore";
@@ -169,13 +163,11 @@ export default function TopRight() {
 
 
   const logout = async () => {
-  const logout = async () => {
     try {
       const response = await api.post("/logout")
       console.log(response.status)
       setAuthenticated(false)
       Websocket.disconnect();
-
 
     } catch (e) {
       if (axios.isAxiosError()) {
@@ -398,11 +390,10 @@ export default function TopRight() {
         {show === true && <div className="absolute top-full w-full bg-primary shadow-md shadow-black rounded-sm flex flex-col text-[clamp(10px,1vw,12px)]
                 text-text_secondary p-2 gap-1 z-50">
           <button className="text-left hover:opacity-50 hover:bg-white hover:text-black hover:rounded-sm lg:pl-2 pl-1 font-light" onClick={() => console.log("going to /players/username")}> profile </button>
-          <button className="text-left hover:opacity-50 hover:bg-white hover:text-black hover:rounded-sm lg:pl-2 pl-1 font-light" onClick={() => console.log("going to /settings")}> settings </button>
+          <button className="text-left hover:opacity-50 hover:bg-white hover:text-black hover:rounded-sm lg:pl-2 pl-1 font-light" onClick={() => nav("/settings")}> settings </button>
           <button className="text-left hover:opacity-50 hover:bg-white hover:text-black hover:rounded-sm lg:pl-2 pl-1 font-bold" onClick={() => logout()}> logout </button>
         </div>}
       </div>
     </>
   )
 }
-

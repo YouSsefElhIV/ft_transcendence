@@ -35,23 +35,6 @@ CREATE TABLE friends
     CONSTRAINT uniq_friends UNIQUE (sender_id, reciever_id) -- this check every column have uniq sender and reciever
 );
 
-CREATE TABLE friends
-(
-    id BIGINT PRIMARY KEY,
-
-    sender_id BIGINT NOT NULL REFERENCES "users"(user_id) ON DELETE CASCADE,
-    reciever_id BIGINT NOT NULL REFERENCES "users"(user_id) ON DELETE CASCADE,
-
-    status VARCHAR(20) CHECK (status IN ('friends', 'pending')) DEFAULT 'pending',
-
-    -- created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    -- update_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-
-    -- CHECKERS
-    CONSTRAINT is_self_friends CHECK (sender_id != reciever_id), -- this check every sender is deffernte then reciever
-    CONSTRAINT uniq_friends UNIQUE (sender_id, reciever_id) -- this check every column have uniq sender and reciever
-);
-
 CREATE TABLE tokens
 (
     jti UUID    primary key,
@@ -147,17 +130,6 @@ CREATE TABLE notifications
     sender          VARCHAR(40) NOT NULL
 );
 
-CREATE TABLE notifications
-(
-    id          BIGSERIAL PRIMARY KEY,
-    player_id     BIGINT REFERENCES "player"(player_id) ON DELETE CASCADE,
-    message       TEXT NOT NULL,
-    type            VARCHAR(20) CHECK (type IN ('friendRequest', 'challenge', 'message', 'else')),
-    time            TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    is_read           BOOLEAN NOT NULL DEFAULT FALSE,
-    sender          VARCHAR(40) NOT NULL
-);
-
 -- password for admins  = login%Password1234
 
 INSERT INTO users (username, email, password, oauth_provider, image, roles) VALUES ('YouSsefElhIV', 
@@ -180,7 +152,7 @@ INSERT INTO elo (player_id, rating_type, rating_value) VALUES (2, 'bullet', 2839
 
 
 INSERT INTO users (username, email, password, oauth_provider, image, roles) VALUES ('admin', 
-'admin@gmail.com', '$2a$12$6BZQypSa/.RAMRnG92uzI.haNSQSDKJNCgJ3RwZGTjeKBFWU0zV26',
+'admin@gmail.com', '$2a$12$vgJl3JvBnuEOXWZIc4u0yegUsuxZR8dkSDGEutdk4fK9Ji2R1Q8gy',
 '2CHESS', 'https://cdn.intra.42.fr/users/fa6aedc40c4e722d438d98108b0a69a3/yel-haya.jpg', 'ADMIN'); --password = {admin123} without {}, for testing to be removed later
 INSERT INTO player (player_id) VALUES (3);
 INSERT INTO account_status (account_id) VALUES (3);
@@ -190,7 +162,7 @@ INSERT INTO elo (player_id, rating_type, rating_value) VALUES (3, 'bullet', 1);
 
 
 INSERT INTO users (username, email, password, oauth_provider, image, two_fa, roles) VALUES ('client19', 
-'client19@gmail.com', '$2a$12$1th42KoFZBXrIo7Raa1aX.UGK9RdCL3qTBuiDE1WfV9mFXdSmFf7i',
+'client19@gmail.com', '$2a$12$CE5G5XoOtHKmLRCrGRWWEusHMYQLQmZ.v0MhCABK2hGOoAllljvr2',
 '2CHESS', 'https://images.pexels.com/photos/28118132/pexels-photo-28118132/free-photo-of-sunset-over-the-river-in-the-forest.jpeg?auto=compress&w=1260&h=750&dpr=1', 'true', 'USER');
 INSERT INTO player (player_id) VALUES (4);
 INSERT INTO account_status (account_id) VALUES (4);

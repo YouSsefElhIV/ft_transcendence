@@ -7,7 +7,6 @@ import Footer from '../admin-dashboard/Footer';
 
 
 function ProtectedRoute() {
-function ProtectedRoute() {
 
     const { authenticated, setup, reseting, twoFa, role } = useContext(AuthContext)
 
