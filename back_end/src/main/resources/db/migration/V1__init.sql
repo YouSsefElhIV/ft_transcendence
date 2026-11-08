@@ -28,7 +28,7 @@ CREATE TABLE friends
     status VARCHAR(20) CHECK (status IN ('friends', 'pending')) DEFAULT 'pending',
 
     -- created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    -- update_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    update_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
 
     -- CHECKERS
     CONSTRAINT is_self_friends CHECK (sender_id != reciever_id), -- this check every sender is deffernte then reciever

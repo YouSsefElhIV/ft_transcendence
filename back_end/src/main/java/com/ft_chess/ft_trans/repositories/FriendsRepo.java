@@ -22,16 +22,13 @@ public interface FriendsRepo extends JpaRepository<Friends, Long> {
                         SELECT f FROM Friends f
                         WHERE (f.senderId = :id OR f.recieverId = :id)
                           AND f.status = :status
-                        ORDER BY (
-                            SELECT MAX(c.time)
-                            FROM Chat c
-                            WHERE c.roomId = f.id
-                              AND c.type = 'friends'
-                        ) DESC
+                        ORDER BY f.updateAt DESC
                         """)
         Page<Friends> findAllFriendsForUser(
                         @Param("id") Long id,
                         @Param("status") String status, Pageable page);
+
+        // Friends findFirstById(Long id);
 
 
 }
