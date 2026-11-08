@@ -43,6 +43,9 @@ export default function GeneralSettings(){
 
     const changePassword = async () => {
 
+        const button = document.getElementById("changePasswordButton");
+        button.disabled = true
+
         if (!isValidPassword(currentPassword))
             setEmptyCurrentPassword(true)
         else
@@ -56,12 +59,15 @@ export default function GeneralSettings(){
         else
             setEmptyConfirmPassword(false)
 
-        if (currentPassword === newPassword){
+        if (currentPassword.length > 0 && currentPassword === newPassword){
             setEmptyNewPassword(true)
             errorFunc(null, "choose another password", null, setErrorMessage, errorTimer, setErrorTimer)
         } else if (passwordsValid()){
             try{
                 console.log("OKKKK SENDTT...")
+                console.log("okk: sending: " + currentPassword)
+                console.log("okk: sending: " + newPassword)
+                console.log("okk: sending: " + confirmPassword)
     
                 const response = await api.post("/settings/update-password",{
                     currentPassword: currentPassword,
@@ -69,9 +75,22 @@ export default function GeneralSettings(){
                     confirmPassword: confirmPassword
                 })
 
+                setCurrentPassword("")
+                setNewPassword("")
+                setConfirmPassword("")
+
+                const input1 = document.getElementById("currInput");
+                const input2 = document.getElementById("newInput");
+                const input3 = document.getElementById("confirmInput");
+
+                input1.value = ""
+                input2.value = ""
+                input3.value = ""
+
                 successFunc("Password has been updated successfully", setSuccessMessage, successTimer, setSuccessTimer)
                 
             }catch(e){
+                console.log("OKKKKKKKKKKKKKKKKKKKKKKKKKKKK: " + e?.response?.data)
                 if (e?.response?.data === "Same password")
                     errorFunc(null, "choose another password", null, setErrorMessage, errorTimer, setErrorTimer)
                 else if (e?.response?.data === "Incorrect password")
@@ -80,6 +99,7 @@ export default function GeneralSettings(){
                     errorFunc(null, "password failed to update", null, setErrorMessage, errorTimer, setErrorTimer)
             }
         }
+        button.disabled = false
     }
 
     const update2Fa = async (value) => {
@@ -136,7 +156,7 @@ export default function GeneralSettings(){
                 <div className=" flex justify-between items-center gap-5">
                     <label className="text-text_primary font-semibold text-[8px] text-nowrap"> Current Password </label>
                     <div className='relative mt-1 flex-1'>
-                        <input placeholder="current password" type={show ? "text" : "password"} onChange={(e) => {setCurrentPassword(e.currentTarget.value)}}
+                        <input id="currInput" placeholder="current password" type={show ? "text" : "password"} onChange={(e) => {setCurrentPassword(e.currentTarget.value)}}
                         className={`mt-1.5 w-full rounded-sm border bg-[#171735] px-3 py-2.5 text-[8px] text-[#F5F5F5] outline-none
                         placeholder:text-[#777b9b] focus:border-[#997E25]  ${emptyCurrentPassword === true ? "border-red-800" : "border-border_color"} `}/>
                         {!show && <EyeClosed color="#F5F5F5" className='absolute right-7 lg:right-10 top-6 -translate-y-1/2 lg:h-[35%] h-[25%]' onClick={()=> setShow(!show)}/>}
@@ -146,7 +166,7 @@ export default function GeneralSettings(){
                 <div className=" flex justify-between items-center gap-8">
                     <label className="text-text_primary font-semibold text-[8px] text-nowrap"> New Password </label>
                     <div className='relative mt-1 flex-1'>
-                        <input placeholder="New password" type={showNew ? "text" : "password"} onChange={(e) => {setNewPassword(e.currentTarget.value)}}
+                        <input id="newInput" placeholder="New password" type={showNew ? "text" : "password"} onChange={(e) => {setNewPassword(e.currentTarget.value)}}
                         className={`mt-1.5 w-full rounded-sm border border-[#2b2b50] bg-[#171735] px-3 py-2.5 text-[8px] text-[#F5F5F5]
                         outline-none placeholder:text-[#777b9b] focus:border-[#997E25]  ${emptyNewPassword === true ? "border-red-800" : "border-border_color"} `} />
                         {!showNew && <EyeClosed color="#F5F5F5" className='absolute right-7 lg:right-10 top-6 -translate-y-1/2 lg:h-[35%] h-[25%]' onClick={()=> setShowNew(!showNew)}/>}
@@ -156,7 +176,7 @@ export default function GeneralSettings(){
                 <div className=" flex justify-between items-center gap-5">
                     <label className="text-text_primary font-semibold text-[8px] text-nowrap"> Confirm Password </label>
                     <div className='relative mt-1 flex-1'>
-                        <input placeholder="Confirm password" type={showConfirm ? "text" : "password"} onChange={(e) => {setConfirmPassword(e.currentTarget.value)}}
+                        <input id="confirmInput" placeholder="Confirm password" type={showConfirm ? "text" : "password"} onChange={(e) => {setConfirmPassword(e.currentTarget.value)}}
                         className={`mt-1.5 w-full rounded-sm border border-[#2b2b50] bg-[#171735] px-3 py-2.5 text-[8px]
                          text-[#F5F5F5] outline-none placeholder:text-[#777b9b] focus:border-[#997E25]  ${emptyConfirmPassword === true ? "border-red-800" : "border-border_color"}`} />
                         {!showConfirm && <EyeClosed color="#F5F5F5" className='absolute right-7 lg:right-10 top-6 -translate-y-1/2 lg:h-[35%] h-[25%]' onClick={()=> setShowConfirm(!showConfirm)}/>}
@@ -164,7 +184,7 @@ export default function GeneralSettings(){
                     </div>
                 </div>
                 <div className="flex justify-end">
-                    <button className={`flex text-[clamp(6px,1vw,10px)] text-text_secondary border-[1px] border-border_color 
+                    <button id="changePasswordButton" className={`flex text-[clamp(6px,1vw,10px)] text-text_secondary border-[1px] border-border_color 
                     bg-light_golden p-2 rounded-md m-2 hover:text-black disabled:opacity-50 disabled:cursor-not-allowed`} onClick={() => changePassword()}>Change password</button>
                 </div>
                 <div>

@@ -97,11 +97,9 @@ export default function Game() {
     <>
       <SkeletonTheme baseColor="#16233e85" highlightColor="#997E25">
           <div className={`grid ${full ? "" : "xl:grid-cols-3"} bg-gradient-to-tr from-[#222e4a] to-[#121829] w-full  xl:gap-1 overflow-y-auto xl:overflow-hidden`}>
-          <div className={`grid ${full ? "" : "xl:grid-cols-3"} bg-gradient-to-tr from-[#222e4a] to-[#121829] w-full  xl:gap-1 overflow-y-auto xl:overflow-hidden`}>
             <div className="flex justify-center items-center h-full col-span-2 ">
               <div className="border-2 border-gray-700 rounded-xl max-h-full max-w-full p-2 flex flex-col">
                 <Players color={isWhite} />
-                <div className="aspect-square max-h-[75svh] 2xl:max-h-[80svh] w-full mx-auto border-[1px] border-gray-500">
                 <div className="aspect-square max-h-[75svh] 2xl:max-h-[80svh] w-full mx-auto border-[1px] border-gray-500">
                   <Board />
                 </div>
@@ -120,9 +118,7 @@ export default function Game() {
             <div className={`w-screen xl:w-full flex-col  xl:grid-rows-2 gap-2 h-full p-2 xl:overflow-hidden
             ${full ? "hidden" : "flex xl:grid"}`}>
               <Moves endRef={endRef} key={`moves-${gameType}-${gameId}`}/>
-              <Moves endRef={endRef} key={`moves-${gameType}-${gameId}`}/>
 
-              <Chat key={`chat-${gameType}-${gameId}`}/>
               <Chat key={`chat-${gameType}-${gameId}`}/>
             </div>
 
@@ -136,4 +132,3 @@ export default function Game() {
   );
   
 }
-
