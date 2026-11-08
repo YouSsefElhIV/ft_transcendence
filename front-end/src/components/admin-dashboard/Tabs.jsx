@@ -1,4 +1,4 @@
-import { UserGroup, House, Gamepad2, Trophy } from 'lucide-react'
+import { UserGroup, House, Gamepad2, Trophy, MessageSquare, MessagesSquare } from 'lucide-react'
 import { AuthContext } from '../../App'
 import { useContext } from 'react'
 
@@ -8,7 +8,7 @@ export default function Tabs(){
 
     return (
         <>
-            <div className=" flex items-center gap-4 md:gap-10 xl:gap-13">
+            <div className="flex items-center gap-4 md:gap-10 xl:gap-13">
 
                 <a href="/home" >
                     <div className="flex justify-between items-center">
@@ -16,10 +16,10 @@ export default function Tabs(){
                         <label className={`text-[#f5f5f5cb] hidden md:block text-[clamp(10px,1vw,23px)] font-normal ml-1`}>Home</label>
                     </div>   
                 </a>
-                <a href="/play" >
+                <a href="/chat" >
                     <div className="flex justify-between items-center">
-                        <Gamepad2  color='#f5f5f5cb' className='w-[15px] md:w-[20px] xl:w-[65px] h-[35px]' strokeWidth={1} />
-                        <label className={`text-[#f5f5f5cb] hidden md:block text-[clamp(10px,1vw,23px)] font-normal ml-1`}>Play</label>
+                        <MessagesSquare  color='#f5f5f5cb' className='w-[15px] md:w-[20px] xl:w-[65px] h-[35px]' strokeWidth={1} />
+                        <label className={`text-[#f5f5f5cb] hidden md:block text-[clamp(10px,1vw,23px)] font-normal ml-1`}>Chat</label>
                     </div>  
                 </a>
                 <a href="/leaderboard" >

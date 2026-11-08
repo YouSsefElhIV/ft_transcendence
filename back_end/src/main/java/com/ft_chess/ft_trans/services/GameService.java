@@ -114,11 +114,15 @@ public class GameService {
             game.setBlackId(opponentId);
             BlackElo = opponentElo;
             WhiteElo = playerElo;
+            game.setBlackElo(BlackElo);
+            game.setWhiteElo(WhiteElo);
         } else {
             game.setWhiteId(opponentId);
             game.setBlackId(playerId);
             WhiteElo = opponentElo;
             BlackElo = playerElo;
+            game.setBlackElo(BlackElo);
+            game.setWhiteElo(WhiteElo);
         }
 
         game.setGameType(gameType);
