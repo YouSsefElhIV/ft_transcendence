@@ -1,6 +1,6 @@
-FROM alpine:latest
+FROM debian:bookworm-slim
 
-RUN apk add redis --no-cache
+RUN apt-get update && apt-get install -y redis-server
 
 COPY --chmod=777 ./run.sh /run.sh
 

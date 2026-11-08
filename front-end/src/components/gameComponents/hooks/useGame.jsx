@@ -117,7 +117,8 @@ export default function useGame(gameId, gameType, endRef) {
         setBlackPlayer(Bplayer);
         setUserName(response.data.username);
       } catch (error) {
-        nav("/404");
+        toast.info("Game not started yet, trying to recover…");
+        nav("/home");
       }
     };
 
@@ -206,7 +207,7 @@ export default function useGame(gameId, gameType, endRef) {
           // localStorage.setItem("time", Date.now().toString());
           // localStorage.setItem("player", body.player);
         }
-        if (body.status == "connected") {
+        if (body.status == "connected" || body.status == "connect") {
           let newstat = {
             player: body.player,
             status: body.status,

@@ -19,6 +19,8 @@ function GlobalRoute(){
                 setReseting(response?.data?.reseting)
                 setTwoFa(response?.data?.twoFa)
                 setRole(response?.data?.role)
+                // setRole(undefined)
+                console.log("i have goooot n the global username ====== " + response?.data?.username)
                 setUsername(response?.data?.username)
 
             }catch(e){

@@ -1,5 +1,5 @@
 import { Clipboard, Shuffle } from "lucide-react";
-import matchMicking from "../../../WebSocket/matchMaking";
+import matchMicking, { joinMatchmaking } from "../../../WebSocket/matchMaking";
 import { Chess } from "chess.js";
 import { toast } from "sonner";
 import { usePlayer } from "../../../store/playerStore";
@@ -24,7 +24,7 @@ export function NewOpenent() {
 
     return <>
         <div className="p-2 flex justify-center items-center gap-1 bg-hover_border w-full h-10 rounded-md md:text-center hover:bg-primary" role="button"
-            onClick={() => matchMicking(Websocket, connect, nav, gameType) && setStatus(true)}>
+            onClick={() => joinMatchmaking(Websocket, connect, gameType) && setStatus(true)}>
                 {status ? <>
                     <div className="flex gap-3 w-full h-full justify-center items-center">
                         <div className="size-3 bg-bright_golden relative animate-square-spin"></div>

@@ -53,10 +53,14 @@ public class websocketEvents {
         System.out.println("#--------------------------------------------#");
         System.out.println("#---------[ The Server Is Running ]----------#");
         System.out.println("#--------------------------------------------#");
-        
+
         try {
             List<Games> games = gameRepo.findAllByStatus("PLAYING");
             for (Games game : games) {
+                gameRepo.delete(game);
+            }
+            List<Games> waitingGames = gameRepo.findAllByStatus("WAITING");
+            for (Games game : waitingGames) {
                 gameRepo.delete(game);
             }
         } catch (Exception e) {
@@ -76,6 +80,7 @@ public class websocketEvents {
 
         String value = redisClient.opsForValue().get(sessionKey);
 
+
         if (value != null) {
             String[] gameInfo = value.split(":");
             String SpctitorKey = "spctatore:" + gameInfo[0] + ":" + gameInfo[1];
@@ -88,11 +93,26 @@ public class websocketEvents {
             res.put("count", "0");
             message.convertAndSend("/topic/game/" + gameInfo[0] + "/" + gameInfo[1] + "/status", res);
 
+
+            // Map<String, String> res = new HashMap<>();
+
+            // res.put("status", "spectators");
+            // res.put("count", "0");
+            // message.convertAndSend("/topic/game/" + gameInfo[0] + "/" + gameInfo[1] + "/status", res);
+
             redisClient.unlink(sessionKey);
 
         }
 
         redisClient.opsForZSet().remove(OnlineKey, hashKey);
+
+        // Counting online players and send it to online players
+        Long OnlinePlayers = redisClient.opsForZSet().size(OnlineKey);
+        Map<String, Object> count = new HashMap<>();
+        count.put("count", OnlinePlayers);
+        message.convertAndSend("/topic/online", count);
+
+        // send to spicifec player the user (hashKey) is offline now !
         Map<String, String> res = new HashMap<>();
 
         res.put("status", "offline");
@@ -100,6 +120,10 @@ public class websocketEvents {
 
         Users offlineUser = userRepo.findFirstByUsername(hashKey);
         Long userId = offlineUser.getUserId();
+        for (String type : List.of("rapid", "blitz", "bullet")) {
+            redisClient.opsForZSet().remove("Matchmaking:" + type, userId.toString());
+            redisClient.opsForHash().delete("Matchmaking:" + type + ":Time", userId.toString());
+        }
 
         List<Games> blackPlayerGames = gameRepo.findByBlackIdAndStatus(userId, "PLAYING");
         List<Games> whitePlayerGames = gameRepo.findByWhiteIdAndStatus(userId, "PLAYING");
@@ -111,8 +135,11 @@ public class websocketEvents {
             redisClient.opsForZSet().addIfAbsent(OfflineKey, offlineHashKey, System.currentTimeMillis());
             res.clear();
             res.put("status", "disconnect");
+            res.put("status", "disconnect");
             res.put("username", username.getName());
             res.put("player", "black");
+            message.convertAndSend("/topic/game/" + blackGame.getGameType() + "/" + blackGame.getGameId() + "/status",
+                    res);
             message.convertAndSend("/topic/game/" + blackGame.getGameType() + "/" + blackGame.getGameId() + "/status",
                     res);
         } else if (whitePlayerGames != null && !whitePlayerGames.isEmpty()) {
@@ -121,8 +148,11 @@ public class websocketEvents {
             redisClient.opsForZSet().addIfAbsent(OfflineKey, offlineHashKey, System.currentTimeMillis());
             res.clear();
             res.put("status", "disconnect");
+            res.put("status", "disconnect");
             res.put("username", username.getName());
             res.put("player", "white");
+            message.convertAndSend("/topic/game/" + whiteGame.getGameType() + "/" + whiteGame.getGameId() + "/status",
+                    res);
             message.convertAndSend("/topic/game/" + whiteGame.getGameType() + "/" + whiteGame.getGameId() + "/status",
                     res);
         }
@@ -151,6 +181,11 @@ public class websocketEvents {
         if (user != null) {
 
             redisClient.opsForZSet().addIfAbsent(OnlineKey, hashKey, System.currentTimeMillis());
+
+            Long OnlinePlayers = redisClient.opsForZSet().size(OnlineKey);
+            Map<String, Object> count = new HashMap<>();
+            count.put("count", OnlinePlayers);
+            message.convertAndSend("/topic/online", count);
 
             Map<String, String> res = new HashMap<>();
 
@@ -229,9 +264,13 @@ public class websocketEvents {
             }
             message.convertAndSend(destination, res);
         } else if (destination.contains(specPrefix)) { // destination => [/topic/game/{gameType}/{gameId}/move]
+        } else if (destination.contains(specPrefix)) { // destination => [/topic/game/{gameType}/{gameId}/move]
             String[] paths = destination.split("/");
             String gameType = paths[3];
             String gameId = paths[4];
+
+            // I need to check if the destination is playing game to let user to subscribe
+            // if not reject it. "for performece !!!!!"
 
             // I need to check if the destination is playing game to let user to subscribe
             // if not reject it. "for performece !!!!!"
@@ -257,6 +296,9 @@ public class websocketEvents {
         }
 
         // if (destination != null && !destination.isEmpty()) {
+        // count.merge(destination, 1, Integer::sum);
+        // subscriptionId.put(accessor.getSessionId() + ":" +
+        // accessor.getSubscriptionId() + ":" + principal.getName(), destination);
         // count.merge(destination, 1, Integer::sum);
         // subscriptionId.put(accessor.getSessionId() + ":" +
         // accessor.getSubscriptionId() + ":" + principal.getName(), destination);
@@ -301,7 +343,8 @@ public class websocketEvents {
                     message.convertAndSend("/topic/game/" + gameType + "/" + gameId + "/status", res);
 
                     // String sessionKey = "session:" + username;
-                    // redisClient.opsForValue().set(sessionKey, gameType + ":" + gameId, Duration.ofMinutes(130));
+                    // redisClient.opsForValue().set(sessionKey, gameType + ":" + gameId,
+                    // Duration.ofMinutes(130));
 
                 }
 

@@ -20,4 +20,9 @@ public interface EloRepo extends JpaRepository<Elo, EloPrivateKey>{
                                         @Param("maxElo") int maxElo, 
                                         @Param("currentUserId") Long currentUserId,
                                         @Param("ratingType") String ratingType);
+
+
+        @Query("SELECT e FROM Elo e ORDER BY e.ratingValue DESC")
+
+        List<Elo> findAllOrderByRatingValue();
 }

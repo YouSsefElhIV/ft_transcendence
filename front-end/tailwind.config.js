@@ -50,12 +50,21 @@ module.exports = {
           '50%': { transform: 'rotate(180deg) scale(1.15)', opacity: '1' },
           '100%': { transform: 'rotate(360deg) scale(0.9)', opacity: '0.6' },
         },
+        SideLift : {
+          '0%': {transform: 'translateX(100%)'},
+          '100%': {transform: 'translateX(0)'}
+        },
+        LiftToRigth: {
+          '0%': {transform: 'translateX(0)'},
+          '100%' : {transform: 'translateX(100%)'}
+        }
       },
       animation: {
         // search: 'search 1s infinite',
         bounceDot: 'bounceDot 1.2s cubic-bezier(0.45, 0, 0.55, 1) infinite',
         'search-dot': 'radarWave 0.7s cubic-bezier(0, 0.2, 0.8, 1) infinite',
         'square-spin': 'chessSquareSpin 1.6s cubic-bezier(0.65, 0, 0.35, 1) infinite',
+        LiftSide: 'SideLift 0.5s ease-out forwards', 
       }
     },
   },
