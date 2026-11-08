@@ -38,6 +38,7 @@ import { Toaster } from 'sonner'
 import Leaderboard from './components/LeaderboardComponents/Leaderboard'
 import Profile from './components/ProfileComponents/Profile'
 import MatchmakingListener from './WebSocket/matchMaking'
+import ChatPage from './components/Chat/chat'
 
 
 // --------------------------[ End loding skeleton ]-----------------------------
@@ -102,6 +103,7 @@ function App() {
                     <Route path="/leaderboard" element={<Leaderboard />}/>
                     <Route path="/players/:username" element={<Profile />}/>
                       <Route path='/game/:gameType/:gameId' element={<Game />} />
+                      <Route path='/chat' element={<ChatPage/>} />
                   </Route>
                   <Route element={<ProtectedRouteWithoutBar/>}>
 
