@@ -281,8 +281,9 @@ public class ApiControler {
                     object.put("id", id);
                     object.put("message", lastMessage);
                     object.put("time", time);
-                    object.put("username", userRepo.findFirstByUserId(friendId).getUsername());
-                    object.put("image", image);
+                    Users friend = userRepo.findFirstByUserId(friendId);
+                    object.put("image", friend != null ? friend.getImage() : null);
+                    object.put("username", friend != null ? friend.getUsername() : "Unknown");
 
                     list.add(object);
                 }

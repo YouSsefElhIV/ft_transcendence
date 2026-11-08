@@ -863,7 +863,8 @@ public class WebSocketController {
                 }
             }
         } catch (Exception e) {
-            
+            System.err.println("Chat error: " + e.getMessage());
+            e.printStackTrace();
         }
 
     }
