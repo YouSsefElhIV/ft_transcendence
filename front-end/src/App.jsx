@@ -17,6 +17,7 @@ import HomePage from './components/ui-components/HomePage'
 import GlobalRoute from './components/AuthComponents/GlobalRoute'
 import PublicRoute from './components/AuthComponents/PublicRoute'
 import ProtectedRoute, { ProtectedRouteWithoutBar } from './components/AuthComponents/ProtectedRoute'
+import ProtectedRoute, { ProtectedRouteWithoutBar } from './components/AuthComponents/ProtectedRoute'
 import SetupRoute from './components/AuthComponents/SetupRoute'
 import NewUsername from './components/ui-components/NewUsername'
 import LoginRoute from './components/AuthComponents/LoginRoute'
@@ -38,6 +39,7 @@ import { Toaster } from 'sonner'
 import Leaderboard from './components/LeaderboardComponents/Leaderboard'
 import Profile from './components/ProfileComponents/Profile'
 import MatchmakingListener from './WebSocket/matchMaking'
+import Setting from './components/SettingsComponents/Setting'
 import ChatPage from './components/Chat/chat'
 
 
@@ -100,6 +102,7 @@ function App() {
                   <Route element={ <ProtectedRoute/> }>
                     <Route path="/admin-dashboard" element={<AdminPanel />}/>
                     <Route path="/home" element={<HomePage />}/>
+                    <Route path="/settings" element={<Setting />}/>
                     <Route path="/leaderboard" element={<Leaderboard />}/>
                     <Route path="/players/:username" element={<Profile />}/>
                       <Route path='/game/:gameType/:gameId' element={<Game />} />

@@ -35,6 +35,23 @@ CREATE TABLE friends
     CONSTRAINT uniq_friends UNIQUE (sender_id, reciever_id) -- this check every column have uniq sender and reciever
 );
 
+CREATE TABLE friends
+(
+    id BIGINT PRIMARY KEY,
+
+    sender_id BIGINT NOT NULL REFERENCES "users"(user_id) ON DELETE CASCADE,
+    reciever_id BIGINT NOT NULL REFERENCES "users"(user_id) ON DELETE CASCADE,
+
+    status VARCHAR(20) CHECK (status IN ('friends', 'pending')) DEFAULT 'pending',
+
+    -- created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    -- update_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+
+    -- CHECKERS
+    CONSTRAINT is_self_friends CHECK (sender_id != reciever_id), -- this check every sender is deffernte then reciever
+    CONSTRAINT uniq_friends UNIQUE (sender_id, reciever_id) -- this check every column have uniq sender and reciever
+);
+
 CREATE TABLE tokens
 (
     jti UUID    primary key,
@@ -130,6 +147,17 @@ CREATE TABLE notifications
     sender          VARCHAR(40) NOT NULL
 );
 
+CREATE TABLE notifications
+(
+    id          BIGSERIAL PRIMARY KEY,
+    player_id     BIGINT REFERENCES "player"(player_id) ON DELETE CASCADE,
+    message       TEXT NOT NULL,
+    type            VARCHAR(20) CHECK (type IN ('friendRequest', 'challenge', 'message', 'else')),
+    time            TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    is_read           BOOLEAN NOT NULL DEFAULT FALSE,
+    sender          VARCHAR(40) NOT NULL
+);
+
 -- password for admins  = login%Password1234
 
 INSERT INTO users (username, email, password, oauth_provider, image, roles) VALUES ('YouSsefElhIV', 
@@ -170,6 +198,49 @@ INSERT INTO elo (player_id, rating_type, rating_value) VALUES (4, 'blitz', 1500)
 INSERT INTO elo (player_id, rating_type, rating_value) VALUES (4, 'rapid', 1400);
 INSERT INTO elo (player_id, rating_type, rating_value) VALUES (4, 'bullet', 100);
 
+
+
+INSERT INTO notifications (player_id, message, type, time, is_read, sender) VALUES
+-- Recent & Unread (Last 24 Hours)
+(3, 'GrandMaster99 sent you a friend request.', 'friendRequest', NOW() - INTERVAL '5 minutes', FALSE, 'admin'),
+(3, 'KnightRider challenged you to a game!', 'challenge', NOW() - INTERVAL '15 minutes', FALSE, 'admin'),
+(3, 'New message from PawnStar in the lobby.', 'message', NOW() - INTERVAL '1 hour', FALSE, 'admin'),
+(3, 'System: Server will restart in 30 minutes.', 'else', NOW() - INTERVAL '2 hours', FALSE, 'admin'),
+(3, 'QueenGambit sent you a friend request.', 'friendRequest', NOW() - INTERVAL '3 hours', FALSE, 'admin'),
+(3, 'BishopTakesAll challenged you to a game!', 'challenge', NOW() - INTERVAL '4 hours', FALSE, 'admin'),
+(3, 'RookieMove sent you a friend request.', 'friendRequest', NOW() - INTERVAL '5 hours', FALSE, 'admin'),
+(3, 'System: You reached Top 100 in ELO!', 'else', NOW() - INTERVAL '6 hours', FALSE, 'admin'),
+(3, 'New message from CheckmateKing.', 'message', NOW() - INTERVAL '8 hours', FALSE, 'admin'),
+(3, 'EnPassantPro challenged you to a game!', 'challenge', NOW() - INTERVAL '10 hours', FALSE, 'admin'),
+
+-- Medium Recent & Mixed (1 to 3 Days Ago)
+(3, 'CastleWall sent you a friend request.', 'friendRequest', NOW() - INTERVAL '1 day', TRUE, 'admin'),
+(3, 'New message from BlunderBot.', 'message', NOW() - INTERVAL '1 day', FALSE, 'admin'),
+(3, 'SacrificeLamb challenged you to a game!', 'challenge', NOW() - INTERVAL '1.5 days', TRUE, 'admin'),
+(3, 'System: Weekly tournament starts tomorrow.', 'else', NOW() - INTERVAL '2 days', TRUE, 'client19'),
+(3, 'ForkMaster sent you a friend request.', 'friendRequest', NOW() - INTERVAL '2 days', FALSE, 'zaissi'),
+(3, 'New message from PinStrategy.', 'message', NOW() - INTERVAL '2.5 days', TRUE, 'admin'),
+(3, 'SkewerKing challenged you to a game!', 'challenge', NOW() - INTERVAL '3 days', TRUE, 'admin'),
+(3, 'ZugzwangPro sent you a friend request.', 'friendRequest', NOW() - INTERVAL '3 days', TRUE, 'zaissi'),
+
+-- Older & Read (4 to 7 Days Ago)
+(3, 'System: Your account was secured with 2FA.', 'else', NOW() - INTERVAL '4 days', TRUE, 'zaissi'),
+(3, 'New message from EndgameExpert.', 'message', NOW() - INTERVAL '4 days', TRUE, 'zaissi'),
+(3, 'GambitDeclined challenged you to a game!', 'challenge', NOW() - INTERVAL '5 days', TRUE, 'zaissi'),
+(3, 'OpeningTheory sent you a friend request.', 'friendRequest', NOW() - INTERVAL '5 days', TRUE, 'zaissi'),
+(3, 'System: Maintenance completed successfully.', 'else', NOW() - INTERVAL '6 days', TRUE, 'zaissi'),
+(3, 'New message from MiddleGameMaster.', 'message', NOW() - INTERVAL '6 days', TRUE, 'zaissi'),
+(3, 'TacticsTrainer challenged you to a game!', 'challenge', NOW() - INTERVAL '7 days', TRUE, 'zaissi'),
+(3, 'CheckersHater sent you a friend request.', 'friendRequest', NOW() - INTERVAL '7 days', TRUE, 'zaissi'),
+
+-- Very Old & Read (10 to 30 Days Ago)
+(3, 'System: Welcome to the Chess Platform!', 'else', NOW() - INTERVAL '10 days', TRUE, 'system'),
+(3, 'New message from GrandmasterFlash.', 'message', NOW() - INTERVAL '12 days', TRUE, 'system'),
+(3, 'PawnPromotion challenged you to a game!', 'challenge', NOW() - INTERVAL '14 days', TRUE, 'system'),
+(3, 'System: Password changed successfully.', 'else', NOW() - INTERVAL '15 days', TRUE, 'system'),
+(3, 'StalemateHero sent you a friend request.', 'friendRequest', NOW() - INTERVAL '20 days', TRUE, 'system'),
+(3, 'New message from DrawMaster.', 'message', NOW() - INTERVAL '25 days', TRUE, 'system'),
+(3, 'ResignNow challenged you to a game!', 'challenge', NOW() - INTERVAL '30 days', TRUE, 'system');
 
 
 INSERT INTO notifications (player_id, message, type, time, is_read, sender) VALUES
@@ -745,50 +816,50 @@ INSERT INTO elo (player_id, rating_type, rating_value) VALUES
 
 
 
-WITH new_friends(sender_id, reciever_id, status) AS (
-    VALUES
-        (3,  5, 'friends'),
-        (3,  6, 'friends'),
-        (3,  7, 'friends'),
-        (3,  8, 'friends'),
-        (3,  9, 'friends'),
-        (3, 10, 'friends'),
-        (3, 11, 'friends'),
-        (3, 12, 'friends'),
-        (3, 13, 'friends'),
-        (3, 14, 'friends'),
-        (3, 15, 'friends'),
-        (3, 16, 'friends'),
-        (3, 17, 'pending'),
-        (3, 18, 'pending'),
-        (3, 19, 'pending'),
-        (3, 20, 'pending'),
-        (3, 21, 'pending'),
-        (3, 22, 'pending'),
-        (3, 23, 'pending'),
-        (3, 24, 'pending')
-),
-base AS (
-    SELECT COALESCE(MAX(id), 0) AS max_id
-    FROM friends
-)
-INSERT INTO friends (id, sender_id, reciever_id, status)
-SELECT
-    base.max_id + ROW_NUMBER() OVER (ORDER BY nf.reciever_id),
-    nf.sender_id,
-    nf.reciever_id,
-    nf.status
-FROM new_friends nf
-CROSS JOIN base
-WHERE EXISTS (
-    SELECT 1 FROM users u WHERE u.user_id = nf.reciever_id
-)
-AND NOT EXISTS (
-    SELECT 1
-    FROM friends f
-    WHERE f.sender_id = nf.sender_id
-      AND f.reciever_id = nf.reciever_id
-);
+-- WITH new_friends(sender_id, reciever_id, status) AS (
+--     VALUES
+--         (3,  5, 'friends'),
+--         (3,  6, 'friends'),
+--         (3,  7, 'friends'),
+--         (3,  8, 'friends'),
+--         (3,  9, 'friends'),
+--         (3, 10, 'friends'),
+--         (3, 11, 'friends'),
+--         (3, 12, 'friends'),
+--         (3, 13, 'friends'),
+--         (3, 14, 'friends'),
+--         (3, 15, 'friends'),
+--         (3, 16, 'friends'),
+--         (3, 17, 'pending'),
+--         (3, 18, 'pending'),
+--         (3, 19, 'pending'),
+--         (3, 20, 'pending'),
+--         (3, 21, 'pending'),
+--         (3, 22, 'pending'),
+--         (3, 23, 'pending'),
+--         (3, 24, 'pending')
+-- ),
+-- base AS (
+--     SELECT COALESCE(MAX(id), 0) AS max_id
+--     FROM friends
+-- )
+-- INSERT INTO friends (id, sender_id, reciever_id, status)
+-- SELECT
+--     base.max_id + ROW_NUMBER() OVER (ORDER BY nf.reciever_id),
+--     nf.sender_id,
+--     nf.reciever_id,
+--     nf.status
+-- FROM new_friends nf
+-- CROSS JOIN base
+-- WHERE EXISTS (
+--     SELECT 1 FROM users u WHERE u.user_id = nf.reciever_id
+-- )
+-- AND NOT EXISTS (
+--     SELECT 1
+--     FROM friends f
+--     WHERE f.sender_id = nf.sender_id
+--       AND f.reciever_id = nf.reciever_id
+-- );
 
 
 

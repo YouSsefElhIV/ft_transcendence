@@ -1,15 +1,23 @@
 package com.ft_chess.ft_trans.controllers;
 
+import java.util.List;
+import java.util.Map;
+
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.ft_chess.ft_trans.records.TwoFaRecord;
+import com.ft_chess.ft_trans.records.UpdatePasswordRecord;
 import com.ft_chess.ft_trans.services.ProfileService;
 
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import lombok.AllArgsConstructor;
@@ -39,5 +47,21 @@ public class ProfileController {
         @RequestParam(defaultValue="0", required=false) @Min(0) @Max(10000) int pageNo,
         @RequestParam(defaultValue="10", required=false) @Min(1) @Max(100) int pageSize){
         return profileService.getPlayerFriends(username, request, pageNo, pageSize);
+    }
+
+    @PostMapping("/settings/update-password")
+    public ResponseEntity<?> updatePassword(HttpServletRequest request, @Valid @RequestBody UpdatePasswordRecord passwords ){
+        return profileService.updatePassword(request, passwords.currentPassword(), passwords.password(), passwords.confirmPassword());
+    }
+
+
+    @PostMapping("/settings/update-twoFa")
+    public ResponseEntity<?> updateTwoFa(HttpServletRequest request, @Valid @RequestBody  TwoFaRecord twoFa ){
+        return profileService.updateTwoFa(request, twoFa.twoFa());
+    }
+
+    @GetMapping("/twoFa")
+    public ResponseEntity<?> getTwoFaValue(HttpServletRequest request){
+        return profileService.getTwoFaValue(request);
     }
 }
