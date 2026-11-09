@@ -5,7 +5,7 @@
 ## 📖 Table of Contents
 
 - [Contributors](#-contributors)
-- [Project management](#-project-management)
+- [Project management](#project-management)
 - [About](#-about)
 - [Features](#-features)
 - [Screenshots](#-screenshots)
