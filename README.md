@@ -2,6 +2,26 @@
 
 ---
 
+## 📖 Table of Contents
+
+- [Contributors](#-contributors)
+- [Project management](#-project-management)
+- [About](#-about)
+- [Features](#-features)
+- [Screenshots](#-screenshots)
+- [Technology Stack](#-technology-stack)
+- [Architecture](#-architecture)
+- [Database Design](#-database-design)
+- [Modules of Choice](#-modules-of-choice)
+- [Getting Started](#-getting-started)
+- [Environment Variables](#-environment-variables)
+- [Running the Project](#-running-the-project)
+- [Project Structure](#-project-structure)
+- [Security](#-security)
+- [License](#-license)
+
+---
+
 ## 👥 Contributors
 
 Youssef El Hayany ( yel-haya ) as:
@@ -40,28 +60,6 @@ We organized the development of **2Chess** through regular coordination, task tr
 * Lucidchart: Database design and visualization of the Entity-Relationship Diagram (ERD).
 
 These tools helped us keep development organized, maintain clear communication, and collaborate throughout the project.
-
----
-
-## 📖 Table of Contents
-
-- [Contributors](#-contributors)
-- [Project management](#-project management)
-- [About](#-about)
-- [Features](#-features)
-- [Screenshots](#-screenshots)
-- [Technology Stack](#-technology-stack)
-- [Architecture](#-architecture)
-- [Database Design](#-database-design)
-- [Modules of Choice](#-modules-of-choice)
-- [Getting Started](#-getting-started)
-- [Environment Variables](#-environment-variables)
-- [Running the Project](#-running-the-project)
-- [Project Structure](#-project-structure)
-- [Security](#-security)
-- [License](#-license)
-
----
 
 ## 🎯 About
 
