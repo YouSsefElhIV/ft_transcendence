@@ -1,36 +1,642 @@
-# ft_transcendence
+# ♟️ This project has been created as part of the 42 curriculum by yel-haya and zaissi
 
-Youssef: 
-  - basic authentications
-  - Oauth2.0
-  - 2FA
-  - admin panel and actions.
+---
 
-Zakaria:
-  - chass game play.
-  - 2v2 chess mode. 
-  - friends system (send, accept, refuse, and its notifications).
+## 👥 Contributors
 
-Othman:
-  - profile managment. (display user data, game history, progress chart...)
-  - game history with advance search (filter by win/loss/draw, search by username, search by piece color, by date...)
-  - general settings (change username, change password, change profile picture...).
+Youssef El Hayany ( yel-haya ) as:
+- Project Manager (PM)
+- Technical Lead
+- Developer
 
-### Elo Rating System
+* Responsible for the app authentication and everything related to it including Oauth2.0, 2FA and OTP verifiction both front and backend.
+* Responsible for the profile page and it's content both front and backend
+* Responsible for the footer and it's content both front and backend
+* Responsible for the admin dashboard both front and backend.
+* Responsible for the leaderboard page both front and backend.
+* Responsible for the general and profile settings both front and backend.
 
-E1 = 1/(1 + 10 ^ (R2 - R1)/400) = Expected Score for player 1 to win
+Zakaria Aissi ( zaissi ) as:
+- Product Owner (PO)
+- Technical Lead
+- Developer
 
-R1 = player rating (elo)
-R2 = opponent rating (elo)
+* ZAKATIA RESPONSIBILITIES LIST XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
 
-E2 = 1 - E2 = Expected Score for player 1 to win
+---
+
+## Project management
+
+We organized the development of **2Chess** through regular coordination, task tracking, and collaborative tools to ensure efficient teamwork and consistent progress.
+
+### Team Organization
+- **Task Distribution:** Work was divided among team members based on project requirements, responsibilities, and individual contributions.
+- **Weekly Meetings:** We held weekly meetings to review progress, discuss challenges, coordinate ongoing tasks, and plan the next development steps.
+- **Collaboration:** Team members coordinated their work to ensure that different parts of the application could be integrated smoothly.
+
+* Trello: Task management, tracking progress, and organizing development activities.
+* Discord: Team communication, discussions, and coordination.
+* GitHub: Source code management, version control, and collaboration on the codebase.
+* Lucidchart: Database design and visualization of the Entity-Relationship Diagram (ERD).
+
+These tools helped us keep development organized, maintain clear communication, and collaborate throughout the project.
+
+---
+
+## 📖 Table of Contents
+
+- [Contributors](#-contributors)
+- [Project management](#-project management)
+- [About](#-about)
+- [Features](#-features)
+- [Screenshots](#-screenshots)
+- [Technology Stack](#-technology-stack)
+- [Architecture](#-architecture)
+- [Database Design](#-database-design)
+- [Modules of Choice](#-modules-of-choice)
+- [Getting Started](#-getting-started)
+- [Environment Variables](#-environment-variables)
+- [Running the Project](#-running-the-project)
+- [Project Structure](#-project-structure)
+- [Security](#-security)
+- [License](#-license)
+
+---
+
+## 🎯 About
+
+**2Chess** is an online chess platform developed as part of the 42 ft_transcendence curriculum.
+
+The project aims to provide an interactive chess experience where users can create accounts, play chess, compete against other players, track their performance, and interact with the chess community.
+
+The application combines a modern frontend with a robust backend architecture, providing secure authentication, game management, player statistics, and social features.
+
+### Main Objectives
+
+- Build a complete full-stack web application.
+- Implement secure authentication and account management.
+- Develop chess gameplay and game management functionality.
+- Provide player profiles, rankings, and performance statistics.
+- Design a responsive and intuitive user interface.
+- Apply software engineering principles to a real-world application.
+
+---
+
+## ✨ Features
+
+### Authentication & Account Management
+- User registration and email verification.
+- Secure login and logout.
+- Google OAuth authentication.
+- 42 Intra OAuth authentication.
+- Password recovery and reset.
+- Account settings and profile customization.
+- Account suspension and ban management.
+
+### Chess Gameplay
+- Online chess games.
+- Multiple game modes: Blitz, Rapid, and Bullet.
+- Move validation and game state management.
+- Game results and history.
+- Player ratings and Elo calculations.
+
+### Player Profiles
+- Customizable player profiles.
+- Elo ratings for different game modes.
+- Win, loss, and draw statistics.
+- Recent games and match history.
+- Performance and rating progression charts.
+
+### Social Features
+- Friend requests and friend management.
+- Player discovery.
+- Private messaging and interactions.
+
+### Administration
+- User management.
+- Account moderation.
+- Player rating management.
+- Account suspension and banning.
+
+---
+
+## 🖼️ Screenshots
+
+XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+| Page | Preview |
+|---|---|
+| Home | `screenshots/home.png` |
+| Login | `screenshots/login.png` |
+| Game | `screenshots/game.png` |
+| Player Profile | `screenshots/profile.png` |
+| Statistics | `screenshots/statistics.png` |
+| Settings | `screenshots/settings.png` |
+ 
+---
+
+## 🛠️ Technology Stack
+
+### Frontend
+- React
+- JavaScript (JSX)
+- Tailwind CSS
+- Recharts
+- Lucide React
+- Axios
+
+### Backend
+- Java
+- Spring Boot
+- Spring Security
+- Spring Data JPA
+- Spring Data Redis
+- Spring OAuth2 Client
+- JWT Authentication
+- REST API
+
+### Database & Infrastructure
+- PostgreSQL
+- Redis
+- Docker
+- Docker Compose
+- Nginx
+
+---
+
+## 🏗️ Architecture
+
+2Chess follows a monolithic backend architecture, separating application responsibilities into organized modules.
+
+### High-Level Architecture
+
+```
+                 ┌────────────────────┐
+                 │    React Client    │
+                 └─────────┬──────────┘
+                           │
+                     HTTP / REST
+                           │
+                 ┌─────────▼──────────┐
+                 │      Nginx         │
+                 │ Reverse Proxy      │
+                 └─────────┬──────────┘
+                           │
+                 ┌─────────▼──────────┐
+                 │   Spring Boot      │
+                 │    Backend API     │
+                 └─────────┬──────────┘
+                           │
+             ┌─────────────┼─────────────┐
+             │             │             │
+       ┌─────▼─────┐ ┌─────▼─────┐ ┌─────▼─────┐
+       │PostgreSQL │ │   Redis   │ │  OAuth2   │
+       │           │ │           │ │ Providers │
+       └───────────┘ └───────────┘ └───────────┘
+```
+
+### Backend Responsibilities
+
+- Authentication and authorization.
+- User and profile management.
+- Chess game management.
+- Elo rating calculations.
+- Social features and messaging.
+- Administration and moderation.
+
+---
+
+## 🗄️ Database Design
+
+PostgreSQL is used as the primary relational database.
+
+The database manages the relationships between users, players, games, moves, ratings, friendships, clubs, and other application entities.
+
+Redis is used for temporary data and authentication-related workflows, including OTP verification and token management.
+
+XXXXXXXXXXXXXXXXXXDiagram pic is ready, needs updates if anything is changed later XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+
+`docs/database/ERD.png`
+
+---
+
+## 🧩 Modules of Choice
+
+This section documents the additional modules implemented beyond the mandatory requirements of ft_transcendence.
+
+### Module 1 — [Web, major]
+
+**Objective: Use a framework for both the frontend and backend.**
+
+This module require on using a framework for both front and backend. we used React for the frontend
+and spring boot for the backend.
+
+**Implementation:**
+
+We chose React since it's a simple and populare framework, and we chose spring boot for it's rich
+and wide usability.
+
+**Challenges:**
+
+the only challenge we faced is the lack of resources on spring boot in comparison with other frameworks, hopefully the documentation was simple and great.
+
+### Module 2 — [Web, major]
+
+**Objective: Implement real-time features using WebSockets or similar technology.**
+
+ZAISSI DESCRIPTION   XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+
+**Implementation:**
+
+Explain the technologies, architecture, and important technical decisions.
+
+**Challenges:**
+
+Describe the main technical difficulties and how they were addressed.
+
+**Value:**
+
+Explain how this module improves the user experience or technical capabilities of 2Chess.
+
+### Module 3 — [Web, major]
+
+**Objective: Allow users to interact with other users.**
+
+This module require a simple profile page displaying the user's information, basic chat between friends and a friends system.
+
+**Implementation:**
+
+Youssef implemented the profile page by fetching the user's data from the database.
+Zakaria implemented the friends system and the basic chat between the friends and the players during the game. A user can add friend, delete friend, accept or refuse a friend request, as well as interacting with them throught the /chat page by sending/receiving messages.
+
+**Value**
+
+this module improve the interactivity between users, not just as opponents during games but as friends as well, as well as learning from each other from the game history on the profile.
+
+### Module 4 — [Web, minor]
+
+**Objective: Use an ORM for the database.**
+
+This module requires using a ORM for the database.
+
+**Implementation:**
+
+We use Spring Data JPA with Hibernate as its ORM solution to interact with the PostgreSQL relational database.
+Instead of writing SQL queries for every database operation, we map database tables to Java entity classes using JPA annotations such as @Entity, @Table, @Id, and @ManyToOne.
+
+### Module 5 — [Web, minor]
+
+**Objective: Notification system**
+
+A complete notification system for all creation, update, and deletion actions.
+
+**Implementation:**
+
+ZAISSI DESCRIPTION   XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+
+**Challenges:**
+
+Describe the main technical difficulties and how they were addressed.
+
+**Value:**
+
+Explain how this module improves the user experience or technical capabilities of 2Chess.
+
+### Module 6 — [Web, minor]
+
+**Objective: Custom design and reusable components**
+
+ Custom-made design system with reusable components, including a proper
+color palette, typography, and icons (minimum: 10 reusable components).
+
+**Implementation:**
+
+We made our own design using Figma.
+
+**Challenges:**
+
+We had to come up with our own design which took many tries to acheive our final result with basic designing knowledge.
+We orginized the code in a component to be reused in many pages when needed instead of re-writing the same code over and over.
+
+**Value:**
+
+Made the workflow united, simple, clean and orginized by following the same design, same color palette and utilizing reusable components instead of redendent code.
+
+### Module 7 — [Web, minor]
+
+**Objective: advanced search functionality**
+
+Implement advanced search functionality with filters, sorting, and pagination.
+
+**Implementation:**
+
+We used pagination to orinize the huge data for a better performence and implemented dvanced search functionality with filters and sorting by sorting the data by data, name.. ascending and descinding
+
+**Value:**
+
+Better user experience since the performence would improve with pagination implemented as well as easy and direct data access by searching using name, filtering using specific relavent data etc...
+
+### Module 8 — [User Management, major]
+
+**Objective: Standard user management and authentication.**
+
+The users can access and update their profile information ( username, bio, avatr ).
+A user can add another as a friend as well as see their profile public info. 
+
+**Implementation:**
+
+Made a profile page that shows the user's public information by getting the appropriate data from the backend and orginizing it on the front end.
+Made a settings page where a user can modify on his data.
+Users can add each others from the profile using a add friend button or remove them with a remove friend button...
+
+**Value:**
+
+Users can interact with each other more than only from the games which would allow the website to be a chess community rather than just a chess website to play chess.
+
+### Module 9 — [User Management, minor]
+
+**Objective: History**
+
+Game statistics and match history.
+
+**Implementation:**
+
+After a game is finished, the data regarding that game is stored in the database which's used later on the profile by fetching the player's games and displaying them on his profile.
+Using that data we also calculate the win,lose,draw rate of the player.
+There is also a leaderboar that list top players from each rating type (rapid, blitz, bullet).
+
+### Module 10 — [User Management, minor]
+
+**Objective: OAuth.0**
+
+Implement remote authentication with OAuth 2.0 (Google, GitHub, 42, etc.).
+
+**Implementation:**
+
+We used Oauath2.0 and OIDC technologies to implement a remote authentication with Google and Intra 42 to register and login players without needing a username and password.
+
+**Challenges:**
+
+For this module there were no major challenges but to learn how Oauth2.0 and OIDC works behind the scene and implementing it using spring boot.
+With google it was simple, but a bit tricky with intra 42 since they don't use OIDC.
+
+**Value:**
+
+Providing the user of varity of ways to use our website for more flexibilty and security.
+
+### Module 11 — [User Management, major]
+
+**Objective: Advanced permissions system:**
+
+Making an advanced permissions system, roles management and different views and actions based on the user role.
+
+**Implementation:**
+
+I focus on only 2 roles ( user, admin ).
+A user can use the website same as an admin with the difference of an admin panle that only show for admin users where they can monitore, ban, suspend or delete user.
+Admins can also change on the user's data if needed.
+
+### Module 12 — [User Management, minor]
+
+**Objective: FA**
+
+Implement a complete 2FA (Two-Factor Authentication) system for the users.
+
+**Implementation:**
+
+We used OTP to implement the Two-Factor Authentication.
+When enabled, the user would need to enter the OTP code received on his email after entering his credentiels and only accessing the website when the credentiels and the OTP code entered are correct. 
+
+**Value:**
+
+Adding another security layer for the user.
+
+### Module 13 — [Gaming and user experience, major]
+
+**Objective: Implement a web-based game**
+
+Implement a complete web-based game where users can play against each other.
+
+**Implementation:**
+
+we made a 2D chess website where players can play against each other in different modes (Rapid, blitz, bullet, custom) in live matches from same or different machines.
+
+### Module 14 — [Gaming and user experience, major]
+
+**Objective: Remote players**
+
+Remote players — Enable two players on separate computers to play the same game in real-time.
+
+**Implementation:**
+
+XXXXX ZAKARIA EXPLANATION XXXXXXXXXXXXXXXXXXXXXX
+
+**Challenges:**
+
+XXXXXXXXXXXXXXXXXXXXXXX
+
+**Value:**
+
+XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXxxx
+
+### Module 15 — [Gaming and user experience, minor]
+
+**Objective:  Game customization options.**
+
+Game customization options.
+
+**Implementation:**
+
+The player can customize on the game by:
+ - Enbaling/disabling premoves.
+ - Enbaling/disabling sounds.
+ - Enbaling/disabling auto promotion.
+ - different modes (Rapid, blitz, bullet)
+
+**Value:**
+
+The player gets the freedome of customizing his setting for a smooth gameplay and chess experience.
+
+### Module 16 — [User Management, minor]
+
+**Objective: spectator mode**
+
+Implement spectator mode for games.
+
+**Implementation:**
+
+XXXXXXXXXXXX ZAKARIA EXPLANATION XXXXXXXXXXXXXXXXXx
+
+**Challenges:**
+
+XXXXXXXXXXXXXXXXXXXXXXXXXXXxxx
+
+**Value:**
+
+XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
 
 
-2=> Calculate the Actual Rating Change
 
-R = R + K * (S - E)
 
-R = elo rating
-K = K-factor, it's dyanamic number between 10 and 40 (" I use 40 for new players and 20 for old player and 10 for GrandMaster)
-S = Actual Score [ 1 if the player win / 0 if the player lose / 0.5 if the player draw]
-E = Expected Score
+---
+
+## 🚀 Getting Started
+
+### Prerequisites
+XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+Make sure you have the following installed:
+
+- Git
+- Docker
+- Docker Compose
+
+If running services outside Docker, you may also need:
+
+- Java (compatible with the backend version)
+- Node.js and npm
+- PostgreSQL
+- Redis
+
+### Clone the Repository
+
+```bash
+git clone <repository-url>
+cd ft_transcendence
+```
+
+### Configure Environment Variables
+
+Create the required environment configuration files.
+
+```bash
+cp .env.example .env
+```
+
+Configure the required database credentials, OAuth credentials, JWT secrets, and other application settings.
+
+See [Environment Variables](#-environment-variables) for details.
+
+---
+
+## ⚙️ Environment Variables
+XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXxx
+The application requires environment variables for configuration.
+
+| Variable | Description |
+|---|---|
+| `POSTGRES_DB` | PostgreSQL database name |
+| `POSTGRES_USER` | PostgreSQL username |
+| `POSTGRES_PASSWORD` | PostgreSQL password |
+| `REDIS_HOST` | Redis hostname |
+| `REDIS_PORT` | Redis port |
+| `JWT_SECRET` | JWT signing secret |
+| `GOOGLE_CLIENT_ID` | Google OAuth client ID |
+| `GOOGLE_CLIENT_SECRET` | Google OAuth client secret |
+| `INTRA_CLIENT_ID` | 42 Intra OAuth client ID |
+| `INTRA_CLIENT_SECRET` | 42 Intra OAuth client secret |
+
+Add or remove variables according to your actual configuration.
+
+**Never commit real credentials, secrets, or production environment files.**
+
+---
+
+## ▶️ Running the Project
+XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+### Using Docker Compose
+
+Build and start the application:
+
+```bash
+docker compose up --build -d
+```
+
+View running containers:
+
+```bash
+docker compose ps
+```
+
+View application logs:
+
+```bash
+docker compose logs -f
+```
+
+Stop the application:
+
+```bash
+docker compose down
+```
+
+If your Docker configuration uses persistent volumes, they will remain available unless explicitly removed.
+
+### Accessing the Application
+
+Once the containers are running, access the application through the configured Nginx entry point.
+
+- Frontend: `http://localhost:<configured-port>`
+- Backend API: `http://localhost:<configured-api-port>`
+
+
+
+---
+
+## 🔐 Security
+
+Security is an important part of the application.
+
+The platform implements:
+
+- JWT-based authentication.
+- Secure password hashing.
+- HTTP-only authentication cookies.
+- OAuth2 authentication.
+- Role-based access control.
+- Input validation.
+- Account suspension and ban enforcement.
+- OTP-based email verification and password recovery.
+- Environment-based secret management.
+
+---
+
+## 📁 Project Structure
+XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+```text
+ft_transcendence/
+│
+├── frontend/
+│   ├── public/
+│   ├── src/
+│   │   ├── components/
+│   │   ├── pages/
+│   │   ├── hooks/
+│   │   ├── context/
+│   │   ├── services/
+│   │   └── assets/
+│   └── package.json
+│
+├── backend/
+│   ├── src/
+│   │   └── main/
+│   │       ├── java/
+│   │       └── resources/
+│   └── pom.xml
+│
+├── docs/
+│   ├── database/
+│   └── screenshots/
+│
+├── docker-compose.yml
+├── .env.example
+└── README.md
+```
+
+
+
+---
+
+## 📜 License
+
+This project was developed as part of the 42 ft_transcendence curriculum.
+
+Unless otherwise specified, all rights are reserved by the project contributors.
