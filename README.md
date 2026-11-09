@@ -1,12 +1,11 @@
-# ♟️ This project has been created as part of the 42 curriculum by yel-haya and zaissi
-
+*This project has been created as part of the 42 curriculum by yel-haya and zaissi.*
 ---
 
 ## 📖 Table of Contents
 
 - [Contributors](#-contributors)
 - [Project management](#project-management)
-- [About](#-about)
+- [Description](#-description)
 - [Features](#-features)
 - [Screenshots](#-screenshots)
 - [Technology Stack](#-technology-stack)
@@ -18,6 +17,7 @@
 - [Running the Project](#-running-the-project)
 - [Project Structure](#-project-structure)
 - [Security](#-security)
+- [Resources](#-resources)
 - [License](#-license)
 
 ---
@@ -61,7 +61,7 @@ We organized the development of **2Chess** through regular coordination, task tr
 
 These tools helped us keep development organized, maintain clear communication, and collaborate throughout the project.
 
-## 🎯 About
+## 🎯 Description
 
 **2Chess** is an online chess platform developed as part of the 42 ft_transcendence curriculum.
 
@@ -83,38 +83,44 @@ The application combines a modern frontend with a robust backend architecture, p
 ## ✨ Features
 
 ### Authentication & Account Management
-- User registration and email verification.
-- Secure login and logout.
-- Google OAuth authentication.
-- 42 Intra OAuth authentication.
-- Password recovery and reset.
-- Account settings and profile customization.
-- Account suspension and ban management.
+- User registration and email verification. (Youssef)
+- Secure login and logout. (Youssef)
+- Google OAuth authentication. (Youssef)
+- 42 Intra OAuth authentication. (Youssef)
+- Password recovery and reset. (Youssef)
+- Account settings and profile customization. (Youssef)
+- Account suspension and ban management. (Youssef)
+- Two-Factor Authentication. (Youssef)
 
 ### Chess Gameplay
-- Online chess games.
-- Multiple game modes: Blitz, Rapid, and Bullet.
-- Move validation and game state management.
-- Game results and history.
-- Player ratings and Elo calculations.
+- Online chess games. (Zakaria)
+- Multiple game modes: Blitz, Rapid, and Bullet. (Zakaria)
+- Move validation and game state management. (Zakaria)
+- Game results and history. (Zakaria)
+- Player ratings and Elo calculations. (Zakaria)
 
 ### Player Profiles
-- Customizable player profiles.
-- Elo ratings for different game modes.
-- Win, loss, and draw statistics.
-- Recent games and match history.
-- Performance and rating progression charts.
+- Customizable player profiles. (Youssef)
+- Elo ratings for different game modes. (Zakaria)
+- Win, loss, and draw statistics. (Youssef)
+- Recent games and match history. (Youssef)
+- Performance and rating progression charts. (Youssef)
 
 ### Social Features
-- Friend requests and friend management.
-- Player discovery.
-- Private messaging and interactions.
+- Friend requests and friend management. (Zakaria)
+- Player discovery. (Zakaria)
+- Private messaging and interactions. (Zakaria)
+- Notifications. (Zakaria)
 
 ### Administration
-- User management.
-- Account moderation.
-- Player rating management.
-- Account suspension and banning.
+- User management. (Youssef)
+- Account moderation. (Youssef)
+- Player rating management. (Zakaria)
+- Account suspension and banning. (Youssef)
+- spectator mode. (Zakaria)
+- game chat && basic friends char. (Zakaria)
+- Admin Dashboard. (Youssef)
+- Leaderboard. (Youssef)
 
 ---
 
@@ -135,29 +141,29 @@ XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
 ## 🛠️ Technology Stack
 
 ### Frontend
-- React
+- React: Chosen for building a component-based, interactive frontend with reusable UI elements.
 - JavaScript (JSX)
-- Tailwind CSS
-- Recharts
-- Lucide React
+- Tailwind CSS: team preference since it's rich and widely used. 
+- Recharts: personal preference as it has a nice design chart and easy to customize on modify in the code.
+- Lucide React: Great platform for icons and easy to include and use.
 - Axios
 
 ### Backend
 - Java
-- Spring Boot
+- Spring Boot: Provides a structured Java backend for building REST APIs, managing business logic, and integrating security and database operations.
 - Spring Security
-- Spring Data JPA
+- Spring Data JPA and Hibernate: Used for object-relational mapping and database access.
+- Flyway: Used to manage version-controlled database schema migrations.
 - Spring Data Redis
 - Spring OAuth2 Client
 - JWT Authentication
 - REST API
 
 ### Database & Infrastructure
-- PostgreSQL
-- Redis
-- Docker
-- Docker Compose
-- Nginx
+- PostgreSQL: Chosen as the relational database because the application contains interconnected entities such as users, games, moves, friendships, and ratings. Its relational constraints and transaction support help maintain data consistency.
+- Redis: Chosen as a temporary storage for different use during gameplay, authentication...
+- Docker and Docker Compose: Used to containerize and orchestrate the application services.
+- Nginx: Used as a reverse proxy to route incoming requests to the appropriate services.
 
 ---
 
@@ -630,6 +636,34 @@ ft_transcendence/
 ```
 
 
+
+---
+
+## Resources
+
+The following resources were used during the development of 2Chess:
+
+### Documentation
+- [React Documentation](https://react.dev/)
+- [Spring Boot Documentation](https://docs.spring.io/spring-boot/index.html)
+- [Spring Security Documentation](https://docs.spring.io/spring-security/reference/)
+- [Spring Data JPA Documentation](https://docs.spring.io/spring-data/jpa/reference/)
+- [PostgreSQL Documentation](https://www.postgresql.org/docs/)
+- [Redis Documentation](https://redis.io/docs/)
+- [Docker Documentation](https://docs.docker.com/)
+- [Lucide Icons](https://lucide.dev/)
+
+### AI Usage
+
+We used AI tools, as an assistance tool throughout development.
+
+AI was used for:
+- **Learning and understanding:** Explaining concepts related to Spring Boot, Spring Security, React, PostgreSQL, OAuth 2.0, and other technologies.
+- **Debugging:** Helping identify and understand errors in backend queries, authentication workflows, database operations, and frontend components.
+- **Technical guidance:** Discussing possible architectures, database design decisions, and implementation approaches.
+- **UI/UX assistance:** Exploring design ideas and improving the structure and usability of certain interfaces.
+
+All implementation decisions, code integration, testing, and validation were carried out by the team.
 
 ---
 
