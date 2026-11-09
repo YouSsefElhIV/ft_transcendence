@@ -225,7 +225,7 @@ XXXXXXXXXXXXXXXXXXDiagram pic is ready, needs updates if anything is changed lat
 
 ## 🧩 Modules of Choice
 
-This section documents the additional modules implemented beyond the mandatory requirements of ft_transcendence.
+This section documents the modules implemented following the requirements of ft_transcendence. (23 points)
 
 ### Module 1 — [Web, major]
 
