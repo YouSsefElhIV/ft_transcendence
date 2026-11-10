@@ -39,9 +39,10 @@ export default function ChatPage() {
                     image: res.data.data[0].image,
                     id: res.data.data[0].id
                 }
-
-                setFreind(Firstfriend);
-                setId(Firstfriend.id);
+                if (page === 0) {
+                    setFreind(Firstfriend);
+                    setId(Firstfriend.id);
+                }
                 setIsLast(isTrue(res.data.isLast));
             }
         }

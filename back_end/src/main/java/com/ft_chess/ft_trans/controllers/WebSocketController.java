@@ -817,6 +817,16 @@ public class WebSocketController {
 
                 Friends room = friendsRepo.findById(roomId).orElseThrow(() -> new Exception("No friends found"));
                 if (room != null) {
+                    if (room.getStatus().equals("block")) {
+
+                        Map<String, Object> Notification = new HashMap<>();
+
+                        Notification.put("type", "message");
+                        Notification.put("user", username);
+                        Notification.put("message", "You're blocked this user !");
+                        message.convertAndSendToUser(reciever, "/topic/notification", Notification);
+                        return ;
+                    }
                     if ((reciverUser.getUserId().equals(room.getRecieverId())
                             || reciverUser.getUserId().equals(room.getSenderId()))
                             && (SenderUser.getUserId().equals(room.getRecieverId())

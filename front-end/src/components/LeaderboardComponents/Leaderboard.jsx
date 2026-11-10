@@ -67,8 +67,8 @@ export default function Leaderboard() {
 
     return (
         <div className="h-full w-full bg-[url('/src/assets/images/background.png')] bg-cover bg-center bg-fixed text-gray-100 font-sans flex flex-col overflow-hidden">
-            <div className="h-full w-full bg-gray-950/85 backdrop-blur-md p-2 sm:p-4 lg:p-6 flex flex-col lg:flex-row gap-3 lg:gap-6 overflow-hidden">
-                <div className='overflow-auto flex justify-center items-center flex-col w-[80%] lg:w-[60%] xl:w-[50%] m-1 md:m-5 p-1 md:p-5 pt-0 gap-0 md:gap-5'>
+            <div className="h-full w-full bg-gray-950/85 backdrop-blur-md p-2 sm:p-4 lg:p-6 flex flex-col lg:flex-row gap-3 lg:gap-6 justify-center overflow-hidden">
+                <div className='overflow-auto flex justify-center items-center flex-col w-full lg:w-[60%] xl:w-[50%] m-1 md:m-5 p-1 md:p-5 pt-0 gap-0 md:gap-5'>
 
                     <div className='w-full flex flex-col xl:flex-row items-center pl-2 pr-2 lg:pl-10 lg:pr-10 '>
                         <PanelTitle title={"Leaderboard"} subtitle={" Play, Improve, and climb higher in the rankings."} />
@@ -87,7 +87,7 @@ export default function Leaderboard() {
                             onClick={() => setSortBy("bullet")} >BULLET</button>
                     </div>
 
-                    <div className='border-[1px] border-border_color rounded-md text-text_primary w-full overflow-auto scrollbar-thin'> { /* this is for the full panel*/}
+                    <div className='border-[1px] border-border_color rounded-md text-text_primary w-full overflow-auto scrollbar-thin h-full'> { /* this is for the full panel*/}
 
                         <TableHead setSortBy={setSortBy} />
 
