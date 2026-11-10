@@ -439,16 +439,16 @@ export function UserMenu({ ProfileImage, logout }) {
             <span>Profile</span>
           </button>
 
-          <button
+          <Link
             className="w-full text-left px-3 py-2 rounded-lg font-medium hover:bg-gray-800 hover:text-amber-400 transition-colors flex items-center gap-2.5 group"
             onClick={() => {
-              console.log("going to /settings");
               setShow(false);
             }}
+            to={"/settings"}
           >
             <Settings className="w-4 h-4 text-gray-400 group-hover:text-amber-400 transition-colors" />
             <span>Settings</span>
-          </button>
+          </Link>
 
           <div className="h-px bg-gray-800 my-0.5" />
 

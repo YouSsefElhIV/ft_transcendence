@@ -124,12 +124,8 @@ export default function useGame(gameId, gameType, endRef) {
 
     const settings = async () => {
       try {
-        const setting = await api.post(
-          "/api/v1/game/setting",
-          {
-            id: gameId,
-            type: gameType
-          }
+        const setting = await api.get(
+          "/api/v1/game/setting"
         );
         // const data = JSON.parse(setting.data);
 

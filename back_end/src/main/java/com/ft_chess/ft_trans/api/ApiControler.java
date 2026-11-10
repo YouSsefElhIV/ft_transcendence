@@ -244,32 +244,25 @@ public class ApiControler {
             int pageN = Math.max(page, 0);
 
             Pageable pageable = PageRequest.of(pageN, 15);
-            Page<Friends> allChat = friendsRepo.findAllFriendsForUser(userId, "friends",
-                    pageable);
-
-            // pageable = PageRequest.of(pageN, 1);
-
+            Page<Friends> allChat = friendsRepo.findAllFriendsForUser(userId, pageable);
             if (allChat != null && !allChat.isEmpty()) {
 
-                // Map<String, Object> list = new HashMap<>();
                 List<Map<String, Object>> list = new ArrayList<>();
 
                 for (Friends chat : allChat) {
                     Map<String, Object> object = new HashMap<>();
 
-                    // Long id = chat.getReceiverId();
                     Long id = chat.getId();
                     Optional<Chat> chatOrders = chatRepo.findFirstByRoomIdAndTypeOrderByTimeDesc(id, "friends");
                     String lastMessage = "No Messages";
                     String time = null;
                     Long friendId = chat.getSenderId().equals(userId) ? chat.getRecieverId() : chat.getSenderId();
+                    boolean block = chat.getStatus().equals("block");
                     if (chatOrders != null && !chatOrders.isEmpty() && chatOrders.isPresent()) {
                         Chat lastChat = chatOrders.get();
                         lastMessage = lastChat.getMessage();
                         time = lastChat.getTime().toString();
                     }
-
-                    String image = userRepo.findFirstByUserId(friendId).getImage();
 
                     // now I need to test this in front end and see the result ??????
 
@@ -279,6 +272,7 @@ public class ApiControler {
                     Users friend = userRepo.findFirstByUserId(friendId);
                     object.put("image", friend != null ? friend.getImage() : null);
                     object.put("username", friend != null ? friend.getUsername() : "Unknown");
+                    object.put("black", block);
 
                     list.add(object);
                 }
