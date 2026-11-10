@@ -33,4 +33,7 @@ public class Friends  {
     @Column (name = "update_at")
     private Timestamp updateAt;
 
+    @Column (name="who_block")
+    private Long whoBlock;
+
 }
