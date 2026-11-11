@@ -1,6 +1,10 @@
 import { CalendarDays, Pencil, Contact } from "lucide-react";
+import { useGetOnline } from "../PlayerComponents/PlayerImage";
 
-export default function TopProfile( { username, image, bio, joiningDate, totalFriends } ){
+export default function TopProfile( { username, image, bio, joiningDate, totalFriends, self, is_banned, is_suspended } ){
+
+    const isOnline = useGetOnline(username)
+
     return (
         <div className=" min-h-[112px] gap-3 p-3 sm:gap-4 sm:px-5 mb-4 border-[1px] border-border_color flex items-center shadow-black/30 shadow-md rounded-md bg-[url('/src/assets/images/test1.png')] bg-cover bg-center">
             <img className="h-[64px] w-[64px] sm:h-[76px] sm:w-[76px] rounded-full object-cover ring-1 ring-[#37345b]" src={ image }></img>
@@ -22,8 +26,27 @@ export default function TopProfile( { username, image, bio, joiningDate, totalFr
                             <label className="text-[clamp(6px,1vw,10px)] font-bold text-text_primary opacity-50"> { totalFriends } </label>
                         </div>
                         <div className="text-[clamp(6px,1vw,10px)] flex items-center gap-1 ">
-                            <div className="sm:w-2 sm:h-2 w-1 h-1 rounded-md bg-success_text opacity-70"></div>
-                            <label className="rounded-md text-success_text">online</label>
+                            {
+                                is_banned ? 
+                                <>
+                                    <div className="sm:w-2 sm:h-2 w-1 h-1 rounded-md bg-error_text opacity-70"></div>
+                                    <label className="rounded-md text-error_text">banned</label>
+                                </> :
+                                is_suspended ? 
+                                <>
+                                    <div className="sm:w-2 sm:h-2 w-1 h-1 rounded-md bg-golden opacity-70"></div>
+                                    <label className="rounded-md text-bright_golden">suspended</label>
+                                </> :
+                                (isOnline || self) ? 
+                                <>
+                                    <div className="sm:w-2 sm:h-2 w-1 h-1 rounded-md bg-success_text opacity-70"></div>
+                                    <label className="rounded-md text-success_text">online</label>
+                                </> :
+                                <>
+                                    <div className="sm:w-2 sm:h-2 w-1 h-1 rounded-md bg-gray-500 opacity-70"></div>
+                                    <label className="rounded-md text-gray-500">offline</label> 
+                                </> 
+                            }
                         </div>
                     </div>
                 </div>

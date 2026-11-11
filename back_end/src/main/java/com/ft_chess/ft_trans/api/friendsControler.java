@@ -109,126 +109,56 @@ public class friendsControler {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body("User not found");
         }
 
-        try {
-            if ("remove".equals(action)) {
-                // Optional<Friends> friendOne = friendsRepo.findBySenderIdAndRecieverId(userId,
-                // userTwo.getUserId());
-                Optional<Friends> friendOne = friendsRepo.findFriendsBySenderIdAndRecieverId(userId,
-                        userTwo.getUserId(), "friends");
-
-                if (friendOne.isPresent()) {
-                    friendsRepo.deleteById(friendOne.get().getId());
-                    Map<String, String> res = new HashMap<>();
-                    res.put("type", "removeFriend");
-                    res.put("user", userOne.getUsername());
-                    message.convertAndSendToUser(username, "/topic/notification", res);
-                    return ResponseEntity.noContent().build();
-                }
-                // Optional<Friends> friendTwo =
-                // friendsRepo.findBySenderIdAndRecieverId(userTwo.getUserId(), userId);
-                // if (friendTwo != null && !friendTwo.isEmpty()) {
-                // friendsRepo.deleteById(friendTwo.get().getId());
-
-                // Map<String, String> res = new HashMap<>();
-                // res.put("type", "removeFriend");
-                // res.put("user", userOne.getUsername());
-                // message.convertAndSendToUser(username, "/topic/notification", res);
-                // return ResponseEntity.noContent().build();
-                // }
-                return ResponseEntity.status(404).body("The user is not in your friends");
-            } else if ("accept".equals(action)) {
-                Optional<Friends> friends = friendsRepo.findFriendsBySenderIdAndRecieverId(userTwo.getUserId(),
-                        userId,
-                        "pending");
-                if (friends.isPresent()) {
-                    Friends f = friends.get();
-                    if (f.getRecieverId().equals(userId)) {
-                        f.setStatus("friends");
-                        friendsRepo.save(f);
-                        Map<String, String> res = new HashMap<>();
-                        res.put("type", "addFriend");
-                        res.put("user", userOne.getUsername());
-                        message.convertAndSendToUser(username, "/topic/notification", res);
-                        return ResponseEntity.status(200).body("Now You're friend with " + username);
-                    } else {
-                        Map<String, String> res = new HashMap<>();
-                        res.put("type", "unauthorized");
-                        res.put("user", userOne.getUsername());
-                        message.convertAndSendToUser(username, "/topic/notification", res);
-                        return ResponseEntity.status(401).body("You're unauthorized");
-                    }
-                }
-                return ResponseEntity.status(404).body("The user is not in your friends");
-            } else if ("reject".equals(action)) {
-                Optional<Friends> friends = friendsRepo.findFriendsBySenderIdAndRecieverId(userTwo.getUserId(),
-                        userId,
-                        "pending");
-                if (friends.isPresent()) {
-                    Friends f = friends.get();
-                    if (f.getRecieverId().equals(userId)) {
-                        friendsRepo.delete(f);
-                        Map<String, String> res = new HashMap<>();
-                        res.put("type", "rejectFriend");
-                        res.put("user", userOne.getUsername());
-                        message.convertAndSendToUser(username, "/topic/notification", res);
-                        return ResponseEntity.status(200).body("You reject " + username + " his request");
-                    } else {
-                        Map<String, String> res = new HashMap<>();
-                        res.put("type", "unauthorized");
-                        res.put("user", userOne.getUsername());
-                        message.convertAndSendToUser(username, "/topic/notification", res);
-                        return ResponseEntity.status(401).body("You're unauthorized");
-                    }
-                }
-                return ResponseEntity.status(404).body("The user is not in your friends");
-            } else if ("block".equals(action)) {
-                Optional<Friends> friends = friendsRepo.findFriendsBySenderIdAndRecieverId(userTwo.getUserId(), userId,
-                        "friends");
-                if (friends.isPresent()) {
-                    Friends f = friends.get();
-                    if (f.getStatus().equals("friends")) {
-                        f.setStatus("block");
-                        f.setWhoBlock(userId);
-                    } else {
-                        return ResponseEntity.badRequest().body("This friend is alerdy blocked !");
-                    }
-
-                    friendsRepo.save(f);
-
-                    Map<String, String> res = new HashMap<>();
-                    res.put("type", "Block");
-                    res.put("user", userOne.getUsername());
-                    message.convertAndSendToUser(username, "/topic/notification", res);
-                    return ResponseEntity.status(200).body("You blocked " + username);
-                } else
-                    return ResponseEntity.status(404).body("The user is not in your friends");
-            } else if ("unblock".equals(action)) {
-                Optional<Friends> friends = friendsRepo.findFriendsBySenderIdAndRecieverId(userTwo.getUserId(), userId,
-                        "block");
-                if (friends.isPresent()) {
-                    Friends f = friends.get();
-                    if (f.getStatus().equals("block")) {
-                        if (f.getWhoBlock().equals(userId))
-                            f.setStatus("friends");
-                        else
-                            return ResponseEntity.status(401).body("Your not blocked this friends !");
-                    } else {
-                        return ResponseEntity.badRequest().body("This friend is not blocked !");
-                    }
-
-                    friendsRepo.save(f);
-                    Map<String, String> res = new HashMap<>();
-                    res.put("type", "unblock");
-                    res.put("user", userOne.getUsername());
-                    message.convertAndSendToUser(username, "/topic/notification", res);
-                    return ResponseEntity.status(200).body("You unblocked " + username);
-                } else
-                    return ResponseEntity.status(404).body("The user is not in your friends");
+        if ("remove".equals(action)) {
+            Optional<Friends> friendOne = friendsRepo.findBySenderIdAndRecieverId(userId, userTwo.getUserId());
+            if (friendOne != null && !friendOne.isEmpty()) {
+                friendsRepo.deleteById(friendOne.get().getId());
+                Map<String, String> res = new HashMap<>();
+                res.put("type", "removeFriend");
+                res.put("user", userOne.getUsername());
+                message.convertAndSendToUser(username, "/topic/notification", res);
+                return ResponseEntity.noContent().build();
             }
-            return ResponseEntity.status(404).body("No action Found");
-        } catch (Exception e) {
-            return ResponseEntity.status(401).body("You're not authorized to do any actions in this friends");
+            Optional<Friends> friendTwo = friendsRepo.findBySenderIdAndRecieverId(userTwo.getUserId(), userId);
+            if (friendTwo != null && !friendTwo.isEmpty()) {
+                friendsRepo.deleteById(friendTwo.get().getId());
+
+                Map<String, String> res = new HashMap<>();
+                res.put("type", "removeFriend");
+                res.put("user", userOne.getUsername());
+                message.convertAndSendToUser(username, "/topic/notification", res);
+                return ResponseEntity.noContent().build();
+            }
+            return ResponseEntity.status(404).body("The user is not in your friends");
+        } else if ("accept".equals(action)) {
+            Optional<Friends> friends = friendsRepo.findBySenderIdAndRecieverIdAndStatus(userTwo.getUserId(), userId,
+                    "pending");
+            if (friends != null && !friends.isEmpty()) {
+                Friends f = friends.get();
+                f.setStatus("friends");
+                friendsRepo.save(f);
+                Map<String, String> res = new HashMap<>();
+                res.put("type", "addFriend");
+                res.put("user", userOne.getUsername());
+                message.convertAndSendToUser(username, "/topic/notification", res);
+                return ResponseEntity.status(200).body("Now You're friend with " + username);
+            }
+            return ResponseEntity.status(404).body("");
+        } else if ("reject".equals(action)) {
+            Optional<Friends> friends = friendsRepo.findBySenderIdAndRecieverIdAndStatus(userTwo.getUserId(), userId,
+                    "pending");
+            if (friends != null && !friends.isEmpty()) {
+                Friends f = friends.get();
+                friendsRepo.delete(f);
+                Map<String, String> res = new HashMap<>();
+                res.put("type", "rejectFriend");
+                res.put("user", userOne.getUsername());
+                message.convertAndSendToUser(username, "/topic/notification", res);
+                return ResponseEntity.status(200).body("You reject " + username + " his request");
+            }
+            return ResponseEntity.status(404).body("");
         }
+        return ResponseEntity.status(404).body("No action Found");
     }
 
 }

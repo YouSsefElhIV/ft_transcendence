@@ -434,22 +434,32 @@ public class GameControler {
         }
     }
 
-    @GetMapping("/setting")
+    @PostMapping("/setting")
     @Transactional
     public Object gameSettings(@CookieValue("accessToken") String cookie) {
 
         Map<String, String> res = new HashMap<>();
-        Long userId = jwt.extractUserId(cookie);
+        Users user;
+
+        if (jwt.validatToken(cookie)) {
+            // user = jwt.extractUsername(cookie);
+            Long userId = jwt.extractUserId(cookie);
+            user = userRepo.getUsersByUserId(userId)
+                    .orElseThrow(() -> new UsernameNotFoundException("User not found!"));
+        } else {
+            res.put("status", "unauthorized!");
+            return res;
+        }
 
         // GameSettings gameSetting =
         // gameSettingRepo.findById(user.getUserId()).orElseThrow(() -> new
         // UsernameNotFoundException("Game not found!"));
         // // if (gameSettingsOp.)
 
-        GameSettings gameSettings = gameSettingRepo.findByPlayerId(userId).orElseGet(() -> {
+        GameSettings gameSettings = gameSettingRepo.findById(user.getUserId()).orElseGet(() -> {
             GameSettings setting = new GameSettings();
             setting.setAutoQueen(true);
-            setting.setPlayerId(userId);
+            setting.setPlayerId(user.getUserId());
             setting.setPreMove(true);
             setting.setSoundEffect(true);
 
@@ -468,10 +478,22 @@ public class GameControler {
 
     @PostMapping("/save/setting")
     public Object saveSetting(@RequestBody GameSettingDTO entity, @CookieValue("accessToken") String cookie) {
-        Long userId = jwt.extractUserId(cookie);
+
+        // TODO: process POST request
+        Map<String, String> res = new HashMap<>();
+        Users user;
+
+        if (jwt.validatToken(cookie)) {
+            Long userId = jwt.extractUserId(cookie);
+            user = userRepo.getUsersByUserId(userId)
+                    .orElseThrow(() -> new UsernameNotFoundException("User not found!"));
+        } else {
+            res.put("status", "unauthorized!");
+            return res;
+        }
 
         // GameSettings setting = new GameSettings();
-        GameSettings setting = gameSettingRepo.findByPlayerId(userId).get();
+        GameSettings setting = gameSettingRepo.findById(user.getUserId()).get();
 
         setting.setAutoQueen(entity.isAutoQueen());
         setting.setPreMove(entity.isPreMove());
@@ -480,7 +502,7 @@ public class GameControler {
 
         gameSettingRepo.save(setting);
 
-        return ResponseEntity.ok().body("Settings update successfully");
+        return entity;
     }
 
     @GetMapping("/{gameId}/chat")

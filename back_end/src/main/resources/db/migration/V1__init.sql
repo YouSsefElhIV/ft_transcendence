@@ -13,7 +13,7 @@ CREATE TABLE users
 CREATE TABLE player
 (
     player_id  bigint   primary key REFERENCES "users"(user_id) ON DELETE CASCADE,
-    username_last_update timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    username_last_update timestamp,
     bio varchar(20),
     joining_date timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
@@ -25,21 +25,15 @@ CREATE TABLE friends
     sender_id BIGINT NOT NULL REFERENCES "users"(user_id) ON DELETE CASCADE,
     reciever_id BIGINT NOT NULL REFERENCES "users"(user_id) ON DELETE CASCADE,
 
-    status VARCHAR(20) DEFAULT 'pending' CHECK (status IN ('friends', 'pending', 'block')),
+    status VARCHAR(20) CHECK (status IN ('friends', 'pending')) DEFAULT 'pending',
 
     -- created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    update_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    who_block BIGINT REFERENCES "users"(user_id) ON DELETE SET NULL,
+    -- update_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
 
     -- CHECKERS
     CONSTRAINT is_self_friends CHECK (sender_id != reciever_id), -- this check every sender is deffernte then reciever
-    CONSTRAINT uniq_friends UNIQUE (sender_id, reciever_id), -- this check every column have uniq sender and reciever
-    CONSTRAINT uniq_block CHECK (who_block IS NULL OR who_block = sender_id OR who_block = reciever_id) -- this check if the blocker is in freineds
+    CONSTRAINT uniq_friends UNIQUE (sender_id, reciever_id) -- this check every column have uniq sender and reciever
 );
-
-
--- I need to generate some fake data for testing blocking friends !!!!!!!!!!!!!
-
 
 CREATE TABLE tokens
 (
@@ -158,7 +152,7 @@ INSERT INTO elo (player_id, rating_type, rating_value) VALUES (2, 'bullet', 2839
 
 
 INSERT INTO users (username, email, password, oauth_provider, image, roles) VALUES ('admin', 
-'admin@gmail.com', '$2a$12$bNvaQrJuBpQtoDhsPrydZeGj.lUQzMytkRDfwVs/Acb3FH9wrSq.u',
+'admin@gmail.com', '$2a$12$vgJl3JvBnuEOXWZIc4u0yegUsuxZR8dkSDGEutdk4fK9Ji2R1Q8gy',
 '2CHESS', 'https://cdn.intra.42.fr/users/fa6aedc40c4e722d438d98108b0a69a3/yel-haya.jpg', 'ADMIN'); --password = {admin123} without {}, for testing to be removed later
 INSERT INTO player (player_id) VALUES (3);
 INSERT INTO account_status (account_id) VALUES (3);
@@ -840,118 +834,118 @@ INSERT INTO elo (player_id, rating_type, rating_value) VALUES
 -- );
 
 
--- ==========================================
--- FAKE FRIENDS DATA
--- ==========================================
--- Using IDs starting from 100 to avoid conflicts with any existing data
-INSERT INTO friends (id, sender_id, reciever_id, status, update_at, who_block) VALUES
--- Active Friends
-(100, 5, 10, 'friends', NOW() - INTERVAL '2 days', NULL),
-(101, 6, 11, 'friends', NOW() - INTERVAL '5 days', NULL),
-(102, 7, 12, 'friends', NOW() - INTERVAL '1 week', NULL),
-(103, 8, 13, 'friends', NOW() - INTERVAL '10 days', NULL),
-(104, 9, 14, 'friends', NOW() - INTERVAL '2 weeks', NULL),
 
--- Pending Requests
-(105, 15, 5, 'pending', NOW() - INTERVAL '1 hour', NULL),   -- Player 15 sent request to 5
-(106, 16, 6, 'pending', NOW() - INTERVAL '3 hours', NULL),  -- Player 16 sent request to 6
-(107, 17, 7, 'pending', NOW() - INTERVAL '1 day', NULL),    -- Player 17 sent request to 7
+-- INSERT INTO friends (id, sender_id, reciever_id, status) VALUES
+-- -- ── admin (3) — many friends so /messages is rich ──
+-- (1,  3,  2,  'friends'),   -- admin ↔ zaissi
+-- (2,  1,  3,  'friends'),   -- YouSsefElhIV ↔ admin
+-- (3,  3,  4,  'friends'),   -- admin ↔ client19
+-- (4,  5,  3,  'friends'),   -- xxplayerxx ↔ admin
+-- (5,  6,  3,  'pending'),   -- noClient → admin  (incoming)
+-- (6,  3,  7,  'pending'),   -- admin → Test      (outgoing)
+-- (7,  3,  8,  'friends'),   -- admin ↔ client23
+-- (8,  3,  9,  'friends'),   -- admin ↔ client24
 
--- Blocked Users (who_block must be either sender_id or reciever_id)
-(108, 18, 8, 'block', NOW() - INTERVAL '3 days', 18),       -- Player 18 blocked Player 8
-(109, 19, 9, 'block', NOW() - INTERVAL '4 days', 9);        -- Player 9 blocked Player 19
+-- -- ── client19 (4) ──
+-- (9,  4, 10,  'friends'),   -- client19 ↔ client25
+-- (10, 4, 11,  'friends'),   -- client19 ↔ client26
+-- (11, 12, 4,  'pending'),   -- client27 → client19  (incoming)
 
--- =====================================================================
--- FAKE DATA: Friendships and Chat Messages for Admin (user_id = 3)
--- =====================================================================
-
--- 1. Insert Friendships: Make all users friends with Admin
--- We use IDs starting from 1000 to avoid conflicts with your existing 
--- explicit inserts (1-20) and the CTE inserts.
-INSERT INTO friends (id, sender_id, reciever_id, status, update_at, who_block)
-SELECT 
-    1000 + ROW_NUMBER() OVER (ORDER BY u.user_id),
-    3,                  -- Admin is the sender
-    u.user_id,          -- The other user is the receiver
-    'friends',          -- Status is friends
-    CURRENT_TIMESTAMP,  -- Update time
-    NULL                -- No one is blocked
-FROM users u
-WHERE u.user_id != 3    -- Exclude admin himself
-AND NOT EXISTS (
-    -- Ensure we don't violate the UNIQUE constraint if a friendship already exists
-    SELECT 1 FROM friends f 
-    WHERE (f.sender_id = 3 AND f.reciever_id = u.user_id) 
-       OR (f.sender_id = u.user_id AND f.reciever_id = 3)
-);
-
--- 2. Insert Chat Messages: Generate fake chat history between Admin and their friends
-INSERT INTO chat (type, room_id, sender_id, receiver_id, time, message)
-SELECT 
-    'friends',
-    f.id,               -- The room_id is the friendship ID
-    -- Randomly decide who sent the message (Admin or the friend)
-    CASE WHEN gs.n % 2 = 0 THEN 3 ELSE u.user_id END,
-    CASE WHEN gs.n % 2 = 0 THEN u.user_id ELSE 3 END,
-    -- Generate a random timestamp within the last 30 days
-    NOW() - (gs.n * INTERVAL '2 hours') - (RANDOM() * INTERVAL '12 hours'),
-    -- Pick a random message from the array (PostgreSQL arrays are 1-indexed)
-    (ARRAY[
-        'Hey, how are you doing?',
-        'Good game earlier! That was intense.',
-        'Want to play a quick blitz match?',
-        'Check out my new profile picture.',
-        'Thanks for accepting the friend request!',
-        'I just reached a new ELO peak!',
-        'See you in the weekend tournament.',
-        'GG WP! You almost had me there.',
-        'Can you teach me that Sicilian Defense opening?',
-        'Let me know when you are online, want to play.',
-        'Nice moves today!',
-        'I am going to stream some games later.',
-        'Do you prefer rapid or bullet?',
-        'That checkmate was brilliant.',
-        'Rematch?'
-    ])[floor(random() * 15 + 1)::int]
-FROM friends f
-JOIN users u ON (f.sender_id = u.user_id OR f.reciever_id = u.user_id)
--- Generate between 2 and 5 messages per friendship to simulate a real conversation
-CROSS JOIN generate_series(1, floor(random() * 4 + 2)::int) AS gs(n)
-WHERE (f.sender_id = 3 OR f.reciever_id = 3)
-AND u.user_id != 3;
+-- -- ── others (spread across the roster) ──
+-- (12, 5, 10,  'friends'),   -- xxplayerxx ↔ client25
+-- (13, 6,  7,  'friends'),   -- noClient  ↔ Test
+-- (14, 13, 14, 'friends'),   -- bss       ↔ client29
+-- (15, 15, 16, 'friends'),   -- client30  ↔ client31
+-- (16, 17, 18, 'friends'),   -- client32  ↔ client33
+-- (17, 19, 20, 'friends'),   -- client34  ↔ client35
+-- (18, 21, 22, 'pending'),   -- client36  → client37
+-- (19, 23, 24, 'friends'),   -- user102   ↔ client39
+-- (20, 25, 26, 'friends');   -- client40  ↔ client41
 
 
 
--- =====================================================================
--- FAKE DATA: Game Settings for all existing players
--- =====================================================================
--- This inserts a settings record for every player_id in the player table.
--- We use RANDOM() to create realistic variations in user preferences, 
--- rather than giving every single user the exact same default settings.
 
-INSERT INTO game_setting (
-    player_id, 
-    auto_queen, 
-    pre_move, 
-    sound_effect, 
-    legal_move, 
-    animation
+WITH games_data (
+    white_id, black_id,
+    white_elo, black_elo,
+    game_type, days_ago,
+    result, reason, message
+) AS (
+    VALUES
+    -- 1
+    (3, 1, 1630, 2534, 'rapid', 1, 'white win', 'checkmate', 'Admin won by checkmate'),
+    -- 2
+    (2, 3, 2022, 1630, 'rapid', 2, 'black win', 'resign', 'Zaissi resigned'),
+    -- 3
+    (3, 4, 1, 1500, 'blitz', 3, 'black win', 'time', 'Admin lost on time'),
+    -- 4
+    (1, 3, 2500, 1, 'blitz', 4, 'white win', 'checkmate', 'YouSsef won by checkmate'),
+    -- 5
+    (3, 2, 1, 2839, 'bullet', 5, 'draw', NULL, 'Game ended in a draw'),
+    -- 6
+    (4, 3, 100, 1, 'bullet', 6, 'black win', 'checkmate', 'Admin won by checkmate'),
+    -- 7
+    (3, 1, 1630, 2534, 'rapid', 7, 'black win', 'resign', 'Admin resigned'),
+    -- 8
+    (2, 3, 2664, 2500, 'blitz', 8, 'white win', 'checkmate', 'Zaissi won by checkmate'),
+    -- 9
+    (3, 4, 2322, 100, 'bullet', 9, 'white win', 'time', 'Admin won on time'),
+    -- 10
+    (1, 3, 2534, 1630, 'rapid', 10, 'draw', NULL, 'Game ended in a draw'),
+    -- 11
+    (3, 2, 2500, 2664, 'blitz', 11, 'black win', 'checkmate', 'Admin lost by checkmate'),
+    -- 12
+    (4, 3, 1500, 1, 'blitz', 12, 'white win', 'resign', 'Client19 resigned'),
+    -- 13
+    (3, 1, 2322, 2839, 'bullet', 13, 'white win', 'checkmate', 'Admin won by checkmate'),
+    -- 14
+    (2, 3, 2022, 1630, 'rapid', 14, 'draw', NULL, 'Game ended in a draw'),
+    -- 15
+    (3, 4, 1, 1500, 'blitz', 15, 'black win', 'time', 'Admin lost on time'),
+    -- 16
+    (1, 3, 2839, 1, 'bullet', 16, 'white win', 'checkmate', 'YouSsef won by checkmate'),
+    -- 17
+    (3, 2, 1630, 2022, 'rapid', 17, 'white win', 'resign', 'Zaissi resigned'),
+    -- 18
+    (4, 3, 100, 1, 'bullet', 18, 'black win', 'checkmate', 'Admin won by checkmate'),
+    -- 19
+    (3, 1, 1, 2500, 'blitz', 19, 'draw', NULL, 'Game ended in a draw'),
+    -- 20
+    (2, 3, 2839, 2322, 'bullet', 20, 'black win', 'time', 'Admin lost on time')
 )
-SELECT 
-    player_id,
-    -- 90% of users like auto-queen promotion
-    CASE WHEN RANDOM() < 0.90 THEN TRUE ELSE FALSE END,
-    
-    -- 70% of users enable pre-move
-    CASE WHEN RANDOM() < 0.70 THEN TRUE ELSE FALSE END,
-    
-    -- 85% of users keep sound effects on
-    CASE WHEN RANDOM() < 0.85 THEN TRUE ELSE FALSE END,
-    
-    -- 95% of users keep legal move highlights on
-    CASE WHEN RANDOM() < 0.95 THEN TRUE ELSE FALSE END,
-    
-    -- 30% of users enable piece animations (many competitive players disable this for speed)
-    CASE WHEN RANDOM() < 0.30 THEN TRUE ELSE FALSE END
-    
-FROM player;
+
+INSERT INTO games (
+    white_id,
+    black_id,
+    white_elo,
+    black_elo,
+    game_type,
+    time_stamp,
+    result,
+    status,
+    reason,
+    message,
+    whiteEx,
+    blackEx,
+    KFact
+)
+SELECT
+    white_id,
+    black_id,
+    white_elo,
+    black_elo,
+    game_type,
+    NOW() - make_interval(days => days_ago),
+    result,
+    'FINISHED',
+    reason,
+    message,
+
+    -- Expected score for white
+    1.0 / (1.0 + POWER(10.0, (black_elo - white_elo)::numeric / 400.0)),
+
+    -- Expected score for black
+    1.0 / (1.0 + POWER(10.0, (white_elo - black_elo)::numeric / 400.0)),
+
+    20
+FROM games_data;
