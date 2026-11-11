@@ -4,7 +4,7 @@ import { useNavigate, Navigate, Link } from "react-router-dom";
 import GoldenButton from "./GoldenButton";
 import api from '../AuthComponents/axiosInstance'
 import { AuthContext } from "../../App";
-import Footer from "../admin-dashboard/Footer";
+import Footer from "../FooterComponents/Footer";
 import { Client } from "@stomp/stompjs";
 import { useWebsocket } from "../../WebSocket/websocketContext";
 import matchMicking, { cancelMatchmaking, joinMatchmaking } from "../../WebSocket/matchMaking";

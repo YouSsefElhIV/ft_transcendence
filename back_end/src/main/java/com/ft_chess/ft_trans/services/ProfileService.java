@@ -1,5 +1,8 @@
 package com.ft_chess.ft_trans.services;
 
+import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.util.Date;
 import java.util.List;
 import java.util.Map;
 
@@ -7,24 +10,24 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import com.ft_chess.ft_trans.entities.Users;
+import com.ft_chess.ft_trans.entities.Player;
+import com.ft_chess.ft_trans.records.ChangeUsernameRecord;
 import com.ft_chess.ft_trans.records.FriendsRecord;
 import com.ft_chess.ft_trans.records.FullPlayerDataRecord;
 import com.ft_chess.ft_trans.records.GamesRecord;
 import com.ft_chess.ft_trans.records.PlayerDataRecord;
 import com.ft_chess.ft_trans.repositories.UserRepo;
+import com.ft_chess.ft_trans.repositories.PlayerRepo;
 import com.ft_chess.ft_trans.config.AuthenticationConfig.JwtUtils;
 
 import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
-import jakarta.validation.constraints.Max;
-import jakarta.validation.constraints.Min;
-import jakarta.validation.constraints.NotBlank;
+import jakarta.transaction.Transactional;
 import lombok.AllArgsConstructor;
 
 @Service
@@ -33,6 +36,7 @@ public class ProfileService {
     private final UserRepo userRepo;
     private final JwtUtils jwtUtils;
     private final PasswordEncoder passwordEncoder;
+    private final PlayerRepo playerRepo;
 
 
     public ResponseEntity<?> getPlayerData(String username, HttpServletRequest request) {
@@ -65,16 +69,23 @@ public class ProfileService {
                 return ResponseEntity.status(404).body("User not found");
             }
 
+            boolean is_suspended = false;
+            Date current_time = new Date();
+
+            if (player.suspend_time() != null && current_time.before(player.suspend_time()))
+                is_suspended = true;
+
             List<GamesRecord> games = userRepo.getPlayerGames(userSeached.getUserId(), 10);
             List<FriendsRecord> friends = userRepo.getPlayerFriends(userSeached.getUserId(), 3);
             if (requestOwner.getUsername().equals(username)){
-                FullPlayerDataRecord data = new FullPlayerDataRecord(player, games, friends, true);
+
+                FullPlayerDataRecord data = new FullPlayerDataRecord(player, games, friends, true, is_suspended);
 
                 return ResponseEntity.status(HttpStatus.OK).body( data );
                 
             }else{
 
-                FullPlayerDataRecord data = new FullPlayerDataRecord(player, games, friends, false);
+                FullPlayerDataRecord data = new FullPlayerDataRecord(player, games, friends, false, is_suspended);
 
                 return ResponseEntity.status(HttpStatus.OK).body( data );
             }
@@ -202,4 +213,93 @@ public class ProfileService {
         }
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Bad request");
     }
+
+    @Transactional
+    public ResponseEntity<?> updateUsername(HttpServletRequest request, ChangeUsernameRecord updateUsername) {
+
+        Cookie[] cookies = request.getCookies();
+        String token = null;
+        if (cookies != null){
+            for (Cookie c: cookies){
+                if (c.getName().equals("accessToken")){
+                    token = c.getValue();
+                    break;
+                }
+            }
+            if (token != null){
+
+                Users user = userRepo.getUsersByUserId(jwtUtils.extractUserId(token)).orElseThrow( () -> new UsernameNotFoundException("User not found"));
+                Player player = playerRepo.findByPlayerId(user.getUserId()).orElseThrow( () -> new UsernameNotFoundException("Player not found"));
+
+                if (!passwordEncoder.matches(updateUsername.password(), user.getPassword()))
+                    return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Worng password");
+
+                if (player.getUsernameLastUpdate() != null){
+                    
+                    LocalDateTime currDate = LocalDateTime.now();
+                    LocalDateTime usernameLastUpdated = LocalDateTime.ofInstant(player.getUsernameLastUpdate().toInstant(), ZoneId.systemDefault());
+                    
+                    if (currDate.isBefore(usernameLastUpdated.plusDays(30)))
+                        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("You can't change your username until " + usernameLastUpdated.plusDays(30));
+                }
+
+                if (userRepo.existsByUsername(updateUsername.username()) == true)
+                    return ResponseEntity.status(HttpStatus.CONFLICT).body("Username already taken");
+                
+                user.setUsername(updateUsername.username());
+                userRepo.save(user);
+                
+                player.setUsernameLastUpdate(new Date());
+                playerRepo.save(player);
+
+                return ResponseEntity.status(HttpStatus.OK).body("Username has been updated");
+            }
+        }
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Bad request");
+    }
+
+    public ResponseEntity<?> updateBio(HttpServletRequest request, String newBio) {
+
+        Cookie[] cookies = request.getCookies();
+        String token = null;
+        if (cookies != null){
+            for (Cookie c: cookies){
+                if (c.getName().equals("accessToken")){
+                    token = c.getValue();
+                    break;
+                }
+            }
+            if (token != null){
+                Player player = playerRepo.findByPlayerId(jwtUtils.extractUserId(token)).orElseThrow( () -> new UsernameNotFoundException("Player not found"));
+
+                player.setBio(newBio);
+                playerRepo.save(player);
+                return ResponseEntity.status(HttpStatus.OK).body("Bio has been updated");
+            }
+        }
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Bad request");
+    }
+
+	public ResponseEntity<?> getProfileData(HttpServletRequest request) {
+        Cookie[] cookies = request.getCookies();
+        String token = null;
+        if (cookies != null){
+            for (Cookie c: cookies){
+                if (c.getName().equals("accessToken")){
+                    token = c.getValue();
+                    break;
+                }
+            }
+            if (token != null){
+                Users user = userRepo.getUsersByUserId(jwtUtils.extractUserId(token)).orElseThrow( () -> new UsernameNotFoundException("User not found"));
+                Player player = playerRepo.findByPlayerId(user.getUserId()).orElseThrow( () -> new UsernameNotFoundException("Player not found"));
+
+                // later add the picture as well.
+                return ResponseEntity.status(HttpStatus.OK).body(Map.of("username", user.getUsername(), "bio", player.getBio()));
+        
+
+            }
+        }
+        return  ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Bad request");
+	}
 }

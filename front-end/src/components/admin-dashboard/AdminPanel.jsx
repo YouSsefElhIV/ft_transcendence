@@ -14,31 +14,31 @@ import PanelTitle from './PanelTitle'
 import SuccessPopUp from './SuccessPopUp'
 
 
-export default function AdminPanel() {
+export default function AdminPanel(){
 
-    const [users, setUsers] = useState([])
+    const [ users, setUsers ] = useState([])
 
-    const [pageNo, setPageNo] = useState(0)
-    const [sortBy, setSortBy] = useState(null)
-    const [sortDirection, setSortDirection] = useState("ASC")
-    const [findUser, setFindUser] = useState(null)
+    const [ pageNo, setPageNo ] = useState(0)
+    const [ sortBy, setSortBy ] = useState(null)
+    const [ sortDirection, setSortDirection ] = useState("ASC")
+    const [ findUser, setFindUser ] = useState(null)
 
-    const [totalPages, setTotalPages] = useState()
-    const [currPage, setCurrPage] = useState(0)
+    const [ totalPages, setTotalPages ] = useState()
+    const [ currPage, setCurrPage ] = useState(0)
 
     const { successMessage, setSuccessMessage } = useContext(ErrorContext)
 
-    const [loading, setLoading] = useState(false)
+    const [ loading, setLoading ] = useState(false)
 
     const getPlayers = async () => {
 
-        console.log("find user == " + find)
+                console.log("find user == " + find)
 
 
         console.log("sending the req with: pageNo == " + pageNo + " sortby == " + sortBy + " search for == " + findUser + " sortdir == " + sortDirection);
         try {
             setLoading(true)
-            const response = await api.get(`/admin/get-users`, {
+            const response = await api.get(`/admin/get-users`,{
                 params: {
                     pageNo,
                     sortBy: sortBy,
@@ -51,11 +51,11 @@ export default function AdminPanel() {
 
             setUsers(response?.data?.content)
             setTotalPages(response?.data?.totalPages)
-            if (response?.data?.totalPages === 1) {
+            if (response?.data?.totalPages === 1){
                 console.log("only one")
                 setCurrPage(0)
             }
-            else {
+            else{
 
                 console.log("more than one")
                 setCurrPage(response?.data?.number)
@@ -63,44 +63,39 @@ export default function AdminPanel() {
             console.log("TOTAL PAGES ===== " + response?.data?.totalPages)
             console.log("CURR PAGES ===== " + response?.data?.number)
 
-        } catch (e) {
+        }catch(e){
             console.log(e)
             console.log(e?.response)
             console.log(e?.status)
-        } finally {
+        }finally{
             setLoading(false)
         }
     }
 
-    useEffect(() => {
+    useEffect( () => {
         console.log("....................")
         getPlayers()
     }, [pageNo, findUser, sortBy, sortDirection])
 
 
     return (
-        <div className="h-full w-full bg-[url('/src/assets/images/background.png')] bg-cover bg-center bg-fixed text-gray-100 font-sans flex flex-col overflow-hidden">
-            <div className="h-full w-full bg-gray-950/85 backdrop-blur-md p-2 sm:p-4 lg:p-6 flex flex-col lg:flex-row gap-3 lg:gap-6 overflow-hidden">
-                <div className='w-full max-w-7xl mx-auto h-full flex flex-col items-center p-3 sm:p-5 lg:p-8 gap-4 sm:gap-6 overflow-x-hidden'>
-                    {successMessage && <SuccessPopUp successMessage={successMessage} />}
+        <div className='overflow-auto flex items-center flex-col w-[100%] lg:w-[80%] xl:w-[70%] h-full min-h-screen m-1 md:m-5 p-1 md:p-5 pt-0 gap-0 md:gap-5'>
+            { successMessage && <SuccessPopUp successMessage={ successMessage } /> }
 
-                    <div className='w-full flex flex-col xl:flex-row items-center pl-2 pr-2 lg:pl-10 lg:pr-10 '>
-                        <PanelTitle title={"Admin dashboard"} subtitle={"View and manage all the users. Ban, unBan, delete, suspend or unsuspend."} />
-                        <SearchBar placeholder=" Search for user..." setFindUser={setFindUser} setPageNo={setPageNo} />
-                    </div>
-
-                    <div className='border-[1px] border-border_color rounded-md text-text_primary w-full overflow-auto scrollbar-thin'> { /* this is for the full panel*/}
-
-                        <TableHead sortDirection={sortDirection} setSortDirection={setSortDirection} setSortBy={setSortBy} />
-
-                        <UserRow users={users} loading={loading} setSuccessMessage={setSuccessMessage} getPlayers={getPlayers} />
-
-                        <PaginationButtons totalPages={totalPages} currPage={currPage} setPageNo={setPageNo} users={users} />
-                    </div>
-
-                </div>
+            <div className='w-full flex flex-col xl:flex-row items-center pl-2 pr-2 lg:pl-10 lg:pr-10 '>
+                <PanelTitle title={"Admin dashboard"} subtitle={"View and manage all the users. Ban, unBan, delete, suspend or unsuspend."} />
+                <SearchBar placeholder=" Search for user..." setFindUser={ setFindUser } setPageNo={ setPageNo} />
             </div>
+
+            <div className='border-[1px] border-border_color rounded-md text-text_primary w-full overflow-auto scrollbar-thin'> { /* this is for the full panel*/}
+
+                <TableHead sortDirection={ sortDirection } setSortDirection={ setSortDirection } setSortBy={ setSortBy }/>
+
+                <UserRow users={ users } loading={ loading } setSuccessMessage={ setSuccessMessage } getPlayers={ getPlayers }  />
+
+                <PaginationButtons totalPages={ totalPages } currPage={ currPage } setPageNo={ setPageNo } users={ users } />
+            </div>
+        
         </div>
     )
-}
-
+} 
