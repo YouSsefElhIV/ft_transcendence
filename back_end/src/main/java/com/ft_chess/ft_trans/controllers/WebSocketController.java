@@ -460,7 +460,7 @@ public class WebSocketController {
     @MessageMapping("/matchmaking/join")
     public void join(Principal principal, Map<String, Object> msg) {
         String username = principal.getName();
-        String type = msg.get("type").toString();
+        String type = msg.get("gameType").toString();
         System.out.println("the type ===> " + type);
         boolean isCustom = false;
 
@@ -468,10 +468,10 @@ public class WebSocketController {
             return; // I need to costum message for palyer how doesn't send type correct !!!!!
 
         // System.out.println(username);
-        if ("custom".equals(type)) {
-            type = msg.get("gameType").toString();
-            isCustom = true;
-        }
+        // if ("custom".equals(type)) {
+        // type = msg.get("gameType").toString();
+        // isCustom = true;
+        // }
 
         Player player = playerRepo.findByPlayerId(
                 userRepo.findFirstByUsername(username).getUserId()).orElseThrow();
@@ -533,30 +533,31 @@ public class WebSocketController {
                 redis.opsForZSet().score("Matchmaking:blitz", userId.toString()) != null)
             return; // I need to send message to user!!!!!!!!!!!!!!!!!
 
-        if (!isCustom) {
-            redis.opsForZSet().add("Matchmaking:" + type, userId.toString(), playerElo);
-            redis.opsForHash().put("Matchmaking:" + type + ":Time", userId.toString().toString(),
-                    Instant.now().toString());
-        } else if (isCustom) {
-            Object baseTimeObject = msg.get("min");
-            Object additionTimeObject = msg.get("sec");
-            if (baseTimeObject != null && baseTimeObject instanceof Number baseTime && additionTimeObject != null
-                    && additionTimeObject instanceof Number additionTime) {
+        // if (!isCustom) {
+        // redis.opsForZSet().add("Matchmaking:" + type, userId.toString(), playerElo);
+        // redis.opsForHash().put("Matchmaking:" + type + ":Time",
+        // userId.toString().toString(),
+        // Instant.now().toString());
+        // } else if (isCustom) {
+        Object baseTimeObject = msg.get("min");
+        Object additionTimeObject = msg.get("sec");
+        if (baseTimeObject != null && baseTimeObject instanceof Number baseTime && additionTimeObject != null
+                && additionTimeObject instanceof Number additionTime) {
 
-                Long baseTimeMills = baseTime.longValue() * 1000;
-                Long additionTimeMills = additionTime.longValue() * 1000;
-                String value = userId.toString() + ":" + baseTimeMills.toString() + ":" + additionTimeMills.toString();
-                redis.opsForZSet().add("Matchmaking:" + type, value, playerElo);
-                redis.opsForHash().put("Matchmaking:" + type + ":Time", value, Instant.now().toString());
-            } else {
-                Map<String, String> response = new HashMap<>();
-                response.put("status", "Error");
-                response.put("messgae", "Time should be a number !");
-                message.convertAndSendToUser(username, "/queue/matchmaking", response);
-                return;
-            }
-
+            Long baseTimeMills = baseTime.longValue() * 1000; // to convert sec to millsecunds
+            Long additionTimeMills = additionTime.longValue() * 1000; // to convert sec to millsecunds
+            String value = userId.toString() + ":" + baseTimeMills.toString() + ":" + additionTimeMills.toString();
+            redis.opsForZSet().add("Matchmaking:" + type, value, playerElo);
+            redis.opsForHash().put("Matchmaking:" + type + ":Time", value, Instant.now().toString());
+        } else {
+            Map<String, String> response = new HashMap<>();
+            response.put("status", "Error");
+            response.put("messgae", "Time should be a number !");
+            message.convertAndSendToUser(username, "/queue/matchmaking", response);
+            return;
         }
+
+        // }
         Map<String, String> response = new HashMap<>();
         response.put("status", "SEARCHING");
         response.put("messgae", "WAITING FOR PLAYERS.....");
@@ -568,20 +569,30 @@ public class WebSocketController {
     @MessageMapping("/matchmaking/cancel")
     public void cancel(Principal principal, Map<String, String> msg) {
         String username = principal.getName();
-        String type = msg.get("type");
+        String type = msg.get("gameType");
+        Object baseTimeObject = msg.get("min");
+        Object additionTimeObject = msg.get("sec");
 
         if (!"rapid".equals(type) && !"blitz".equals(type) && !"bullet".equals(type))
             return; // I need to costum message for palyer how doesn't send type correct !!!!!
 
         Player player = playerRepo.findByPlayerId(userRepo.findFirstByUsername(username).getUserId()).orElseThrow();
+        if (baseTimeObject != null && baseTimeObject instanceof Number baseTime && additionTimeObject != null
+                && additionTimeObject instanceof Number additionTime) {
 
-        if (redis.opsForZSet().remove("Matchmaking:" + type, player.getPlayerId().toString()) == 1) {
-            redis.opsForHash().delete("Matchmaking:" + type + ":Time", player.getPlayerId().toString());
+            Long baseTimeMills = baseTime.longValue() * 1000; // to convert sec to millsecunds
+            Long additionTimeMills = additionTime.longValue() * 1000; // to convert sec to millsecunds
+            String value = player.getPlayerId().toString() + ":" + baseTimeMills.toString() + ":"
+                    + additionTimeMills.toString();
 
-            Map<String, String> response = new HashMap<>();
-            response.put("status", "CANCEL");
-            response.put("messgae", "CANCELED");
-            message.convertAndSendToUser(username, "/queue/matchmaking", response);
+            if (redis.opsForZSet().remove("Matchmaking:" + type, value.toString()) == 1) {
+                redis.opsForHash().delete("Matchmaking:" + type + ":Time", value.toString());
+
+                Map<String, String> response = new HashMap<>();
+                response.put("status", "CANCEL");
+                response.put("messgae", "CANCELED");
+                message.convertAndSendToUser(username, "/queue/matchmaking", response);
+            }
         }
 
     }
@@ -825,7 +836,7 @@ public class WebSocketController {
                         Notification.put("user", username);
                         Notification.put("message", "You're blocked this user !");
                         message.convertAndSendToUser(reciever, "/topic/notification", Notification);
-                        return ;
+                        return;
                     }
                     if ((reciverUser.getUserId().equals(room.getRecieverId())
                             || reciverUser.getUserId().equals(room.getSenderId()))
@@ -869,7 +880,7 @@ public class WebSocketController {
                             friends.setUpdateAt(Timestamp.valueOf(now));
                             friendsRepo.save(friends);
                         } else {
-                                System.out.printf("chat: friends row {} not found, skipping update_at", roomId);
+                            System.out.printf("chat: friends row {} not found, skipping update_at", roomId);
                         }
 
                         Map<String, Object> Notification = new HashMap<>();

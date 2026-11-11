@@ -713,7 +713,7 @@ export default function Players({ color }) {
     gameOver = true;
   }
 
-  if (GameStatus === "DRAW") {
+  // if (GameStatus === "DRAW") {
   if (GameStatus === "DRAW") {
     gameOver = true;
     winner = true;
@@ -794,4 +794,4 @@ export default function Players({ color }) {
       )}
     </div>
   );
-}}
+}

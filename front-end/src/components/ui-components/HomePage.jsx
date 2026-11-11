@@ -30,10 +30,11 @@ export default function HomePage() {
   const [type, setType] = useState("Top 5 Leaderboard");
   const [topRated, setTopRated] = useState([]);
 
+
   function startGame(type) {
     if (type === "bullet") {
       if (isTrue(bullet)) {
-        if (cancelMatchmaking(Websocket, connect, "bullet")) {
+        if (cancelMatchmaking(Websocket, connect, "bullet", 60, 0)) {
           setBullet(false)
           setType("Top 5 Leaderboard");
         }
@@ -43,14 +44,14 @@ export default function HomePage() {
           toast.info("You con't subscribe in to game at the same time");
           return;
         }
-        if (joinMatchmaking(Websocket, connect, "bullet")) {
+        if (joinMatchmaking(Websocket, connect, "bullet", 60, 0)) {
           setBullet(true);
           setType("search");
         }
       }
     } else if (type === "blitz") {
       if (isTrue(blitz)) {
-        if (cancelMatchmaking(Websocket, connect, type)) {
+        if (cancelMatchmaking(Websocket, connect, type, 180, 0)) {
           setBlitz(false)
           setType("Top 5 Leaderboard");
         }
@@ -60,14 +61,14 @@ export default function HomePage() {
           toast.info("You con't subscribe in to game at the same time");
           return;
         }
-        if (joinMatchmaking(Websocket, connect, type)) {
+        if (joinMatchmaking(Websocket, connect, type, 180, 0)) {
           setBlitz(true);
           setType("search");
         }
       }
     } else if (type === "rapid") {
       if (isTrue(rapid)) {
-        if (cancelMatchmaking(Websocket, connect, type)) {
+        if (cancelMatchmaking(Websocket, connect, type, 600, 0)) {
           setRapid(false)
           setType("Top 5 Leaderboard");
         }
@@ -77,7 +78,7 @@ export default function HomePage() {
           toast.info("You con't subscribe in to game at the same time");
           return;
         }
-        if (joinMatchmaking(Websocket, connect, type)) {
+        if (joinMatchmaking(Websocket, connect, type, 600, 0)) {
           setRapid(true);
           setType("search");
         }
@@ -391,7 +392,7 @@ function CostumGames({ mainType, setMainType, topRated }) {
   useEffect(() => {
     if (mainType === "search") {
       console.log("IIIIIIIII");
-      joinMatchmaking(Websocket, connect, "custom", minutes, secound, type);
+      joinMatchmaking(Websocket, connect, type, minutes, secound, type);
     }
 
   }, [mainType])
@@ -450,11 +451,11 @@ function CostumGames({ mainType, setMainType, topRated }) {
                           rank + 1 === 1 ?
                             <Trophy /> :
                             rank + 1 === 2 ?
-                            <Medal className="text-gray-300"/>
-                            : rank + 1 === 3 ?
-                            <Award className="text-amber-600"/>
-                            : <TrendingUp className="text-gray-500" />
-                          }
+                              <Medal className="text-gray-300" />
+                              : rank + 1 === 3 ?
+                                <Award className="text-amber-600" />
+                                : <TrendingUp className="text-gray-500" />
+                        }
                       </span>
                       <span className="text-xs md:text-sm font-medium text-gray-200">
                         {player.name}
@@ -524,7 +525,7 @@ function CostumGames({ mainType, setMainType, topRated }) {
           </div>
 
           <div className={`w-full ${mainType === "search" ? " opacity-35" : ""}`}>
-            <GetTime type={type} setMin={setMinutes} setSec={setSecound} min={minutes} sec={secound}/>
+            <GetTime type={type} setMin={setMinutes} setSec={setSecound} min={minutes} sec={secound} />
           </div>
         </div>
       }
