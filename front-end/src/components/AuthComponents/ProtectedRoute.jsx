@@ -36,7 +36,7 @@ function ProtectedRoute() {
                     <Footer />
                 </div> */}
 
-                <div className="h-screen w-full flex flex-col bg-gradient-to-tr from-[#222e4a] to-[#121829] overflow-hidden">
+                <div className="h-screen w-full flex items-center flex-col bg-gradient-to-tr from-[#222e4a] to-[#121829] overflow-hidden">
                     <TopBar />
 
                     {/* Scrollable Main Wrapper */}
