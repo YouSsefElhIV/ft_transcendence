@@ -2,8 +2,6 @@ package com.ft_chess.ft_trans.api;
 
 import com.ft_chess.ft_trans.exceptions.GlobalExceptioonHandler;
 import com.ft_chess.ft_trans.repositories.ChatRepo;
-import com.ft_chess.ft_trans.exceptions.GlobalExceptioonHandler;
-import com.ft_chess.ft_trans.repositories.ChatRepo;
 import com.ft_chess.ft_trans.repositories.EloRepo;
 import com.ft_chess.ft_trans.repositories.FriendsRepo;
 import com.ft_chess.ft_trans.repositories.GameRepo;
@@ -15,9 +13,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.fasterxml.jackson.databind.cfg.MapperBuilder;
 import com.ft_chess.ft_trans.config.AuthenticationConfig.JwtUtils;
 import com.ft_chess.ft_trans.entities.Chat;
-import com.ft_chess.ft_trans.entities.Chat;
 import com.ft_chess.ft_trans.entities.Elo;
-import com.ft_chess.ft_trans.entities.Friends;
 import com.ft_chess.ft_trans.entities.Friends;
 import com.ft_chess.ft_trans.entities.Games;
 import com.ft_chess.ft_trans.entities.Moves;
@@ -27,7 +23,6 @@ import com.ft_chess.ft_trans.repositories.UserRepo;
 import com.ft_chess.ft_trans.services.AdminService;
 
 import jakarta.websocket.server.PathParam;
-import jakarta.websocket.server.PathParam;
 import lombok.AllArgsConstructor;
 
 import java.util.ArrayList;
@@ -35,12 +30,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.Optional;
 
 import org.apache.commons.lang3.ObjectUtils.Null;
-// import org.springframework.boot.autoconfigure.data.web.SpringDataWebProperties.Pageable;
-import org.springframework.data.domain.Pageable;
-// import org.springframework.data.domain.PageRequest;
 // import org.springframework.boot.autoconfigure.data.web.SpringDataWebProperties.Pageable;
 import org.springframework.data.domain.Pageable;
 // import org.springframework.data.domain.PageRequest;
@@ -55,7 +46,6 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestParam;
 
 @AllArgsConstructor
@@ -63,8 +53,6 @@ import org.springframework.web.bind.annotation.RequestParam;
 @RequestMapping("/api/v1/")
 public class ApiControler {
 
-    private final GlobalExceptioonHandler globalExceptioonHandler;
-    private final ChatRepo chatRepo;
     private final GlobalExceptioonHandler globalExceptioonHandler;
     private final ChatRepo chatRepo;
     private final FriendsRepo friendsRepo;
@@ -195,17 +183,6 @@ public class ApiControler {
             // leaderBordList.add(one);
             // i++;
             // }
-            // int i = 0;
-            // for (Elo board : leaderBord) {
-            // if (i >= 5)
-            // break ;
-            // Map<String, Object> one = new HashMap<>();
-            // Users user1 = userRepo.findFirstByUserId(board.getKey().getPlayerId());
-            // one.put("user", user1.getUsername());
-            // one.put("rating", board.getRatingValue());
-            // leaderBordList.add(one);
-            // i++;
-            // }
             // }
 
             for (String mode : List.of("rapid", "bullet", "blitz")) {
@@ -224,9 +201,6 @@ public class ApiControler {
                 int i = 0;
                 for (Games playedGame : allPlayingGames) {
                     if (i >= 4)
-                        break;
-                    // List<Moves> moves =
-                    // moveRepo.findByGameIdOrderByMoveId(playedGame.getGameId());
                         break;
                     // List<Moves> moves =
                     // moveRepo.findByGameIdOrderByMoveId(playedGame.getGameId());

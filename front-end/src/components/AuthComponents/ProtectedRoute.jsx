@@ -86,5 +86,4 @@ export function ProtectedRouteWithoutBar() {
 
 
 
-
 export default ProtectedRoute;
