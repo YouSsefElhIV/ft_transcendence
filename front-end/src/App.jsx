@@ -23,6 +23,7 @@ import LoginRoute from './components/AuthComponents/LoginRoute'
 
 import AdminPanel from './components/admin-dashboard/AdminPanel'
 
+import About from './components/FooterComponents/About'
 import Contact from './components/FooterComponents/Contact'
 import TermsOfService from './components/FooterComponents/TermsOfService'
 import Privacy from './components/FooterComponents/Privacy'
@@ -39,7 +40,6 @@ import Profile from './components/ProfileComponents/Profile'
 import MatchmakingListener from './WebSocket/matchMaking'
 import Setting from './components/SettingsComponents/Setting'
 import ChatPage from './components/Chat/chat'
-import FooterWrapper from './components/FooterComponents/FooterWrapper'
 
 
 // --------------------------[ End loding skeleton ]-----------------------------
@@ -104,17 +104,16 @@ function App() {
                     <Route path="/settings" element={<Setting />}/>
                     <Route path="/leaderboard" element={<Leaderboard />}/>
                     <Route path="/players/:username" element={<Profile />}/>
-                    <Route path='/game/:gameType/:gameId' element={<Game />} />
-                    <Route path='/chat' element={<ChatPage/>} />
+                      <Route path='/game/:gameType/:gameId' element={<Game />} />
+                      <Route path='/chat' element={<ChatPage/>} />
                   </Route>
                   <Route element={<ProtectedRouteWithoutBar/>}>
 
                   </Route>
-                    <Route element={ <FooterWrapper /> } >
-                      <Route path="/contact" element={<Contact />}/>
-                      <Route path="/terms-of-service" element={<TermsOfService />}/>
-                      <Route path="/privacy-policy" element={<Privacy />}/>
-                    </Route>
+                    <Route path="/about" element={<About />}/>
+                    <Route path="/terms-of-service" element={<TermsOfService />}/>
+                    <Route path="/contact" element={<Contact />}/>
+                    <Route path="/privacy-policy" element={<Privacy />}/>
                     
                     <Route path="*" element={<ErrorPage/>}/>
 

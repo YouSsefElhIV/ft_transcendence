@@ -16,7 +16,7 @@ export default function Setting ( ){
 
     // i would need a useEffect to get the user's default settings ( 2FA and game settings ).
 
-    const [ tabSelected, setTabSelected ] = useState("General settings")
+    const [ tabSelected, setTabSelected ] = useState("Profile settings")
     return (
         <>
             <div className="flex w-[80%] h-full min-h-screen m-3 rounded-md border-border_color border-[1px] p-3 bg-primary">

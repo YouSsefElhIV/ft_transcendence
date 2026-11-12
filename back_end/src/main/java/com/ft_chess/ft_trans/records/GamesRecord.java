@@ -11,7 +11,5 @@ public record GamesRecord(
     Date timestamp,
     String opponentColor,
     String opponentUsername,
-    String opponentImage,
-    Long playerElo,
-    Long opponentElo
+    String opponentImage
 ){}
