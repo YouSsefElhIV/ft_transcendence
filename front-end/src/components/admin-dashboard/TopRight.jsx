@@ -48,6 +48,7 @@ export default function TopRight() {
   const [sizeNot, setSizeNot] = useState(0);
   const [searchLoading, setSearchLoading] = useState(false);
   const [notifLoading, setNotifLoading] = useState(false);
+
   const nav = useNavigate();
 
   useEffect(() => {
@@ -392,6 +393,8 @@ export default function TopRight() {
 export function UserMenu({ ProfileImage, logout }) {
   const [show, setShow] = useState(false);
   const menuRef = useRef(null);
+  const { username } = useContext(AuthContext)
+  const nav = useNavigate()
 
   useEffect(() => {
     const handleClickOutside = (event) => {
@@ -431,7 +434,7 @@ export function UserMenu({ ProfileImage, logout }) {
           <button
             className="w-full text-left px-3 py-2 rounded-lg font-medium hover:bg-gray-800 hover:text-amber-400 transition-colors flex items-center gap-2.5 group"
             onClick={() => {
-              console.log("going to /players/username");
+              nav(`/players/${username}`)
               setShow(false);
             }}
           >
