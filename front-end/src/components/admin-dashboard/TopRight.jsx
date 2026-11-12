@@ -12,6 +12,7 @@ import { GetTimeByDayjs } from "../gameComponents/chat";
 import { isTrue } from "../../store/gameSettingStore";
 import { useNavigate } from "react-router-dom";
 import { setUserStore } from "../../store/userStore";
+import { setUserStore } from "../../store/userStore";
 
 
 const ICONS = {
@@ -22,6 +23,7 @@ const ICONS = {
   removeFriend: { Icon: UserRoundMinus, color: "text-error_text" },
   rejectFriend: { Icon: UserRoundX, color: "text-error_text" },
   reject: { Icon: X, color: "text-error_text" },
+  message: { Icon: MessageSquareText, color: "text-bright_golden"}
   message: { Icon: MessageSquareText, color: "text-bright_golden"}
 };
 
@@ -68,7 +70,7 @@ export default function TopRight() {
       try {
         const res = await api.post("/api/v1/search", { query: value });
         setUsers(res.data);
-      } catch {
+      } catch(e) {
         setSearchLoading(false)
         setUsers([]);
       } finally {
@@ -78,6 +80,41 @@ export default function TopRight() {
     setSearchLoading(false);
     return () => { clearTimeout(t); }
   }, [value])
+
+  useEffect(() => {
+    const login = async () => {
+      console.log("----HOME RESPONSE---")
+      try {
+        const response = await api.get("/api/v1/user");
+        const data = response?.data;
+        const userData = {
+          username: data?.username,
+          image: data?.image,
+          rapidElo: Math.round(Number(data?.rapid)),
+          blitzElo: Math.round(Number(data?.blitz)),
+          bulletElo: Math.round(Number(data?.bullet)),
+          totalGames: Number(data?.totalGames),
+          online: Number(data?.online)
+        }
+
+        setUserStore(userData);
+        setUserStore({
+          ...userData,
+          playedGames: data?.playedGames ?? []
+        })
+
+      } catch (err) {
+        if (axios.isAxiosError(err)) {
+          console.error("Status:", err.response?.status);
+          console.error("Response:", err.response?.data);
+        } else {
+          console.error(err);
+
+        }
+      }
+    };
+    login();
+  }, [])
 
   useEffect(() => {
     const login = async () => {
@@ -150,7 +187,9 @@ export default function TopRight() {
           setIsEnd(true);
           setStatusMsg("");
         }
-      } finally {
+      }catch(e){
+        console.log(e)
+      }finally {
         if (!cancelled) setNotifLoading(false);
       }
     }

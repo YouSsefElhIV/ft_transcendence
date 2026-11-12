@@ -23,4 +23,7 @@ public class Player {
  
     @Column(name="joining_date")
     private Date joiningDate;
+
+    @Column(name="bio")
+    private String bio;
 }

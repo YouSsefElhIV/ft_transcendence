@@ -187,6 +187,7 @@ public class WebSocketController {
                     wtime = prevWTime;
 
                     // adding time if the player have addition time
+                    // adding time if the player have addition time
 
                     if (gameRedis.get("addTime") != null) {
                         btime = btime + Long.parseLong(gameRedis.get("addTime").toString());
@@ -553,6 +554,7 @@ public class WebSocketController {
                 response.put("status", "Error");
                 response.put("messgae", "Time should be a number !");
                 message.convertAndSendToUser(username, "/queue/matchmaking", response);
+                return;
                 return;
             }
 
