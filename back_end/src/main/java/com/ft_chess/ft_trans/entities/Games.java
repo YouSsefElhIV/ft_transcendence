@@ -55,6 +55,12 @@ public class Games {
     @Column (name = "kfact")
     private int Kfact;
 
+    @Column(name = "white_elo")
+    private Double whiteElo;
+
+    @Column(name = "black_elo")
+    private Double blackElo;
+
     // @Column(name="uuid", columnDefinition="UUID", insertable = false, updatable = false)
     // private UUID uId;
 }

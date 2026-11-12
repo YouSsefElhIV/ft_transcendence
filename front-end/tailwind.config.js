@@ -25,7 +25,7 @@ module.exports = {
         golden: "#c5b500",
         bright_golden: "#FFC300",
         border_color: "#302e55",
-        light_golden: "#3E3A00"
+        light_golden: "#656018" //3E3A00
       },
       keyframes: {
         search : {

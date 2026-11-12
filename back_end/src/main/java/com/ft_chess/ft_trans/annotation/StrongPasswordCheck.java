@@ -33,8 +33,6 @@ public class StrongPasswordCheck implements ConstraintValidator<StrongPassword, 
                 hasSymbol = true;
             else
                 return false;
-
-            i++;
         }
 
         if (hasLowerCase && hasUpperCase && hasNumber && hasSymbol)

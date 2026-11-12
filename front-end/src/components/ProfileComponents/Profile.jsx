@@ -1,5 +1,5 @@
 import { useContext, useEffect, useState } from "react"
-import { useParams } from "react-router-dom"
+import { useNavigate, useParams } from "react-router-dom"
 import api from "../AuthComponents/axiosInstance"
 import { ArrowUpRight, BarChart3, CalendarDays, ChevronRight, Contact, MoveUpRight, Pencil, SquarePen, Swords, Trophy, Users } from "lucide-react"
 import DivLabel from "./DivLabel"
@@ -21,6 +21,7 @@ export default function Profile ( ){
     const { username } = useParams()
     const [ playerData, setPlayerData ] = useState()
     const [ tabSelected, setTabSelected ] = useState("OVERVIEW")
+    const nav = useNavigate()
 
     useEffect( () => {
 
@@ -35,6 +36,7 @@ export default function Profile ( ){
     
             }catch(e){
                 console.log(e)
+                nav("/home")
             }
         }
 
@@ -53,7 +55,8 @@ export default function Profile ( ){
             {/* { playerData } */}
 
             <TopProfile username={ playerData.username } image={playerData.image} bio={ playerData.bio }
-                joiningDate={ playerData.joiningDate.split('T')[0] } totalFriends={playerData.totalFriends} />
+                joiningDate={ playerData.joiningDate.split('T')[0] } totalFriends={playerData.totalFriends}
+                self={playerData.self} is_banned={playerData.is_banned} is_suspended={playerData.is_suspended} />
             
             <div className="h-auto gap-2 flex flex-col">
                 <Tabs tabSelected={tabSelected} setTabSelected={setTabSelected} />
