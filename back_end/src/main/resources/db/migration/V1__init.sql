@@ -13,7 +13,7 @@ CREATE TABLE users
 CREATE TABLE player
 (
     player_id  bigint   primary key REFERENCES "users"(user_id) ON DELETE CASCADE,
-    username_last_update timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    username_last_update timestamp,
     bio varchar(20),
     joining_date timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
@@ -57,6 +57,8 @@ CREATE TABLE games
     game_id bigserial primary key,
     white_id bigint NOT NULL REFERENCES "users"(user_id) ON DELETE CASCADE,
     black_id bigint NOT NULL REFERENCES "users"(user_id) ON DELETE CASCADE,
+    white_elo BIGINT NOT NULL,
+    black_elo BIGINT NOT NULL,
     game_type varchar(20) NOT NULL check (game_type IN ('blitz', 'rapid', 'bullet')),
     time_stamp TIMESTAMP NOT NULL DEFAULT NOW(),
     result varchar(20) check (result IN ('black win', 'white win', 'draw', 'stalemate')),
@@ -150,7 +152,7 @@ INSERT INTO elo (player_id, rating_type, rating_value) VALUES (2, 'bullet', 2839
 
 
 INSERT INTO users (username, email, password, oauth_provider, image, roles) VALUES ('admin', 
-'admin@gmail.com', '$2a$12$6BZQypSa/.RAMRnG92uzI.haNSQSDKJNCgJ3RwZGTjeKBFWU0zV26',
+'admin@gmail.com', '$2a$12$vgJl3JvBnuEOXWZIc4u0yegUsuxZR8dkSDGEutdk4fK9Ji2R1Q8gy',
 '2CHESS', 'https://cdn.intra.42.fr/users/fa6aedc40c4e722d438d98108b0a69a3/yel-haya.jpg', 'ADMIN'); --password = {admin123} without {}, for testing to be removed later
 INSERT INTO player (player_id) VALUES (3);
 INSERT INTO account_status (account_id) VALUES (3);
@@ -160,7 +162,7 @@ INSERT INTO elo (player_id, rating_type, rating_value) VALUES (3, 'bullet', 1);
 
 
 INSERT INTO users (username, email, password, oauth_provider, image, two_fa, roles) VALUES ('client19', 
-'client19@gmail.com', '$2a$12$1th42KoFZBXrIo7Raa1aX.UGK9RdCL3qTBuiDE1WfV9mFXdSmFf7i',
+'client19@gmail.com', '$2a$12$CE5G5XoOtHKmLRCrGRWWEusHMYQLQmZ.v0MhCABK2hGOoAllljvr2',
 '2CHESS', 'https://images.pexels.com/photos/28118132/pexels-photo-28118132/free-photo-of-sunset-over-the-river-in-the-forest.jpeg?auto=compress&w=1260&h=750&dpr=1', 'true', 'USER');
 INSERT INTO player (player_id) VALUES (4);
 INSERT INTO account_status (account_id) VALUES (4);
@@ -168,6 +170,49 @@ INSERT INTO elo (player_id, rating_type, rating_value) VALUES (4, 'blitz', 1500)
 INSERT INTO elo (player_id, rating_type, rating_value) VALUES (4, 'rapid', 1400);
 INSERT INTO elo (player_id, rating_type, rating_value) VALUES (4, 'bullet', 100);
 
+
+
+INSERT INTO notifications (player_id, message, type, time, is_read, sender) VALUES
+-- Recent & Unread (Last 24 Hours)
+(3, 'GrandMaster99 sent you a friend request.', 'friendRequest', NOW() - INTERVAL '5 minutes', FALSE, 'admin'),
+(3, 'KnightRider challenged you to a game!', 'challenge', NOW() - INTERVAL '15 minutes', FALSE, 'admin'),
+(3, 'New message from PawnStar in the lobby.', 'message', NOW() - INTERVAL '1 hour', FALSE, 'admin'),
+(3, 'System: Server will restart in 30 minutes.', 'else', NOW() - INTERVAL '2 hours', FALSE, 'admin'),
+(3, 'QueenGambit sent you a friend request.', 'friendRequest', NOW() - INTERVAL '3 hours', FALSE, 'admin'),
+(3, 'BishopTakesAll challenged you to a game!', 'challenge', NOW() - INTERVAL '4 hours', FALSE, 'admin'),
+(3, 'RookieMove sent you a friend request.', 'friendRequest', NOW() - INTERVAL '5 hours', FALSE, 'admin'),
+(3, 'System: You reached Top 100 in ELO!', 'else', NOW() - INTERVAL '6 hours', FALSE, 'admin'),
+(3, 'New message from CheckmateKing.', 'message', NOW() - INTERVAL '8 hours', FALSE, 'admin'),
+(3, 'EnPassantPro challenged you to a game!', 'challenge', NOW() - INTERVAL '10 hours', FALSE, 'admin'),
+
+-- Medium Recent & Mixed (1 to 3 Days Ago)
+(3, 'CastleWall sent you a friend request.', 'friendRequest', NOW() - INTERVAL '1 day', TRUE, 'admin'),
+(3, 'New message from BlunderBot.', 'message', NOW() - INTERVAL '1 day', FALSE, 'admin'),
+(3, 'SacrificeLamb challenged you to a game!', 'challenge', NOW() - INTERVAL '1.5 days', TRUE, 'admin'),
+(3, 'System: Weekly tournament starts tomorrow.', 'else', NOW() - INTERVAL '2 days', TRUE, 'client19'),
+(3, 'ForkMaster sent you a friend request.', 'friendRequest', NOW() - INTERVAL '2 days', FALSE, 'zaissi'),
+(3, 'New message from PinStrategy.', 'message', NOW() - INTERVAL '2.5 days', TRUE, 'admin'),
+(3, 'SkewerKing challenged you to a game!', 'challenge', NOW() - INTERVAL '3 days', TRUE, 'admin'),
+(3, 'ZugzwangPro sent you a friend request.', 'friendRequest', NOW() - INTERVAL '3 days', TRUE, 'zaissi'),
+
+-- Older & Read (4 to 7 Days Ago)
+(3, 'System: Your account was secured with 2FA.', 'else', NOW() - INTERVAL '4 days', TRUE, 'zaissi'),
+(3, 'New message from EndgameExpert.', 'message', NOW() - INTERVAL '4 days', TRUE, 'zaissi'),
+(3, 'GambitDeclined challenged you to a game!', 'challenge', NOW() - INTERVAL '5 days', TRUE, 'zaissi'),
+(3, 'OpeningTheory sent you a friend request.', 'friendRequest', NOW() - INTERVAL '5 days', TRUE, 'zaissi'),
+(3, 'System: Maintenance completed successfully.', 'else', NOW() - INTERVAL '6 days', TRUE, 'zaissi'),
+(3, 'New message from MiddleGameMaster.', 'message', NOW() - INTERVAL '6 days', TRUE, 'zaissi'),
+(3, 'TacticsTrainer challenged you to a game!', 'challenge', NOW() - INTERVAL '7 days', TRUE, 'zaissi'),
+(3, 'CheckersHater sent you a friend request.', 'friendRequest', NOW() - INTERVAL '7 days', TRUE, 'zaissi'),
+
+-- Very Old & Read (10 to 30 Days Ago)
+(3, 'System: Welcome to the Chess Platform!', 'else', NOW() - INTERVAL '10 days', TRUE, 'system'),
+(3, 'New message from GrandmasterFlash.', 'message', NOW() - INTERVAL '12 days', TRUE, 'system'),
+(3, 'PawnPromotion challenged you to a game!', 'challenge', NOW() - INTERVAL '14 days', TRUE, 'system'),
+(3, 'System: Password changed successfully.', 'else', NOW() - INTERVAL '15 days', TRUE, 'system'),
+(3, 'StalemateHero sent you a friend request.', 'friendRequest', NOW() - INTERVAL '20 days', TRUE, 'system'),
+(3, 'New message from DrawMaster.', 'message', NOW() - INTERVAL '25 days', TRUE, 'system'),
+(3, 'ResignNow challenged you to a game!', 'challenge', NOW() - INTERVAL '30 days', TRUE, 'system');
 
 
 INSERT INTO notifications (player_id, message, type, time, is_read, sender) VALUES
@@ -743,47 +788,164 @@ INSERT INTO elo (player_id, rating_type, rating_value) VALUES
 
 
 
-WITH new_friends(sender_id, reciever_id, status) AS (
+-- WITH new_friends(sender_id, reciever_id, status) AS (
+--     VALUES
+--         (3,  5, 'friends'),
+--         (3,  6, 'friends'),
+--         (3,  7, 'friends'),
+--         (3,  8, 'friends'),
+--         (3,  9, 'friends'),
+--         (3, 10, 'friends'),
+--         (3, 11, 'friends'),
+--         (3, 12, 'friends'),
+--         (3, 13, 'friends'),
+--         (3, 14, 'friends'),
+--         (3, 15, 'friends'),
+--         (3, 16, 'friends'),
+--         (3, 17, 'pending'),
+--         (3, 18, 'pending'),
+--         (3, 19, 'pending'),
+--         (3, 20, 'pending'),
+--         (3, 21, 'pending'),
+--         (3, 22, 'pending'),
+--         (3, 23, 'pending'),
+--         (3, 24, 'pending')
+-- ),
+-- base AS (
+--     SELECT COALESCE(MAX(id), 0) AS max_id
+--     FROM friends
+-- )
+-- INSERT INTO friends (id, sender_id, reciever_id, status)
+-- SELECT
+--     base.max_id + ROW_NUMBER() OVER (ORDER BY nf.reciever_id),
+--     nf.sender_id,
+--     nf.reciever_id,
+--     nf.status
+-- FROM new_friends nf
+-- CROSS JOIN base
+-- WHERE EXISTS (
+--     SELECT 1 FROM users u WHERE u.user_id = nf.reciever_id
+-- )
+-- AND NOT EXISTS (
+--     SELECT 1
+--     FROM friends f
+--     WHERE f.sender_id = nf.sender_id
+--       AND f.reciever_id = nf.reciever_id
+-- );
+
+
+
+-- INSERT INTO friends (id, sender_id, reciever_id, status) VALUES
+-- -- ── admin (3) — many friends so /messages is rich ──
+-- (1,  3,  2,  'friends'),   -- admin ↔ zaissi
+-- (2,  1,  3,  'friends'),   -- YouSsefElhIV ↔ admin
+-- (3,  3,  4,  'friends'),   -- admin ↔ client19
+-- (4,  5,  3,  'friends'),   -- xxplayerxx ↔ admin
+-- (5,  6,  3,  'pending'),   -- noClient → admin  (incoming)
+-- (6,  3,  7,  'pending'),   -- admin → Test      (outgoing)
+-- (7,  3,  8,  'friends'),   -- admin ↔ client23
+-- (8,  3,  9,  'friends'),   -- admin ↔ client24
+
+-- -- ── client19 (4) ──
+-- (9,  4, 10,  'friends'),   -- client19 ↔ client25
+-- (10, 4, 11,  'friends'),   -- client19 ↔ client26
+-- (11, 12, 4,  'pending'),   -- client27 → client19  (incoming)
+
+-- -- ── others (spread across the roster) ──
+-- (12, 5, 10,  'friends'),   -- xxplayerxx ↔ client25
+-- (13, 6,  7,  'friends'),   -- noClient  ↔ Test
+-- (14, 13, 14, 'friends'),   -- bss       ↔ client29
+-- (15, 15, 16, 'friends'),   -- client30  ↔ client31
+-- (16, 17, 18, 'friends'),   -- client32  ↔ client33
+-- (17, 19, 20, 'friends'),   -- client34  ↔ client35
+-- (18, 21, 22, 'pending'),   -- client36  → client37
+-- (19, 23, 24, 'friends'),   -- user102   ↔ client39
+-- (20, 25, 26, 'friends');   -- client40  ↔ client41
+
+
+
+
+WITH games_data (
+    white_id, black_id,
+    white_elo, black_elo,
+    game_type, days_ago,
+    result, reason, message
+) AS (
     VALUES
-        (3,  5, 'friends'),
-        (3,  6, 'friends'),
-        (3,  7, 'friends'),
-        (3,  8, 'friends'),
-        (3,  9, 'friends'),
-        (3, 10, 'friends'),
-        (3, 11, 'friends'),
-        (3, 12, 'friends'),
-        (3, 13, 'friends'),
-        (3, 14, 'friends'),
-        (3, 15, 'friends'),
-        (3, 16, 'friends'),
-        (3, 17, 'pending'),
-        (3, 18, 'pending'),
-        (3, 19, 'pending'),
-        (3, 20, 'pending'),
-        (3, 21, 'pending'),
-        (3, 22, 'pending'),
-        (3, 23, 'pending'),
-        (3, 24, 'pending')
-),
-base AS (
-    SELECT COALESCE(MAX(id), 0) AS max_id
-    FROM friends
+    -- 1
+    (3, 1, 1630, 2534, 'rapid', 1, 'white win', 'checkmate', 'Admin won by checkmate'),
+    -- 2
+    (2, 3, 2022, 1630, 'rapid', 2, 'black win', 'resign', 'Zaissi resigned'),
+    -- 3
+    (3, 4, 1, 1500, 'blitz', 3, 'black win', 'time', 'Admin lost on time'),
+    -- 4
+    (1, 3, 2500, 1, 'blitz', 4, 'white win', 'checkmate', 'YouSsef won by checkmate'),
+    -- 5
+    (3, 2, 1, 2839, 'bullet', 5, 'draw', NULL, 'Game ended in a draw'),
+    -- 6
+    (4, 3, 100, 1, 'bullet', 6, 'black win', 'checkmate', 'Admin won by checkmate'),
+    -- 7
+    (3, 1, 1630, 2534, 'rapid', 7, 'black win', 'resign', 'Admin resigned'),
+    -- 8
+    (2, 3, 2664, 2500, 'blitz', 8, 'white win', 'checkmate', 'Zaissi won by checkmate'),
+    -- 9
+    (3, 4, 2322, 100, 'bullet', 9, 'white win', 'time', 'Admin won on time'),
+    -- 10
+    (1, 3, 2534, 1630, 'rapid', 10, 'draw', NULL, 'Game ended in a draw'),
+    -- 11
+    (3, 2, 2500, 2664, 'blitz', 11, 'black win', 'checkmate', 'Admin lost by checkmate'),
+    -- 12
+    (4, 3, 1500, 1, 'blitz', 12, 'white win', 'resign', 'Client19 resigned'),
+    -- 13
+    (3, 1, 2322, 2839, 'bullet', 13, 'white win', 'checkmate', 'Admin won by checkmate'),
+    -- 14
+    (2, 3, 2022, 1630, 'rapid', 14, 'draw', NULL, 'Game ended in a draw'),
+    -- 15
+    (3, 4, 1, 1500, 'blitz', 15, 'black win', 'time', 'Admin lost on time'),
+    -- 16
+    (1, 3, 2839, 1, 'bullet', 16, 'white win', 'checkmate', 'YouSsef won by checkmate'),
+    -- 17
+    (3, 2, 1630, 2022, 'rapid', 17, 'white win', 'resign', 'Zaissi resigned'),
+    -- 18
+    (4, 3, 100, 1, 'bullet', 18, 'black win', 'checkmate', 'Admin won by checkmate'),
+    -- 19
+    (3, 1, 1, 2500, 'blitz', 19, 'draw', NULL, 'Game ended in a draw'),
+    -- 20
+    (2, 3, 2839, 2322, 'bullet', 20, 'black win', 'time', 'Admin lost on time')
 )
-INSERT INTO friends (id, sender_id, reciever_id, status)
+
+INSERT INTO games (
+    white_id,
+    black_id,
+    white_elo,
+    black_elo,
+    game_type,
+    time_stamp,
+    result,
+    status,
+    reason,
+    message,
+    whiteEx,
+    blackEx,
+    KFact
+)
 SELECT
-    base.max_id + ROW_NUMBER() OVER (ORDER BY nf.reciever_id),
-    nf.sender_id,
-    nf.reciever_id,
-    nf.status
-FROM new_friends nf
-CROSS JOIN base
-WHERE EXISTS (
-    SELECT 1 FROM users u WHERE u.user_id = nf.reciever_id
-)
-AND NOT EXISTS (
-    SELECT 1
-    FROM friends f
-    WHERE f.sender_id = nf.sender_id
-      AND f.reciever_id = nf.reciever_id
-);
+    white_id,
+    black_id,
+    white_elo,
+    black_elo,
+    game_type,
+    NOW() - make_interval(days => days_ago),
+    result,
+    'FINISHED',
+    reason,
+    message,
+
+    -- Expected score for white
+    1.0 / (1.0 + POWER(10.0, (black_elo - white_elo)::numeric / 400.0)),
+
+    -- Expected score for black
+    1.0 / (1.0 + POWER(10.0, (white_elo - black_elo)::numeric / 400.0)),
+
+    20
+FROM games_data;

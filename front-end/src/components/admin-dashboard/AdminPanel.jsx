@@ -32,7 +32,7 @@ export default function AdminPanel(){
 
     const getPlayers = async () => {
 
-                console.log("find user == " + find)
+        console.log("find user == " + find)
 
 
         console.log("sending the req with: pageNo == " + pageNo + " sortby == " + sortBy + " search for == " + findUser + " sortdir == " + sortDirection);

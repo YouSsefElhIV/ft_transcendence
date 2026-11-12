@@ -3,13 +3,15 @@ import { Outlet, Navigate } from 'react-router-dom'
 import { AuthContext } from '../../App';
 import { useContext } from 'react';
 import TopBar from '../admin-dashboard/TopBar';
-import Footer from '../admin-dashboard/Footer';
+import Footer from '../FooterComponents/Footer';
 
 
 function ProtectedRoute() {
 
     const { authenticated, setup, reseting, twoFa, role } = useContext(AuthContext)
 
+    if (twoFa)
+        return <Navigate to="/login/verify" />
     if (twoFa)
         return <Navigate to="/login/verify" />
 
@@ -26,7 +28,7 @@ function ProtectedRoute() {
             <>
 
                 {/* <div className="h-screen w-full flex items-center flex-col bg-gradient-to-tr from-[#222e4a] to-[#121829]"> */}
-                <div className="h-full md:min-h-screen w-full flex items-center flex-col bg-gradient-to-tr from-[#222e4a] to-[#121829]">
+                <div className="h-full md:min-h-z w-full flex items-center flex-col bg-gradient-to-tr from-[#222e4a] to-[#121829]">
                     <TopBar />
 
                     <Outlet />
@@ -68,6 +70,7 @@ export function ProtectedRouteWithoutBar() {
                 )
 
 }
+
 
 
 export default ProtectedRoute;

@@ -31,7 +31,7 @@ export default function UserStatus( { currUser } ){
                                 </div>
                             :
                             (currUser.suspendTime != null && new Date(currUser.suspendTime) > new Date() ) ? 
-                                <div className='flex flex-row items-center gap-2 border-golden lg:border-[1px] p-1 lg:p-2 rounded-2xl lg:bg-light_golden
+                                <div className='flex flex-row items-center gap-2 border-golden lg:border-[1px] p-1 lg:p-2 rounded-2xl lg:bg-light_golden/50
                                     lg:relative absolute left-8 bottom-3 group-hover:bottom-6 lg:left-0 lg:bottom-0 lg:group-hover:bottom-0'>
                                     <div className='bg-bright_golden h-2 w-2  rounded-full'></div>
                                     <label className='text-bright_golden text-[clamp(8px,1vw,12px)] hidden lg:block'>Suspended</label>
