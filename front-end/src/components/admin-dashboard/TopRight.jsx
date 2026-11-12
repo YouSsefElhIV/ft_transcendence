@@ -12,7 +12,6 @@ import { GetTimeByDayjs } from "../gameComponents/chat";
 import { isTrue } from "../../store/gameSettingStore";
 import { useNavigate } from "react-router-dom";
 import { setUserStore } from "../../store/userStore";
-import { setUserStore } from "../../store/userStore";
 
 
 const ICONS = {
@@ -23,7 +22,6 @@ const ICONS = {
   removeFriend: { Icon: UserRoundMinus, color: "text-error_text" },
   rejectFriend: { Icon: UserRoundX, color: "text-error_text" },
   reject: { Icon: X, color: "text-error_text" },
-  message: { Icon: MessageSquareText, color: "text-bright_golden"}
   message: { Icon: MessageSquareText, color: "text-bright_golden"}
 };
 

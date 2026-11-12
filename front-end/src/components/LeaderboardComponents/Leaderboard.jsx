@@ -87,7 +87,7 @@ export default function Leaderboard() {
                             onClick={() => setSortBy("bullet")} >BULLET</button>
                     </div>
 
-                    <div className='border-[1px] border-border_color rounded-md text-text_primary w-full overflow-auto scrollbar-thin h-full'> { /* this is for the full panel*/}
+                    <div className='border-[1px] border-border_color rounded-md text-text_primary w-full overflow-auto scrollbar-thin'> { /* this is for the full panel*/}
 
                         <TableHead setSortBy={setSortBy} />
 
