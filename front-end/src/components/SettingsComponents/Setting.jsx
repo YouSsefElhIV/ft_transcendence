@@ -13,14 +13,11 @@ import GameSettings from "./GameSettings";
 
 export default function Setting ( ){
 
-
-    // i would need a useEffect to get the user's default settings ( 2FA and game settings ).
-
     const [ tabSelected, setTabSelected ] = useState("Profile settings")
     return (
         <>
             <div className="flex w-[80%] h-full min-h-screen m-3 rounded-md border-border_color border-[1px] p-3 bg-primary">
-                <div className={`w-[20%] p-4 border-r-[1px] border-border_color pr-0 `}>
+                <div className={`w-[20%] pt-4 border-r-[1px] border-border_color`}>
                     <SettingsTabs title="Profile settings" tabSelected={tabSelected} setTabSelected={setTabSelected} icon={User} />
                     <SettingsTabs title="General settings" tabSelected={tabSelected} setTabSelected={setTabSelected} icon={Settings} />
                     <SettingsTabs title="Game settings" tabSelected={tabSelected} setTabSelected={setTabSelected} icon={Gamepad2} />

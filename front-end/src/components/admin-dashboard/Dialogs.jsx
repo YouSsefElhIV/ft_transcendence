@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import api from '../AuthComponents/axiosInstance'
+import { Ban, ChevronsDown, ChevronsUp, OctagonPause, Pen, TimerOff, Trash } from 'lucide-react'
 
 
 export default function Dialogs({nameTodelete, setNameTodelete, setSuccessMessage, timer, setTimer, getPlayers}) {
@@ -265,81 +266,105 @@ export default function Dialogs({nameTodelete, setNameTodelete, setSuccessMessag
 
     return (
 
-        <>
-        <dialog id='deleteDialog' className='bg-primary m-auto p-4 rounded-xl border-[1px] border-golden shadow-black shadow-md'>
+<>
+        <dialog id='deleteDialog' className='bg-primary mx-auto p-4 rounded-xl border-[1px] border-border_color shadow-2xl backdrop:bg-black/70 max-w-[40%]'>
             <div className='flex justify-center items-center flex-col'>
-                <h1 className={`text-text_primary font-semibold mb:2 flex justify-start text-[clamp(8px,1vw,12px)] ml-1`}> Are you sure you want to delete this user?</h1>
+                <div className='flex items-center'>
+                    <Trash strokeWidth={1} className='text-error_text bg-error_bg/50 lg:md sm:rounded-xl-2 lg:m-2 mr-1 2xl:w-[45px] w-[25px] h-[25px] 2xl:h-[40px]  rounded-md p-1 2xl:p-2 ' />
+                    <h1 className={`text-text_primary font-semibold mb:2 flex justify-start text-[clamp(8px,1vw,12px)] ml-1`}> delete user</h1>
+                </div>
                 <div className='w-[85%] border-[1px] border-border_color m-2'></div>
-                <h1 className={`text-text_secondary font-semibold mb:2 lg:mb-5 flex justify-start text-[clamp(5px,1vw,10px)] ml-1`}> This action is unreversable </h1>
-                <div className='flex flex-row justify-around w-full mt-6'>
-                <button className='flex items-center justify-center border-[1px] border-border_color p-1 lg:p-2 text-[clamp(8px,1vw,12px)] rounded-lg lg:rounded-xl text-text_primary' onClick={() => {const deleteDialog = document.getElementById("deleteDialog");deleteDialog.close()}}>Cancel</button>
-                <button className='flex items-center justify-center border-[1px] p-1 lg:p-2 text-[clamp(8px,1vw,12px)] rounded-lg lg:rounded-xl bg-error_card_bg border-error_border text-error_text' onClick={() => deleteUser(nameTodelete)}>delete</button>
+                <h1 className={`text-text_secondary font-semibold mb:2 lg:mb-5 flex justify-start text-[clamp(5px,1vw,10px)] ml-1`}> This action is unreversable. The user will be deleted from the database </h1>
+                <div className='flex flex-row justify-end gap-2 w-full'>
+                <button className='flex items-center justify-center hover:brightness-125 border-[1px] border-border_color p-1 lg:p-2 text-[clamp(8px,1vw,12px)] rounded-lg lg:rounded-xl text-text_primary' onClick={() => {const deleteDialog = document.getElementById("deleteDialog");deleteDialog.close()}}>Cancel</button>
+                <button className='flex items-center justify-center hover:brightness-125 border-[1px] p-1 lg:p-2 text-[clamp(8px,1vw,12px)] rounded-lg lg:rounded-xl bg-error_card_bg border-error_border text-error_text' onClick={() => deleteUser(nameTodelete)}>delete</button>
                 </div>
             </div>
         </dialog>
 
 
-        <dialog id='promoteDialog' className='bg-primary m-auto p-4 rounded-xl border-[1px] border-golden shadow-black shadow-md'>
+        <dialog id='promoteDialog' className='bg-primary mx-auto p-4 rounded-xl border-[1px] border-border_color shadow-2xl backdrop:bg-black/70 max-w-[40%]'>
             <div className='flex justify-center items-center flex-col'>
-                <h1 className={`text-text_primary font-semibold text-[clamp(8px,1vw,12px)]`}>Are you sure you want to give this user admin privileges?</h1>
+                <div className='flex items-center'>
+                    <ChevronsUp strokeWidth={1} className='text-gray-400 bg-secondary lg:mt-2 lg:m-2 mr-1 2xl:w-[45px] w-[25px] h-[25px] 2xl:h-[40px]  rounded-md p-1 2xl:p-2 ' />
+                    <h1 className={`text-text_primary font-semibold text-[clamp(8px,1vw,12px)]`}>Grant privileges</h1>
+                </div>
                 <div className='w-[85%] border-[1px] border-border_color m-2'></div>
                 <h1 className={`text-text_secondary font-semibold mb:2 lg:mb-5 flex justify-start text-[clamp(5px,1vw,10px)] ml-1`}> this user will be able to execute admin actions </h1>
-                <div className='flex flex-row justify-around w-full mt-6'>
-                <button className='flex items-center justify-center border-[1px] border-border_color p-1 lg:p-2 text-[clamp(8px,1vw,12px)] rounded-lg lg:rounded-xl text-text_primary' onClick={() => {const updateDialog = document.getElementById("promoteDialog");updateDialog.close()}}>Cancel</button>
-                <button className='flex items-center justify-center border-[1px] p-1 lg:p-2 text-[clamp(8px,1vw,12px)] rounded-lg lg:rounded-xl bg-success_card_bg border-success_border text-success_text' onClick={() => promoteUser(nameTodelete, "promoteDialog")}>Confirm</button>
+                <div className='flex flex-row justify-end gap-2 w-full'>
+                <button className='flex items-center hover:brightness-125 justify-center border-[1px] border-border_color p-1 lg:p-2 text-[clamp(8px,1vw,12px)] rounded-lg lg:rounded-xl text-text_primary' onClick={() => {const updateDialog = document.getElementById("promoteDialog");updateDialog.close()}}>Cancel</button>
+                <button className='flex items-center hover:brightness-125 justify-center border-[1px] p-1 lg:p-2 text-[clamp(8px,1vw,12px)] rounded-lg lg:rounded-xl bg-success_card_bg border-success_border text-success_text' onClick={() => promoteUser(nameTodelete, "promoteDialog")}>Confirm</button>
                 </div>
             </div>
         </dialog>
 
 
-        <dialog id='banDialog' className='bg-primary m-auto p-4 rounded-xl border-[1px] border-golden shadow-black shadow-md'>
+        <dialog id='banDialog' className='bg-primary mx-auto p-4 rounded-xl border-[1px] border-border_color shadow-2xl backdrop:bg-black/70 max-w-[40%]'>
             <div className='flex justify-center items-center flex-col'>
-                <h1 className={`text-text_primary font-semibold mb:2 flex justify-start text-[clamp(8px,1vw,12px)] ml-1`}> Are you sure you want to ban this user?</h1>
+                <div className='flex items-center'>
+                    <Ban strokeWidth={1} className='text-error_text lg:mt-2 lg:m-2 2xl:w-[45px] w-[25px] h-[25px] 2xl:h-[40px] rounded-md p-1 2xl:p-2 ' />
+                    <h1 className={`text-text_primary font-semibold mb:2 flex justify-start text-[clamp(8px,1vw,12px)] ml-1`}> Ban user</h1>
+                </div>
                 <div className='w-[85%] border-[1px] border-border_color m-2'></div>
                 <h1 className={`text-text_secondary font-semibold mb:2 lg:mb-5 flex justify-start text-[clamp(5px,1vw,10px)] ml-1`}> this user will no longer be able to login </h1>
-                <div className='flex flex-row justify-around w-full mt-6'>
-                <button className='flex items-center justify-center border-[1px] border-border_color p-1 lg:p-2 text-[clamp(8px,1vw,12px)] rounded-lg lg:rounded-xl text-text_primary' onClick={() => {const banDialog = document.getElementById("banDialog");banDialog.close()}}>Cancel</button>
-                <button className='flex items-center justify-center border-[1px] p-1 lg:p-2 text-[clamp(8px,1vw,12px)] rounded-lg lg:rounded-xl bg-error_card_bg border-error_border text-error_text' onClick={() => banUser(nameTodelete, "banDialog")}>Confirm</button>
+                <div className='flex flex-row justify-end gap-2 w-full'>
+                <button className='flex items-center hover:brightness-125 justify-center border-[1px] border-border_color p-1 lg:p-2 text-[clamp(8px,1vw,12px)] rounded-lg lg:rounded-xl text-text_primary' onClick={() => {const banDialog = document.getElementById("banDialog");banDialog.close()}}>Cancel</button>
+                <button className='flex items-center hover:brightness-125 justify-center border-[1px] p-1 lg:p-2 text-[clamp(8px,1vw,12px)] rounded-lg lg:rounded-xl bg-error_card_bg border-error_border text-error_text' onClick={() => banUser(nameTodelete, "banDialog")}>Confirm</button>
                 </div>
             </div>
         </dialog>
 
-        <dialog id='unBanDialog' className='bg-primary m-auto p-4 rounded-xl border-[1px] border-golden shadow-black shadow-md'>
+        <dialog id='unBanDialog' className='bg-primary mx-auto p-4 rounded-xl border-[1px] border-border_color shadow-2xl backdrop:bg-black/70 max-w-[40%]'>
             <div className='flex justify-center items-center flex-col'>
-                <h1 className={`text-text_primary font-semibold mb:2 flex justify-start text-[clamp(8px,1vw,12px)] ml-1`}> Are you sure you want to unban this user?</h1>
-                <div className='flex flex-row justify-around w-full mt-6'>
-                <button className='flex items-center justify-center border-[1px] border-border_color p-1 lg:p-2 text-[clamp(8px,1vw,12px)] rounded-lg lg:rounded-xl text-text_primary' onClick={() => {const unBanDialog = document.getElementById("unBanDialog");unBanDialog.close()}}>Cancel</button>
-                <button className='flex items-center justify-center border-[1px] p-1 lg:p-2 text-[clamp(8px,1vw,12px)] rounded-lg lg:rounded-xl bg-error_card_bg border-error_border text-error_text' onClick={() => unBanUser(nameTodelete, "unBanDialog")}>Confirm</button>
+                <div className='flex items-center'>
+                    <Ban strokeWidth={1} className='text-error_text lg:mt-2 lg:m-2 mr-1 2xl:w-[45px] w-[25px] h-[25px] 2xl:h-[40px] rounded-md p-1 2xl:p-2 ' />
+                    <h1 className={`text-text_primary font-semibold mb:2 flex justify-start text-[clamp(8px,1vw,12px)] ml-1`}> Unban user</h1>
+                </div>
+                <div className='w-[85%] border-[1px] border-border_color m-2'></div>
+                <div className='flex flex-row justify-end w-full gap-2 mt-2'>
+                <button className='flex items-center hover:brightness-125 justify-center border-[1px] border-border_color p-1 lg:p-2 text-[clamp(8px,1vw,12px)] rounded-lg lg:rounded-xl text-text_primary' onClick={() => {const unBanDialog = document.getElementById("unBanDialog");unBanDialog.close()}}>Cancel</button>
+                <button className='flex items-center hover:brightness-125 justify-center border-[1px] p-1 lg:p-2 text-[clamp(8px,1vw,12px)] rounded-lg lg:rounded-xl bg-error_card_bg border-error_border text-error_text' onClick={() => unBanUser(nameTodelete, "unBanDialog")}>Confirm</button>
                 </div>
             </div>
         </dialog>
 
 
-        <dialog id='demoteDialog' className='bg-primary m-auto p-4 rounded-xl border-[1px] border-golden shadow-black shadow-md'>
+        <dialog id='demoteDialog' className='bg-primary mx-auto p-4 rounded-xl border-[1px] border-border_color shadow-2xl backdrop:bg-black/70 max-w-[40%]'>
             <div className='flex justify-center items-center flex-col'>
-                <h1 className={`text-text_primary font-semibold mb:2 flex justify-start text-[clamp(8px,1vw,12px)] ml-1`}> Are you sure you want to revoke this user privileges?</h1>
+                <div className='flex items-center'>
+                    <ChevronsDown strokeWidth={1} className='text-gray-400 bg-secondary lg:mt-2 lg:m-2 mr-1 2xl:w-[45px] w-[25px] h-[25px] 2xl:h-[40px]  rounded-md p-1 2xl:p-2' />
+                    <h1 className={`text-text_primary font-semibold mb:2 flex justify-start text-[clamp(8px,1vw,12px)] ml-1`}> revoke privileges</h1>
+                </div>
                 <div className='w-[85%] border-[1px] border-border_color m-2'></div>
                 <h1 className={`text-text_secondary font-semibold mb:2 lg:mb-5 flex justify-start text-[clamp(5px,1vw,10px)] ml-1`}> this user will no longer be able to execute admin actions </h1>
-                <div className='flex flex-row justify-around w-full mt-6'>
-                <button className='flex items-center justify-center border-[1px] border-border_color p-1 lg:p-2 text-[clamp(8px,1vw,12px)] rounded-lg lg:rounded-xl text-text_primary' onClick={() => {const updateDialog = document.getElementById("demoteDialog");updateDialog.close()}}>Cancel</button>
-                <button className='flex items-center justify-center border-[1px] p-1 lg:p-2 text-[clamp(8px,1vw,12px)] rounded-lg lg:rounded-xl bg-success_card_bg border-success_border text-success_text' onClick={() => demoteUser(nameTodelete, "demoteDialog")}>Confirm</button>
+                <div className='flex flex-row justify-end gap-2 w-full'>
+                <button className='flex items-center hover:brightness-125 justify-center border-[1px] border-border_color p-1 lg:p-2 text-[clamp(8px,1vw,12px)] rounded-lg lg:rounded-xl text-text_primary' onClick={() => {const updateDialog = document.getElementById("demoteDialog");updateDialog.close()}}>Cancel</button>
+                <button className='flex items-center hover:brightness-125 justify-center border-[1px] p-1 lg:p-2 text-[clamp(8px,1vw,12px)] rounded-lg lg:rounded-xl bg-success_card_bg border-success_border text-success_text' onClick={() => demoteUser(nameTodelete, "demoteDialog")}>Confirm</button>
                 </div>
             </div>
         </dialog>
 
-        <dialog id='unSuspendDialog' className='bg-primary m-auto p-4 rounded-xl border-[1px] border-golden shadow-black shadow-md'>
+        <dialog id='unSuspendDialog' className='bg-primary mx-auto p-4 rounded-xl border-[1px] border-border_color shadow-2xl backdrop:bg-black/70 max-w-[40%]'>
             <div className='flex justify-center items-center flex-col'>
-                <h1 className={`text-text_primary font-semibold mb:2 flex justify-start text-[clamp(8px,1vw,12px)] ml-1`}> Are you sure you to unsuspend this user?</h1>
-                <div className='flex flex-row justify-around w-full mt-6'>
-                    <button className='flex items-center justify-center border-[1px] border-border_color p-1 lg:p-2 text-[clamp(8px,1vw,12px)] rounded-lg lg:rounded-xl text-text_primary' onClick={() => {const updateDialog = document.getElementById("unSuspendDialog");updateDialog.close()}}>Cancel</button>
-                    <button className='flex items-center justify-center border-[1px] p-1 lg:p-2 text-[clamp(8px,1vw,12px)] rounded-lg lg:rounded-xl bg-success_card_bg border-success_border text-success_text' onClick={() => unSuspendUser(nameTodelete, "unSuspendDialog")}>Confirm</button>
+                <div className='flex items-center'>
+                    <TimerOff strokeWidth={1} className='text-golden lg:mt-2 lg:m-2 2xl:w-[45px] w-[25px] h-[25px] 2xl:h-[40px]  rounded-md p-1 2xl:p-2 ' />
+                    <h1 className={`text-text_primary font-semibold mb:2 flex justify-start text-[clamp(8px,1vw,12px)] ml-1`}> unsuspend user</h1>
+                </div>
+                <div className='w-[85%] border-[1px] border-border_color m-2'></div>
+                <div className='flex flex-row justify-end gap-2 w-full mt-4'>
+                    <button className='flex items-center hover:brightness-125 justify-center border-[1px] border-border_color p-1 lg:p-2 text-[clamp(8px,1vw,12px)] rounded-lg lg:rounded-xl text-text_primary' onClick={() => {const updateDialog = document.getElementById("unSuspendDialog");updateDialog.close()}}>Cancel</button>
+                    <button className='flex items-center hover:brightness-125 justify-center border-[1px] p-1 lg:p-2 text-[clamp(8px,1vw,12px)] rounded-lg lg:rounded-xl bg-success_card_bg border-success_border text-success_text' onClick={() => unSuspendUser(nameTodelete, "unSuspendDialog")}>Confirm</button>
                 </div>
             </div>
         </dialog>
 
-        <dialog id='modifyDialog' className='bg-primary m-auto p-4 rounded-xl border-[1px] border-golden shadow-black shadow-md min-w-[50%] lg:min-w-[15%]'>
+        <dialog id='modifyDialog' className='bg-primary m-auto p-4 rounded-xl border-[1px] border-golden shadow-2xl backdrop:bg-black/70'>
             <div className='flex justify-center items-center flex-col'>
-                <h1 className={`text-text_primary font-semibold mb:2 flex justify-start text-[clamp(8px,1vw,12px)] ml-1`}> Update {`${ nameTodelete } `} ratings </h1>
+                <div className='flex items-center'>
+                    <Pen strokeWidth={1} className='text-gray-400 bg-secondary lg:mt-2 lg:m-2 mr-1 2xl:w-[45px] w-[25px] 
+                        h-[25px] 2xl:h-[40px]  rounded-md p-1 2xl:p-2 ' />
+                    <h1 className={`text-text_primary font-semibold mb:2 flex justify-start text-[clamp(8px,1vw,12px)] ml-1`}> Update {`${ nameTodelete } `} ratings </h1>
+                </div>
                 
                 <div className='w-[85%] border-[1px] border-border_color m-2'></div>
                 
@@ -362,33 +387,37 @@ export default function Dialogs({nameTodelete, setNameTodelete, setSuccessMessag
                 </div>
 
                 <div className='flex flex-row justify-around w-full mt-6'>
-                    <button className='flex items-center justify-center border-[1px] border-border_color p-1 lg:p-2 text-[clamp(8px,1vw,12px)] rounded-lg lg:rounded-xl text-text_primary' onClick={() => {const modifyDialog = document.getElementById("modifyDialog");modifyDialog.close()}}>Cancel</button>
-                    <button disabled={ ( invalidElo.rapid === true || invalidElo.blitz === true || invalidElo.bullet === true ) ? true : false } className={`flex items-center justify-center border-[1px] p-1 lg:p-2 lg:pl-4 lg:pr-4 text-[clamp(8px,1vw,12px)] rounded-lg lg:rounded-xl 
+                    <button className='flex items-center hover:brightness-125 justify-center border-[1px] border-border_color p-1 lg:p-2 text-[clamp(8px,1vw,12px)] rounded-lg lg:rounded-xl text-text_primary' onClick={() => {const modifyDialog = document.getElementById("modifyDialog");modifyDialog.close()}}>Cancel</button>
+                    <button disabled={ ( invalidElo.rapid === true || invalidElo.blitz === true || invalidElo.bullet === true ) ? true : false } className={`hover:brightness-125 flex items-center justify-center border-[1px] p-1 lg:p-2 lg:pl-4 lg:pr-4 text-[clamp(8px,1vw,12px)] rounded-lg lg:rounded-xl 
                         bg-success_card_bg border-success_border text-success_text ${( invalidElo.rapid === true || invalidElo.blitz === true || invalidElo.bullet === true ) ? "opacity-50 cursor-not-allowed" : ""}`} onClick={() => modifyElo(nameTodelete, "modifyDialog")}>Save</button>
                 </div>
             </div>
         </dialog>
 
-        <dialog id='suspendDialog' className='bg-primary m-auto p-4 rounded-xl border-[1px] border-golden shadow-black shadow-md'>
+        <dialog id='suspendDialog' className='bg-primary mx-auto p-4 rounded-xl border-[1px] border-border_color shadow-2xl backdrop:bg-black/70 max-w-[40%]'>
             <div className='flex justify-center items-center flex-col'>
-                <h1 className={`text-text_primary font-semibold mb:2 flex justify-start text-[clamp(8px,1vw,12px)] ml-1`}> Suspend user</h1>
+                <div className='flex items-center'>
+                    <OctagonPause strokeWidth={1} className='text-gray-400 lg:mt-2 lg:m-2 2xl:w-[45px] w-[25px] h-[25px] 2xl:h-[40px]  rounded-md p-1 2xl:p-2 ' />
+                    <h1 className={`text-text_primary font-semibold mb:2 flex justify-start text-[clamp(8px,1vw,12px)] ml-1`}> Suspend user</h1>
+
+                </div>
                 <div className='w-[85%] border-[1px] border-border_color m-2'></div>
                 <h1 className={`text-text_secondary font-semibold mb:2 lg:mb-5 flex justify-start text-[clamp(5px,1vw,10px)] ml-1`}> This user won't be able to access his account until the suspension expire </h1>
                 <div className='flex flex-row justify-around w-full mt-6'>
                 <div className='flex flex-col w-full'>
                     <h1 className={`text-text_secondary font-bold mb-2 flex justify-start text-[clamp(8px,1vw,12px)] ml-1`}> Suspension duration: </h1>
                     <div className='flex items-center justify-around flex-row mb-10 gap-2'>
-                        <input type="date" className='flex bg-secondary border-[1px] border-border_color text-text_secondary [&::-webkit-calendar-picker-indicator]:invert rounded-lg text-center w-[50%] lg:h-8 h-6 text-[clamp(8px,1vw,10px)] p-2'
+                        <input type="date" className='flex bg-secondary border-[1px] border-border_color text-text_secondary [&::-webkit-calendar-picker-indicator]:invert rounded-lg text-center w-[50%] lg:h-8 h-6 sm:text-[12px] text-[8px] p-0 sm:p-2'
                             min={new Date().toISOString().split("T")[0]} defaultValue={new Date().toISOString().split("T")[0]} 
                             onChange={(e) => initDate(e.currentTarget.value)} />
-                        <input type="time" className='flex bg-secondary border-[1px] border-border_color text-text_secondary [&::-webkit-calendar-picker-indicator]:invert rounded-lg text-center w-[50%] lg:h-8 h-6 text-[clamp(8px,1vw,10px)] p-2'
+                        <input type="time" className='flex bg-secondary border-[1px] border-border_color text-text_secondary [&::-webkit-calendar-picker-indicator]:invert rounded-lg text-center w-[50%] lg:h-8 h-6 sm:text-[12px] text-[8px] p-0 sm:p-2'
                          defaultValue={new Date().toISOString().split('T')[1].split('.')[0]} 
                         onChange={(e) => initTime(e.currentTarget.value) } />
                     </div>
-                    <button className={`flex items-center justify-center border-[1px] p-1 lg:p-2 text-[clamp(8px,1vw,12px)] rounded-lg lg:rounded-xl bg-light_golden border-bright_golden text-bright_golden mb-2
+                    <button className={`flex items-center justify-center border-[1px] p-1 lg:p-2 text-[clamp(8px,1vw,12px)] rounded-lg lg:rounded-xl bg-light_golden hover:brightness-125 border-bright_golden text-text_primary mb-2
                     ${invalidDate ? "cursor-not-allowed opacity-50" : " opacity-100 cursor-pointer"}`}
                         onClick={() => suspendUser(nameTodelete)} disabled={invalidDate.length > 0}>Suspend</button>
-                    <button className='flex items-center justify-center border-[1px] border-border_color p-1 lg:p-2 text-[clamp(8px,1vw,12px)] rounded-lg lg:rounded-xl text-text_primary' 
+                    <button className='flex items-center hover:brightness-125 justify-center border-[1px] border-border_color p-1 lg:p-2 text-[clamp(8px,1vw,12px)] rounded-lg lg:rounded-xl text-text_primary' 
                         onClick={() => {const suspendDialog = document.getElementById("suspendDialog");suspendDialog.close()}}>Cancel</button>
 
                 </div>

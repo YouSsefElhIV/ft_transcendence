@@ -1,8 +1,5 @@
 package com.ft_chess.ft_trans.controllers;
 
-import java.util.List;
-import java.util.Map;
-
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -14,6 +11,9 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.ft_chess.ft_trans.records.TwoFaRecord;
 import com.ft_chess.ft_trans.records.UpdatePasswordRecord;
+import com.ft_chess.ft_trans.records.ChangeUsernameRecord;
+import com.ft_chess.ft_trans.records.NewUsernameRecord;
+import com.ft_chess.ft_trans.records.UpdateBioRecord;
 import com.ft_chess.ft_trans.services.ProfileService;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -56,7 +56,7 @@ public class ProfileController {
 
 
     @PostMapping("/settings/update-twoFa")
-    public ResponseEntity<?> updateTwoFa(HttpServletRequest request, @Valid @RequestBody  TwoFaRecord twoFa ){
+    public ResponseEntity<?> updateTwoFa(HttpServletRequest request, @Valid @RequestBody TwoFaRecord twoFa ){
         return profileService.updateTwoFa(request, twoFa.twoFa());
     }
 
@@ -64,4 +64,24 @@ public class ProfileController {
     public ResponseEntity<?> getTwoFaValue(HttpServletRequest request){
         return profileService.getTwoFaValue(request);
     }
+
+    @GetMapping("/settings/profile-data")
+    public ResponseEntity<?> getProfileData(HttpServletRequest request){
+        return profileService.getProfileData(request);
+    }
+
+    @PostMapping("/settings/update-username")
+    public ResponseEntity<?> updateUsername(HttpServletRequest request, @Valid @RequestBody ChangeUsernameRecord updateUsername){
+        return profileService.updateUsername(request, updateUsername);
+    }
+
+    @PostMapping("/settings/update-bio")
+    public ResponseEntity<?> updateBio(HttpServletRequest request, @Valid @RequestBody UpdateBioRecord bio){
+        return profileService.updateBio(request, bio.bio());
+    }
+
+    // @PostMapping("/settings/updatePicture")
+    // public ResponseEntity<?> updatePicture(HttpServletRequest request, @Valid @RequestBody UpdateProfileRecord profileData){
+    //     return profileService.updatePicture(request, profileData);
+    // }
 }
