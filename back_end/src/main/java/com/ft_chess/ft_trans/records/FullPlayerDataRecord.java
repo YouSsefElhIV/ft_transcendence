@@ -10,8 +10,6 @@ public record FullPlayerDataRecord(
     @NotBlank String image,
     @NotBlank Date joiningDate,
     String bio,
-    boolean is_banned,
-    boolean is_suspended,
     Long rapidElo,
     Long blitzElo,
     Long bulletElo,
@@ -26,9 +24,9 @@ public record FullPlayerDataRecord(
 )
 {
     public FullPlayerDataRecord(
-        PlayerDataRecord player, List<GamesRecord> games, List<FriendsRecord> friends, boolean self, boolean is_suspended
+        PlayerDataRecord player, List<GamesRecord> games, List<FriendsRecord> friends, boolean self
     ){
-        this(player.username(), player.image(), player.joiningDate(), player.bio(), player.is_banned(), is_suspended,
+        this(player.username(), player.image(), player.joiningDate(), player.bio(),
         player.rapidElo(), player.blitzElo(), player.bulletElo(), player.win(), player.lost(), player.draw(), player.totalGamesPlayed(), player.totalFriends(), games, friends, self);
     }
 }

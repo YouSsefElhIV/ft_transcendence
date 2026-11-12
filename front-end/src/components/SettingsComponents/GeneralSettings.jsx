@@ -145,112 +145,84 @@ export default function GeneralSettings(){
     return(
         <>
             {/* this is for the password */}
-            <div className="p-5 gap-3 flex flex-col">
+            <div className="pl-4">
                 { successMessage && <SuccessPopUp successMessage={ successMessage } /> }
                 { errorMessage && <ErrorPopUp errorMessage={ errorMessage } /> }
-
-                <div className="p-3 rounded-md bg-secondary border-[1px] border-border_color">
-
-                    <div className="flex gap-2 items-center">
-                    <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#997E25]/15">
-                        <Lock size={19} className="text-[#FFC300]" />
+                
+                <div className="flex gap-2 items-center">
+                    <Lock strokeWidth={2} size={15} className="text-text_primary" />
+                    <label className="text-text_primary text-[12px] font-bold">Change password</label>
+                </div>
+                <div className=" flex justify-between items-center gap-5">
+                    <label className="text-text_primary font-semibold text-[8px] text-nowrap"> Current Password </label>
+                    <div className='relative mt-1 flex-1'>
+                        <input id="currInput" placeholder="current password" type={show ? "text" : "password"} onChange={(e) => {setCurrentPassword(e.currentTarget.value)}}
+                        className={`mt-1.5 w-full rounded-sm border bg-[#171735] px-3 py-2.5 text-[8px] text-[#F5F5F5] outline-none
+                        placeholder:text-[#777b9b] focus:border-[#997E25]  ${emptyCurrentPassword === true ? "border-red-800" : "border-border_color"} `}/>
+                        {!show && <EyeClosed color="#F5F5F5" className='absolute right-7 lg:right-10 top-6 -translate-y-1/2 lg:h-[35%] h-[25%]' onClick={()=> setShow(!show)}/>}
+                        {show && <Eye color="#F5F5F5" className='absolute right-7 lg:right-10 top-6 -translate-y-1/2 h-[35%]' onClick={()=> setShow(!show)}/>}
                     </div>
-                        <label className="text-text_primary text-[14px] font-bold">Change password</label>
+                </div>
+                <div className=" flex justify-between items-center gap-8">
+                    <label className="text-text_primary font-semibold text-[8px] text-nowrap"> New Password </label>
+                    <div className='relative mt-1 flex-1'>
+                        <input id="newInput" placeholder="New password" type={showNew ? "text" : "password"} onChange={(e) => {setNewPassword(e.currentTarget.value)}}
+                        className={`mt-1.5 w-full rounded-sm border border-[#2b2b50] bg-[#171735] px-3 py-2.5 text-[8px] text-[#F5F5F5]
+                        outline-none placeholder:text-[#777b9b] focus:border-[#997E25]  ${emptyNewPassword === true ? "border-red-800" : "border-border_color"} `} />
+                        {!showNew && <EyeClosed color="#F5F5F5" className='absolute right-7 lg:right-10 top-6 -translate-y-1/2 lg:h-[35%] h-[25%]' onClick={()=> setShowNew(!showNew)}/>}
+                        {showNew && <Eye color="#F5F5F5" className='absolute right-7 lg:right-10 top-6 -translate-y-1/2 h-[35%]' onClick={()=> setShowNew(!showNew)}/>}
                     </div>
-                    {/* <div className=""> */}
-                        <label className="text-text_primary font-semibold text-[12px] text-nowrap"> Current Password </label>
-                        <div className='relative'>
-                            <input id="currInput" placeholder="current password" type={show ? "text" : "password"} onChange={(e) => {setCurrentPassword(e.currentTarget.value)}}
-                            className={`mt-1.5 w-full rounded-sm border bg-[#171735] px-3 py-2.5 text-[12px] text-[#F5F5F5] outline-none
-                            placeholder:text-[#777b9b] focus:border-[#997E25] transition-all duration-200 ease-in-out ${emptyCurrentPassword === true ? "border-red-800" : "border-border_color"}`}/>
-                            {!show && <EyeClosed color="#F5F5F5" className='absolute right-7 lg:right-10 top-6 -translate-y-1/2 lg:h-[35%] h-[25%]' onClick={()=> setShow(!show)}/>}
-                            {show && <Eye color="#F5F5F5" className='absolute right-7 lg:right-10 top-6 -translate-y-1/2 h-[35%]' onClick={()=> setShow(!show)}/>}
-                        </div>
-                    {/* </div> */}
-                    {/* <div className=" flex justify-between items-center gap-8"> */}
-                        <label className="text-text_primary font-semibold text-[12px] text-nowrap"> New Password </label>
-                        <div className='relative'>
-                            <input id="newInput" placeholder="New password" type={showNew ? "text" : "password"} onChange={(e) => {setNewPassword(e.currentTarget.value)}}
-                            className={`mt-1.5 w-full rounded-sm border border-[#2b2b50] bg-[#171735] px-3 py-2.5 text-[12px] text-[#F5F5F5]
-                            outline-none placeholder:text-[#777b9b] focus:border-[#997E25] transition-all duration-200 ease-in-out  ${emptyNewPassword === true ? "border-red-800" : "border-border_color"} `} />
-                            {!showNew && <EyeClosed color="#F5F5F5" className='absolute right-7 lg:right-10 top-6 -translate-y-1/2 lg:h-[35%] h-[25%]' onClick={()=> setShowNew(!showNew)}/>}
-                            {showNew && <Eye color="#F5F5F5" className='absolute right-7 lg:right-10 top-6 -translate-y-1/2 h-[35%]' onClick={()=> setShowNew(!showNew)}/>}
-                        {/* </div> */}
+                </div>
+                <div className=" flex justify-between items-center gap-5">
+                    <label className="text-text_primary font-semibold text-[8px] text-nowrap"> Confirm Password </label>
+                    <div className='relative mt-1 flex-1'>
+                        <input id="confirmInput" placeholder="Confirm password" type={showConfirm ? "text" : "password"} onChange={(e) => {setConfirmPassword(e.currentTarget.value)}}
+                        className={`mt-1.5 w-full rounded-sm border border-[#2b2b50] bg-[#171735] px-3 py-2.5 text-[8px]
+                         text-[#F5F5F5] outline-none placeholder:text-[#777b9b] focus:border-[#997E25]  ${emptyConfirmPassword === true ? "border-red-800" : "border-border_color"}`} />
+                        {!showConfirm && <EyeClosed color="#F5F5F5" className='absolute right-7 lg:right-10 top-6 -translate-y-1/2 lg:h-[35%] h-[25%]' onClick={()=> setShowConfirm(!showConfirm)}/>}
+                        {showConfirm && <Eye color="#F5F5F5" className='absolute right-7 lg:right-10 top-6 -translate-y-1/2 h-[35%]' onClick={()=> setShowConfirm(!showConfirm)}/>}
                     </div>
-                    {/* <div className=" flex justify-between items-center gap-5"> */}
-                        <label className="text-text_primary font-semibold text-[12px] text-nowrap"> Confirm Password </label>
-                        <div className='relative'>
-                            <input id="confirmInput" placeholder="Confirm password" type={showConfirm ? "text" : "password"} onChange={(e) => {setConfirmPassword(e.currentTarget.value)}}
-                            className={`mt-1.5 w-full rounded-sm border border-[#2b2b50] bg-[#171735] px-3 py-2.5 text-[12px]
-                            text-[#F5F5F5] outline-none placeholder:text-[#777b9b] focus:border-[#997E25] transition-all duration-200 ease-in-out  ${emptyConfirmPassword === true ? "border-red-800" : "border-border_color"}`} />
-                            {!showConfirm && <EyeClosed color="#F5F5F5" className='absolute right-7 lg:right-10 top-6 -translate-y-1/2 lg:h-[35%] h-[25%]' onClick={()=> setShowConfirm(!showConfirm)}/>}
-                            {showConfirm && <Eye color="#F5F5F5" className='absolute right-7 lg:right-10 top-6 -translate-y-1/2 h-[35%]' onClick={()=> setShowConfirm(!showConfirm)}/>}
-                        </div>
-                    {/* </div> */}
-                    <div className="flex justify-end">
-                        <button id="changePasswordButton" className={`flex text-[clamp(6px,1vw,10px)] text-text_primary font-bold border-[1px] border-border_color 
-                        bg-light_golden p-2 rounded-md m-2 hover:opacity-80 hover:text-primary disabled:opacity-50 disabled:cursor-not-allowed`} onClick={() => changePassword()}>Change password</button>
-                    </div>
-
+                </div>
+                <div className="flex justify-end">
+                    <button id="changePasswordButton" className={`flex text-[clamp(6px,1vw,10px)] text-text_secondary border-[1px] border-border_color 
+                    bg-light_golden p-2 rounded-md m-2 hover:text-black disabled:opacity-50 disabled:cursor-not-allowed`} onClick={() => changePassword()}>Change password</button>
                 </div>
                 <div>
-
-                    <div className="p-2 rounded-md bg-secondary border-[1px] border-border_color">
-                        <div className="flex flex-col">
-                            <div className="flex items-center gap-2">
-                                <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#997E25]/15">
-                                    <ShieldLock size={19} className="text-[#FFC300]" />
-                                </div>
-                                <div className="flex flex-col">
-                                    <label className="text-text_primary text-[12px] font-bold">Two-Factore authentication</label>
-                                    <label className="text-text_primary text-[8px] font-extralight">Add an extra layer of protection to your account</label>
-                                </div>
-                            </div>
+                    <div className="flex flex-col">
+                        <div className="flex items-center gap-2">
+                            <ShieldLock strokeWidth={2} size={15} className="text-text_primary" />
+                            <label className="text-text_primary text-[12px] font-bold">Two-Factore authentication</label>
                         </div>
-                        <div className="flex flex-row items-center gap-4 px-4">
-                            {
-                                twoFa === true
-                                ?<>
-                                <div className="flex items-center w-full justify-between border-[1px] border-border_color rounded-md px-4 mt-2 bg-primary">
-                                    <div className="flex flex-col">
-                                        <label className="text-text_primary text-[12px] text-nowrap">2FA is enabled</label>
-                                        <label className="text-text_primary text-[9px] font-light text-nowrap">Your account has an additional layer of protection.</label>
-                                    </div>
-                                    <button className="flex text-[8px] text-error_text border-[1px]
-                                    px-4 py-2 rounded-md m-2  hover:bg-error_card_bg border-error_border font-bold hover:text-text_primary" onClick={() => { const dialog = document.getElementById("twoFaDialoge"); dialog.showModal(); } }>Disable</button>
-                                </div>
-                                </>
-                                :<>
-                                <div className="flex items-center w-full justify-between border-[1px] border-border_color rounded-md px-4 mt-2 bg-primary">
-                                    <div className="flex flex-col">
-                                        <label className="text-text_primary text-[12px] text-nowrap">2FA is disabled</label>
-                                        <label className="text-text_primary text-[9px] text-nowrap">Your account is currently protected by your password only.</label>
-                                    </div>
-                                    <button className="flex text-[8px] text-success_text border-[1px] border-success_border
-                                    px-4 py-2 rounded-md m-2  hover:bg-success_card_bg font-bold hover:text-text_primary" onClick={() => { const dialog = document.getElementById("twoFaDialoge"); dialog.showModal(); } }>Enable</button>
-                                </div>
-                                </>
-                            }
-                        </div>
+                        <label className="text-text_primary text-[8px] font-extralight pl-2">Add an extra layer of protection to your account</label>
                     </div>
+                    <div className="flex flex-row items-center gap-4 px-4">
+                        {
+                            twoFa === true
+                            ?<>
+                                <label className="text-text_primary font-semibold text-[8px] text-nowrap">2FA is enabled</label>
+                                <button className="flex text-[8px] text-error_text border-[1px]
+                                px-4 py-2 rounded-md m-2 hover:text-text_secondary hover:bg-secondary border-error_border" onClick={() => { const dialog = document.getElementById("twoFaDialoge"); dialog.showModal(); } }>Disable</button>
+                            </>
+                            :<>
+                                <label className="text-text_primary font-semibold text-[8px] text-nowrap">2FA is disabled</label>
+                                <button className="flex text-[8px] text-success_text border-[1px] border-success_border
+                                px-4 py-2 rounded-md m-2 hover:text-text_secondary hover:bg-secondary" onClick={() => { const dialog = document.getElementById("twoFaDialoge"); dialog.showModal(); } }>Enable</button>
+                            </>
+                        }
                     </div>
+                </div>
             </div>
-                <dialog id='twoFaDialoge' className='bg-primary mx-auto p-4 rounded-xl border-[1px] border-border_color shadow-2xl backdrop:bg-black/70 max-w-[40%]'>
+                <dialog id='twoFaDialoge' className='bg-primary m-auto p-4 rounded-xl border-[1px] border-golden shadow-black shadow-md max-w-[40%]'>
                     <div className='flex justify-center items-center flex-col'>
-                       <div className="flex gap-2 items-center">
-                            <div className={`flex h-10 w-10 items-center justify-center rounded-lg border-[1px] ${twoFa ? "bg-error_bg border-error_border" : "bg-success_card_bg border-success_border"} `}>
-                                <ShieldLock size={19} className="text-[#FFC300]" />
-                            </div>
-                            { twoFa === false && <h1 className={`text-text_primary font-semibold mb:2 flex justify-start text-[12px] ml-1`}> Enable Two-Factor Authentication?</h1>}
-                            { twoFa === true && <h1 className={`text-text_primary font-semibold mb:2 flex justify-start text-[12px] ml-1`}> Disable Two-Factor Authentication?</h1>}
-                            </div>
+                        { twoFa === false && <h1 className={`text-text_primary font-semibold mb:2 flex justify-start text-[9px] ml-1`}> Enable Two-Factor Authentication?</h1>}
+                        { twoFa === true && <h1 className={`text-text_primary font-semibold mb:2 flex justify-start text-[9px] ml-1`}> Disable Two-Factor Authentication?</h1>}
                         <div className='w-[85%] border-[1px] border-border_color m-2'></div>
-                        { twoFa === false && <h1 className={`text-text_secondary font-semibold mb:2 lg:mb-5 flex justify-start text-[12px] ml-1`}>Add an extra layer of security to your account. You'll be required to verify your identity using a second authentication step when signing in.</h1> }
-                        { twoFa === true && <h1 className={`text-text_secondary font-semibold mb:2 lg:mb-5 flex justify-start text-[12px] ml-1`}>Your account will no longer require a second verification step when signing in. This makes your account less secure if your password is compromised.</h1> }
-                        <div className='flex flex-row justify-end gap-3 w-full mt-6'>
-                        <button className='flex items-center justify-center border-[1px] border-border_color px-4 py-2 hover:bg-secondary text-[clamp(8px,1vw,12px)] rounded-md text-text_primary' onClick={() => {const dialoge = document.getElementById("twoFaDialoge");dialoge.close()}}>Cancel</button>
-                        { twoFa === false  && <button className='flex items-center justify-center border-[1px] px-4 py-2 hover:bg-success_card_bg hover:text-text_primary text-[clamp(8px,1vw,12px)] rounded-md bg-transparent border-success_border text-success_text' onClick={() => update2Fa(true)}> Enable </button>}
-                        { twoFa === true  && <button className='flex items-center justify-center border-[1px] px-4 py-2 hover:bg-error_bg hover:text-text_primary text-[clamp(8px,1vw,12px)] rounded-md bg-transparent border-error_border text-error_text' onClick={() => update2Fa(false)}> Disable </button>}
+                        { twoFa === false && <h1 className={`text-text_secondary font-semibold mb:2 lg:mb-5 flex justify-start text-[7px] ml-1`}>Add an extra layer of security to your account. You'll be required to verify your identity using a second authentication step when signing in.</h1> }
+                        { twoFa === true && <h1 className={`text-text_secondary font-semibold mb:2 lg:mb-5 flex justify-start text-[7px] ml-1`}>Your account will no longer require a second verification step when signing in. This makes your account less secure if your password is compromised.</h1> }
+                        <div className='flex flex-row justify-around w-full mt-6'>
+                        <button className='flex items-center justify-center border-[1px] border-border_color p-1 lg:p-2 text-[clamp(8px,1vw,12px)] rounded-lg lg:rounded-xl text-text_primary' onClick={() => {const dialoge = document.getElementById("twoFaDialoge");dialoge.close()}}>Cancel</button>
+                        { twoFa === false  && <button className='flex items-center justify-center border-[1px] p-1 lg:p-2 text-[clamp(8px,1vw,12px)] rounded-lg lg:rounded-xl bg-success_card_bg border-success_border text-success_text' onClick={() => update2Fa(true)}> Enable </button>}
+                        { twoFa === true  && <button className='flex items-center justify-center border-[1px] p-1 lg:p-2 text-[clamp(8px,1vw,12px)] rounded-lg lg:rounded-xl bg-error_card_bg border-error_border text-error_text' onClick={() => update2Fa(false)}> Disable </button>}
                         </div>
                     </div>
                 </dialog>

@@ -1,8 +1,8 @@
-import { Search, Bell, Flag, Sword, UserRoundPlus, UserRoundCheck, UserRoundMinus, UserRoundX, X, Loader2, ChevronRight, MessageSquareText } from "lucide-react";
+import { User, Settings, LogOut, Search, Bell, Flag, Sword, UserRoundPlus, UserRoundCheck, UserRoundMinus, UserRoundX, X, Loader2, ChevronRight, MessageSquareText } from "lucide-react";
 import ProfileImage from "../../assets/images/winner.png"
 import { AuthContext } from "../../App";
 import { useWebsocket } from "../../WebSocket/websocketContext";
-import { useContext, useEffect, useState } from "react";
+import { useContext, useEffect, useState, useRef } from "react";
 import axios from "axios";
 import api from "../AuthComponents/axiosInstance";
 import Input from "../ui-components/Input";
@@ -67,7 +67,7 @@ export default function TopRight() {
       try {
         const res = await api.post("/api/v1/search", { query: value });
         setUsers(res.data);
-      } catch(e) {
+      } catch {
         setSearchLoading(false)
         setUsers([]);
       } finally {
@@ -149,9 +149,7 @@ export default function TopRight() {
           setIsEnd(true);
           setStatusMsg("");
         }
-      }catch(e){
-        console.log(e)
-      }finally {
+      } finally {
         if (!cancelled) setNotifLoading(false);
       }
     }
@@ -235,11 +233,6 @@ export default function TopRight() {
         >
           <Search className={`${search ? "size-2" : "size-4"} md:size-5 text-text_primary flex-none m-1.5 md:m-2 cursor-pointer`} strokeWidth={1}
             aria-label="Search users" onClick={() => setSearch(prev => !prev)} />
-          {/* <input className={` w-full transition-all ${search ? '' : 'hidden'} duration-300 ease-in-out rounded-lg focus:border-bright_golden focus:outline-none outline-none bg-text_secondary placeholder:text-slate-600
-          font-sans text-xs lg:text-base lg:font-normal`} placeholder="search for users" value={value} onChange={(e) => {
-              setValue(e.target.value)
-              setUsers()
-            }}></input> */}
           {search && (<input
             type="text"
             value={value}
@@ -332,9 +325,10 @@ export default function TopRight() {
                 className="fixed inset-0 z-50"
                 onClick={() => { setShowNot(false); }}
               />
+              {/* className="bg-secondary/50 border-b border-border_color/50 border shadow-2xl rounded-xl p-1.5 flex flex-col gap-1 text-xs sm:text-sm text-gray-200 z-50 backdrop-blur-lg animate-in fade-in zoom-in-95 duration-100" */}
               <div className={`absolute -right-10 md:right-0 top-full mt-1 w-[min(360px,calc(100vw-2rem))]
               max-h-[420px] overflow-y-auto rounded-lg border border-border_color
-              bg-primary shadow-xl shadow-black/50 z-50
+              bg-secondary/30 shadow-xl shadow-black/50 z-50
               scrollbar-thin scrollbar-thumb-golden scrollbar-track-transparent`}
                 onScroll={(e) => {
                   const { scrollHeight, scrollTop, clientHeight } = e.target;
@@ -386,16 +380,90 @@ export default function TopRight() {
             </>)
           }
         </div>
-
-
-        <img className="w-6 h-6 md:w-7 md:h-7 lg:w-10 lg:h-10 rounded-full object-cover ring-2 ring-gray-500" src={ProfileImage} onClick={() => show === true ? setShow(false) : setShow(true)} />
-        {show === true && <div className="absolute top-full w-full bg-primary shadow-md shadow-black rounded-sm flex flex-col text-[clamp(10px,1vw,12px)]
-                text-text_secondary p-2 gap-1 z-50">
-          <button className="text-left hover:opacity-50 hover:bg-white hover:text-black hover:rounded-sm lg:pl-2 pl-1 font-light" onClick={() => console.log("going to /players/username")}> profile </button>
-          <button className="text-left hover:opacity-50 hover:bg-white hover:text-black hover:rounded-sm lg:pl-2 pl-1 font-light" onClick={() => nav("/settings")}> settings </button>
-          <button className="text-left hover:opacity-50 hover:bg-white hover:text-black hover:rounded-sm lg:pl-2 pl-1 font-bold" onClick={() => logout()}> logout </button>
-        </div>}
+         
+          <UserMenu ProfileImage={ProfileImage} logout={logout} />
       </div>
     </>
   )
+}
+
+
+
+export function UserMenu({ ProfileImage, logout }) {
+  const [show, setShow] = useState(false);
+  const menuRef = useRef(null);
+
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (menuRef.current && !menuRef.current.contains(event.target)) {
+        setShow(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
+
+  const handleKeyDown = (e) => {
+    if (e.key === "Escape") setShow(false);
+  };
+
+  return (
+    <div className="relative" ref={menuRef} onKeyDown={handleKeyDown}>
+      <button
+        type="button"
+        onClick={() => setShow((prev) => !prev)}
+        aria-expanded={show}
+        aria-haspopup="true"
+        aria-label="User menu"
+        className="flex items-center justify-center rounded-full focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-2 focus:ring-offset-gray-900 transition-transform active:scale-95"
+      >
+        <img
+          className="w-8 h-8 md:w-9 md:h-9 lg:w-10 lg:h-10 rounded-full object-cover ring-2 ring-gray-700 hover:ring-amber-500 transition-all shadow-md"
+          src={ProfileImage}
+          alt="User Profile"
+        />
+      </button>
+
+      {show && (
+        <div
+          className="absolute right-0 top-full mt-2 w-48 bg-secondary/50 border-b border-border_color/50 border shadow-2xl rounded-xl p-1.5 flex flex-col gap-1 text-xs sm:text-sm text-gray-200 z-50 backdrop-blur-lg animate-in fade-in zoom-in-95 duration-100"
+        >
+          <button
+            className="w-full text-left px-3 py-2 rounded-lg font-medium hover:bg-gray-800 hover:text-amber-400 transition-colors flex items-center gap-2.5 group"
+            onClick={() => {
+              console.log("going to /players/username");
+              setShow(false);
+            }}
+          >
+            <User className="w-4 h-4 text-gray-400 group-hover:text-amber-400 transition-colors" />
+            <span>Profile</span>
+          </button>
+
+          <Link
+            className="w-full text-left px-3 py-2 rounded-lg font-medium hover:bg-gray-800 hover:text-amber-400 transition-colors flex items-center gap-2.5 group"
+            onClick={() => {
+              setShow(false);
+            }}
+            to={"/settings"}
+          >
+            <Settings className="w-4 h-4 text-gray-400 group-hover:text-amber-400 transition-colors" />
+            <span>Settings</span>
+          </Link>
+
+          <div className="h-px bg-gray-800 my-0.5" />
+
+          <button
+            className="w-full text-left px-3 py-2 rounded-lg font-semibold text-rose-400 hover:bg-rose-500/10 hover:text-rose-300 transition-colors flex items-center gap-2.5"
+            onClick={() => {
+              logout();
+              setShow(false);
+            }}
+          >
+            <LogOut className="w-4 h-4 text-rose-400" />
+            <span>Logout</span>
+          </button>
+        </div>
+      )}
+    </div>
+  );
 }

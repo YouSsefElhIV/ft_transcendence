@@ -94,7 +94,6 @@ public interface UserRepo extends JpaRepository<Users, Long>{
         nativeQuery=true)
     Page<PlayerRecord> findPlayer(@Param("username") String searchFor, @Param("ratingType") String ratingType, Pageable userPage);
 
-    // here i need to get the isBanned and the suspend time and in the backend only return is baneed (true/false) isSuspended (true/false).
     @Query(value = """
             select u.username, u.image, p.joining_date, p.bio, a.is_banned, a.suspend_time,
             MAX(CASE when e.rating_type='rapid' then e.rating_value END) AS rapid,
@@ -117,29 +116,25 @@ public interface UserRepo extends JpaRepository<Users, Long>{
             nativeQuery=true)
     PlayerDataRecord getPlayerData(@Param("username") String username, @Param("userId") Long userId);
 
-//    @Query(value = """
-//             select game_id, g.white_id, g.black_id, g.result, g.game_type, g.time_stamp,
-//             CASE WHEN g.white_id=:userId THEN 'black' ELSE 'white' END AS opponentColor,
-//             CASE WHEN white_id=:userId THEN ( SELECT c.username from users c where user_id=black_id ) ELSE ( SELECT c.username from users c where user_id=white_id ) END AS opponentUsername,
-//             CASE WHEN white_id=:userId THEN ( SELECT c.image from users c where user_id=black_id ) ELSE ( SELECT c.image from users c where user_id=white_id ) END AS opponentImage
-//             CASE WHEN white_id=:userId THEN white_elo ELSE black_elo END AS playerElo
-//             CASE WHEN white_id=:userId THEN black_elo ELSE white_elo END AS opponentElo
-//             from games g
-//             JOIN users u ON (g.white_id=u.user_id OR black_id=u.user_id)
-//             WHERE (g.white_id=:userId OR g.black_id=:userId)
-//             GROUP BY g.game_id, g.white_id, g.black_id, g.result, g.game_type, g.time_stamp
-//             ORDER BY g.time_stamp DESC
-//             """,
-//             nativeQuery=true)
-//     List<GamesRecord> getAllPlayerGames(Long userId);
+   @Query(value = """
+            select game_id, g.white_id, g.black_id, g.result, g.game_type, g.time_stamp,
+            CASE WHEN g.white_id=:userId THEN 'black' ELSE 'white' END AS opponentColor,
+            CASE WHEN white_id=:userId THEN ( SELECT c.username from users c where user_id=black_id ) ELSE ( SELECT c.username from users c where user_id=white_id ) END AS opponentUsername,
+            CASE WHEN white_id=:userId THEN ( SELECT c.image from users c where user_id=black_id ) ELSE ( SELECT c.image from users c where user_id=white_id ) END AS opponentImage
+            from games g
+            JOIN users u ON (g.white_id=u.user_id OR black_id=u.user_id)
+            WHERE (g.white_id=:userId OR g.black_id=:userId)
+            GROUP BY g.game_id, g.white_id, g.black_id, g.result, g.game_type, g.time_stamp
+            ORDER BY g.time_stamp DESC
+            """,
+            nativeQuery=true)
+    List<GamesRecord> getAllPlayerGames(Long userId);
 
    @Query(value = """
             select game_id, g.white_id, g.black_id, g.result, g.game_type, g.time_stamp,
             CASE WHEN g.white_id=:userId THEN 'black' ELSE 'white' END AS opponentColor,
             CASE WHEN white_id=:userId THEN ( SELECT c.username from users c where user_id=black_id ) ELSE ( SELECT c.username from users c where user_id=white_id ) END AS opponentUsername,
-            CASE WHEN white_id=:userId THEN ( SELECT c.image from users c where user_id=black_id ) ELSE ( SELECT c.image from users c where user_id=white_id ) END AS opponentImage,
-            CASE WHEN white_id=:userId THEN white_elo ELSE black_elo END AS playerElo,
-            CASE WHEN white_id=:userId THEN black_elo ELSE white_elo END AS opponentElo
+            CASE WHEN white_id=:userId THEN ( SELECT c.image from users c where user_id=black_id ) ELSE ( SELECT c.image from users c where user_id=white_id ) END AS opponentImage
             from games g
             JOIN users u ON (g.white_id=u.user_id OR black_id=u.user_id)
             WHERE ((:gameResult='all' OR 
@@ -190,9 +185,7 @@ public interface UserRepo extends JpaRepository<Users, Long>{
             select game_id, g.white_id, g.black_id, g.result, g.game_type, g.time_stamp,
             CASE WHEN g.white_id=:userId THEN 'black' ELSE 'white' END AS opponentColor,
             CASE WHEN white_id=:userId THEN ( SELECT c.username from users c where user_id=black_id ) ELSE ( SELECT c.username from users c where user_id=white_id ) END AS opponentUsername,
-            CASE WHEN white_id=:userId THEN ( SELECT c.image from users c where user_id=black_id ) ELSE ( SELECT c.image from users c where user_id=white_id ) END AS opponentImage,
-            CASE WHEN white_id=:userId THEN white_elo ELSE black_elo END AS playerElo,
-            CASE WHEN white_id=:userId THEN black_elo ELSE white_elo END AS opponentElo
+            CASE WHEN white_id=:userId THEN ( SELECT c.image from users c where user_id=black_id ) ELSE ( SELECT c.image from users c where user_id=white_id ) END AS opponentImage
             from games g
             JOIN users u ON (g.white_id=u.user_id OR black_id=u.user_id)
             WHERE (g.white_id=:userId OR g.black_id=:userId)

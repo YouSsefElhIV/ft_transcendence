@@ -24,6 +24,7 @@ export default function OverviewTab( { setTabSelected, playerData } ){
 
     console.log( " this player has played " + playerData.games[0])
 
+
     return (
                 <div className="flex gap-3 flex-col">
                     <div className="flex flex-col min-h-[170px] bg-primary rounded-md border-[1px] border-border_color pb-2">
@@ -55,7 +56,7 @@ export default function OverviewTab( { setTabSelected, playerData } ){
                                         <label className="font-light text-[8px] opacity-50">Lose Rate</label>
                                     </div>
                                     <div className="text-[8px] text-text_primary flex items-center justify-between min-w-[100px] rounded-sm px-2 py-1  border-[1px] border-border_color">
-                                        <label className="font-medium  text-[10px] text-gray-600">{ playerData.totalGamesPlayed === 0 ? "0" : playerData.games === null ? "0" : Math.floor(playerData.draw/playerData.totalGamesPlayed * 100)  }% </label>
+                                        <label className="font-medium  text-[10px] text-gray-600">{ playerData.totalGamesPlayed === 0 ? "0" : playerData.games === null ? "0" : Math.floor(playerData.draw/playerData.games.length * 100)  }% </label>
                                         <label className="font-light text-[8px] opacity-50">Draw Rate</label>
                                     </div>
                                 </div>
@@ -109,7 +110,7 @@ export default function OverviewTab( { setTabSelected, playerData } ){
                         <div className="bg-primary border-[1px] border-border_color rounded-md">
                             <DivLabel title="Friends" icon={Users} setTabSelected={setTabSelected} viewAll="true" />
                             {
-                                playerData.totalFriends === 0
+                                playerData.totalFrinds === 0
                                 ? <span className="text-[8px] flex items-center justify-center p-4 border-t-[1px] border-border_color text-text_primary opacity-50"> No friends yet </span>
                                 : playerData.friends.map( (friend) => {
                                     return <OneFriend username={friend.username} image={friend.image} elo={friend.elo} key={friend.username}/>

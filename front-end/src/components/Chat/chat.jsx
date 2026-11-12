@@ -3,7 +3,7 @@ import { setUserStore, useUserStore } from "../../store/userStore";
 import PlayerImage from "../PlayerComponents/PlayerImage";
 import api from '../AuthComponents/axiosInstance';
 import { GetTimeByDayjs, GetTimeForChat } from "../gameComponents/chat";
-import { Send, ArrowLeft } from "lucide-react";
+import { Send, ArrowLeft, LoaderCircle, MessageCircleMore } from "lucide-react";
 import Input from "../gameComponents/chat/Input";
 import { useWebsocket } from "../../WebSocket/websocketContext";
 import { isTrue } from "../../store/gameSettingStore";
@@ -13,31 +13,41 @@ export default function ChatPage() {
     const image = useUserStore(state => state.image);
     const [messages, setMessages] = useState([]); // [{"friends": "client19", message: "hi", isSender: true, time: timestemp}]
     const [freind, setFreind] = useState([]);
-    const [prevMessage, setPrevMessage] = useState([]);
+    const [isFetch, setIsFetch] = useState(true);
     const [isLast, setIsLast] = useState(false);
     const [id, setId] = useState(0);
     const { Websocket, connect } = useWebsocket();
+    const [page, setPage] = useState(0);
 
-    const lastMessage = "Hi";
 
     useEffect(() => {
         const getInfo = async () => {
-            const res = await api.get("/api/v1/messages?page=0");
+            const res = await api.get(`/api/v1/messages?page=${page}`);
             console.log(res.data);
-            setMessages(res.data.data ?? []);
+
+            if (page === 0)
+                setMessages(res.data.data ?? []);
+            else {
+                setMessages((prev) => [...prev, ...res.data.data]);
+            }
+
+            setIsFetch(false);
+
             if (res.data.data && res.data.data.length > 0) {
                 const Firstfriend = {
                     username: res.data.data[0].username,
                     image: res.data.data[0].image,
                     id: res.data.data[0].id
                 }
-                setFreind(Firstfriend);
-                setId(Firstfriend.id);
+                if (page === 0) {
+                    setFreind(Firstfriend);
+                    setId(Firstfriend.id);
+                }
+                setIsLast(isTrue(res.data.isLast));
             }
         }
         getInfo()
-
-    }, [])
+    }, [page])
 
     useEffect(() => {
         if (!connect)
@@ -68,8 +78,28 @@ export default function ChatPage() {
     }, [connect])
 
 
+    function getFriends(e) {
+        // console.log(e.target);
+
+        const { scrollTop, scrollHeight, clientHeight } = e.target;
+
+        console.log("scrollTop => " + scrollTop);
+        console.log("scrollHeight => " + scrollHeight);
+        console.log("clientHeight => " + clientHeight);
+
+        if (scrollHeight <= scrollTop + clientHeight) {
+            console.log("Fetch now!!!!!!!!!!!!!!");
+            if (!isFetch && !isLast) {
+                setPage(prev => prev + 1);
+                setIsFetch(true);
+            }
+        }
+
+    }
+
+
     return (
-        <div className="h-screen w-full bg-[url('/src/assets/images/background.png')] bg-cover bg-center bg-fixed text-gray-100 font-sans flex flex-col overflow-hidden">
+        <div className="h-full w-full bg-[url('/src/assets/images/background.png')] bg-cover bg-center bg-fixed text-gray-100 font-sans flex flex-col overflow-hidden">
             <div className="h-full w-full bg-gray-950/85 backdrop-blur-md p-2 sm:p-4 lg:p-6 flex flex-col lg:flex-row gap-3 lg:gap-6 overflow-hidden">
 
                 <div className={`w-full lg:w-80 xl:w-96 flex flex-col bg-gray-900/70 border border-gray-800/80 rounded-2xl overflow-hidden shadow-2xl backdrop-blur-md transition-all ${id ? 'hidden lg:flex' : 'flex'
@@ -85,58 +115,85 @@ export default function ChatPage() {
                             </span>
                         </div>
 
-                        {/* <div className="relative">
-                            <svg className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 0 0114 0z" />
-                            </svg>
-                            <input
-                                type="text"
-                                placeholder="Search players..."
-                                className="w-full bg-gray-950/60 border border-gray-800 rounded-xl pl-9 pr-4 py-2 text-xs text-gray-200 placeholder-gray-500 focus:outline-none focus:border-amber-500/50 transition-colors"
-                            />
-                        </div> */}
                     </div>
 
-                    <div className="overflow-y-auto flex-1 p-2 space-y-1.5 custom-scrollbar flex gap-2 flex-col">
+                    <div className="overflow-y-auto flex-1 p-2 space-y-1.5 custom-scrollbar flex gap-2 flex-col scrollbar-thin scrollbar-thumb-golden scrollbar-track-transparent"
+
+                        onScroll={getFriends}
+                    >
                         {
-                            messages.map((value, idx) => {
-                                const isSelected = id === value.id;
-                                return (
-                                    <div
-                                        key={idx}
-                                        className={`w-full p-3 rounded-xl flex items-center gap-3 transition-all cursor-pointer shadow-sm ${isSelected
-                                            ? "bg-amber-500/15 border border-amber-500/40"
-                                            : "bg-gray-800/40 border border-gray-800 hover:bg-gray-800/80 hover:border-gray-700"
-                                            }`}
-                                        onClick={() => {
-                                            setId(value.id);
-                                            const Firstfriend = {
-                                                username: value.username,
-                                                image: value.image,
-                                                id: value.id
-                                            }
-                                            setFreind(Firstfriend);
-                                        }}
-                                    >
-                                        <div className="relative shrink-0">
-                                            <PlayerImage playerdata={value} />
-                                        </div>
-                                        <div className="flex-1 min-w-0">
-                                            <div className="flex items-center justify-between">
-                                                <p className={`font-semibold text-sm truncate ${isSelected ? 'text-amber-400' : 'text-white'}`}>
-                                                    {value.username}
-                                                </p>
-                                                <span className="text-[10px] text-gray-500 shrink-0 ml-1">
-                                                    <GetTimeByDayjs time={value.time} />
-                                                </span>
-                                            </div>
-                                            <p className="text-xs text-gray-400 truncate mt-0.5">
-                                                {value.message}
-                                            </p>
-                                        </div>
+                            messages.length <= 0 ? (
+                                <div className="w-full h-full min-h-[300px] flex flex-col justify-center items-center text-center p-6 rounded-2xl bg-secondary/20 border border-border_color/40 backdrop-blur-sm">
+                                    <div className="w-16 h-16 mb-4 rounded-full bg-amber-400/10 border border-amber-400/20 flex items-center justify-center text-amber-400 animate-bounce">
+                                        <MessageCircleMore color="#FFC300" />
                                     </div>
-                                )
-                            })
+
+                                    <h3 className="text-amber-400 font-semibold text-lg sm:text-xl tracking-wide mb-1">
+                                        Congratulations! You're alone.
+                                    </h3>
+                                    <p className="text-text_secondary text-xs sm:text-sm max-w-xs leading-relaxed font-light">
+                                        No friends, no drama — just you and your questionable life choices.
+                                    </p>
+                                </div>
+                            ) :
+                                messages.map((value, idx) => {
+                                    const isSelected = id === value.id;
+                                    return (
+                                        <div
+                                            key={idx}
+                                            className={`w-full p-3 rounded-xl flex items-center gap-3 transition-all cursor-pointer shadow-sm ${isSelected
+                                                ? "bg-amber-500/15 border border-amber-500/40"
+                                                : "bg-gray-800/40 border border-gray-800 hover:bg-gray-800/80 hover:border-gray-700"
+                                                }`}
+                                            onClick={() => {
+                                                setId(value.id);
+                                                const Firstfriend = {
+                                                    username: value.username,
+                                                    image: value.image,
+                                                    id: value.id
+                                                }
+                                                setFreind(Firstfriend);
+                                            }}
+                                        >
+                                            <div className="relative shrink-0">
+                                                <PlayerImage playerdata={value} />
+                                            </div>
+                                            <div className="flex-1 min-w-0">
+                                                <div className="flex items-center justify-between">
+                                                    <p className={`font-semibold text-sm truncate ${isSelected ? 'text-amber-400' : 'text-white'}`}>
+                                                        {value.username}
+                                                    </p>
+                                                    <span className="text-[10px] text-gray-500 shrink-0 ml-1">
+                                                        <GetTimeByDayjs time={value.time} />
+                                                    </span>
+                                                </div>
+                                                <p className="text-xs text-gray-400 truncate mt-0.5">
+                                                    {value.message}
+                                                </p>
+                                            </div>
+                                        </div>
+                                    )
+                                })
+                        }
+
+                        {
+                            isFetch ? <>
+                                <div>
+                                    <div className="">
+                                        <LoaderCircle color="#FFC300" />
+                                    </div>
+                                    <p>Fetching Your friends ......</p>
+                                </div>
+                            </> : <>
+                            </>
+                        }
+                        {
+                            isLast ? <>
+                                <div className="w-full text-bright_golden flex justify-center">
+                                    <p>No more friends</p>
+                                </div>
+                            </> : <>
+                            </>
                         }
                     </div>
                 </div>
@@ -182,14 +239,14 @@ function PrivetMessages({ id, username, reciever }) {
 
     const [messages, setMessage] = useState([]);
     const { Websocket, connect } = useWebsocket();
-    
+
     const [page, setPage] = useState(0);
     const [isLast, setIsLast] = useState(false);
     const [send, setSend] = useState("");
-    
+
     const [initialLoading, setInitialLoading] = useState(true);
     const [isFetchingOlder, setIsFetchingOlder] = useState(false);
-    
+
     const chatEndRef = useRef(null);
     const chatContainerRef = useRef(null);
     const prevScrollHeight = useRef(0);
@@ -203,7 +260,7 @@ function PrivetMessages({ id, username, reciever }) {
 
     useEffect(() => {
         if (id == null || id == undefined) return;
-        
+
         let isCancelled = false;
         if (page === 0) setInitialLoading(true);
         else setIsFetchingOlder(true);
@@ -220,7 +277,7 @@ function PrivetMessages({ id, username, reciever }) {
                 } else {
                     setMessage(prev => [...reversedMessages, ...prev]);
                 }
-                
+
                 setIsLast(isTrue(data.data.isLast));
             } catch (error) {
                 console.error("Failed to fetch messages:", error);
@@ -275,7 +332,7 @@ function PrivetMessages({ id, username, reciever }) {
         const { scrollTop } = e.target;
         if (scrollTop < 100 && !isLast && !isFetchingOlder) {
             prevScrollHeight.current = e.target.scrollHeight;
-            
+
             setPage(prev => prev + 1);
             setIsFetchingOlder(true);
         }
@@ -283,9 +340,9 @@ function PrivetMessages({ id, username, reciever }) {
 
     return (
         <div className="flex-1 flex flex-col h-full min-h-0 overflow-hidden">
-            <div 
+            <div
                 ref={chatContainerRef}
-                className="flex-1 p-3 sm:p-4 overflow-y-auto space-y-3.5 custom-scrollbar"
+                className="flex-1 p-3 sm:p-4 overflow-y-auto space-y-3.5 custom-scrollbar scrollbar-thin scrollbar-thumb-golden scrollbar-track-transparent"
                 onScroll={handleScroll}
             >
                 {initialLoading ? (
@@ -299,35 +356,43 @@ function PrivetMessages({ id, username, reciever }) {
                                 Loading older messages...
                             </p>
                         )}
-                        
-                        {messages.map((value, key) => {
-                            const isSender = value.sender === username; 
-                            
-                            return (
-                                <div 
-                                    className={`flex ${isSender ? "justify-end" : "justify-start"}`} 
-                                    key={key}
-                                >
-                                    <div className={`max-w-[85%] sm:max-w-[75%] p-3 rounded-2xl text-xs sm:text-sm shadow-md border transition-all ${
-                                        isSender
-                                            ? "bg-amber-600/20 text-gray-100 border-amber-500/30 rounded-tr-xs"
-                                            : "bg-gray-800/90 text-gray-200 border-gray-700/50 rounded-tl-xs"
-                                    }`}>
-                                        <div className="flex items-center justify-between gap-6 mb-1">
-                                            <p className="font-semibold text-[11px] sm:text-xs text-amber-400">
-                                                {value.sender}
-                                            </p>
-                                            <span className="text-[10px] text-gray-400 block text-right">
-                                                <GetTimeForChat time={value.time} />
-                                            </span>
-                                        </div>
-                                        <p className="whitespace-pre-wrap break-words leading-relaxed">
-                                            {value.message}
-                                        </p>
-                                    </div>
+
+                        {
+                            messages.length <= 0 ? <>
+                                <div className="w-full h-full flex justify-center items-center">
+                                    <p className="font-bold text-amber-500 animate-pulse">No messages yet, Say Hello to start this conversation !</p>
                                 </div>
-                            );
-                        })}
+                            </> :
+                                messages.map((value, key) => {
+                                    const isSender = value.sender === username;
+
+                                    return (
+                                        <div
+                                            className={`flex ${isSender ? "justify-end" : "justify-start"}`}
+                                            key={key}
+                                        >
+                                            <div className={`max-w-[85%] sm:max-w-[75%] p-3 rounded-2xl text-xs sm:text-sm shadow-md border transition-all ${isSender
+                                                ? "bg-amber-600/20 text-gray-100 border-amber-500/30 rounded-tr-xs"
+                                                : "bg-gray-800/90 text-gray-200 border-gray-700/50 rounded-tl-xs"
+                                                }`}>
+                                                <div className="flex items-center justify-between gap-6 mb-1">
+                                                    <p className="font-semibold text-[11px] sm:text-xs text-amber-400">
+                                                        {value.sender}
+                                                    </p>
+                                                    <span className="text-[10px] text-gray-400 block text-right">
+                                                        <GetTimeForChat time={value.time} />
+                                                    </span>
+                                                </div>
+                                                <p className="whitespace-pre-wrap break-words leading-relaxed">
+                                                    {value.message}
+                                                </p>
+                                            </div>
+                                        </div>
+                                    );
+                                })
+                        }
+
+                        { }
                         <div ref={chatEndRef} />
                     </>
                 )}
@@ -338,13 +403,13 @@ function PrivetMessages({ id, username, reciever }) {
                 onSubmit={(e) => {
                     e.preventDefault();
                     if (!send.trim()) return;
-                    
+
                     const data = {
                         username: reciever,
                         id: id,
                         message: send,
                     };
-                    
+
                     Websocket.publish("/app/chat", data);
                     setSend("");
                 }}
