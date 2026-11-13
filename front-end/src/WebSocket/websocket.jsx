@@ -21,8 +21,11 @@ class WebsocketClient {
             console.log("STOMP Disconnected");
         };
         this.client.onStompError = (frame) => {
-            console.error("STOMP Error", frame);
+            // console.error("STOMP Error", frame);
+            if (/auth|token|jwt/i.test(frame.headers?.message ?? ''))
+                this.client.deactivate();
         };
+
         WebsocketClient.instance = this;
     }
 

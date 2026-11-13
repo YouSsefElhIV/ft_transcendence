@@ -15,6 +15,7 @@ import java.util.Iterator;
 
 import org.springframework.boot.context.event.ApplicationReadyEvent;
 import org.springframework.context.event.EventListener;
+import org.springframework.data.redis.core.RedisCallback;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.messaging.simp.stomp.StompHeaderAccessor;
@@ -67,7 +68,11 @@ public class websocketEvents {
 
         }
 
-        redisClient.unlink(OnlineKey);
+        // redisClient.unlink(OnlineKey);
+        redisClient.execute((RedisCallback<Object>) connection -> {
+            connection.serverCommands().flushAll();
+            return null;
+        });
     }
 
     @EventListener
@@ -79,7 +84,6 @@ public class websocketEvents {
         String sessionKey = "session:" + hashKey;
 
         String value = redisClient.opsForValue().get(sessionKey);
-
 
         if (value != null) {
             String[] gameInfo = value.split(":");
@@ -93,12 +97,12 @@ public class websocketEvents {
             res.put("count", "0");
             message.convertAndSend("/topic/game/" + gameInfo[0] + "/" + gameInfo[1] + "/status", res);
 
-
             // Map<String, String> res = new HashMap<>();
 
             // res.put("status", "spectators");
             // res.put("count", "0");
-            // message.convertAndSend("/topic/game/" + gameInfo[0] + "/" + gameInfo[1] + "/status", res);
+            // message.convertAndSend("/topic/game/" + gameInfo[0] + "/" + gameInfo[1] +
+            // "/status", res);
 
             redisClient.unlink(sessionKey);
 
@@ -227,43 +231,32 @@ public class websocketEvents {
         String username = principal.getName();
         String destination = accessor.getDestination();
         String specPrefix = "/topic/game/";
-        String prefix = "/topic/online/";
-
+        String prefix = "/topic/online";
         String OnlineKey = "Online:Players";
 
-        // List<Games> games = gameRepo.findByStatus("PLAYING");
-        // if (games == null || games.isEmpty())
-        // return;
-        // for (Games game : games) {
-        // String blackUser =
-        // userRepo.findFirstByUserId(game.getBlackId()).getUsername();
-        // String whiteUser =
-        // userRepo.findFirstByUserId(game.getWhiteId()).getUsername();
-        // if (destination != null && !destination.isEmpty()) {
-        // if (destination.contains(prefix + game.getGameId().toString())) {
-        // if (!principal.getName().equals(blackUser) &&
-        // !principal.getName().equals(whiteUser)) {
-        // count.merge(destination, 1, Integer::sum);
-        // subscriptionId.put(accessor.getSessionId() + ":" +
-        // accessor.getSubscriptionId(), destination);
-        // }
-        // }
-        // }
-        // }
+        System.out.println("====>[" + destination + "]");
 
         if (destination.contains(prefix)) {
             int start = destination.lastIndexOf("/") + 1;
             String hashKey = destination.substring(start, destination.length());
-            Map<String, String> res = new HashMap<>();
-            if (redisClient.opsForZSet().score(OnlineKey, hashKey) != null) {
-
-                res.put("status", "online");
+            System.out.println("====>" + hashKey);
+            if (hashKey.equals("online")) {
+                Long OnlinePlayers = redisClient.opsForZSet().size(OnlineKey);
+                Map<String, Object> count = new HashMap<>();
+                count.put("count", OnlinePlayers);
+                message.convertAndSend("/topic/online", count);
 
             } else {
-                res.put("status", "offline");
+                Map<String, String> res = new HashMap<>();
+                if (redisClient.opsForZSet().score(OnlineKey, hashKey) != null) {
+
+                    res.put("status", "online");
+
+                } else {
+                    res.put("status", "offline");
+                }
+                message.convertAndSend(destination, res);
             }
-            message.convertAndSend(destination, res);
-        } else if (destination.contains(specPrefix)) { // destination => [/topic/game/{gameType}/{gameId}/move]
         } else if (destination.contains(specPrefix)) { // destination => [/topic/game/{gameType}/{gameId}/move]
             String[] paths = destination.split("/");
             String gameType = paths[3];
@@ -294,16 +287,6 @@ public class websocketEvents {
 
             }
         }
-
-        // if (destination != null && !destination.isEmpty()) {
-        // count.merge(destination, 1, Integer::sum);
-        // subscriptionId.put(accessor.getSessionId() + ":" +
-        // accessor.getSubscriptionId() + ":" + principal.getName(), destination);
-        // count.merge(destination, 1, Integer::sum);
-        // subscriptionId.put(accessor.getSessionId() + ":" +
-        // accessor.getSubscriptionId() + ":" + principal.getName(), destination);
-
-        // }
 
     }
 

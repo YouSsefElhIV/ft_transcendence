@@ -99,7 +99,7 @@ export default function useGame(gameId, gameType, endRef) {
           setPlayerMessage(mess);
         }
         console.log(response.data);
-        
+
         // if (response.data.playerstatus === "disconnect") {
 
         //   let newstat = {
@@ -153,7 +153,7 @@ export default function useGame(gameId, gameType, endRef) {
           setStatusStore("disconnect");
         await login();
         await settings();
-      } catch(e) {}
+      } catch (e) { }
     }
     wait();
   }, [gameId, gameType]);
@@ -259,8 +259,10 @@ export default function useGame(gameId, gameType, endRef) {
       }
     );
     return () => {
-      subStatus.unsubscribe();
-      subprivet.unsubscribe();
+      if (connect) {
+        subStatus.unsubscribe();
+        subprivet.unsubscribe();
+      }
     };
   }, [connect, gameId]);
 

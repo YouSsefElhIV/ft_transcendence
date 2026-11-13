@@ -205,7 +205,6 @@ public class WebSocketController {
                 msg.setWhiteTime(String.valueOf(wtime));
 
                 msg.setNewfen(moveData.get("fen"));
-                message.convertAndSend("/topic/game/" + gameType + "/" + gameId + "/move", msg);
 
                 moveRedis.put("time", String.valueOf(System.currentTimeMillis()));
                 moveRedis.put("from", moveData.get("from"));
@@ -218,11 +217,9 @@ public class WebSocketController {
 
                 Side t = "white".equals(turn) ? Side.WHITE : Side.BLACK;
                 String newFen = moveData.get("fen");
-
-                // if (chessRules.isCheckMate(moveData.get("fen")) ||
-                // chessRules.isDraw(moveData.get("fen"))
-                // || chessRules.isStaleMate(moveData.get("fen"))) {
                 boolean isEnd = chess.isCheckMate(newFen) || chess.isDraw(newFen) || chess.isStaleMate(newFen);
+                
+                message.convertAndSend("/topic/game/" + gameType + "/" + gameId + "/move", msg);
 
                 gameService.saveGame(Long.parseLong(gameId), gameType, moveData.get("fen"), t, gameRedis);
                 // }
@@ -393,6 +390,9 @@ public class WebSocketController {
         String destination = "/topic/game/" + gameType + "/" + gameId + "/chat";
 
         String GameKey = "Games:" + gameType + ":" + gameId;
+        String messag = msg.get("message");
+        if (messag != null && messag.length() > 50)
+            return ;
         if (!redis.hasKey(GameKey))
             return;
 

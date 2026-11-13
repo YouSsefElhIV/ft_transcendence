@@ -170,11 +170,6 @@ export default function HomePage() {
           {/* <div className="flex"> */}
           <User className="w-5 h-5" />
           {online > 999 ? online + "k" : online}
-          {/* </div> */}
-          {/* <div className=" size-3 relative flex justify-center items-center">
-            <span className=" rounded-full bg-success_text animate-ping size-4 absolute"></span>
-            <span className=" rounded-full bg-success_text size-3 absolute"></span>
-          </div> */}
         </div>
       </>
     )
