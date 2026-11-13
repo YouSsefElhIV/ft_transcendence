@@ -30,7 +30,9 @@ public class socketHandsheckInterceptor implements HandshakeInterceptor{
                     }
                 }
             }
-        }
+            else return (false);
+        } else 
+            return (false);
         return true;
     }
 

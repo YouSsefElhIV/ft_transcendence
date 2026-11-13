@@ -140,7 +140,7 @@ public class traceGame {
 
                         res.put("message", "Opponent has fled. Victory by default.");
                         message.convertAndSend("/topic/game/" + gameType + "/" + gameId + "/status", res);
-                        message.convertAndSend("/topic/game/" + gameType + "/" + gameId + "/status", res);
+                        // message.convertAndSend("/topic/game/" + gameType + "/" + gameId + "/status", res);
                         redis.unlink(gameKey);
                         redis.unlink("Moves:" + gameType + ":" + gameId);
                         redis.unlink("Moves:" + gameType + ":" + gameId + ":SAN");
@@ -327,6 +327,7 @@ public class traceGame {
                     res.put("message", "The game is Aborted");
                     message.convertAndSend("/topic/game/" + gameType + "/" + gameId + "/status", res);
                     gameRepo.deleteById(gameId);
+                    // moveRepo.deleteByGameId(gameId);
                     redis.unlink("Games:" + gameType + ":" + gameId);
                     redis.unlink("Moves:" + gameType + ":" + gameId);
                     redis.unlink("Moves:" + gameType + ":" + gameId + ":SAN");

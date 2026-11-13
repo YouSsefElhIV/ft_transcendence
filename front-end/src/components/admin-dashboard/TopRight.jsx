@@ -11,7 +11,7 @@ import { useNotificationStore } from "../../store/notificationStore";
 import { GetTimeByDayjs } from "../gameComponents/chat";
 import { isTrue } from "../../store/gameSettingStore";
 import { useNavigate } from "react-router-dom";
-import { setUserStore } from "../../store/userStore";
+import { setUserStore, useUserStore } from "../../store/userStore";
 
 
 const ICONS = {
@@ -184,8 +184,6 @@ export default function TopRight() {
     ))
   }
 
-
-  console.log(notificaion);
 
   function getNotification() {
     return notificaion.map((e, i) => {
@@ -392,6 +390,7 @@ export default function TopRight() {
 export function UserMenu({ ProfileImage, logout }) {
   const [show, setShow] = useState(false);
   const menuRef = useRef(null);
+  const username = useUserStore((state) => state.username);
 
   useEffect(() => {
     const handleClickOutside = (event) => {
@@ -428,16 +427,17 @@ export function UserMenu({ ProfileImage, logout }) {
         <div
           className="absolute right-0 top-full mt-2 w-48 bg-secondary/50 border-b border-border_color/50 border shadow-2xl rounded-xl p-1.5 flex flex-col gap-1 text-xs sm:text-sm text-gray-200 z-50 backdrop-blur-lg animate-in fade-in zoom-in-95 duration-100"
         >
-          <button
+          <Link
             className="w-full text-left px-3 py-2 rounded-lg font-medium hover:bg-gray-800 hover:text-amber-400 transition-colors flex items-center gap-2.5 group"
             onClick={() => {
-              console.log("going to /players/username");
               setShow(false);
             }}
+            role="button"
+            to={"/users/" + username}
           >
             <User className="w-4 h-4 text-gray-400 group-hover:text-amber-400 transition-colors" />
             <span>Profile</span>
-          </button>
+          </Link>
 
           <Link
             className="w-full text-left px-3 py-2 rounded-lg font-medium hover:bg-gray-800 hover:text-amber-400 transition-colors flex items-center gap-2.5 group"

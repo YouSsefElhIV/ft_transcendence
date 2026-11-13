@@ -4,10 +4,13 @@ import Websocket from "./websocket";
 
 const WebsocketContext = new createContext(null);
 
-export function WebsocketProvider({children}) {
+export function WebsocketProvider({ children }) {
     const [connect, setConnect] = useState(false);
+    // const [session, setSession] = useState(0);
 
-    useEffect(() =>{
+    // Websocket.client.onConnect = () => { setConnect(true); setSession(s => s + 1); };
+
+    useEffect(() => {
         Websocket.client.onConnect = () => {
             console.log("the websocket is connect to backend endpoint");
             setConnect(true);
@@ -27,7 +30,7 @@ export function WebsocketProvider({children}) {
     }, []);
 
     return (
-        <WebsocketContext.Provider value={{Websocket, connect}}>
+        <WebsocketContext.Provider value={{ Websocket, connect }}>
             {children}
         </WebsocketContext.Provider>
     )
