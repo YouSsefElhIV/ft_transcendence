@@ -38,7 +38,6 @@ export default function ProfileSettings() {
             try {
                 const response = await api.get("/settings/profile-data");
 
-                console.log("data: " + response?. data)
 
                 setUsername(response?.data?.username);
                 setNewUsername(response?.data?.username);

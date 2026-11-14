@@ -32,10 +32,6 @@ export default function AdminPanel() {
 
     const getPlayers = async () => {
 
-        console.log("find user == " + find)
-
-
-        console.log("sending the req with: pageNo == " + pageNo + " sortby == " + sortBy + " search for == " + findUser + " sortdir == " + sortDirection);
         try {
             setLoading(true)
             const response = await api.get(`/admin/get-users`, {
@@ -51,29 +47,19 @@ export default function AdminPanel() {
 
             setUsers(response?.data?.content)
             setTotalPages(response?.data?.totalPages)
-            if (response?.data?.totalPages === 1) {
-                console.log("only one")
+            if (response?.data?.totalPages === 1)
                 setCurrPage(0)
-            }
-            else {
-
-                console.log("more than one")
+            else
                 setCurrPage(response?.data?.number)
-            }
-            console.log("TOTAL PAGES ===== " + response?.data?.totalPages)
-            console.log("CURR PAGES ===== " + response?.data?.number)
 
         } catch (e) {
             console.log(e)
-            console.log(e?.response)
-            console.log(e?.status)
         } finally {
             setLoading(false)
         }
     }
 
     useEffect(() => {
-        console.log("....................")
         getPlayers()
     }, [pageNo, findUser, sortBy, sortDirection])
 

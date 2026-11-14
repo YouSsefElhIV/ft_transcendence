@@ -87,9 +87,8 @@ export default function HomePage() {
 
   useEffect(() => {
     const login = async () => {
-      console.log("----HOME RESPONSE---")
       try {
-        const response = await api.get("/api/v1/user");
+        const response = await api.get("/v1/user");
 
         // setData(response?.data);
         const data = response?.data;

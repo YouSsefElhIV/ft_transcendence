@@ -34,6 +34,7 @@ server {
     proxy_set_header X-Forwarded-Proto \$scheme;
 
 
+
     # location ~ ^/(api|verify|register|refresh|forgot|otp-status|reset|verify-reset|ws)(/|$) {
 
     # location / {

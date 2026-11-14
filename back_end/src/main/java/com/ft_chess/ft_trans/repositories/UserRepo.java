@@ -246,4 +246,22 @@ public interface UserRepo extends JpaRepository<Users, Long>{
             nativeQuery=true)
     Page<FriendsRecord> getPlayerAllFriends(Long userId, Pageable userPage);
 
+
+   @Query(value = """
+            select game_id, g.white_id, g.black_id, g.result, g.game_type, g.time_stamp,
+            CASE WHEN g.white_id=:userId THEN 'black' ELSE 'white' END AS opponentColor,
+            CASE WHEN white_id=:userId THEN ( SELECT c.username from users c where user_id=black_id ) ELSE ( SELECT c.username from users c where user_id=white_id ) END AS opponentUsername,
+            CASE WHEN white_id=:userId THEN ( SELECT c.image from users c where user_id=black_id ) ELSE ( SELECT c.image from users c where user_id=white_id ) END AS opponentImage,
+            CASE WHEN white_id=:userId THEN white_elo ELSE black_elo END AS playerElo,
+            CASE WHEN white_id=:userId THEN black_elo ELSE white_elo END AS opponentElo
+            from games g
+            JOIN users u ON (g.white_id=u.user_id OR black_id=u.user_id)
+            WHERE ( (g.white_id=:userId OR g.black_id=:userId) AND g.game_type=:gameMode)
+            GROUP BY g.game_id, g.white_id, g.black_id, g.result, g.game_type, g.time_stamp
+            ORDER BY g.time_stamp DESC
+            LIMIT :totalGames
+            """,
+            nativeQuery=true)
+    List<GamesRecord> getPlayerGamesByMode(Long userId, @Param("totalGames") int totalGames, @Param("gameMode") String gameMode);
+
 }

@@ -59,10 +59,7 @@ public class ProfileService {
             Long userId = jwtUtils.extractUserId(token);
             Users requestOwner = userRepo.getUsersByUserId(userId).orElseThrow( () -> new UsernameNotFoundException("User not found"));
             Users userSeached = userRepo.getUsersByUsername(username).orElseThrow( () -> new UsernameNotFoundException("User not found"));
-            
-            System.out.println("DEBBUGING: i have username = " + username + " i have the owner = "
-             + requestOwner.getUsername() + " i have the taret = username = " + userSeached.getUsername() );
-            System.out.println("is it null ? " + userSeached.getUserId());
+
             PlayerDataRecord player = userRepo.getPlayerData(username, userSeached.getUserId());
            
             if (player == null){
@@ -75,17 +72,21 @@ public class ProfileService {
             if (player.suspend_time() != null && current_time.before(player.suspend_time()))
                 is_suspended = true;
 
-            List<GamesRecord> games = userRepo.getPlayerGames(userSeached.getUserId(), 10);
+            List<GamesRecord> rapidGames = userRepo.getPlayerGamesByMode(userSeached.getUserId(), 10, "rapid");
+            List<GamesRecord> blitzGames = userRepo.getPlayerGamesByMode(userSeached.getUserId(), 5, "blitz");
+            List<GamesRecord> bulletGames = userRepo.getPlayerGamesByMode(userSeached.getUserId(), 2, "bullet");
+            List<GamesRecord> games = userRepo.getPlayerGames(userSeached.getUserId(), 4);
+
             List<FriendsRecord> friends = userRepo.getPlayerFriends(userSeached.getUserId(), 3);
             if (requestOwner.getUsername().equals(username)){
 
-                FullPlayerDataRecord data = new FullPlayerDataRecord(player, games, friends, true, is_suspended);
+                FullPlayerDataRecord data = new FullPlayerDataRecord(player, games, rapidGames, blitzGames, bulletGames, friends, true, is_suspended);
 
                 return ResponseEntity.status(HttpStatus.OK).body( data );
                 
             }else{
 
-                FullPlayerDataRecord data = new FullPlayerDataRecord(player, games, friends, false, is_suspended);
+                FullPlayerDataRecord data = new FullPlayerDataRecord(player, games, rapidGames, blitzGames, bulletGames, friends, false, is_suspended);
 
                 return ResponseEntity.status(HttpStatus.OK).body( data );
             }
@@ -122,17 +123,12 @@ public class ProfileService {
 
         Page<FriendsRecord> friends = userRepo.getPlayerAllFriends(user.getUserId(), userPage);
 
-        System.out.println("");
-
         return ResponseEntity.status(HttpStatus.OK).body( friends );
 
     }
 
     public ResponseEntity<?> updatePassword(HttpServletRequest request, String currentPassword,
             String password, String confirmPassword) {
-                System.out.println("i have currPAssword == " + currentPassword);
-                System.out.println("i have newPassword == " + password);
-                System.out.println("i have confirm == " + confirmPassword);
 
         if (!password.equals(confirmPassword)){
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Passwords must match");
@@ -152,7 +148,7 @@ public class ProfileService {
                 if (passwordEncoder.matches(currentPassword, user.getPassword()) == true){
                     if (currentPassword.equals(password))
                         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Same password");
-                    System.out.println("good the passwords match now i just need to save the new password which is: " + password);
+
                     user.setPassword(passwordEncoder.encode(password));
                     userRepo.save(user);
                     return ResponseEntity.status(HttpStatus.OK).body("Password has been changed successfully");
@@ -166,8 +162,6 @@ public class ProfileService {
     }
 
     public ResponseEntity<?> updateTwoFa(HttpServletRequest request, Boolean twoFa) {
-
-        System.out.println("1: " + twoFa);
 
         Cookie[] cookies = request.getCookies();
         String token = null;

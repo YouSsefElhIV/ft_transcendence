@@ -16,9 +16,6 @@ export default function FriendsTab( { username } ){
 
 
     useEffect ( () => {
-
-        console.log("test test...")
-
         const fetchFriends = async () => {
             try{
 
@@ -36,8 +33,6 @@ export default function FriendsTab( { username } ){
                 }
                 else
                     setCurrPage(response?.data?.number)
-                console.log("suiiiii" + response?.data?.content)
-
 
             }catch(e){
                 console.log(e)

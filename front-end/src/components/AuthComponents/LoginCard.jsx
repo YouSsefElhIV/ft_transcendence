@@ -60,15 +60,12 @@ function LoginCard(){
             if (axios.isAxiosError(err)) {
                 if (err.response?.status === 401 && err.response?.data === "Bad credentials"){
                     errorFunc("Invalid credentials", "The Username or Password you  entered is wrong Please try again.", setErrorTitle, setErrorMessage, timerId, setTimerId)
-                    console.log(err.response.data)
                 }
                 else if (err.response?.status === 401 && err.response?.data === "You are banned"){
                     errorFunc("cannot login", "You are banned, for more info please contact us", setErrorTitle, setErrorMessage, timerId, setTimerId)
-                    console.log(err.response.data)
                 }
                 else if (err.response?.status === 401 && err.response?.data === "You are suspended"){
                     errorFunc("Cannot login for now", "You are suspended, for more info please contact us", setErrorTitle, setErrorMessage, timerId, setTimerId)
-                    console.log(err.response.data)
                 }
                 else{
                     errorFunc("Server unavailable", "Something went wrong Please try again later.", setErrorTitle, setErrorMessage, timerId, setTimerId)

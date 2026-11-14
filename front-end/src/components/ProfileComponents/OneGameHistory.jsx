@@ -17,7 +17,7 @@ export default function OneGameHistory( { opponentColor, username, userImage, re
     }
     return (
         <div className="grid grid-cols-[minmax(0,1.55fr)_0.65fr_0.65fr_0.9fr] text-text_secondary px-4 pb-2
-        text-[8px] border-b-[1px] border-border_color hover:bg-secondary" onClick={ () => nav(`/game/${type}/${gameId}`)}>
+        text-[8px] border-b-[1px] border-border_color hover:bg-secondary hover:cursor-pointer" onClick={ () => nav(`/game/${type}/${gameId}`)}>
             <div className="flex items-center pt-2 gap-1">
                 <img className="h-[18px] w-[18px] rounded-full " src={ userImage }></img>
                 <span>{username}</span>
