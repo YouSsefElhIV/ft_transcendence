@@ -60,7 +60,7 @@ export default function Leaderboard() {
 
 
     return (
-        <div className="h-full w-full bg-[url('/src/assets/images/background.png')] bg-cover bg-center bg-fixed text-gray-100 font-sans flex flex-col overflow-hidden">
+        <div className="min-h-screen w-full bg-[url('/src/assets/images/background.png')] bg-cover bg-center bg-fixed text-gray-100 font-sans flex flex-col">
             <div className="h-full w-full bg-gray-950/85 backdrop-blur-md p-2 sm:p-4 lg:p-6 flex flex-col lg:flex-row gap-3 lg:gap-6 justify-center overflow-hidden">
                 <div className='overflow-auto flex justify-center items-center flex-col w-full lg:w-[60%] xl:w-[50%] m-1 md:m-5 p-1 md:p-5 pt-0 gap-0 md:gap-5'>
 
