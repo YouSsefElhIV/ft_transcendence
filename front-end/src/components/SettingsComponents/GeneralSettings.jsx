@@ -102,7 +102,6 @@ export default function GeneralSettings(){
             dialoge.close();
             
             const response = await api.post("/settings/update-twoFa",{
-
                 twoFa: value
             })
 

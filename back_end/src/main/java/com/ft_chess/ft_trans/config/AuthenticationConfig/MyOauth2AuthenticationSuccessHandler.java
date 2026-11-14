@@ -162,7 +162,7 @@ public class MyOauth2AuthenticationSuccessHandler implements AuthenticationSucce
 
                     player.setPlayerId(user.getUserId());
                     player.setJoiningDate(new Date(System.currentTimeMillis()));
-                    player.setUsernameLastUpdate(new Date(System.currentTimeMillis()));
+                    // player.setUsernameLastUpdate(new Date(System.currentTimeMillis()));
                     playerRepo.save(player);
 
                     accountStatus.setAccountId(user.getUserId());

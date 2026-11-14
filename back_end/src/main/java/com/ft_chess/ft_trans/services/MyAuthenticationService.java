@@ -306,7 +306,7 @@ public class MyAuthenticationService {
 
         player.setPlayerId(user.getUserId());
         player.setJoiningDate(new Date(System.currentTimeMillis()));
-        player.setUsernameLastUpdate(new Date(System.currentTimeMillis()));
+        // player.setUsernameLastUpdate(new Date(System.currentTimeMillis()));
         playerRepo.save(player);
 
         accountStatus.setAccountId(user.getUserId());
@@ -736,7 +736,7 @@ public class MyAuthenticationService {
 
                     player.setPlayerId(user.getUserId());
                     player.setJoiningDate(new Date(System.currentTimeMillis()));
-                    player.setUsernameLastUpdate(new Date(System.currentTimeMillis()));
+                    // player.setUsernameLastUpdate(new Date(System.currentTimeMillis()));
                     playerRepo.save(player);
 
                     accountStatus.setAccountId(user.getUserId());
