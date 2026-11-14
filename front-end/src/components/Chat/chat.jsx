@@ -99,7 +99,7 @@ export default function ChatPage() {
 
 
     return (
-        <div className="h-full w-full bg-[url('/src/assets/images/background.png')] bg-cover bg-center bg-fixed text-gray-100 font-sans flex flex-col overflow-hidden">
+        <div className="min-h-screen w-full bg-[url('/src/assets/images/background.png')] bg-cover bg-center bg-fixed text-gray-100 font-sans flex flex-col ">
             <div className="h-full w-full bg-gray-950/85 backdrop-blur-md p-2 sm:p-4 lg:p-6 flex flex-col lg:flex-row gap-3 lg:gap-6 overflow-hidden">
 
                 <div className={`w-full lg:w-80 xl:w-96 flex flex-col bg-gray-900/70 border border-gray-800/80 rounded-2xl overflow-hidden shadow-2xl backdrop-blur-md transition-all ${id ? 'hidden lg:flex' : 'flex'
