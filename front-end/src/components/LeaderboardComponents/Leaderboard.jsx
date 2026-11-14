@@ -26,11 +26,16 @@ export default function Leaderboard() {
     const getPlayers = async () => {
         try {
             setLoading(true)
+            let findUserCleaned = findUser
+            if (findUser!=  null && findUser.length > 0){
+                findUserCleaned = findUser.replaceAll("%", "!%").replaceAll("_", "!_")
+            }
+            console.log("sending: " + findUser)
             const response = await api.get(`/get-users`, {
                 params: {
                     pageNo,
                     sortBy: sortBy,
-                    searchFor: findUser
+                    searchFor: findUserCleaned
                 }
             })
 
