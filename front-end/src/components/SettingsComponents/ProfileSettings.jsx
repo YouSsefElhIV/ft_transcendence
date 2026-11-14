@@ -38,7 +38,6 @@ export default function ProfileSettings() {
             try {
                 const response = await api.get("/settings/profile-data");
 
-
                 setUsername(response?.data?.username);
                 setNewUsername(response?.data?.username);
 
@@ -78,6 +77,7 @@ export default function ProfileSettings() {
     const updateUsername = async () => {
 
         const updateUsername = document.getElementById("updateUsername")
+        const passwordInput = document.getElementById("currInput")
     
         try{
                 const response = await api.post("/settings/update-username",
@@ -100,6 +100,7 @@ export default function ProfileSettings() {
                 else
                     popUpFunc("Failed to update the username", setErrorMessage, setSuccessMessage, timer, setTimer)
             }
+            passwordInput.value = ""
         updateUsername.close()
     
     };
