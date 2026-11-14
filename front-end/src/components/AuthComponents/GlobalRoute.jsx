@@ -8,22 +8,20 @@ function GlobalRoute(){
     const { setAuthenticated, authenticated, setSetup, loading, setLoading, setReseting, reseting, setup, twoFa, setTwoFa, role, setRole, username, setUsername} = useContext(AuthContext)
 
     useEffect ( () => {
-        console.log("i am at GLOBAL ROUTE............................")
         async function verify(){
             try{
 
                 const response = await api.get("/verify")
-                console.log(response)
+
                 setAuthenticated(true)
                 setSetup(response?.data?.setup)
                 setReseting(response?.data?.reseting)
                 setTwoFa(response?.data?.twoFa)
                 setRole(response?.data?.role)
-                // setRole(undefined)
                 setUsername(response?.data?.username)
 
             }catch(e){
-                console.log("erroooooooor: ")
+
                 setAuthenticated(false)
                 setSetup(false)
                 setReseting(false)

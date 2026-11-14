@@ -15,15 +15,11 @@ export default function UserRow ( { loading, users, setSuccessMessage, getPlayer
 
     const setUpConfirmation = async (currUser, type) => {
 
-        console.log(new Date().toISOString())
         const dialog = document.getElementById(type)
         dialog.showModal();
 
         setNameTodelete(currUser.username)
     }
-
-    console.log("i got users === " + users)
-    console.log("i got users.length === " + users.length)
 
 
     return (

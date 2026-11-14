@@ -71,8 +71,6 @@ function RegisterCard(props){
                 }
                 else{
                     console.log(e)
-                    console.log(e.status)
-                    console.log(e.response?.data)
                 }
             }finally{
                 setLoading(false)

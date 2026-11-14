@@ -49,8 +49,6 @@ public class AdminService {
             sort = Sort.by(sortByMap.get(sortBy)).descending();
         }
 
-        System.out.println("looking for: " + searchFor);
-
         Pageable userPage = PageRequest.of(pageNo, pageSize, sort);
         if (searchFor != null){
             Page<UserRecord> users = userRepo.findUser(searchFor, userPage);

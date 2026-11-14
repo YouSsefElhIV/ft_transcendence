@@ -24,11 +24,6 @@ export default function Leaderboard() {
     const [loading, setLoading] = useState(false)
 
     const getPlayers = async () => {
-
-        console.log("find user == " + find)
-
-
-        console.log("sending the req with: pageNo == " + pageNo + " sortby == " + sortBy + " search for == " + findUser);
         try {
             setLoading(true)
             const response = await api.get(`/get-users`, {
@@ -38,8 +33,6 @@ export default function Leaderboard() {
                     searchFor: findUser
                 }
             })
-            console.log(response?.data)
-            console.log(response?.data?.content)
 
             setUsers(response?.data?.content)
             setTotalPages(response?.data?.totalPages)
@@ -48,13 +41,9 @@ export default function Leaderboard() {
             }
             else
                 setCurrPage(response?.data?.number)
-            console.log("TOTAL PAGES ===== " + response?.data?.totalPages)
-            console.log("CURR PAGES ===== " + response?.data?.number)
-
+    
         } catch (e) {
             console.log(e)
-            console.log(e?.response)
-            console.log(e?.status)
         } finally {
             setLoading(false)
         }

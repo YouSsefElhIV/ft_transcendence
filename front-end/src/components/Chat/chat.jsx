@@ -22,7 +22,7 @@ export default function ChatPage() {
 
     useEffect(() => {
         const getInfo = async () => {
-            const res = await api.get(`/api/v1/messages?page=${page}`);
+            const res = await api.get(`/v1/messages?page=${page}`);
             console.log(res.data);
 
             if (page === 0)
@@ -267,7 +267,7 @@ function PrivetMessages({ id, username, reciever }) {
 
         const fetchMessages = async () => {
             try {
-                const data = await api.get(`/api/v1/messages/${id}?page=${page}`);
+                const data = await api.get(`/v1/messages/${id}?page=${page}`);
                 if (isCancelled) return;
                 const fetchedMessages = data.data.messages ?? [];
                 const reversedMessages = fetchedMessages.reverse();

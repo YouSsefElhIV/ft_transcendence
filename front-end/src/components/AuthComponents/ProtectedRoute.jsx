@@ -22,22 +22,11 @@ function ProtectedRoute() {
     else if (!authenticated)
         return <Navigate to="/login" />
     else if (authenticated && !setup) {
-        console.log("redirecting to setup from protected...")
         return <Navigate to="/register/setup" />
     }
     else if (authenticated && setup && reseting === false)
         return (
             <>
-
-                {/* <div className="h-screen w-full flex items-center flex-col bg-gradient-to-tr from-[#222e4a] to-[#121829]"> */}
-                {/* <div className="h-full md:min-h-z w-full flex items-center flex-col bg-gradient-to-tr from-[#222e4a] to-[#121829]">
-                    <TopBar />
-
-                    <Outlet />
-
-                    <Footer />
-                </div> */}
-
                 <div className="h-screen w-full flex items-center flex-col bg-gradient-to-tr from-[#222e4a] to-[#121829] overflow-hidden">
                     <TopBar />
 
@@ -65,7 +54,6 @@ export function ProtectedRouteWithoutBar() {
     else if (!authenticated)
         return <Navigate to="/login" />
     else if (authenticated && !setup) {
-        console.log("redirecting to setup from protected...")
         return <Navigate to="/register/setup" />
     }
     else if (authenticated && setup && reseting === false)

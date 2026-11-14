@@ -57,7 +57,7 @@ export default function TopRight() {
       return;
     }
     // const getUsers = async (s) => {
-    //   const res = await api.post("/api/search", { query: s });
+    //   const res = await api.post("/search", { query: s });
     //   console.log(res.data);
     //   setUsers(res.data);
     // }
@@ -66,7 +66,7 @@ export default function TopRight() {
     const t = setTimeout(async () => {
       // setSearchLoading(true);
       try {
-        const res = await api.post("/api/v1/search", { query: value });
+        const res = await api.post("/v1/search", { query: value });
         setUsers(res.data);
       } catch(e) {
         setSearchLoading(false)
@@ -83,7 +83,7 @@ export default function TopRight() {
     const login = async () => {
       console.log("----HOME RESPONSE---")
       try {
-        const response = await api.get("/api/v1/user");
+        const response = await api.get("/v1/user");
         const data = response?.data;
         const userData = {
           username: data?.username,
@@ -118,7 +118,7 @@ export default function TopRight() {
     const login = async () => {
       console.log("----HOME RESPONSE---")
       try {
-        const response = await api.get("/api/v1/user");
+        const response = await api.get("/v1/user");
         const data = response?.data;
         const userData = {
           username: data?.username,
@@ -157,7 +157,7 @@ export default function TopRight() {
     const fetchPage = async () => {
       setNotifLoading(true);
       try {
-        const res = await api.get(`/api/v1/notification?size=${size}`);
+        const res = await api.get(`/v1/notification?size=${size}`);
         if (cancelled) return;
 
         const incoming = res.data.notification ?? [];

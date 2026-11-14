@@ -17,7 +17,7 @@ export default function GameSettings() {
 
     useEffect(() => {
         const settings = async () => {
-            const res = await api.get("/api/v1/game/setting");
+            const res = await api.get("/v1/game/setting");
             const data = res.data;
 
             setGameSetting({
@@ -114,7 +114,7 @@ export default function GameSettings() {
                                 animation: animat
                             });
                             const res = async () => {
-                                const res = await api.post("/api/v1/game/save/setting", {
+                                const res = await api.post("/v1/game/save/setting", {
                                     autoQueen: myauto, preMove: myPremove,
                                     soundEffect: sounds, legalMoves: legal, animation: animat
                                 });

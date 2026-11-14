@@ -131,7 +131,7 @@ export default function SettingsDialog({ settingRef }) {
                 animation: animat
               });
               const res = async () => {
-                const res = await api.post("/api/v1/game/save/setting", {
+                const res = await api.post("/v1/game/save/setting", {
                   autoQueen: myauto, preMove: myPremove,
                   soundEffect: sounds, legalMoves: legal, animation: animat
                 });

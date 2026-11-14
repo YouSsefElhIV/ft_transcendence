@@ -19,8 +19,6 @@ export default function GameHistoryTab( { username } ){
 
         const fetchGames = async () => {
             try{
-
-                console.log("searching by: " + mode + " and " + result)
                 const response = await api.get(`/games/${username}`,{
                     params: {
                         pageNo,
@@ -37,8 +35,6 @@ export default function GameHistoryTab( { username } ){
                 }
                 else
                     setCurrPage(response?.data?.number)
-                console.log(response?.data?.content)
-
 
             }catch(e){
                 console.log(e)

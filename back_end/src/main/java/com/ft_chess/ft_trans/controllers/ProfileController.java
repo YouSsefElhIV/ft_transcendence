@@ -12,7 +12,6 @@ import org.springframework.web.bind.annotation.RestController;
 import com.ft_chess.ft_trans.records.TwoFaRecord;
 import com.ft_chess.ft_trans.records.UpdatePasswordRecord;
 import com.ft_chess.ft_trans.records.ChangeUsernameRecord;
-import com.ft_chess.ft_trans.records.NewUsernameRecord;
 import com.ft_chess.ft_trans.records.UpdateBioRecord;
 import com.ft_chess.ft_trans.services.ProfileService;
 
@@ -23,7 +22,7 @@ import jakarta.validation.constraints.Min;
 import lombok.AllArgsConstructor;
 
 @RestController 
-@RequestMapping ("/")
+@RequestMapping ("/api")
 @AllArgsConstructor 
 public class ProfileController {
     ProfileService profileService;

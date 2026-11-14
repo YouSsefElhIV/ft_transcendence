@@ -6,10 +6,6 @@ import { Crown, Medal, Award } from 'lucide-react'
 
 export default function UserRow ( { loading, users, sortBy} ){
 
-    console.log("i got users === " + users)
-    console.log("i got users.length === " + users.length)
-
-
     return (
         <>
                 {loading === true ? <div className="flex items-center justify-center text-[#f5f5f5cb] font-bold text-[clamp(8px,1vw,12px)] p-2"> Loading users... </div> : users.length === 0
