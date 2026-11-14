@@ -127,7 +127,7 @@ function LoginCard(){
                     <hr className="flex-1 border-gray-500" />
                 </div>
                 <div className='flex justify-around flex-row mb-5 lg:mb-16 gap-6' >
-                    <LoginAlternative source={googleImg} placeholder="Google" href="http://lcd ocalhost:8080/oauth2/authorization/google"></LoginAlternative>
+                    <LoginAlternative source={googleImg} placeholder="Google" href="http://localhost:8080/oauth2/authorization/google"></LoginAlternative>
                     <LoginAlternative source={intraImg} placeholder="Intra" href="http://localhost:8080/oauth2/authorization/intra" ></LoginAlternative>
                 </div>
                 <div className={`flex justify-center text-text_secondary`}>
