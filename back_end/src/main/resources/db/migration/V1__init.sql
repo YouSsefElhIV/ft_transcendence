@@ -20,7 +20,7 @@ CREATE TABLE player
 
 CREATE TABLE friends
 (
-    id BIGINT PRIMARY KEY,
+    id BIGSERIAL PRIMARY KEY ,
 
     sender_id BIGINT NOT NULL REFERENCES "users"(user_id) ON DELETE CASCADE,
     reciever_id BIGINT NOT NULL REFERENCES "users"(user_id) ON DELETE CASCADE,
@@ -592,32 +592,32 @@ INSERT INTO elo (player_id, rating_type, rating_value) VALUES
 (54, 'rapid', 1510),
 (54, 'bullet', 1390);
 
-INSERT INTO friends (id, sender_id, reciever_id, status) VALUES
+INSERT INTO friends (sender_id, reciever_id, status) VALUES
 -- ── admin (3) — many friends so /messages is rich ──
-(1,  3,  2,  'friends'),   -- admin ↔ zaissi
-(2,  1,  3,  'friends'),   -- YouSsefElhIV ↔ admin
-(3,  3,  4,  'friends'),   -- admin ↔ client19
-(4,  5,  3,  'friends'),   -- xxplayerxx ↔ admin
-(5,  6,  3,  'pending'),   -- noClient → admin  (incoming)
-(6,  3,  7,  'pending'),   -- admin → Test      (outgoing)
-(7,  3,  8,  'friends'),   -- admin ↔ client23
-(8,  3,  9,  'friends'),   -- admin ↔ client24
+(3,  2,  'friends'),   -- admin ↔ zaissi
+(1,  3,  'friends'),   -- YouSsefElhIV ↔ admin
+(3,  4,  'friends'),   -- admin ↔ client19
+(5,  3,  'friends'),   -- xxplayerxx ↔ admin
+(6,  3,  'pending'),   -- noClient → admin  (incoming)
+(3,  7,  'pending'),   -- admin → Test      (outgoing)
+(3,  8,  'friends'),   -- admin ↔ client23
+(3,  9,  'friends'),   -- admin ↔ client24
 
 -- ── client19 (4) ──
-(9,  4, 10,  'friends'),   -- client19 ↔ client25
-(10, 4, 11,  'friends'),   -- client19 ↔ client26
-(11, 12, 4,  'pending'),   -- client27 → client19  (incoming)
+(4, 10,  'friends'),   -- client19 ↔ client25
+(4, 11,  'friends'),   -- client19 ↔ client26
+(12, 4,  'pending'),   -- client27 → client19  (incoming)
 
 -- ── others (spread across the roster) ──
-(12, 5, 10,  'friends'),   -- xxplayerxx ↔ client25
-(13, 6,  7,  'friends'),   -- noClient  ↔ Test
-(14, 13, 14, 'friends'),   -- bss       ↔ client29
-(15, 15, 16, 'friends'),   -- client30  ↔ client31
-(16, 17, 18, 'friends'),   -- client32  ↔ client33
-(17, 19, 20, 'friends'),   -- client34  ↔ client35
-(18, 21, 22, 'pending'),   -- client36  → client37
-(19, 23, 24, 'friends'),   -- user102   ↔ client39
-(20, 25, 26, 'friends');   -- client40  ↔ client41
+(5, 10,  'friends'),   -- xxplayerxx ↔ client25
+(6,  7,  'friends'),   -- noClient  ↔ Test
+(13, 14, 'friends'),   -- bss       ↔ client29
+(15, 16, 'friends'),   -- client30  ↔ client31
+(17, 18, 'friends'),   -- client32  ↔ client33
+(19, 20, 'friends'),   -- client34  ↔ client35
+(21, 22, 'pending'),   -- client36  → client37
+(23, 24, 'friends'),   -- user102   ↔ client39
+(25, 26, 'friends');   -- client40  ↔ client41
 
 
     -- initial_time BIGINT NOT NULL, -- the initial time for each player

@@ -37,3 +37,11 @@ export function addPlayedGames(value) {
 export function setOnlineUsers(value) {
     useUserStore.setState({online: value});
 }
+
+export function setUsername(value) {
+    useUserStore.setState({username: value});
+}
+
+export function setImage(value) {
+    useUserStore.setState({image: value});
+}
