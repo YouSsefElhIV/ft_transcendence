@@ -4,6 +4,7 @@ import { toast } from "sonner";
 import { setNotificationType } from "../store/notificationStore";
 import { play } from "../utils/audio";
 import { isTrue, useGameSettingStore } from "../store/gameSettingStore";
+import api from "../components/AuthComponents/axiosInstance";
 
 
 export function Notification() {
@@ -23,7 +24,9 @@ export function Notification() {
         Websocket.publish("/app/notification", {
             type: "accept",
             user: body.user,
-            gameType: body.gameType
+            gameType: body.gameType,
+            baseTime: body.baseTime,
+            additionTime: body.additionTime
         });
 
 
@@ -70,6 +73,18 @@ export function Notification() {
             }
             else if (body.type === "rejectFriend") {
                 toast.error(body.user + " reject your request");
+            }
+            if (body.status === "RETRY") {
+                toast.warning("Move rejected, please retry");
+                return;
+            }
+            else if (body.state === "Error") {
+                toast.error(body.message ? body.message : "Error, pls waite and try again !");
+                return;
+            }
+            if (body.status === "Not acceptable") {
+                toast.error(body.message || "Invalid move");
+                return;
             }
             else if (body.type === "friendRequest") {
                 toast.info(body.user + " send you a friends Request", {

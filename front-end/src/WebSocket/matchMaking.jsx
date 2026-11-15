@@ -52,7 +52,10 @@ export default function MatchmakingListener() {
         } else if (body.status === "SEARCHING") {
           toast.info("Searching for an opponent...");
         } else if (body.status === "CANCEL") {
-          toast.info("Search cancelled");
+          if (body.message === "Rematch")
+            toast.info("The Challenge is Cancled!");
+          else
+            toast.info("Search cancelled");
         }
       } catch (e) {
         console.error("matchmaking message error", e);
@@ -75,25 +78,30 @@ export function joinMatchmaking(Websocket, connect, type, min, sec, gameType) { 
     return false;
   if (!["rapid", "blitz", "bullet", "custom"].includes(type))
     return false;
-  if (type === "custom") {
-    const data = {
-      type: type,
-      min: Number(min),
-      sec: Number(sec),
-      gameType: gameType
-    }
-    Websocket.publish("/app/matchmaking/join", data);
-    return (true);
+  // if (type === "custom") {
+  const data = {
+    gameType: type,
+    min: Number(min), // sec
+    sec: Number(sec), // sec
+    // gameType: gameType
   }
-  else {
-    Websocket.publish("/app/matchmaking/join", { type });
-  }
-  return true;
+  Websocket.publish("/app/matchmaking/join", data);
+  return (true);
+  // }
+  // else {
+  //   Websocket.publish("/app/matchmaking/join", { type });
+  // }
+  // return true;
 }
 
-export function cancelMatchmaking(Websocket, connect, type) {
+export function cancelMatchmaking(Websocket, connect, type, min, sec) {
   if (!connect)
     return false;
-  Websocket.publish("/app/matchmaking/cancel", { type });
+  const data = {
+    gameType: type,
+    min: Number(min), // sec
+    sec: Number(sec), // sec
+  }
+  Websocket.publish("/app/matchmaking/cancel", data);
   return true;
 }

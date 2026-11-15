@@ -67,13 +67,17 @@ CREATE TABLE games
     black_elo BIGINT NOT NULL,
     game_type varchar(20) NOT NULL check (game_type IN ('blitz', 'rapid', 'bullet')),
     time_stamp TIMESTAMP NOT NULL DEFAULT NOW(),
-    result varchar(20) check (result IN ('black win', 'white win', 'draw', 'stalemate')),
+    result varchar(20) check (result IN ('black win', 'white win', 'draw')),
     status varchar(20) CHECK(status IN ('WAITING','PLAYING','FINISHED')),
-    reason varchar(20) CHECK(reason IN ('checkmate', 'time', 'resign')),
+    reason varchar(20) CHECK(reason IN ('checkmate', 'time', 'resign', 'stalemate')),
     message varchar(256) NOT NULL,
     whiteEx DOUBLE PRECISION NOT NULL, -- for calculat white elo when win los and draw
     blackEx DOUBLE PRECISION NOT NULL, -- for calculat black elo when win los and draw
-    KFact INT NOT NULL DEFAULT 20
+    KFact INT NOT NULL DEFAULT 20,
+    initial_time BIGINT NOT NULL, -- the initial time for each player
+    increment   BIGINT NOT NULL, -- additional time for each move
+    white_time  BIGINT, -- remaind time for white player when game is end
+    black_time  BIGINT -- remaind time for black player when game is end
 );
 
 CREATE TABLE moves
@@ -616,106 +620,260 @@ INSERT INTO friends (id, sender_id, reciever_id, status) VALUES
 (20, 25, 26, 'friends');   -- client40  ↔ client41
 
 
+    -- initial_time BIGINT NOT NULL, -- the initial time for each player
+    -- increment   BIGINT NOT NULL, -- additional time for each move
+    -- white_time  BIGINT, -- remaind time for white player when game is end
+    -- black_time  BIGINT -- remaind time for black player when game is end
 
-WITH game_data(opponent_id, game_type, days_ago, admin_white, result, reason, message) AS (
+-- WITH game_data(opponent_id, game_type, days_ago, admin_white, result, reason, message) AS (
+--     VALUES
+--     -- BLITZ (15)
+--     (1,'blitz',39,true,'white win','checkmate','White wins by checkmate'),
+--     (2,'blitz',36,false,'black win','time','Black wins on time'),
+--     (4,'blitz',33,true,'draw',NULL,'Game drawn by agreement'),
+--     (1,'blitz',30,false,'white win','resign','Black resigns'),
+--     (2,'blitz',27,true,'black win','checkmate','Black wins by checkmate'),
+--     (4,'blitz',24,false,'draw',NULL,'Game drawn by agreement'),
+--     (1,'blitz',21,true,'white win','time','Black runs out of time'),
+--     (2,'blitz',18,false,'black win','checkmate','Black wins by checkmate'),
+--     (4,'blitz',15,true,'draw',NULL,'Game ends in stalemate'),
+--     (1,'blitz',12,false,'white win','checkmate','White wins by checkmate'),
+--     (2,'blitz',9,true,'black win','resign','White resigns'),
+--     (4,'blitz',7,false,'draw',NULL,'Game drawn by agreement'),
+--     (1,'blitz',5,true,'white win','checkmate','White wins by checkmate'),
+--     (2,'blitz',3,false,'black win','time','White runs out of time'),
+--     (4,'blitz',2,true,'draw',NULL,'Game drawn by agreement'),
+
+--     -- RAPID (13)
+--     (1,'rapid',38,false,'black win','checkmate','Black wins by checkmate'),
+--     (2,'rapid',35,true,'white win','resign','Black resigns'),
+--     (4,'rapid',32,false,'draw',NULL,'Game drawn by agreement'),
+--     (1,'rapid',29,true,'black win','time','White runs out of time'),
+--     (2,'rapid',26,false,'white win','checkmate','White wins by checkmate'),
+--     (4,'rapid',23,true,'draw',NULL,'Game ends in stalemate'),
+--     (1,'rapid',20,false,'black win','resign','White resigns'),
+--     (2,'rapid',17,true,'white win','checkmate','White wins by checkmate'),
+--     (4,'rapid',14,false,'draw',NULL,'Game drawn by agreement'),
+--     (1,'rapid',11,true,'black win','checkmate','Black wins by checkmate'),
+--     (2,'rapid',8,false,'white win','time','Black runs out of time'),
+--     (4,'rapid',6,true,'white win','resign','Black resigns'),
+--     (1,'rapid',4,false,'draw',NULL,'Game drawn by agreement'),
+
+--     -- BULLET (12)
+--     (2,'bullet',34,true,'white win','time','Black runs out of time'),
+--     (4,'bullet',31,false,'black win','checkmate','Black wins by checkmate'),
+--     (1,'bullet',28,true,'draw',NULL,'Game drawn by agreement'),
+--     (2,'bullet',25,false,'white win','resign','Black resigns'),
+--     (4,'bullet',22,true,'black win','checkmate','Black wins by checkmate'),
+--     (1,'bullet',19,false,'draw',NULL,'Game ends in stalemate'),
+--     (2,'bullet',16,true,'white win','checkmate','White wins by checkmate'),
+--     (4,'bullet',13,false,'black win','time','White runs out of time'),
+--     (1,'bullet',10,true,'draw',NULL,'Game drawn by agreement'),
+--     (2,'bullet',6,false,'white win','checkmate','White wins by checkmate'),
+--     (4,'bullet',3,true,'black win','resign','White resigns'),
+--     (1,'bullet',1,false,'black win','checkmate','Black wins by checkmate')
+-- ),
+-- ordered_games AS (
+--     SELECT *,
+--         ROW_NUMBER() OVER (ORDER BY days_ago DESC, game_type, opponent_id) AS game_order
+--     FROM game_data
+-- ),
+-- ratings AS (
+--     SELECT
+--         g.*,
+--         CASE g.game_type
+--             WHEN 'blitz' THEN 1800
+--             WHEN 'rapid' THEN 1800
+--             WHEN 'bullet' THEN 1800
+--         END AS initial_rating,
+--         e.rating_value AS opponent_rating
+--     FROM ordered_games g
+--     JOIN elo e
+--       ON e.player_id = g.opponent_id
+--      AND e.rating_type = g.game_type
+-- ),
+-- progression AS (
+--     SELECT *,
+--         CASE WHEN admin_white THEN initial_rating ELSE opponent_rating END AS white_elo,
+--         CASE WHEN admin_white THEN opponent_rating ELSE initial_rating END AS black_elo,
+--         CASE
+--             WHEN admin_white THEN
+--                 1.0 / (1.0 + POWER(10.0, (opponent_rating - initial_rating)::double precision / 400.0))
+--             ELSE
+--                 1.0 / (1.0 + POWER(10.0, (initial_rating - opponent_rating)::double precision / 400.0))
+--         END AS admin_expected
+--     FROM ratings
+-- )
+-- INSERT INTO games (
+--     white_id, black_id, white_elo, black_elo, game_type,
+--     time_stamp, result, status, reason, message,
+--     whiteEx, blackEx, KFact
+-- )
+-- SELECT
+--     CASE WHEN admin_white THEN 3 ELSE opponent_id END,
+--     CASE WHEN admin_white THEN opponent_id ELSE 3 END,
+--     white_elo,
+--     black_elo,
+--     game_type,
+--     NOW() - (days_ago || ' days')::interval,
+--     result,
+--     'FINISHED',
+--     reason,
+--     message,
+--     1.0 / (1.0 + POWER(10.0, (black_elo - white_elo)::double precision / 400.0)),
+--     1.0 / (1.0 + POWER(10.0, (white_elo - black_elo)::double precision / 400.0)),
+--     20
+-- FROM progression;
+
+
+WITH game_data(
+    opponent_id,
+    game_type,
+    days_ago,
+    admin_white,
+    result,
+    reason,
+    message
+) AS (
     VALUES
     -- BLITZ (15)
-    (1,'blitz',39,true,'white win','checkmate','White wins by checkmate'),
-    (2,'blitz',36,false,'black win','time','Black wins on time'),
-    (4,'blitz',33,true,'draw',NULL,'Game drawn by agreement'),
-    (1,'blitz',30,false,'white win','resign','Black resigns'),
-    (2,'blitz',27,true,'black win','checkmate','Black wins by checkmate'),
-    (4,'blitz',24,false,'draw',NULL,'Game drawn by agreement'),
-    (1,'blitz',21,true,'white win','time','Black runs out of time'),
-    (2,'blitz',18,false,'black win','checkmate','Black wins by checkmate'),
-    (4,'blitz',15,true,'draw',NULL,'Game ends in stalemate'),
-    (1,'blitz',12,false,'white win','checkmate','White wins by checkmate'),
-    (2,'blitz',9,true,'black win','resign','White resigns'),
-    (4,'blitz',7,false,'draw',NULL,'Game drawn by agreement'),
-    (1,'blitz',5,true,'white win','checkmate','White wins by checkmate'),
-    (2,'blitz',3,false,'black win','time','White runs out of time'),
-    (4,'blitz',2,true,'draw',NULL,'Game drawn by agreement'),
+    (1, 'blitz', 39, true,  'white win', 'checkmate', 'White wins by checkmate'),
+    (2, 'blitz', 36, false, 'black win', 'time',      'Black wins on time'),
+    (4, 'blitz', 33, true,  'draw',      NULL,        'Game drawn by agreement'),
+    (1, 'blitz', 30, false, 'white win', 'resign',    'Black resigns'),
+    (2, 'blitz', 27, true,  'black win', 'checkmate', 'Black wins by checkmate'),
+    (4, 'blitz', 24, false, 'draw',      NULL,        'Game drawn by agreement'),
+    (1, 'blitz', 21, true,  'white win', 'time',      'Black runs out of time'),
+    (2, 'blitz', 18, false, 'black win', 'checkmate', 'Black wins by checkmate'),
+    (4, 'blitz', 15, true,  'draw',      NULL,        'Game ends in stalemate'),
+    (1, 'blitz', 12, false, 'white win', 'checkmate', 'White wins by checkmate'),
+    (2, 'blitz',  9, true,  'black win', 'resign',    'White resigns'),
+    (4, 'blitz',  7, false, 'draw',      NULL,        'Game drawn by agreement'),
+    (1, 'blitz',  5, true,  'white win', 'checkmate', 'White wins by checkmate'),
+    (2, 'blitz',  3, false, 'black win', 'time',      'White runs out of time'),
+    (4, 'blitz',  2, true,  'draw',      NULL,        'Game drawn by agreement'),
 
     -- RAPID (13)
-    (1,'rapid',38,false,'black win','checkmate','Black wins by checkmate'),
-    (2,'rapid',35,true,'white win','resign','Black resigns'),
-    (4,'rapid',32,false,'draw',NULL,'Game drawn by agreement'),
-    (1,'rapid',29,true,'black win','time','White runs out of time'),
-    (2,'rapid',26,false,'white win','checkmate','White wins by checkmate'),
-    (4,'rapid',23,true,'draw',NULL,'Game ends in stalemate'),
-    (1,'rapid',20,false,'black win','resign','White resigns'),
-    (2,'rapid',17,true,'white win','checkmate','White wins by checkmate'),
-    (4,'rapid',14,false,'draw',NULL,'Game drawn by agreement'),
-    (1,'rapid',11,true,'black win','checkmate','Black wins by checkmate'),
-    (2,'rapid',8,false,'white win','time','Black runs out of time'),
-    (4,'rapid',6,true,'white win','resign','Black resigns'),
-    (1,'rapid',4,false,'draw',NULL,'Game drawn by agreement'),
+    (1, 'rapid', 38, false, 'black win', 'checkmate', 'Black wins by checkmate'),
+    (2, 'rapid', 35, true,  'white win', 'resign',    'Black resigns'),
+    (4, 'rapid', 32, false, 'draw',      NULL,        'Game drawn by agreement'),
+    (1, 'rapid', 29, true,  'black win', 'time',      'White runs out of time'),
+    (2, 'rapid', 26, false, 'white win', 'checkmate', 'White wins by checkmate'),
+    (4, 'rapid', 23, true,  'draw',      NULL,        'Game ends in stalemate'),
+    (1, 'rapid', 20, false, 'black win', 'resign',    'White resigns'),
+    (2, 'rapid', 17, true,  'white win', 'checkmate', 'White wins by checkmate'),
+    (4, 'rapid', 14, false, 'draw',      NULL,        'Game drawn by agreement'),
+    (1, 'rapid', 11, true,  'black win', 'checkmate', 'Black wins by checkmate'),
+    (2, 'rapid',  8, false, 'white win', 'time',      'Black runs out of time'),
+    (4, 'rapid',  6, true,  'white win', 'resign',    'Black resigns'),
+    (1, 'rapid',  4, false, 'draw',      NULL,        'Game drawn by agreement'),
 
     -- BULLET (12)
-    (2,'bullet',34,true,'white win','time','Black runs out of time'),
-    (4,'bullet',31,false,'black win','checkmate','Black wins by checkmate'),
-    (1,'bullet',28,true,'draw',NULL,'Game drawn by agreement'),
-    (2,'bullet',25,false,'white win','resign','Black resigns'),
-    (4,'bullet',22,true,'black win','checkmate','Black wins by checkmate'),
-    (1,'bullet',19,false,'draw',NULL,'Game ends in stalemate'),
-    (2,'bullet',16,true,'white win','checkmate','White wins by checkmate'),
-    (4,'bullet',13,false,'black win','time','White runs out of time'),
-    (1,'bullet',10,true,'draw',NULL,'Game drawn by agreement'),
-    (2,'bullet',6,false,'white win','checkmate','White wins by checkmate'),
-    (4,'bullet',3,true,'black win','resign','White resigns'),
-    (1,'bullet',1,false,'black win','checkmate','Black wins by checkmate')
+    (2, 'bullet', 34, true,  'white win', 'time',      'Black runs out of time'),
+    (4, 'bullet', 31, false, 'black win', 'checkmate', 'Black wins by checkmate'),
+    (1, 'bullet', 28, true,  'draw',      NULL,        'Game drawn by agreement'),
+    (2, 'bullet', 25, false, 'white win', 'resign',    'Black resigns'),
+    (4, 'bullet', 22, true,  'black win', 'checkmate', 'Black wins by checkmate'),
+    (1, 'bullet', 19, false, 'draw',      NULL,        'Game ends in stalemate'),
+    (2, 'bullet', 16, true,  'white win', 'checkmate', 'White wins by checkmate'),
+    (4, 'bullet', 13, false, 'black win', 'time',      'White runs out of time'),
+    (1, 'bullet', 10, true,  'draw',      NULL,        'Game drawn by agreement'),
+    (2, 'bullet',  6, false, 'white win', 'checkmate', 'White wins by checkmate'),
+    (4, 'bullet',  3, true,  'black win', 'resign',    'White resigns'),
+    (1, 'bullet',  1, false, 'black win', 'checkmate', 'Black wins by checkmate')
 ),
+
 ordered_games AS (
     SELECT *,
-        ROW_NUMBER() OVER (ORDER BY days_ago DESC, game_type, opponent_id) AS game_order
+           ROW_NUMBER() OVER (
+               ORDER BY days_ago DESC, game_type, opponent_id
+           ) AS game_order
     FROM game_data
 ),
+
 ratings AS (
     SELECT
         g.*,
-        CASE g.game_type
-            WHEN 'blitz' THEN 1800
-            WHEN 'rapid' THEN 1800
-            WHEN 'bullet' THEN 1800
-        END AS initial_rating,
+        1800 AS initial_rating,
         e.rating_value AS opponent_rating
     FROM ordered_games g
     JOIN elo e
       ON e.player_id = g.opponent_id
      AND e.rating_type = g.game_type
 ),
+
 progression AS (
     SELECT *,
-        CASE WHEN admin_white THEN initial_rating ELSE opponent_rating END AS white_elo,
-        CASE WHEN admin_white THEN opponent_rating ELSE initial_rating END AS black_elo,
         CASE
-            WHEN admin_white THEN
-                1.0 / (1.0 + POWER(10.0, (opponent_rating - initial_rating)::double precision / 400.0))
-            ELSE
-                1.0 / (1.0 + POWER(10.0, (initial_rating - opponent_rating)::double precision / 400.0))
-        END AS admin_expected
+            WHEN admin_white THEN initial_rating
+            ELSE opponent_rating
+        END AS white_elo,
+
+        CASE
+            WHEN admin_white THEN opponent_rating
+            ELSE initial_rating
+        END AS black_elo
     FROM ratings
 )
+
 INSERT INTO games (
-    white_id, black_id, white_elo, black_elo, game_type,
-    time_stamp, result, status, reason, message,
-    whiteEx, blackEx, KFact
+    white_id,
+    black_id,
+    white_elo,
+    black_elo,
+    game_type,
+    time_stamp,
+    result,
+    status,
+    reason,
+    message,
+    whiteEx,
+    blackEx,
+    KFact,
+    initial_time,
+    increment
 )
 SELECT
     CASE WHEN admin_white THEN 3 ELSE opponent_id END,
     CASE WHEN admin_white THEN opponent_id ELSE 3 END,
+
     white_elo,
     black_elo,
     game_type,
+
     NOW() - (days_ago || ' days')::interval,
+
     result,
     'FINISHED',
     reason,
     message,
-    1.0 / (1.0 + POWER(10.0, (black_elo - white_elo)::double precision / 400.0)),
-    1.0 / (1.0 + POWER(10.0, (white_elo - black_elo)::double precision / 400.0)),
-    20
+
+    1.0 / (
+        1.0 + POWER(
+            10.0,
+            (black_elo - white_elo)::double precision / 400.0
+        )
+    ),
+
+    1.0 / (
+        1.0 + POWER(
+            10.0,
+            (white_elo - black_elo)::double precision / 400.0
+        )
+    ),
+
+    20,
+
+    CASE game_type
+        WHEN 'blitz'  THEN 180000
+        WHEN 'rapid'  THEN 600000
+        WHEN 'bullet' THEN 60000
+    END,
+
+    0
+
 FROM progression;
+
 
 -- Note: use the chronological Elo progression block below
 -- if you need each game's stored Elo to reflect the previous game's result.

@@ -713,7 +713,7 @@ export default function Players({ color }) {
     gameOver = true;
   }
 
-  if (GameStatus === "DRAW") {
+  // if (GameStatus === "DRAW") {
   if (GameStatus === "DRAW") {
     gameOver = true;
     winner = true;
@@ -761,12 +761,12 @@ export default function Players({ color }) {
                   <img className="size-4 sm:size-5" src="/src/assets/images/winner.png" alt="Winner" />
                 )}
               </div>
-              <div className="flex items-center leading-none h-5 text-white">
+              <div className=" h-5 justify-center text-white">
                 {getPieces(playerdata.pieces).map((p) => (
                   <span
                     key={p.id}
                     style={{ fontFamily: '"Noto Sans Symbols 2", sans-serif' }}
-                    className="text-xs sm:text-base -mr-0.5"
+                    className="text-xs sm:text-base"
                   >
                     {p.piece}
                   </span>
@@ -794,4 +794,4 @@ export default function Players({ color }) {
       )}
     </div>
   );
-}}
+}

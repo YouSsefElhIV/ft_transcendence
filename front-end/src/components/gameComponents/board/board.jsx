@@ -105,7 +105,7 @@ export default function Board() {
 
     const fen = useBoardStore(state => state.fen);
     const chess = new Chess(fen, { skipValidation: true });
-    const id = useGameStore.getState().id;
+    const id = useGameStore(state => state.id);
     const ghost = useBoardStore(state => state.isGhost);
     const isPremove = useBoardStore(state => state.isPremove);
     const turn = useBoardStore(state => state.turn);
