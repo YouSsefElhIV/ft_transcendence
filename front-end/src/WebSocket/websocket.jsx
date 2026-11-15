@@ -10,7 +10,7 @@ class WebsocketClient {
         this.client = new Client();
         // this.client.brokerURL = "/ws";
         this.client.brokerURL = "ws://localhost:8080/ws"
-        this.client.reconnectDelay = 5000;
+        this.client.reconnectDelay = 3200;
         // this.client.heartbeatIncoming = 50000;
         // this.client.heartbeatOutgoing = 50000;
         this.client.onConnect = () => {
@@ -21,8 +21,12 @@ class WebsocketClient {
             console.log("STOMP Disconnected");
         };
         this.client.onStompError = (frame) => {
-            console.error("STOMP Error", frame);
+            // // console.error("STOMP Error", frame);
+            // if (/auth|token|jwt/i.test(frame.headers?.message ?? ''))
+            //     // this.client.deactivate();
+            //     window.location.href = "/login";
         };
+
         WebsocketClient.instance = this;
     }
 

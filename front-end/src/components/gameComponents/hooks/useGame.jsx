@@ -6,7 +6,7 @@ import { useNavigate } from "react-router-dom";
 import { setWhitePlayer, setBlackPlayer, setUserName, setPlayerMessage, setIsBanned, setBlackElo, setWhiteElo } from "../../../store/playerStore";
 import { setBoard, setTime, useBoardStore } from "../../../store/boardStore";
 import drawDialog from "../dialog/drawDialog";
-import { setGame, setGameMessage, setGameStatus, setSpectators, setWinner, useGameStore } from "../../../store/gameStore";
+import { setBaseTime, setGame, setGameMessage, setGameStatus, setSpectators, setWinner, useGameStore } from "../../../store/gameStore";
 import { resetStatus, setStatusMessage, setStatusStore, useStatusStore } from "../../../store/StatusStore";
 import { Chess } from "chess.js";
 import { isTrue, setBoardPosition, setGameSetting, useGameSettingStore } from "../../../store/gameSettingStore";
@@ -60,7 +60,10 @@ export default function useGame(gameId, gameType, endRef) {
         }
         setGameStatus(response.data.status);
         setGameMessage(response.data.message);
-
+        const base = Number(response.data?.initialTime);
+        const add = Number(response.data?.additionTime);
+        setBaseTime(Number.isFinite(base) ? Math.round(base) : 60000,
+          Number.isFinite(add) ? Math.round(add) : 0);
 
         setGame(game);
         setBoard({
@@ -98,8 +101,6 @@ export default function useGame(gameId, gameType, endRef) {
           const mess = `winne ${Wplayer.isYou ? Wplayer.win : Bplayer.win} / draw ${Wplayer.isYou ? Wplayer.draw : Bplayer.draw} / los ${Wplayer.isYou ? Wplayer.los : Bplayer.los}`
           setPlayerMessage(mess);
         }
-        console.log(response.data);
-        
         // if (response.data.playerstatus === "disconnect") {
 
         //   let newstat = {
@@ -153,7 +154,7 @@ export default function useGame(gameId, gameType, endRef) {
           setStatusStore("disconnect");
         await login();
         await settings();
-      } catch(e) {}
+      } catch (e) { }
     }
     wait();
   }, [gameId, gameType]);
@@ -166,7 +167,6 @@ export default function useGame(gameId, gameType, endRef) {
       `/topic/game/${gameType}/${gameId}/status`,
       (msg) => {
         const body = JSON.parse(msg.body);
-        console.log(body);
         if (body.status == "spectators") {
           setSpectators(Number(body.count));
         }
@@ -174,12 +174,14 @@ export default function useGame(gameId, gameType, endRef) {
           setGameStatus(body.status);
           setWinner(body.winner);
           setGameMessage(body.message);
+          setTime("black", body.btime);
+          setTime("white", body.wtime);
 
           localStorage.removeItem("time");
           localStorage.removeItem("status");
           localStorage.removeItem("player");
 
-          endRef.current.open
+          endRef.current?.open
             ? endRef.current.close()
             : endRef.current.show();
         }
@@ -259,10 +261,12 @@ export default function useGame(gameId, gameType, endRef) {
       }
     );
     return () => {
-      subStatus.unsubscribe();
-      subprivet.unsubscribe();
+      if (connect) {
+        subStatus.unsubscribe();
+        subprivet.unsubscribe();
+      }
     };
-  }, [connect, gameId]);
+  }, [connect, gameId, gameType]);
 
 
   // return ({

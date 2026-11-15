@@ -47,6 +47,8 @@ public class startGame {
     private String Bwin;
     private String Bdraw;
     private String Blose;
+    private Long   additionTime;
+    private Long   initialTime;
 
 
     // black_id;
