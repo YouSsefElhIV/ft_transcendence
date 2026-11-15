@@ -359,7 +359,7 @@ function PrivetMessages({ id, username, reciever }) {
 
                         {
                             messages.length <= 0 ? <>
-                                <div className="w-full h-full flex justify-center items-center">
+                                <div className="w-full h-full flex justify-center">
                                     <p className="font-bold text-amber-500 animate-pulse">No messages yet, Say Hello to start this conversation !</p>
                                 </div>
                             </> :

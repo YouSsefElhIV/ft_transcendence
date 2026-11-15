@@ -17,6 +17,34 @@ import Players from "../gameComponents/players";
 import { isTrue } from "../../store/gameSettingStore";
 import { addPlayedGames, setOnlineUsers, setUserStore, useUserStore } from "../../store/userStore";
 
+
+function OnlineUsers() {
+
+  const { Websocket, connect } = useWebsocket();
+  const online = useUserStore((state) => state.online);
+
+  useEffect(() => {
+    if (!connect)
+      return;
+    const sub = Websocket.subscribe("/topic/online", (msg) => {
+      const body = JSON.parse(msg.body);
+      setOnlineUsers(Number(body.count));
+    });
+
+    return () => { sub.unsubscribe() }
+  }, [connect, Websocket])
+  return (
+    <>
+      <div className="hidden md:flex items-center gap-5 bg-[#FFC300] hover:bg-[#FFD640] text-black font-bold py-3 px-5 rounded-full
+        transition-transform hover:scale-105 active:scale-95 shadow-[0_0_15px_rgba(255,195,0,0.4)] w-full md:w-auto justify-between">
+        {/* <div className="flex"> */}
+        <User className="w-5 h-5" />
+        {online > 999 ? online + "k" : online}
+      </div>
+    </>
+  )
+}
+
 export default function HomePage() {
   const [data, setData] = useState(null)
   const { setAuthenticated } = useContext(AuthContext)
@@ -24,17 +52,27 @@ export default function HomePage() {
   const [bullet, setBullet] = useState(false);
   const [blitz, setBlitz] = useState(false);
   const [rapid, setRapid] = useState(false);
-  const { username, rapidElo, blitzElo, bulletElo, totalGames } = useUserStore();
-  const randomGames = useUserStore((state) => state.playedGames);
-  const online = useUserStore((state) => state.online);
+  const username = useUserStore((s) => s.username);
+  const rapidElo = useUserStore((s) => s.rapidElo);
+  const blitzElo = useUserStore((s) => s.blitzElo);
+  const bulletElo = useUserStore((s) => s.bulletElo);
+  const totalGames = useUserStore((s) => s.totalGames);
+  const randomGames = useUserStore((s) => s.playedGames);
+  const online = useUserStore((s) => s.online);
   const [type, setType] = useState("Top 5 Leaderboard");
   const [topRated, setTopRated] = useState([]);
 
 
-  function startGame(type) {
+  const [gametype, setGameType] = useState("bullet");
+  const [minutes, setMinutes] = useState(60); // base time in secounds
+  const [secound, setSecound] = useState(0); // addition time
+
+
+  function startGame(type, baseTime, addTime) {
+
     if (type === "bullet") {
       if (isTrue(bullet)) {
-        if (cancelMatchmaking(Websocket, connect, "bullet", 60, 0)) {
+        if (cancelMatchmaking(Websocket, connect, "bullet", baseTime, addTime)) {
           setBullet(false)
           setType("Top 5 Leaderboard");
         }
@@ -44,31 +82,32 @@ export default function HomePage() {
           toast.info("You con't subscribe in to game at the same time");
           return;
         }
-        if (joinMatchmaking(Websocket, connect, "bullet", 60, 0)) {
+        if (joinMatchmaking(Websocket, connect, "bullet", baseTime, addTime)) {
           setBullet(true);
           setType("search");
         }
       }
     } else if (type === "blitz") {
       if (isTrue(blitz)) {
-        if (cancelMatchmaking(Websocket, connect, type, 180, 0)) {
+        if (cancelMatchmaking(Websocket, connect, type, baseTime, addTime)) {
           setBlitz(false)
           setType("Top 5 Leaderboard");
         }
       }
       else {
+  
         if (isTrue(bullet) || isTrue(rapid)) {
           toast.info("You con't subscribe in to game at the same time");
           return;
         }
-        if (joinMatchmaking(Websocket, connect, type, 180, 0)) {
+        if (joinMatchmaking(Websocket, connect, type, baseTime, addTime)) {
           setBlitz(true);
           setType("search");
         }
       }
     } else if (type === "rapid") {
       if (isTrue(rapid)) {
-        if (cancelMatchmaking(Websocket, connect, type, 600, 0)) {
+        if (cancelMatchmaking(Websocket, connect, type, baseTime, addTime)) {
           setRapid(false)
           setType("Top 5 Leaderboard");
         }
@@ -78,7 +117,7 @@ export default function HomePage() {
           toast.info("You con't subscribe in to game at the same time");
           return;
         }
-        if (joinMatchmaking(Websocket, connect, type, 600, 0)) {
+        if (joinMatchmaking(Websocket, connect, type, baseTime, addTime)) {
           setRapid(true);
           setType("search");
         }
@@ -152,28 +191,6 @@ export default function HomePage() {
   const validGames = randomGames.filter((e) => e?.id && e?.type).slice(0, 4);
   const skeletonCount = 4 - validGames.length;
 
-  const OnlineUsers = () => {
-    useEffect(() => {
-      if (!connect)
-        return;
-      const sub = Websocket.subscribe("/topic/online", (msg) => {
-        const body = JSON.parse(msg.body);
-        setOnlineUsers(Number(body.count));
-      });
-
-      return () => { sub.unsubscribe() }
-    }, [connect])
-    return (
-      <>
-        <div className="hidden md:flex items-center gap-5 bg-[#FFC300] hover:bg-[#FFD640] text-black font-bold py-3 px-5 rounded-full
-        transition-transform hover:scale-105 active:scale-95 shadow-[0_0_15px_rgba(255,195,0,0.4)] w-full md:w-auto justify-between">
-          {/* <div className="flex"> */}
-          <User className="w-5 h-5" />
-          {online > 999 ? online + "k" : online}
-        </div>
-      </>
-    )
-  }
 
   return (
     <div className="min-h-full w-full bg-[url('/src/assets/images/background.png')] bg-cover bg-center bg-fixed text-gray-100 font-sans flex flex-col lg:flex-row">
@@ -222,7 +239,7 @@ export default function HomePage() {
                 title="Bullet"
                 time="1 min"
                 icon={!bullet ? <Flame className="w-6 h-6 md:w-8 md:h-8" /> : <X className="w-6 h-6 md:w-8 md:h-8" />}
-                onClick={() => startGame("bullet")}
+                onClick={() => startGame("bullet", 60, 0)}
                 hoverColor="hover:border-red-500 hover:shadow-[0_0_20px_rgba(239,68,68,0.2)]"
                 iconColor="text-red-500"
               />
@@ -230,7 +247,7 @@ export default function HomePage() {
                 title="Blitz"
                 time="3 min"
                 icon={!blitz ? <Zap className="w-6 h-6 md:w-8 md:h-8" /> : <X className="w-6 h-6 md:w-8 md:h-8" />}
-                onClick={() => startGame("blitz")}
+                onClick={() => startGame("blitz", 180, 0)}
                 hoverColor="hover:border-yellow-500 hover:shadow-[0_0_20px_rgba(234,179,8,0.2)]"
                 iconColor="text-yellow-500"
               />
@@ -238,7 +255,7 @@ export default function HomePage() {
                 title="Rapid"
                 time="10 min"
                 icon={!rapid ? <Timer className="w-6 h-6 md:w-8 md:h-8" /> : <X className="w-6 h-6 md:w-8 md:h-8" />}
-                onClick={() => startGame("rapid")}
+                onClick={() => startGame("rapid", 600, 0)}
                 hoverColor="hover:border-green-500 hover:shadow-[0_0_20px_rgba(34,197,94,0.2)]"
                 iconColor="text-green-500"
               />
@@ -256,7 +273,6 @@ export default function HomePage() {
                   time=""
                   icon={type === "search" && !isTrue(bullet || rapid || blitz) ? <X className="w-6 h-6 md:w-8 md:h-8 fill-[#FFC300]" /> : <Play className="w-6 h-6 md:w-8 md:h-8 fill-[#FFC300]" />}
                   onClick={() => {
-
                     if (isTrue(bullet || rapid || blitz)) {
                       toast.error("Pls cancel your searching to make a custom game !");
                       return;
@@ -265,6 +281,8 @@ export default function HomePage() {
                       setType("Custom Game")
                     } else if (type === "Custom Game") {
                       console.log(type);
+
+                      joinMatchmaking(Websocket, connect, gametype, minutes, secound, type);
                       setType("search");
                       console.log();
                     }
@@ -278,7 +296,8 @@ export default function HomePage() {
 
           {/* Custom Games */}
           {
-            <CostumGames mainType={type} setMainType={setType} topRated={topRated} />
+            <CostumGames mainType={type} setMainType={setType} topRated={topRated} setGameType={setGameType} setMinutes={setMinutes} setSecound={setSecound} gameType={gametype}
+              minutes={minutes} secound={secound}/>
           }
 
 
@@ -372,25 +391,21 @@ function GameModeCard({ title, time, icon, onClick, hoverColor, iconColor }) {
 }
 
 
-function CostumGames({ mainType, setMainType, topRated }) {
-  const [type, setType] = useState("bullet");
-  const [minutes, setMinutes] = useState(60); // base time in secounds
-  const [secound, setSecound] = useState(0); // addition time
+function CostumGames({ mainType, setMainType, topRated, gameType, setGameType, setMinutes, setSecound, minutes, secound}) {
 
   const { Websocket, connect } = useWebsocket();
 
   console.log("main type is => " + mainType);
-  console.log("game type is => " + type);
-  console.log("game in minuts is => " + minutes);
-  console.log("add time in secound is => " + secound);
+  // console.log("game type is => " + type);
+  // console.log("game in minuts is => " + minutes);
+  // console.log("add time in secound is => " + secound);
 
-  useEffect(() => {
-    if (mainType === "search") {
-      console.log("IIIIIIIII");
-      joinMatchmaking(Websocket, connect, type, minutes, secound, type);
-    }
+  // useEffect(() => {
+  //   if (mainType === "search") {
+  //     joinMatchmaking(Websocket, connect, type, minutes, secound, type);
+  //   }
 
-  }, [mainType])
+  // }, [mainType])
 
   return (
     <div className={`w-full h-full bg-gray-950/80 border border-gray-800 rounded-xl
@@ -482,45 +497,45 @@ function CostumGames({ mainType, setMainType, topRated }) {
               time=""
               icon={<Flame className="w-5 h-5 md:w-8 md:h-8" />}
               onClick={() => {
-                setType("bullet")
+                setGameType("bullet")
                 setMinutes(60);
                 setSecound(0);
               }}
-              hoverColor={type === "bullet" ? "border-b border-red-500 hover:border-red-500 hover:shadow-[0_0_20px_rgba(239,68,68,0.2)]" :
+              hoverColor={gameType === "bullet" ? "border-b border-red-500 hover:border-red-500 hover:shadow-[0_0_20px_rgba(239,68,68,0.2)]" :
                 "hover:border-red-500 hover:shadow-[0_0_20px_rgba(239,68,68,0.2)]"}
-              iconColor={type === "bullet" ? "text-red-500" : "text-gray-500"}
+              iconColor={gameType === "bullet" ? "text-red-500" : "text-gray-500"}
             />
             <GameModeCard
               title="Blitz"
               time=""
               icon={<Zap className="w-5 h-5 md:w-8 md:h-8" />}
               onClick={() => {
-                setType("blitz");
+                setGameType("blitz");
                 setMinutes(180);
                 setSecound(0);
               }}
-              hoverColor={type === "blitz" ? "border-b border-yellow-500 hover:border-yellow-500 hover:shadow-[0_0_20px_rgba(234,179,8,0.2)]" :
+              hoverColor={gameType === "blitz" ? "border-b border-yellow-500 hover:border-yellow-500 hover:shadow-[0_0_20px_rgba(234,179,8,0.2)]" :
                 "hover:border-yellow-500 hover:shadow-[0_0_20px_rgba(234,179,8,0.2)]"
               }
-              iconColor={type === "blitz" ? "text-yellow-500" : "text-gray-500"}
+              iconColor={gameType === "blitz" ? "text-yellow-500" : "text-gray-500"}
             />
             <GameModeCard
               title="Rapid"
               time=""
               icon={<Timer className="w-5 h-5 md:w-8 md:h-8" />}
               onClick={() => {
-                setType("rapid");
+                setGameType("rapid");
                 setMinutes(600);
                 setSecound(0);
               }}
-              hoverColor={type === "rapid" ? "border-b border-green-500 hover:border-green-500 hover:shadow-[0_0_20px_rgba(34,197,94,0.2)]" :
+              hoverColor={gameType === "rapid" ? "border-b border-green-500 hover:border-green-500 hover:shadow-[0_0_20px_rgba(34,197,94,0.2)]" :
                 "hover:border-green-500 hover:shadow-[0_0_20px_rgba(34,197,94,0.2)]"}
-              iconColor={type === "rapid" ? "text-green-500" : "text-gray-500"}
+              iconColor={gameType === "rapid" ? "text-green-500" : "text-gray-500"}
             />
           </div>
 
           <div className={`w-full ${mainType === "search" ? " opacity-35" : ""}`}>
-            <GetTime type={type} setMin={setMinutes} setSec={setSecound} min={minutes} sec={secound} />
+            <GetTime type={gameType} setMin={setMinutes} setSec={setSecound} min={minutes} sec={secound} />
           </div>
         </div>
       }

@@ -61,6 +61,18 @@ public class Games {
     @Column(name = "black_elo")
     private Double blackElo;
 
+    @Column(name = "initial_time")
+    private Long initialTime;
+
+    @Column(name = "increment")
+    private Long increment;
+
+    @Column(name = "white_time")
+    private Long whiteTime;
+
+    @Column (name = "black_time")
+    private Long blackTime;
+
     // @Column(name="uuid", columnDefinition="UUID", insertable = false, updatable = false)
     // private UUID uId;
 }

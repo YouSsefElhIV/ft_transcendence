@@ -54,6 +54,7 @@ export default function EndDialog({ endRef }) {
   const opponentOnline = useGetOnline(opponentUsername);
   const baseTime = useGameStore(state => state.baseTime);
   const additionTime = useGameStore(state => state.additionTime);
+  const isPlayer = whitePlayer.isYou || blackPlayer.isYou;
 
   console.log(GameStatus);
 
@@ -76,11 +77,18 @@ export default function EndDialog({ endRef }) {
         Websocket.publish("/app/notification", {
           type: "match",
           user: whitePlayer.isYou ? blackPlayer.username : whitePlayer.username,
-          gameType: gameType
+          gameType: gameType,
+          baseTime: baseTime,
+          additionTime: additionTime
         });
       }
       else {
-        // send message via websocket and remove player from redis for waiting player to accept !!!!!
+        Websocket.publish("/app/notification", {
+          type: "cancel",
+          user: whitePlayer.isYou ? blackPlayer.username : whitePlayer.username,
+          gameType: gameType,
+  
+        })
       }
       setSearch(!search);
     }
@@ -183,14 +191,15 @@ export default function EndDialog({ endRef }) {
 
               <div className="grid grid-cols-2 gap-2.5">
                 <div className="w-full">
-                  <NewOpenent />
+                  <NewOpenent search={search}/>
                 </div>
                 <button
                   onClick={RematchSpectate}
                   disabled={!opponentOnline}
+                  hidden={!isPlayer}
                   className="disabled:cursor-not-allowed disabled:opacity-40 p-2.5 flex justify-center items-center gap-2 w-full h-11 rounded-xl bg-amber-500 hover:bg-amber-400 text-gray-950 font-bold text-xs sm:text-sm transition-all shadow-md shadow-amber-500/10 active:scale-[0.98]"
                 >
-                  {whitePlayer.isYou || blackPlayer.isYou
+                  {isPlayer
                     ? (search
                       ? <><X size={18} /><p className="truncate">Cancel</p></>
                       : <><Swords size={18} /><p className="truncate">Rematch</p></>)

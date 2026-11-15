@@ -102,7 +102,7 @@ export default function Game() {
           <div className={`h-full min-h-0 grid ${full ? "" : "xl:grid-cols-3"} w-full xl:gap-1 overflow-y-auto xl:overflow-hidden bg-gray-950/85 backdrop-blur-[10px]`}>
             <div className="flex justify-center items-center h-full col-span-2 ">
               <div className="border-2 border-gray-700 rounded-xl max-h-full max-w-full p-2 flex flex-col">
-                <Players color={isWhite} key={`playerB`-${gameType}-${gameId}`}  />
+                <Players color={isWhite} key={`playerB-${gameType}-${gameId}`}  />
                 <div className="aspect-square max-h-[75svh] 2xl:max-h-[80svh] w-full mx-auto border-[1px] border-gray-500">
                   <Board />
                 </div>
@@ -129,7 +129,7 @@ export default function Game() {
         </div>
 
         {/* <DrawDialog dialogRef={dialogRef}></DrawDialog> */}
-        <EndDialog endRef={endRef}></EndDialog>
+        <EndDialog endRef={endRef} key={`end-${gameType}-${gameId}`}></EndDialog>
 
       </SkeletonTheme>
     </>

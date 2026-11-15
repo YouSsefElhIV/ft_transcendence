@@ -135,7 +135,13 @@ public class GameControler {
                         game.setBimage(userRepo.findFirstByUserId(theGame.getBlackId()).getImage());
                         game.setBlackCapture(lastMove.getBlackCapture());
                         game.setBlack_id(String.valueOf(theGame.getBlackId()));
-                        game.setBtime(lastMove.getBlackTime().toString());
+                        if (theGame.getBlackTime() != null) {
+                            game.setBtime(theGame.getBlackTime().toString());
+                            game.setWtime(theGame.getWhiteTime().toString());
+                        } else {
+                            game.setBtime(lastMove.getBlackTime().toString());
+                            game.setWtime(lastMove.getWhiteTime().toString());
+                        }
                         game.setBusername(userRepo.findFirstByUserId(theGame.getBlackId()).getUsername());
                         game.setFen(lastMove.getFen());
                         game.setFrom(lastMove.getMoveFrom());
@@ -149,6 +155,13 @@ public class GameControler {
                             String whiteTime = allMoves.get(i).getWhiteTime().toString();
                             String From = allMoves.get(i).getMoveFrom();
                             String To = allMoves.get(i).getMoveTo();
+                            if ("resign".equals(theGame.getReason()) || "draw".equals(theGame.getResult())
+                                    && i + 1 == allMoves.size() && theGame.getBlackTime() != null) {
+                                movesHistory[i] = new MovesHistory(san, fen, String.valueOf(theGame.getBlackTime()),
+                                        String.valueOf(theGame.getWhiteTime()), From, To,
+                                        allMoves.get(i).getBlackCapture(),
+                                        allMoves.get(i).getWhiteCapture());
+                            }
                             movesHistory[i] = new MovesHistory(san, fen, blackTime, whiteTime, From, To,
                                     allMoves.get(i).getBlackCapture(),
                                     allMoves.get(i).getWhiteCapture());
@@ -172,15 +185,9 @@ public class GameControler {
                                 game.setWinner(game.getBusername());
 
                         }
-                        game.setWtime(lastMove.getWhiteTime().toString());
 
                         // double ExSc = 1.0 / div;
                         double ExSc = theGame.getWhiteEx();
-
-                        int BlackGames = gameRepo.findByBlackIdAndStatus(Long.parseLong(game.getBlack_id()), "FINISHED")
-                                .size();
-                        int WhiteGames = gameRepo.findByWhiteIdAndStatus(Long.parseLong(game.getWhite_id()), "FINISHED")
-                                .size();
 
                         int K = theGame.getKfact();
                         // int K = 20;
@@ -200,6 +207,7 @@ public class GameControler {
                         game.setBdraw(String.valueOf(Math.round(Bdraw)));
                         game.setBwin(String.valueOf(Math.round(Bwin)));
                         game.setBlose(String.valueOf(Math.round(Blos)));
+                        game.setInitialTime(theGame.getInitialTime());
 
                         game.setMessage(theGame.getMessage());
 
@@ -231,14 +239,6 @@ public class GameControler {
 
                     for (int i = 0; i < MoveHistory.size(); i++) {
                         MovesHistory movesH = mapper.readValue(MoveHistory.get(i), MovesHistory.class);
-                        // String[] ListValue = MoveHistory.get(i).split(":");
-
-                        // if (ListValue.length == 6) {
-                        // movesHistory[i] = new MovesHistory(
-                        // ListValue[0], ListValue[1], ListValue[2], ListValue[3], ListValue[4],
-                        // ListValue[5]
-                        // );
-                        // }
                         movesHistory[i] = movesH;
 
                     }
@@ -250,17 +250,9 @@ public class GameControler {
                 game.setFen(MoveRedis.get("FEN").toString());
                 game.setFrom(MoveRedis.get("from").toString());
                 game.setTo(MoveRedis.get("to").toString());
-
-                // game.setBtime(MoveRedis.get("blackTime").toString());
-                // game.setWtime(MoveRedis.get("whiteTime").toString());
-                // if (!thegame.getStatus().equals("FINISHED")) {
                 if (redis.opsForHash().hasKey(GameKey, "gameTime")) {
 
                     if (chessRul.getSideMove(MoveRedis.get("FEN").toString()) == Side.WHITE) {
-                        // Long wtime = Duration
-                        // .between(LocalDateTime.parse(MoveRedis.get("time").toString()),
-                        // LocalDateTime.now())
-                        // .toMillis();
                         Long wtime = Long.parseLong(MoveRedis.get("time").toString());
                         Long remind = wtime
                                 - (System.currentTimeMillis() - Long.parseLong(MoveRedis.get("whiteTime").toString()));
@@ -282,14 +274,8 @@ public class GameControler {
                         Long opponetTime = Long.parseLong(MoveRedis.get("whiteTime").toString());
                         game.setBtime(remind.toString());
                         game.setWtime(opponetTime.toString());
-                        System.out.println("=====> Game Time B" + remind);
                     }
                 }
-                // String[] whiteCapture = MoveRedis.get("whiteCapture").toString().split(":");
-                // String[] blackCapture = MoveRedis.get("blackCapture").toString().split(":");
-
-                // game.setBlackCapture(blackCapture);
-                // game.setWhiteCapture(whiteCapture);
             } else {
                 game.setFen(chessRul.getFirstFen());
                 game.setFrom("");
@@ -313,11 +299,14 @@ public class GameControler {
             game.setStatus("PLAYING");
             game.setWhite_id((String) GameRedis.get("whiteId"));
             game.setTime((String) GameRedis.get("gameTime"));
+            game.setAdditionTime(
+                    GameRedis.get("addTime") != null ? Long.valueOf(GameRedis.get("addTime").toString()) : 0);
 
             game.setUsername(user);
 
             game.setWimage((String) GameRedis.get("whiteImage"));
             game.setWusername((String) GameRedis.get("white"));
+            game.setInitialTime(Long.valueOf(GameRedis.get("whiteTime").toString()));
             String elo;
             String s = (String) GameRedis.get("whiteElo");
             elo = String.valueOf((int) Double.parseDouble(s));
@@ -348,62 +337,8 @@ public class GameControler {
             if (player.equals(user)) {
                 game.setYou("white");
 
-                // // int K = Integer.parseInt(redis.opsForHash().get(GameKey,
-                // "kfact").toString());
-                // int K = 20;
-
-                // // replace hard code K to number of games
-                // double win = K * (1 - whiteEx);
-                // double draw = K * (0.5 - whiteEx);
-                // double los = K * (0 - whiteEx);
-                // String Reating = String.valueOf(win) + ":" + String.valueOf(draw) + ":" +
-                // String.valueOf(los);
-                // redis.opsForHash().put(GameKey, "WReating", Reating);
-
-                // String Message = String.format(
-                // "Win %+d / Draw %+d / Lose %+d",
-                // Math.round(win),
-                // Math.round(draw),
-                // Math.round(los));
-                // game.setMessage(Message);
-                // redis.opsForHash().put(GameKey, "Wwin", String.valueOf(Math.round(win)));
-                // redis.opsForHash().put(GameKey, "Wdraw", String.valueOf(Math.round(draw)));
-                // redis.opsForHash().put(GameKey, "Wlos", String.valueOf(Math.round(los)));
-
-                // game.setWdraw(String.valueOf(Math.round(draw)));
-                // game.setWlose(String.valueOf(Math.round(los)));
-                // game.setWwin(String.valueOf(Math.round(win)));
-
-                // game.setBdraw(String.valueOf(Math.round(GameRedis.get("Bdraw").to)));
-                // game.setBlose(String.valueOf(Math.round(los)));
-                // game.setBwin(String.valueOf(Math.round(win)));
-
             } else if (GameRedis.get("black").equals(user)) {
                 game.setYou("black");
-
-                // // int K = Integer.parseInt(redis.opsForHash().get(GameKey,
-                // "kfact").toString());
-                // int K = 20;
-                // double win = K * (1 - BlackEx);
-                // double draw = K * (0.5 - BlackEx);
-                // double los = K * (0 - BlackEx);
-                // String Reating = String.valueOf(win) + ":" + String.valueOf(draw) + ":" +
-                // String.valueOf(los);
-                // redis.opsForHash().put(GameKey, "BReating", Reating);
-                // String Message = String.format(
-                // "Win %+d / Draw %+d / Lose %+d",
-                // Math.round(win),
-                // Math.round(draw),
-                // Math.round(los));
-
-                // game.setMessage(Message);
-
-                // redis.opsForHash().put(GameKey, "Bwin", String.valueOf(Math.round(win)));
-                // redis.opsForHash().put(GameKey, "Bdraw", String.valueOf(Math.round(draw)));
-                // redis.opsForHash().put(GameKey, "Blos", String.valueOf(Math.round(los)));
-                // game.setBdraw(String.valueOf(Math.round(draw)));
-                // game.setBlose(String.valueOf(Math.round(los)));
-                // game.setBwin(String.valueOf(Math.round(win)));
 
             }
 
@@ -556,7 +491,6 @@ public class GameControler {
                 newChat.put("message", chat.getMessage());
                 newChat.put("time", chat.getTime());
                 newChat.put("type", chat.getType());
-
 
                 game.add(newChat);
             }

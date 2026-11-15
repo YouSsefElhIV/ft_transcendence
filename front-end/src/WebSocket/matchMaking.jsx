@@ -52,7 +52,10 @@ export default function MatchmakingListener() {
         } else if (body.status === "SEARCHING") {
           toast.info("Searching for an opponent...");
         } else if (body.status === "CANCEL") {
-          toast.info("Search cancelled");
+          if (body.message === "Rematch")
+            toast.info("The Challenge is Cancled!");
+          else
+            toast.info("Search cancelled");
         }
       } catch (e) {
         console.error("matchmaking message error", e);
@@ -88,7 +91,7 @@ export function joinMatchmaking(Websocket, connect, type, min, sec, gameType) { 
   // else {
   //   Websocket.publish("/app/matchmaking/join", { type });
   // }
-  return true;
+  // return true;
 }
 
 export function cancelMatchmaking(Websocket, connect, type, min, sec) {

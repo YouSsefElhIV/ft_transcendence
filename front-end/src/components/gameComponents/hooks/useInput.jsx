@@ -27,7 +27,7 @@ export default function useInput(url) {
         }
         return () => {sub.unsubscribe(); specSub?.unsubscribe();}
 
-    }, [connect, url, id, blackPlayer.isYou, whitePlayer.isYou])
+    }, [connect, url, id, blackPlayer.isYou, whitePlayer.isYou, gameType])
 
     function sendMessge(destination, msg) {
         Websocket.publish(destination, msg);
