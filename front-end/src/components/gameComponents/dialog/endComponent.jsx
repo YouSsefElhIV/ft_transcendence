@@ -95,7 +95,7 @@ import { useEffect, useState } from "react";
 // }
 
 
-export function NewOpenent() {
+export function NewOpenent({search}) {
     const { Websocket, connect } = useWebsocket();
     const nav = useNavigate();
     const id = useGameStore(state => state.id);
@@ -110,10 +110,13 @@ export function NewOpenent() {
     }, [id])
 
     return (
-        <div
-            className="p-2.5 flex justify-center items-center gap-2 bg-gray-900/80 border border-gray-800 hover:border-amber-500/40 w-full h-11 rounded-xl text-gray-200 transition-all cursor-pointer hover:bg-gray-800 active:scale-[0.98] shadow-sm"
+        <button
+            className={`p-2.5 flex justify-center items-center gap-2 bg-gray-900/80 border border-gray-800 hover:border-amber-500/40
+                w-full h-11 rounded-xl text-gray-200 transition-all cursor-pointer hover:bg-gray-800
+                    active:scale-[0.98] shadow-sm disabled:bg-gray-700/80 disabled:text-gray-500/80 disabled:cursor-not-allowed`}
             role="button"
             onClick={() => joinMatchmaking(Websocket, connect, gameType, baseTime, additionTime) && setStatus(true)}
+            disabled={search}
         >
             {status ? (
                 <div className="flex gap-2 w-full h-full justify-center items-center">
@@ -123,11 +126,11 @@ export function NewOpenent() {
                 </div>
             ) : (
                 <>
-                    <Shuffle className="text-bright_golden shrink-0" size={18} />
+                    <Shuffle className={` shrink-0 ${search ? "text-bright_golden/45" : "text-bright_golden"}`} size={18} />
                     <p className="font-semibold text-xs sm:text-sm truncate">New Opponent</p>
                 </>
             )}
-        </div>
+        </button>
     );
 }
 

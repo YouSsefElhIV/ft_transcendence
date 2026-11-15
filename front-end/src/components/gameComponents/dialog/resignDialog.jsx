@@ -21,7 +21,7 @@ export default function ResignDialog({ resignRef }) {
     if (!connect) return;
 
     const msg = {
-      status: "resign",
+      status: canResign ? "resign" : "abort",
     };
     Websocket.publish("/app/game/" + gameType + "/" + id + "/resign", msg);
     resignRef.current?.close();
@@ -30,40 +30,6 @@ export default function ResignDialog({ resignRef }) {
   function reject() {
     resignRef.current?.close();
   }
-  // return (
-  //   <dialog
-  //     ref={resignRef}
-  //     className="bg-primary text-white rounded-xl z-50 p-2 m-auto w-full lg:w-fit fixed top-1/2 bottom-1/2"
-  //   >
-  //     <div className="flex flex-col justify-center items-center">
-  //       <div className="flex justify-center items-center gap-1">
-  //         <h2 className="text-xl font-bold">{canResign ? "Resign" : "Abort"}</h2>
-  //         {/* <img src={resign} className="size-8"></img> */}
-  //       </div>
-
-  //       <hr className="h-1 w-full border-0 bg-red-600 m-4"></hr>
-  //       <p className="ml-4 mr-4"> {canResign ? "Are you sure you want to resign? Resigning will result in a loss for this match." :
-  //         "Are you sure you want to leave this game? Leaving may result in a forfeit."}</p>
-
-  //       <div className="flex justify-between w-full pt-4 pl-4 pr-4">
-  //         <button
-  //           onClick={reject}
-  //           // className="mt-4 border rounded-lg px-4 py-2 bg-green-600"
-  //           className={`${canResign ? "hover:bg-success_text" : "hover:bg-error_bg"} rounded-xl p-2 w-20 font-semibold`}
-  //         >
-  //           CANCEL
-  //         </button>
-
-  //         <button
-  //           onClick={accept}
-  //           className={`${canResign ? "hover:bg-red-600" : "hover:bg-success_text"} rounded-xl p-2 w-20 font-semibold`}
-  //         >
-  //           {canResign ? "RESIGN" : "ABORT"}
-  //         </button>
-  //       </div>
-  //     </div>
-  //   </dialog>
-  // );
 
   return (
     <dialog

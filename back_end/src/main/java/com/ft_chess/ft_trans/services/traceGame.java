@@ -61,22 +61,60 @@ public class traceGame {
 
         Set<String> allOfflinePlayers = redis.opsForZSet().rangeByScore(OfflineKey, 0, timeNow - TimeOut);
 
-
         if (allOfflinePlayers == null || allOfflinePlayers.isEmpty())
             return;
+
         for (String player : allOfflinePlayers) { // player => "color : gameId : game type" => "white:1:rapid";
 
-            try {
-                Map<String, String> res = new HashMap<>();
+            String[] parts = player.split(":");
+            if (parts.length != 3) {
+                redis.opsForZSet().remove(OfflineKey, player);
+                continue;
+            }
 
-                String color = player.split(":")[0];
-                Long gameId = Long.parseLong(player.split(":")[1]);
-                String gameType = player.split(":")[2];
-                String gameKey = "Games:" + gameType + ":" + gameId;
+            String color = parts[0];
+            Long gameId = Long.parseLong(parts[1]);
+            String gameType = parts[2];
+            String gameKey = "Games:" + gameType + ":" + gameId;
+            String lockKey = "Lock:" + gameId;
+
+            Boolean acquired = redis.opsForValue()
+                    .setIfAbsent(lockKey, "Lock", Duration.ofMillis(1000));
+            if (Boolean.FALSE.equals(acquired)) {
+                continue;
+            }
+
+            try {
+
+                Map<String, String> res = new HashMap<>();
 
                 Map<Object, Object> gameRaw = redis.opsForHash().entries(gameKey);
                 if (gameRaw != null && !gameRaw.isEmpty()) {
+
+                    String MoveKey = "Moves:" + gameType + ":" + gameId;
+                    Map<Object, Object> moveRedis = redis.opsForHash().entries(MoveKey);
+                    long btime = 600000;
+                    long wtime = 600000;
+                    long timenow = 0;
+                    if (moveRedis.containsKey("time")) {
+                        Long lastMove = Long.parseLong(moveRedis.get("time").toString());
+                        timenow = System.currentTimeMillis() - lastMove;
+                    } else {
+                        timenow = Duration
+                                .between(LocalDateTime.parse(gameRaw.get("gameTime").toString()), LocalDateTime.now())
+                                .toMillis();
+                    }
                     if (color.equals("white")) {
+
+                        Long prevBTime = moveRedis.containsKey("blackTime")
+                                ? Long.parseLong(moveRedis.get("blackTime").toString())
+                                : Long.parseLong(gameRaw.get("blackTime").toString());
+                        Long prevWTime = moveRedis.containsKey("whiteTime")
+                                ? Long.parseLong(moveRedis.get("whiteTime").toString())
+                                : Long.parseLong(gameRaw.get("whiteTime").toString());
+
+                        wtime = Math.max(0, prevWTime - timenow);
+                        btime = prevBTime;
 
                         Long winnerId = Long.parseLong(gameRaw.get("blackId").toString());
                         Long loserId = Long.parseLong(gameRaw.get("whiteId").toString());
@@ -89,27 +127,30 @@ public class traceGame {
                         game.setReason("resign");
                         game.setStatus("FINISHED");
                         game.setMessage("Opponent has fled. Victory by default.");
+                        game.setBlackTime(btime);
+                        game.setWhiteTime(wtime);
                         gameRepo.save(game);
                         res.put("status", "FINISHED");
 
-                        // int Welo = (int) eloRepo.findByKeyPlayerIdAndKeyRatingType(loserId, gameType)
-                        // .orElseThrow(() -> new IllegalStateException("No elo in
-                        // DB!!!")).getRatingValue();
-                        // int Belo = (int) eloRepo.findByKeyPlayerIdAndKeyRatingType(winnerId,
-                        // gameType)
-                        // .orElseThrow(() -> new IllegalStateException("No elo in
-                        // DB!!!!")).getRatingValue();
-
-                        // res.put("Welo", String.valueOf(Welo));
-                        // res.put("Belo", String.valueOf(Belo));
                         res.put("message", "Opponent has fled. Victory by default.");
+                        res.put("wtime", String.valueOf(wtime));
+                        res.put("btime", String.valueOf(btime));
 
-                        message.convertAndSend("/topic/game/" + gameType + "/" + gameId + "/status", res);
                         message.convertAndSend("/topic/game/" + gameType + "/" + gameId + "/status", res);
                         redis.unlink(gameKey);
                         redis.unlink("Moves:" + gameType + ":" + gameId);
                         redis.unlink("Moves:" + gameType + ":" + gameId + ":SAN");
                     } else if (color.equals("black")) {
+
+                        Long prevBTime = moveRedis.containsKey("blackTime")
+                                ? Long.parseLong(moveRedis.get("blackTime").toString())
+                                : Long.parseLong(gameRaw.get("blackTime").toString());
+                        Long prevWTime = moveRedis.containsKey("whiteTime")
+                                ? Long.parseLong(moveRedis.get("whiteTime").toString())
+                                : Long.parseLong(gameRaw.get("whiteTime").toString());
+
+                        btime = Math.max(0, prevBTime - timenow);
+                        wtime = prevWTime;
 
                         Long winnerId = Long.parseLong(gameRaw.get("whiteId").toString());
                         Long loserId = Long.parseLong(gameRaw.get("blackId").toString());
@@ -122,25 +163,18 @@ public class traceGame {
                         game.setReason("resign");
                         game.setStatus("FINISHED");
                         game.setMessage("Opponent has fled. Victory by default.");
+
+                        game.setBlackTime(btime);
+                        game.setWhiteTime(wtime);
                         gameRepo.save(game);
                         res.put("status", "FINISHED");
 
-                        // int Welo = (int) eloRepo.findByKeyPlayerIdAndKeyRatingType(winnerId,
-                        // gameType)
-                        // .orElseThrow(() -> new IllegalStateException("No elo in
-                        // DB!!!")).getRatingValue();
-                        // int Belo = (int) eloRepo.findByKeyPlayerIdAndKeyRatingType(loserId, gameType)
-                        // .orElseThrow(() -> new IllegalStateException("No elo in
-                        // DB!!!!")).getRatingValue();
-
-                        // res.put("Welo", String.valueOf(Welo));
-                        // res.put("Belo", String.valueOf(Belo));
-
-                        // HERE !!!!!!!!!
-
                         res.put("message", "Opponent has fled. Victory by default.");
+                        res.put("wtime", String.valueOf(wtime));
+                        res.put("btime", String.valueOf(btime));
                         message.convertAndSend("/topic/game/" + gameType + "/" + gameId + "/status", res);
-                        // message.convertAndSend("/topic/game/" + gameType + "/" + gameId + "/status", res);
+                        // message.convertAndSend("/topic/game/" + gameType + "/" + gameId + "/status",
+                        // res);
                         redis.unlink(gameKey);
                         redis.unlink("Moves:" + gameType + ":" + gameId);
                         redis.unlink("Moves:" + gameType + ":" + gameId + ":SAN");
@@ -150,6 +184,9 @@ public class traceGame {
                 redis.opsForZSet().remove(OfflineKey, player);
             } catch (IllegalStateException e) {
                 // System.out.println(e);
+                redis.opsForZSet().remove(OfflineKey, player);
+            } finally {
+                redis.unlink(lockKey);
             }
         }
 
@@ -197,7 +234,7 @@ public class traceGame {
             }
             if (remind <= 0) {
                 boolean isLocked = redis.opsForValue().setIfAbsent("Lock:" + GameKey.split(":")[2], "Lock",
-                        Duration.ofMillis(500));
+                        Duration.ofMillis(1000));
                 if (Boolean.FALSE.equals(isLocked))
                     continue;
 
@@ -205,14 +242,16 @@ public class traceGame {
                     remind = (long) 0;
                     game.setStatus("FINISHED");
                     Moves lastMove = moveRepo.findTopByGameIdOrderByMoveIdDesc(game.getGameId());
-                    if (lastMove == null) {
-                        redis.unlink("Lock:" + GameKey.split(":")[2]);
-                        continue;
-                    }
+                    // if (lastMove == null) {
+                    // redis.unlink("Lock:" + GameKey.split(":")[2]);
+                    // continue;
+                    // }
                     Map<String, String> response = new HashMap<>();
                     if ("white".equals(Winner)) {
                         game.setResult("white win");
                         game.setMessage("Time depleted. White wins.");
+                        game.setBlackTime((long) 0);
+                        game.setWhiteTime(Long.parseLong(redisMoves.get("whiteTime").toString()));
 
                         lastMove.setBlackTime(remind);
 
@@ -224,11 +263,15 @@ public class traceGame {
 
                         response.put("wtime", redisMoves.get("whiteTime").toString());
                         response.put("btime", "0");
+                
                         // response.put("welo", res.get("white").toString());
                         // response.put("belo", res.get("black").toString());
                     } else {
                         game.setResult("black win");
                         game.setMessage("Clock frozen. Black emerges victorious.");
+
+                        game.setWhiteTime((long) 0);
+                        game.setBlackTime(Long.parseLong(redisMoves.get("blackTime").toString()));
 
                         lastMove.setWhiteTime(remind);
 
@@ -265,30 +308,31 @@ public class traceGame {
     @Scheduled(fixedDelay = 1000)
     @Transactional
     public void traceSpectators() {
-        List<Games> allGames = gameRepo.findByStatus("PLAYING");
+        // List<Games> allGames = gameRepo.findByStatus("PLAYING");
 
         // I should to get the users who playing and remove it from the count, because
         // if the some player quite from the game it counted!!!!!!!
 
         // now I should to move playing games to redis
-        Map<String, String> res = new HashMap<>();
+        // Map<String, String> res = new HashMap<>();
 
-        if (allGames != null && !allGames.isEmpty()) {
+        // if (allGames != null && !allGames.isEmpty()) {
 
-            for (Games game : allGames) {
+        // for (Games game : allGames) {
 
-                String gameType = game.getGameType();
-                String gameId = game.getGameId().toString();
-                String SpctitorKey = "spctatore:" + gameType + ":" + gameId;
+        // String gameType = game.getGameType();
+        // String gameId = game.getGameId().toString();
+        // String SpctitorKey = "spctatore:" + gameType + ":" + gameId;
 
-                Long count = redis.opsForSet().size(SpctitorKey);
-                if (count != null && count > 0) {
-                    res.put("status", "spectators");
-                    res.put("count", count.toString());
-                    message.convertAndSend("/topic/game/" + gameType + "/" + gameId + "/status", res);
-                }
-            }
-        }
+        // Long count = redis.opsForSet().size(SpctitorKey);
+        // if (count != null && count > 0) {
+        // res.put("status", "spectators");
+        // res.put("count", count.toString());
+        // message.convertAndSend("/topic/game/" + gameType + "/" + gameId + "/status",
+        // res);
+        // }
+        // }
+        // }
 
     }
 
@@ -307,35 +351,35 @@ public class traceGame {
                 String gameType = wiatingGame.getGameType();
 
                 boolean locked = redis.opsForValue()
-                        .setIfAbsent("Lock:" + gameId, "Lock", Duration.ofMillis(500));
+                        .setIfAbsent("Lock:" + gameId, "Lock", Duration.ofMillis(1000));
                 if (Boolean.FALSE.equals(locked))
                     continue;
 
                 try {
-                if (timout >= 10) {
-                    Map<String, String> res = new HashMap<>();
-                    Long resTime = Math.abs(timout - 40);
+                    if (timout >= 10) {
+                        Map<String, String> res = new HashMap<>();
+                        Long resTime = Math.abs(timout - 40);
 
-                    res.put("status", "autoAbort");
-                    res.put("time", resTime.toString());
-                    System.out.println("waitingGame => " + gameType);
-                    message.convertAndSend("/topic/game/" + gameType + "/" + gameId + "/status", res);
-                }
-                if (timout >= 40) {
-                    Map<String, String> res = new HashMap<>();
-                    res.put("status", "ABORTED");
-                    res.put("message", "The game is Aborted");
-                    message.convertAndSend("/topic/game/" + gameType + "/" + gameId + "/status", res);
-                    gameRepo.deleteById(gameId);
-                    // moveRepo.deleteByGameId(gameId);
-                    redis.unlink("Games:" + gameType + ":" + gameId);
-                    redis.unlink("Moves:" + gameType + ":" + gameId);
-                    redis.unlink("Moves:" + gameType + ":" + gameId + ":SAN");
+                        res.put("status", "autoAbort");
+                        res.put("time", resTime.toString());
+                        System.out.println("waitingGame => " + gameType);
+                        message.convertAndSend("/topic/game/" + gameType + "/" + gameId + "/status", res);
+                    }
+                    if (timout >= 40) {
+                        Map<String, String> res = new HashMap<>();
+                        res.put("status", "ABORTED");
+                        res.put("message", "The game is Aborted");
+                        message.convertAndSend("/topic/game/" + gameType + "/" + gameId + "/status", res);
+                        gameRepo.deleteById(gameId);
+                        // moveRepo.deleteByGameId(gameId);
+                        redis.unlink("Games:" + gameType + ":" + gameId);
+                        redis.unlink("Moves:" + gameType + ":" + gameId);
+                        redis.unlink("Moves:" + gameType + ":" + gameId + ":SAN");
+                        redis.unlink("Lock:" + gameId);
+                    }
+                } finally {
                     redis.unlink("Lock:" + gameId);
                 }
-            } finally {
-                redis.unlink("Lock:" + gameId);
-            }
             }
         }
     }

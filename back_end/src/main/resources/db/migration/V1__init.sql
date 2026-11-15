@@ -67,13 +67,17 @@ CREATE TABLE games
     black_elo BIGINT NOT NULL,
     game_type varchar(20) NOT NULL check (game_type IN ('blitz', 'rapid', 'bullet')),
     time_stamp TIMESTAMP NOT NULL DEFAULT NOW(),
-    result varchar(20) check (result IN ('black win', 'white win', 'draw', 'stalemate')),
+    result varchar(20) check (result IN ('black win', 'white win', 'draw')),
     status varchar(20) CHECK(status IN ('WAITING','PLAYING','FINISHED')),
-    reason varchar(20) CHECK(reason IN ('checkmate', 'time', 'resign')),
+    reason varchar(20) CHECK(reason IN ('checkmate', 'time', 'resign', 'stalemate')),
     message varchar(256) NOT NULL,
     whiteEx DOUBLE PRECISION NOT NULL, -- for calculat white elo when win los and draw
     blackEx DOUBLE PRECISION NOT NULL, -- for calculat black elo when win los and draw
-    KFact INT NOT NULL DEFAULT 20
+    KFact INT NOT NULL DEFAULT 20,
+    initial_time BIGINT NOT NULL, -- the initial time for each player
+    increment   BIGINT NOT NULL, -- additional time for each move
+    white_time  BIGINT, -- remaind time for white player when game is end
+    black_time  BIGINT -- remaind time for black player when game is end
 );
 
 CREATE TABLE moves
