@@ -1,11 +1,16 @@
 import { CalendarDays, Pencil, Contact } from "lucide-react";
 import { useGetOnline } from "../PlayerComponents/PlayerImage";
 import { useNavigate } from "react-router-dom";
+import { GetButtons } from "../friends/friendsButtons";
+import { useUserStore } from "../../store/userStore";
 
 export default function TopProfile( { username, image, bio, joiningDate, totalFriends, self, is_banned, is_suspended } ){
 
-    const isOnline = useGetOnline(username)
-    const nav = useNavigate()
+    const isOnline = useGetOnline(username);
+    const nav = useNavigate();
+    const visitore = useUserStore(state => state.username);
+
+    console.log(username + " : " + visitore);
 
     return (
         <div className=" min-h-[112px] gap-3 p-3 sm:gap-4 sm:px-5 mb-4 border-[1px] border-border_color flex items-center shadow-black/30 shadow-md rounded-md bg-[url('/src/assets/images/test1.png')] bg-cover bg-center">
@@ -53,11 +58,17 @@ export default function TopProfile( { username, image, bio, joiningDate, totalFr
                     </div>
                 </div>
             </div>
-            <div className="flex border-1px border-[1px] border-border_color items-center bg-primary px-3 py-2
+            {
+                visitore === username ? <div className="flex border-1px border-[1px] border-border_color items-center bg-primary px-3 py-2
             rounded-md gap-2 hover:opacity-70 cursor-pointer " onClick={() => nav("/settings")}>
                 <Pencil strokeWidth={1} size={10} className="text-text_secondary" />
                 <button className="flex text-[clamp(6px,1vw,10px)] text-text_secondary" >Edit Profile</button>
-            </div>
+            </div> :
+            <>
+                <GetButtons username={username} key={username}/>
+            </>
+            }
+            
         </div>
     )
 }

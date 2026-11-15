@@ -5,6 +5,7 @@ import { setNotificationType } from "../store/notificationStore";
 import { play } from "../utils/audio";
 import { isTrue, useGameSettingStore } from "../store/gameSettingStore";
 import api from "../components/AuthComponents/axiosInstance";
+import { setFriendStatus } from "../store/friendsStore";
 
 
 export function Notification() {
@@ -67,12 +68,15 @@ export function Notification() {
             }
             else if (body.type === "removeFriend") {
                 toast.success("You and " + body.user + " are no longer friends");
+                setFriendStatus(body.user, "NOT");
             }
             else if (body.type === "addFriend") {
                 toast.success("You and " + body.user + " are friends now!");
+                setFriendStatus(body.user, "Friends");
             }
             else if (body.type === "rejectFriend") {
                 toast.error(body.user + " reject your request");
+                setFriendStatus(body.user, "NOT");
             }
             if (body.status === "RETRY") {
                 toast.warning("Move rejected, please retry");
@@ -87,6 +91,7 @@ export function Notification() {
                 return;
             }
             else if (body.type === "friendRequest") {
+                setFriendStatus(body.user, "pending");
                 toast.info(body.user + " send you a friends Request", {
                     action: {
                         label: "Accept",
@@ -95,6 +100,8 @@ export function Notification() {
                                 await api.post("/v1/friends/action",
                                     { username: body.user, action: "accept" });
                                 toast.success("You are now friends with " + body.user);
+
+                                setFriendStatus(body.user, "Friends");
                             } catch {
                                 toast.error("Could not accept request");
                             }
@@ -107,6 +114,8 @@ export function Notification() {
                             try {
                                 await api.post("/v1/friends/action",
                                     { username: body.user, action: "reject" });
+                                
+                                setFriendStatus(body.user, "NOT");
                             } catch {
                                 toast.error("Could not accept request");
                             }

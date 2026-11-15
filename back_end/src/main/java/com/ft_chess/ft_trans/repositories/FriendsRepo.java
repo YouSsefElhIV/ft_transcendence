@@ -37,16 +37,16 @@ public interface FriendsRepo extends JpaRepository<Friends, Long> {
   // Friends findFirstById(Long id);
 
   @Query("""
-        SELECT f FROM Friends f WHERE (f.senderId = :id OR f.recieverId = :id) AND f.status = :status
+        SELECT f FROM Friends f WHERE (f.senderId = :userid OR f.recieverId = :userid) AND f.status = :status
       """)
-  Optional<Friends> findBySenderIdOrRecieverIdAndStatus(@Param("id") Long userid, @Param("status") String status);
+  Optional<Friends> findBySenderIdOrRecieverIdAndStatus(@Param("userid") Long userid, @Param("status") String status);
 
   @Query("""
             SELECT f FROM Friends f
-            WHERE ((f.senderId = :friendA AND f.recieverId = :friendB)
-            OR (f.senderId = :friendB AND f.recieverId = :friendA))
+            WHERE ((f.senderId = :userA AND f.recieverId = :userB)
+            OR (f.senderId = :userB AND f.recieverId = :userA))
             AND f.status = :status
           """)
 
-        Optional<Friends> findFriendsBySenderIdAndRecieverId(@Param("friendA") Long userA, @Param("friendB") Long userB, @Param("status") String status);
+        Optional<Friends> findFriendsBySenderIdAndRecieverId(@Param("userA") Long userA, @Param("userB") Long userB, @Param("status") String status);
 }

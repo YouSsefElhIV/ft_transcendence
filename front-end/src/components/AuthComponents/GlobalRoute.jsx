@@ -2,6 +2,8 @@ import { useContext, useEffect } from "react";
 import { Outlet } from "react-router-dom";
 import { AuthContext } from "../../App";
 import api from './axiosInstance'
+import { setUserName } from "../../store/playerStore";
+import { setImage } from "../../store/userStore";
 
 function GlobalRoute(){
 
@@ -18,7 +20,9 @@ function GlobalRoute(){
                 setReseting(response?.data?.reseting)
                 setTwoFa(response?.data?.twoFa)
                 setRole(response?.data?.role)
-                setUsername(response?.data?.username)
+                setUsername(response?.data?.username);
+                setUserName(username);
+                setImage(response?.data?.image);
 
             }catch(e){
 

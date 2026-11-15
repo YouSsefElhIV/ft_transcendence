@@ -13,6 +13,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
+import org.springframework.boot.autoconfigure.security.SecurityProperties.User;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.messaging.handler.annotation.DestinationVariable;
 import org.springframework.messaging.handler.annotation.MessageMapping;
@@ -919,6 +920,17 @@ public class WebSocketController {
         System.out.println("Type ===> " + type);
         System.out.println("desUser ===> " + desUser);
         Users reciever = userRepo.findFirstByUsername(desUser);
+        Users sender = userRepo.findFirstByUsername(username);
+
+        if (reciever != null && sender != null) {
+            Optional<Friends> friends = friendsRepo.findFriendsBySenderIdAndRecieverId(reciever.getUserId(),
+                    sender.getUserId(), "block");
+            if (friends != null && friends.isPresent() && !friends.isEmpty()) {
+                // Friends f = friends.get();
+                return;
+            }
+        }
+
         // if (username == null || desUser == null)
         // return;
 
@@ -942,7 +954,7 @@ public class WebSocketController {
                 err.put("status", "Error");
                 err.put("message", "You're already sending challenge!");
                 message.convertAndSendToUser(username, "/topic/notification", err);
-                return ;
+                return;
             }
             Object isAleadyObject = redis.opsForHash().get(hashKey, desUser);
             if (isAleadyObject != null) {
@@ -950,7 +962,7 @@ public class WebSocketController {
                 err.put("status", "Error");
                 err.put("message", "This user is already in challenging !");
                 message.convertAndSendToUser(username, "/topic/notification", err);
-                return ;
+                return;
             }
 
             if (Boolean.TRUE.equals(redis.opsForHash().hasKey("Matchmaking", user.getUserId().toString()))) {
@@ -1118,10 +1130,19 @@ public class WebSocketController {
         Optional<Friends> friendsOne = friendsRepo.findBySenderIdAndRecieverId(Sender.getUserId(), Reciver.getUserId());
         Optional<Friends> friendsTwo = friendsRepo.findBySenderIdAndRecieverId(Reciver.getUserId(), Sender.getUserId());
 
-        if (friendsOne != null && !friendsOne.isEmpty())
+        if (friendsOne != null && !friendsOne.isEmpty()) {
+
+            res.put("status", "Error");
+            res.put("message", "You're aleardy a freinds with this user");
+            message.convertAndSendToUser(SenderUsername, "/topic/notification", res);
             return;
-        else if (friendsTwo != null && !friendsTwo.isEmpty())
+        } else if (friendsTwo != null && !friendsTwo.isEmpty()) {
+
+            res.put("status", "Error");
+            res.put("message", "You're aleardy a freinds with this user");
+            message.convertAndSendToUser(SenderUsername, "/topic/notification", res);
             return;
+        }
 
         Friends newFriend = new Friends();
         newFriend.setSenderId(Sender.getUserId());
@@ -1173,7 +1194,7 @@ public class WebSocketController {
 
                         Notification.put("type", "message");
                         Notification.put("user", username);
-                        Notification.put("message", "You're blocked this user !");
+                        Notification.put("message", "Something is Wrong !");
                         message.convertAndSendToUser(reciever, "/topic/notification", Notification);
                         return;
                     }

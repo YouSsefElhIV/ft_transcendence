@@ -49,6 +49,7 @@ export default function TopRight() {
   const [searchLoading, setSearchLoading] = useState(false);
   const [notifLoading, setNotifLoading] = useState(false);
 
+
   const nav = useNavigate();
 
   useEffect(() => {
@@ -316,6 +317,7 @@ export default function TopRight() {
                       role="option"
                       className={`w-full flex items-center justify-between gap-2 px-3 py-2 text-left text-sm
                     text-text_primary transition-colors bg-secondary hover:bg-gray-700/50 hover:text-bright_golden truncate }`}
+                    to={`/players/${username}`}
                     >
                       <span className="truncate">{username}</span>
                       <ChevronRight className="size-4 text-text_secondary flex-none" />
@@ -473,7 +475,6 @@ export function UserMenu({ ProfileImage, logout }) {
               setShow(false);
             }}
             role="button"
-            to={"/users/" + username}
           >
             <User className="w-4 h-4 text-gray-400 group-hover:text-amber-400 transition-colors" />
             <span>Profile</span>

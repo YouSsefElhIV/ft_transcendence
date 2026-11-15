@@ -3,9 +3,11 @@ package com.ft_chess.ft_trans.services;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.ft_chess.ft_trans.entities.Friends;
 import com.ft_chess.ft_trans.entities.Games;
 import com.ft_chess.ft_trans.entities.Users;
 import com.ft_chess.ft_trans.repositories.EloRepo;
+import com.ft_chess.ft_trans.repositories.FriendsRepo;
 import com.ft_chess.ft_trans.repositories.GameRepo;
 import com.ft_chess.ft_trans.repositories.UserRepo;
 
@@ -29,6 +31,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Random;
 import java.util.Set;
 
@@ -41,6 +44,7 @@ public class MatchmakingService {
     private final GameService gameService;
     private final UserRepo userRepo;
     private final StringRedisTemplate redisClient;
+    private final FriendsRepo friendsRepo;
 
     @Scheduled(fixedDelay = 1000)
     @Transactional
@@ -65,19 +69,12 @@ public class MatchmakingService {
                 Long baseTimeMills = Long.parseLong(split[1]);
                 Long additionTimeMills = Long.parseLong(split[2]);
                 playerId = split[0];
-                // String username =
-                // userRepo.findFirstByUserId(Long.parseLong(playerId)).getUsername();
 
                 double playerElo = player.getScore();
-
-                // if (redisClient.opsForZSet().score("Online:Players", username) == null)
-                // continue; // I should here to remove the player for the matchmacking queue
-                // !!!!!!!!!!!!!!1
 
                 if (match.contains(playerId))
                     continue;
 
-                // double closerElo = Double.MAX_VALUE;
                 String bestEnemy = null;
                 Instant timeNow = Instant.now();
 
@@ -114,6 +111,8 @@ public class MatchmakingService {
                         Duration duration = Duration.between(timeWhite, timeNow);
                         Long waiteScound = duration.toSeconds();
 
+                        
+
                         if (waiteScound >= 10 && waiteScound > diffTime) {
                             diffTime = waiteScound;
                             if (!opponentList.get(k).getValue().contains(":"))
@@ -131,38 +130,6 @@ public class MatchmakingService {
                             opponentElo = opponentList.get(k).getScore();
                         }
                     }
-                    // if (bestEnemy == null && opponentList.size() > 1) {
-
-                    // String liftOpponet = opponentList.get((opponentList.size() / 2) -
-                    // 1).getValue().split(":")[0];
-                    // double liftElo = opponentList.get((opponentList.size() / 2) - 1).getScore();
-                    // String rightOpponet = opponentList.get(opponentList.size() /
-                    // 2).getValue().split(":")[0];
-                    // double rightElo = opponentList.get(opponentList.size() / 2).getScore();
-                    // double liftDiff = Math.abs(liftElo - playerElo);
-                    // double rightDiff = Math.abs(rightElo - playerElo);
-                    // if (liftDiff > rightDiff) {
-                    // if (rightDiff <= 50) {
-                    // bestEnemy = rightOpponet;
-                    // opponentElo = rightElo;
-
-                    // }
-                    // } else {
-                    // if (liftDiff <= 50) {
-                    // bestEnemy = liftOpponet;
-                    // opponentElo = liftElo;
-
-                    // }
-                    // }
-                    // } else if (bestEnemy == null && opponentList.size() == 1) {
-                    // String possibleOpponet = opponentList.get(0).getValue().split(":")[0];
-                    // double oppoElo = opponentList.get(0).getScore();
-
-                    // if (Math.abs(oppoElo - playerElo) <= 50) {
-                    // bestEnemy = possibleOpponet;
-                    // opponentElo = oppoElo;
-                    // }
-                    // }
                     if (bestEnemy == null && opponentList.size() > 1) {
 
                         TypedTuple<String> left = opponentList.get((opponentList.size() / 2) - 1);
@@ -209,6 +176,9 @@ public class MatchmakingService {
                 }
 
                 if (bestEnemy != null && opponentKey != null) {
+					Optional<Friends> friends = friendsRepo.findFriendsBySenderIdAndRecieverId(Long.parseLong(bestEnemy), Long.parseLong(playerId), "block");
+                    if (friends != null && friends.isPresent() && !friends.isEmpty())
+                        continue ;
                     match.add(playerId);
                     match.add(bestEnemy);
 
@@ -221,7 +191,6 @@ public class MatchmakingService {
                             "rapid", baseTimeMills + ":" + additionTimeMills);
                 }
             }
-
         }
         // else {
         // playerId = key;
@@ -474,6 +443,10 @@ public class MatchmakingService {
                 }
 
                 if (bestEnemy != null && opponentKey != null) {
+
+					Optional<Friends> friends = friendsRepo.findFriendsBySenderIdAndRecieverId(Long.parseLong(bestEnemy), Long.parseLong(playerId), "block");
+                    if (friends != null && friends.isPresent() && !friends.isEmpty())
+                        continue ;
                     match.add(playerId);
                     match.add(bestEnemy);
 
@@ -738,6 +711,10 @@ public class MatchmakingService {
                 }
 
                 if (bestEnemy != null && opponentKey != null) {
+
+					Optional<Friends> friends = friendsRepo.findFriendsBySenderIdAndRecieverId(Long.parseLong(bestEnemy), Long.parseLong(playerId), "block");
+                    if (friends != null && friends.isPresent() && !friends.isEmpty())
+                        continue ;
                     match.add(playerId);
                     match.add(bestEnemy);
 
