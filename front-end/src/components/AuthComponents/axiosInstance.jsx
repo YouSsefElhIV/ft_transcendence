@@ -24,6 +24,7 @@ api.interceptors.response.use(response => { return response },
                 
             }catch(e){
                 console.log(e)
+                return Promise.reject(e)
             }
         }
         return Promise.reject(error)

@@ -1,8 +1,10 @@
 import { CalendarDays, Pencil, Contact } from "lucide-react";
 import { useGetOnline } from "../PlayerComponents/PlayerImage";
 import { useNavigate } from "react-router-dom";
-import { GetButtons } from "../friends/friendsButtons";
+import { useEffect, useState } from "react";
+import api from "../AuthComponents/axiosInstance";
 import { useUserStore } from "../../store/userStore";
+import { GetButtons } from "../friends/friendsButtons";
 
 export default function TopProfile( { username, image, bio, joiningDate, totalFriends, self, is_banned, is_suspended } ){
 
@@ -14,7 +16,10 @@ export default function TopProfile( { username, image, bio, joiningDate, totalFr
 
     return (
         <div className=" min-h-[112px] gap-3 p-3 sm:gap-4 sm:px-5 mb-4 border-[1px] border-border_color flex items-center shadow-black/30 shadow-md rounded-md bg-[url('/src/assets/images/test1.png')] bg-cover bg-center">
-            <img className="h-[64px] w-[64px] sm:h-[76px] sm:w-[76px] rounded-full object-cover ring-1 ring-[#37345b]" src={ image }></img>
+            { (image === null || image === undefined) ?
+                <label className="text-[8px] text-text_secondary">Loading...</label>
+                 : <img className="h-[64px] w-[64px] sm:h-[76px] sm:w-[76px] rounded-full object-cover ring-1 ring-[#37345b]" src={ image }></img>
+            }
             <div className="flex items-center flex-1">
                 <div className="flex flex-col pl-2 max-w-96 overflow-ellipsis sm:gap-2 gap-1">
                     <h1 className="font-bold text-[clamp(12px,1vw,15px)] text-text_primary"> { username } </h1>
@@ -48,7 +53,7 @@ export default function TopProfile( { username, image, bio, joiningDate, totalFr
                                 <>
                                     <div className="sm:w-2 sm:h-2 w-1 h-1 rounded-md bg-success_text opacity-70"></div>
                                     <label className="rounded-md text-success_text">online</label>
-                                </> :
+                                </> : 
                                 <>
                                     <div className="sm:w-2 sm:h-2 w-1 h-1 rounded-md bg-gray-500 opacity-70"></div>
                                     <label className="rounded-md text-gray-500">offline</label> 

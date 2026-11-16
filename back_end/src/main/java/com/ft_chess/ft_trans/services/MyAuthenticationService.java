@@ -300,7 +300,7 @@ public class MyAuthenticationService {
         user.setUsername(username);
         user.setPassword(passwordEncoder.encode(password));
         user.setOauthProvider("2CHESS");
-        user.setImage("https://t4.ftcdn.net/jpg/09/87/21/59/360_F_987215948_e2K2zbgD1iEoq1BMCr0KFojEJKlPdmYE.jpg");
+        user.setImage("defaultImage.png");
         user.setTwoFa(false);
         user.setRole("USER");
         userRepo.save(user);
@@ -473,7 +473,7 @@ public class MyAuthenticationService {
                 .build();
                 return ResponseEntity.status(HttpStatus.BAD_REQUEST).header(HttpHeaders.SET_COOKIE, refreshCookie.toString()).body("You cannot refresh the token, your account is banned");
         }   
-        if (new Date().before(acc.getSuspendTime())){
+        if (acc.getSuspendTime() != null && new Date().before(acc.getSuspendTime())){
             ResponseCookie refreshCookie = ResponseCookie.from("refreshToken", "")
                 .httpOnly(true)
                 .secure(false)      // true in production
@@ -726,10 +726,11 @@ public class MyAuthenticationService {
             if (email != null){
                 String redisKey = "oauth2-register:" + email;
 
-                String pfp = (String) template.opsForHash().get(redisKey, "pfp"); // this for later to set the profile of the user.
+                // String pfp = (String) template.opsForHash().get(redisKey, "pfp"); // this for later to set the profile of the user.
                 String provider = (String) template.opsForHash().get(redisKey, "provider");
 
-                if (email == null || pfp == null || provider == null) // the user in redis doesnt exist or expired, either way that session cookie is usless so just send 401 and even better remove that cookie.
+                // if (email == null || pfp == null || provider == null) // the user in redis doesnt exist or expired, either way that session cookie is usless so just send 401 and even better remove that cookie.
+                if (email == null || provider == null) // the user in redis doesnt exist or expired, either way that session cookie is usless so just send 401 and even better remove that cookie.
                     return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Invalid request.");
                 
                 if (!userRepo.existsByUsername(username)){
@@ -741,7 +742,7 @@ public class MyAuthenticationService {
                     user.setEmail(email);
                     user.setUsername(username);
                     user.setOauthProvider(provider);
-                    user.setImage(pfp);
+                    user.setImage("defaultImage.png");
                     user.setTwoFa(false);
                     user.setRole("USER");
                     userRepo.save(user);

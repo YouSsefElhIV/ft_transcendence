@@ -20,6 +20,7 @@ export default function Profile ( ){
     
     const { username } = useParams()
     const [ playerData, setPlayerData ] = useState()
+    const [ image, setImage ] = useState(null)
     const [ tabSelected, setTabSelected ] = useState("OVERVIEW")
     const nav = useNavigate()
 
@@ -28,9 +29,14 @@ export default function Profile ( ){
         const getProfile = async () => {
             try{
                 const response = await api.get(`/players/${username}`)
-
-
                 setPlayerData(response?.data)
+
+                const imageResponse = await api.get(`/images/${username}`,
+                {
+                    responseType: "blob"
+                })
+                setImage(URL.createObjectURL(imageResponse?.data))
+
     
             }catch(e){
                 console.log(e)
@@ -45,7 +51,7 @@ export default function Profile ( ){
     return (
         ( playerData && 
         <div className="flex flex-col h-full min-h-screen w-[85%] mt-2 gap-2">
-            <TopProfile username={ playerData.username } image={playerData.image} bio={ playerData.bio }
+            <TopProfile username={ playerData.username } image={image} bio={ playerData.bio }
                 joiningDate={ playerData.joiningDate.split('T')[0] } totalFriends={playerData.totalFriends}
                 self={playerData.self} is_banned={playerData.is_banned} is_suspended={playerData.is_suspended} url_user={username}/>
             

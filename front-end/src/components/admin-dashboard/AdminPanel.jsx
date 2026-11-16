@@ -39,7 +39,6 @@ export default function AdminPanel() {
                 findUserCleaned = findUser.replaceAll("%", "!%").replaceAll("_", "!_")
             }
 
-            console.log("sending: " + findUser)
             const response = await api.get(`/admin/get-users`, {
                 params: {
                     pageNo,
@@ -71,8 +70,8 @@ export default function AdminPanel() {
 
 
     return (
-        <div className="min-h-screen w-full bg-[url('/src/assets/images/background.png')] bg-cover bg-center bg-fixed text-gray-100 font-sans flex flex-col">
-            <div className="h-full w-full bg-gray-950/85 backdrop-blur-md p-2 sm:p-4 lg:p-6 flex flex-col lg:flex-row gap-3 lg:gap-6 overflow-hidden">
+        <div className="min-h-screen w-full bg-[url('/src/assets/images/background.png')] bg-cover bg-center bg-fixed text-gray-100 font-sans flex flex-col ">
+            <div className="h-full w-full bg-gray-950/85 backdrop-blur-md p-2 sm:p-4 lg:p-6 flex flex-col lg:flex-row gap-3 lg:gap-6">
                 <div className='w-full max-w-7xl mx-auto h-full flex flex-col items-center p-3 sm:p-5 lg:p-8 gap-4 sm:gap-6 overflow-x-hidden'>
                     {successMessage && <SuccessPopUp successMessage={successMessage} />}
 

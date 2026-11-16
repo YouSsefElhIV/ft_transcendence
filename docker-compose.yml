@@ -28,11 +28,11 @@ services:
       - .env
     networks:
       - chess
-    
-
   
   backend:
     build: ./back_end/
+    volumes:
+      - images:/app/uploads/images/
     container_name: spring
     image: spring:42
     # ports:
@@ -77,4 +77,10 @@ volumes:
     driver_opts:
       type: none
       device: $HOME/data/logs/
+      o: bind
+  images:
+    driver: local
+    driver_opts:
+      type: none
+      device: $HOME/data/images/
       o: bind

@@ -20,9 +20,14 @@ function GlobalRoute(){
                 setReseting(response?.data?.reseting)
                 setTwoFa(response?.data?.twoFa)
                 setRole(response?.data?.role)
-                setUsername(response?.data?.username);
-                setUserName(username);
-                setImage(response?.data?.image);
+                setUsername(response?.data?.username)
+
+                // const imageResponse = await api.get(`/images/${response?.data?.username}`,
+                // {
+                //     responseType: "blob"
+                // })
+                
+                // setImage(URL.createObjectURL(imageResponse?.data))
 
             }catch(e){
 

@@ -1225,6 +1225,7 @@ public class WebSocketController {
                         res.put("time", Timestamp.valueOf(now));
 
                         // for Notification !
+                        // for Notification !
                         Notification newNotification = new Notification();
                         newNotification.setPlayerId(reciverUser.getUserId());
                         newNotification.setIsRead(false);

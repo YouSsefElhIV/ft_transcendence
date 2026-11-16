@@ -1,5 +1,5 @@
 
-import { SquarePen, User, Check, EyeClosed, Eye } from "lucide-react";
+import { SquarePen, User, Check, EyeClosed, Eye, CircleUserRound } from "lucide-react";
 import { useState, useEffect, useContext } from "react";
 import { validateUsername } from "../functions/errorFunc";
 import api from "../AuthComponents/axiosInstance";
@@ -17,6 +17,9 @@ export default function ProfileSettings() {
     const [emptyUsername, setEmptyUsername] = useState("");
     const [newBio, setNewBio] = useState(bio);
     const [ timer, setTimer ] = useState()
+    
+    const [ image, setImage ] = useState(null)
+    const [ imageError, setImageError ] = useState("")
 
     const [ show, setShow ] = useState(false)
 
@@ -43,6 +46,8 @@ export default function ProfileSettings() {
 
                 setBio(response?.data?.bio);
                 setNewBio(response?.data?.bio);
+
+                // setImage(response?.data?.image);
 
                 setEmptyUsername("");
 
@@ -80,34 +85,76 @@ export default function ProfileSettings() {
         const passwordInput = document.getElementById("currInput")
     
         try{
-                const response = await api.post("/settings/update-username",
-                    {
-                        username: newUsername,
-                        password
-                    })
+            const response = await api.post("/settings/update-username",
+                {
+                    username: newUsername,
+                    password
+                })
 
-                setUsername(newUsername)
-                popUpFunc("Username has been updated", setSuccessMessage, setErrorMessage, timer, setTimer)
+            setUsername(newUsername)
+            popUpFunc("Username has been updated", setSuccessMessage, setErrorMessage, timer, setTimer)
 
-            }catch(e){
-                setSuccessMessage("")
-                if (e?.response?.data === "Wrong password")
-                    popUpFunc("Wrong password", setErrorMessage, setSuccessMessage, timer, setTimer)
-                else if (e?.response?.status === 409)
-                    popUpFunc("Username already used", setErrorMessage, setSuccessMessage, timer, setTimer)
-                else if (e?.response?.data.includes("You can't change your username until"))
-                    popUpFunc(e?.response?.data.split('T')[0], setErrorMessage, setSuccessMessage, timer, setTimer)
-                else
-                    popUpFunc("Failed to update the username", setErrorMessage, setSuccessMessage, timer, setTimer)
-            }
-            passwordInput.value = ""
+        }catch(e){
+            setSuccessMessage("")
+            if (e?.response?.data === "Wrong password")
+                popUpFunc("Wrong password", setErrorMessage, setSuccessMessage, timer, setTimer)
+            else if (e?.response?.status === 409)
+                popUpFunc("Username already used", setErrorMessage, setSuccessMessage, timer, setTimer)
+            else if (e?.response?.data.includes("You can't change your username until"))
+                popUpFunc(e?.response?.data.split('T')[0], setErrorMessage, setSuccessMessage, timer, setTimer)
+            else
+                popUpFunc("Failed to update the username", setErrorMessage, setSuccessMessage, timer, setTimer)
+        }
+        passwordInput.value = ""
         updateUsername.close()
-    
     };
 
     const updateUsernameDialogue = () => {
         const dialog = document.getElementById("updateUsername")
         dialog.showModal();
+    }
+
+    const validateImage = (file) => {
+
+        const updatePicture = document.getElementById("updatePicture")
+        
+        updatePicture.disabled = true
+
+        if (file === null){
+            updatePicture.disabled = true
+        }
+        else if (file.size > (5 * 1024 * 1024)){
+            setImageError("invalid image: image should be max 5MB")
+        }
+        else if (file.type !== "image/jpeg" && file.type !== "image/png"){
+            setImageError("invalid image: image should be .png or .jpeg")
+        }
+        else{
+            setImageError("")
+            updatePicture.disabled = false
+        }
+        console.log(imageError)
+    }
+
+    const updateImage = async () => {
+
+        if (image === null)
+            return;
+        console.log("image size == " + image.size)
+        try{
+            const imageData = new FormData()
+
+            imageData.append("image", image)
+            const response = await api.post("/settings/update-image", imageData)
+
+            popUpFunc("Picture has been updated", setSuccessMessage, setErrorMessage, timer, setTimer)
+            setImage(null)
+            
+        }catch(e){
+            console.log(e)
+            console.log("reason == " + e?.response?.data)
+            popUpFunc("Picture failed to update", setErrorMessage, setSuccessMessage, timer, setTimer)
+        }
     }
 
     return (
@@ -133,6 +180,45 @@ export default function ProfileSettings() {
                     </div>
                 </div>
             </dialog>
+                    {/* ------------- start of the profile pic */}
+            <div className="rounded-md border border-border_color bg-[#16233e85] p-5 sm:p-6 m-4">
+
+                <div className="mb-5 flex items-center gap-3">
+                    <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#997E25]/15">
+                        <CircleUserRound size={18} className="text-[#FFC300]" />
+                    </div>
+
+                    <div>
+                        <h3 className="text-sm font-semibold text-text_primary">
+                            Update profile picture
+                        </h3>
+                        <p className="mt-1 text-[11px] text-text_secondary">
+                            Update the profile picture on your profile
+                        </p>
+                    </div>
+                </div>
+
+                <div className="space-y-2">
+                    <input type="file" onChange={(e) => { setImage(e.target.files[0]); validateImage(e.target.files[0]) }} accept="image/png, image/jpeg"
+                        className="w-full rounded-lg border border-border_color bg-[#10182B] px-4 py-3 text-sm text-text_primary outline-none transition-colors placeholder:text-[#777b9b] focus:border-[#997E25]"/>
+                    { imageError && <label className="text-error_text text-[8px]"> { imageError } </label>}
+                </div>
+
+                <div className="mt-5 flex justify-end">
+                    <button
+                        id="updatePicture"
+                        onClick={() => updateImage()}
+                        disabled={imageError.length > 0}
+                        className="flex items-center gap-2 rounded-lg border border-[#997E25] bg-[#997E25] px-4 py-2.5 text-[12px] font-semibold text-white transition-all hover:bg-[#FFC300] hover:text-[#10182B] disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-[#997E25] disabled:hover:text-white"
+                    >
+                        <Check size={14} />
+                        Update picture
+                    </button>
+                </div>
+
+            </div>
+                        {/* ------------- end of the profile pic */}
+
             <div className="rounded-md border border-border_color bg-[#16233e85] p-5 sm:p-6 m-4">
 
                 <div className="mb-5 flex items-center gap-3">

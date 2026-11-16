@@ -49,7 +49,6 @@ export default function TopRight() {
   const [searchLoading, setSearchLoading] = useState(false);
   const [notifLoading, setNotifLoading] = useState(false);
 
-
   const nav = useNavigate();
 
   useEffect(() => {
@@ -219,7 +218,7 @@ export default function TopRight() {
 
   function getHtmlUsers() {
     return users?.map((e) => (
-      <Link key={e} className="block px-4 py-2 text-white text-xs lg:text-sm lg:font-normal hover:bg-gray-700/50 hover:text-bright_golden transition-colors truncate" to={`/user/${e}`}>{e}</Link>
+      <Link key={e} className="block px-4 py-2 text-white text-xs lg:text-sm lg:font-normal hover:bg-gray-700/50 hover:text-bright_golden transition-colors truncate" to={`/players/${e}`}>{e}</Link>
     ))
   }
 
@@ -231,7 +230,7 @@ export default function TopRight() {
           key={`${e.time}-${i}`}
           onClick={() => {
             setShowNot(false);
-            nav(`/user/${e.sender}`);
+            nav(`/players/${e.sender}`);
           }}
           className={`w-full flex gap-3 px-4 py-3 text-left transition-colors
                   hover:bg-secondary/60 border-b border-border_color/50
@@ -468,17 +467,16 @@ export function UserMenu({ ProfileImage, logout }) {
         <div
           className="absolute right-0 top-full mt-2 w-48 bg-secondary/50 border-b border-border_color/50 border shadow-2xl rounded-xl p-1.5 flex flex-col gap-1 text-xs sm:text-sm text-gray-200 z-50 backdrop-blur-lg animate-in fade-in zoom-in-95 duration-100"
         >
-          <Link
+          <button
             className="w-full text-left px-3 py-2 rounded-lg font-medium hover:bg-gray-800 hover:text-amber-400 transition-colors flex items-center gap-2.5 group"
             onClick={() => {
               nav(`/players/${username}`)
               setShow(false);
             }}
-            role="button"
           >
             <User className="w-4 h-4 text-gray-400 group-hover:text-amber-400 transition-colors" />
             <span>Profile</span>
-          </Link>
+          </button>
 
           <Link
             className="w-full text-left px-3 py-2 rounded-lg font-medium hover:bg-gray-800 hover:text-amber-400 transition-colors flex items-center gap-2.5 group"

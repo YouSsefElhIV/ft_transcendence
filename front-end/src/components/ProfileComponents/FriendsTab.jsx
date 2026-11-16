@@ -54,7 +54,7 @@ export default function FriendsTab( { username } ){
                 (friends === null || friends.length === 0)
                 ? <span className="text-[8px] flex items-center justify-center p-4 border-t-[1px] border-border_color text-text_primary opacity-50"> No friends yet </span>
                 : friends.map( (friend) => {
-                    return <OneFriend username={friend.username} image={friend.image} elo={friend.elo} key={friend.username}/>
+                    return <OneFriend username={friend.username} elo={friend.elo} key={friend.username}/>
                 })
             }
         </div>

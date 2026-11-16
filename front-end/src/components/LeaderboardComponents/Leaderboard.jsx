@@ -30,7 +30,7 @@ export default function Leaderboard() {
             if (findUser!=  null && findUser.length > 0){
                 findUserCleaned = findUser.replaceAll("%", "!%").replaceAll("_", "!_")
             }
-            console.log("sending: " + findUser)
+
             const response = await api.get(`/get-users`, {
                 params: {
                     pageNo,

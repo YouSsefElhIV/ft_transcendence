@@ -192,7 +192,7 @@ export default function HomePage() {
 
 
   return (
-    <div className="min-h-full w-full bg-[url('/src/assets/images/background.png')] bg-cover bg-center bg-fixed text-gray-100 font-sans flex flex-col lg:flex-row">
+    <div className="min-h-screen w-full bg-[url('/src/assets/images/background.png')] bg-cover bg-center bg-fixed text-gray-100 font-sans flex flex-col lg:flex-row">
       <div className="min-h-full w-full bg-gray-950/85 backdrop-blur-[10px] p-4 md:p-6 lg:p-10 flex flex-col lg:flex-row gap-6 lg:gap-8">
         <div className="w-full flex flex-col gap-6 md:gap-8">
 

@@ -190,7 +190,7 @@ export function GetButtons({ username }) {
         return (
             <div className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-amber-400 bg-amber-400/10 border border-amber-400/20 rounded-xl">
                 <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse" />
-                <span>Waiting...</span>
+                <span>Friend request sent</span>
             </div>
         );
     } else if (result === "blocked") {

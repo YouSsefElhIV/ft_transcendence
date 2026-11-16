@@ -5,7 +5,7 @@ CREATE TABLE users
     email       varchar(70) NOT NULL UNIQUE,
     password    varchar(120),
     oauth_provider varchar(20) NOT NULL DEFAULT '2CHESS' CHECK ( (oauth_provider = '2CHESS' AND password IS NOT NULL) OR (oauth_provider IN ('2CHESS', 'google', 'intra')) ),
-    image       TEXT NOT NULL DEFAULT 'https://t4.ftcdn.net/jpg/09/87/21/59/360_F_987215948_e2K2zbgD1iEoq1BMCr0KFojEJKlPdmYE.jpg',
+    image       TEXT NOT NULL DEFAULT 'defaultImage.png',
     two_fa      boolean DEFAULT false,
     roles        varchar(10) NOT NULL DEFAULT 'USER' CHECK (roles IN ('USER', 'ADMIN'))
 );
@@ -144,7 +144,7 @@ CREATE TABLE notifications
 
 INSERT INTO users (username, email, password, oauth_provider, image, roles) VALUES ('YouSsefElhIV', 
 'YouSsefElhIV@gmail.com', '$2a$12$aSE1K4154NesqURZzPXoFeKHzBVx8pLc4UeXQMSPD5U8hiAYfvdtG',
-'2CHESS', 'https://t4.ftcdn.net/jpg/09/87/21/59/360_F_987215948_e2K2zbgD1iEoq1BMCr0KFojEJKlPdmYE.jpg', 'ADMIN');
+'2CHESS', 'defaultImage.png', 'ADMIN');
 INSERT INTO player (player_id) VALUES (1);
 INSERT INTO account_status (account_id) VALUES (1);
 INSERT INTO elo (player_id, rating_type, rating_value) VALUES (1, 'blitz', 2500);
@@ -153,7 +153,7 @@ INSERT INTO elo (player_id, rating_type, rating_value) VALUES (1, 'bullet', 2322
 
 INSERT INTO users (username, email, password, oauth_provider, image, roles) VALUES ('zaissi', 
 '***REMOVED***', '$2a$12$KrddFLK0sBg87AZ1i1Fbne.MMSEu7Wkwuznmv8PLc.DjyxKAMSMRK',
-'2CHESS', 'https://t4.ftcdn.net/jpg/09/87/21/59/360_F_987215948_e2K2zbgD1iEoq1BMCr0KFojEJKlPdmYE.jpg', 'ADMIN');
+'2CHESS', 'defaultImage.png', 'ADMIN');
 INSERT INTO player (player_id) VALUES (2);
 INSERT INTO account_status (account_id) VALUES (2);
 INSERT INTO elo (player_id, rating_type, rating_value) VALUES (2, 'blitz', 2664);
@@ -163,7 +163,7 @@ INSERT INTO elo (player_id, rating_type, rating_value) VALUES (2, 'bullet', 2839
 
 INSERT INTO users (username, email, password, oauth_provider, image, roles) VALUES ('admin', 
 'admin@gmail.com', '$2a$12$bNvaQrJuBpQtoDhsPrydZeGj.lUQzMytkRDfwVs/Acb3FH9wrSq.u',
-'2CHESS', 'https://cdn.intra.42.fr/users/fa6aedc40c4e722d438d98108b0a69a3/yel-haya.jpg', 'ADMIN'); --password = {admin123} without {}, for testing to be removed later
+'2CHESS', 'defaultImage.png', 'ADMIN'); --password = {admin123} without {}, for testing to be removed later
 INSERT INTO player (player_id) VALUES (3);
 INSERT INTO account_status (account_id) VALUES (3);
 INSERT INTO elo (player_id, rating_type, rating_value) VALUES (3, 'blitz', 1);
@@ -173,7 +173,7 @@ INSERT INTO elo (player_id, rating_type, rating_value) VALUES (3, 'bullet', 1);
 
 INSERT INTO users (username, email, password, oauth_provider, image, two_fa, roles) VALUES ('client19', 
 'client19@gmail.com', '$2a$12$CE5G5XoOtHKmLRCrGRWWEusHMYQLQmZ.v0MhCABK2hGOoAllljvr2',
-'2CHESS', 'https://images.pexels.com/photos/28118132/pexels-photo-28118132/free-photo-of-sunset-over-the-river-in-the-forest.jpeg?auto=compress&w=1260&h=750&dpr=1', 'true', 'USER');
+'2CHESS', 'defaultImage.png', 'true', 'USER');
 INSERT INTO player (player_id) VALUES (4);
 INSERT INTO account_status (account_id) VALUES (4);
 INSERT INTO elo (player_id, rating_type, rating_value) VALUES (4, 'blitz', 1500);
@@ -278,56 +278,56 @@ INSERT INTO notifications (player_id, message, type, time, is_read, sender) VALU
 
 
 INSERT INTO users (username, email, password, oauth_provider, image, two_fa, roles) VALUES
-('xxplayerxx', 'xxplayerxx@gmail.com', '$2a$12$1th42KoFZBXrIo7Raa1aX.UGK9RdCL3qTBuiDE1WfV9mFXdSmFf7i', '2CHESS', 'https://t4.ftcdn.net/jpg/09/87/21/59/360_F_987215948_e2K2zbgD1iEoq1BMCr0KFojEJKlPdmYE.jpg', false, 'USER'),
-('noClient', 'noClient@gmail.com', '$2a$12$1th42KoFZBXrIo7Raa1aX.UGK9RdCL3qTBuiDE1WfV9mFXdSmFf7i', '2CHESS', 'https://t4.ftcdn.net/jpg/09/87/21/59/360_F_987215948_e2K2zbgD1iEoq1BMCr0KFojEJKlPdmYE.jpg', true, 'USER'),
-('Test', 'Test@gmail.com', '$2a$12$1th42KoFZBXrIo7Raa1aX.UGK9RdCL3qTBuiDE1WfV9mFXdSmFf7i', '2CHESS', 'https://t4.ftcdn.net/jpg/09/87/21/59/360_F_987215948_e2K2zbgD1iEoq1BMCr0KFojEJKlPdmYE.jpg', false, 'USER'),
-('client23', 'client23@gmail.com', '$2a$12$1th42KoFZBXrIo7Raa1aX.UGK9RdCL3qTBuiDE1WfV9mFXdSmFf7i', '2CHESS', 'https://t4.ftcdn.net/jpg/09/87/21/59/360_F_987215948_e2K2zbgD1iEoq1BMCr0KFojEJKlPdmYE.jpg', true, 'ADMIN'),
-('client24', 'client24@gmail.com', '$2a$12$1th42KoFZBXrIo7Raa1aX.UGK9RdCL3qTBuiDE1WfV9mFXdSmFf7i', '2CHESS', 'https://t4.ftcdn.net/jpg/09/87/21/59/360_F_987215948_e2K2zbgD1iEoq1BMCr0KFojEJKlPdmYE.jpg', true, 'USER'),
-('client25', 'client25@gmail.com', '$2a$12$1th42KoFZBXrIo7Raa1aX.UGK9RdCL3qTBuiDE1WfV9mFXdSmFf7i', '2CHESS', 'https://t4.ftcdn.net/jpg/09/87/21/59/360_F_987215948_e2K2zbgD1iEoq1BMCr0KFojEJKlPdmYE.jpg', false, 'USER'),
-('client26', 'client26@gmail.com', '$2a$12$1th42KoFZBXrIo7Raa1aX.UGK9RdCL3qTBuiDE1WfV9mFXdSmFf7i', '2CHESS', 'https://t4.ftcdn.net/jpg/09/87/21/59/360_F_987215948_e2K2zbgD1iEoq1BMCr0KFojEJKlPdmYE.jpg', true, 'USER'),
-('client27', 'client27@gmail.com', '$2a$12$1th42KoFZBXrIo7Raa1aX.UGK9RdCL3qTBuiDE1WfV9mFXdSmFf7i', '2CHESS', 'https://t4.ftcdn.net/jpg/09/87/21/59/360_F_987215948_e2K2zbgD1iEoq1BMCr0KFojEJKlPdmYE.jpg', false, 'USER'),
-('bss', 'bss@gmail.com', '$2a$12$1th42KoFZBXrIo7Raa1aX.UGK9RdCL3qTBuiDE1WfV9mFXdSmFf7i', '2CHESS', 'https://t4.ftcdn.net/jpg/09/87/21/59/360_F_987215948_e2K2zbgD1iEoq1BMCr0KFojEJKlPdmYE.jpg', true, 'USER'),
-('client29', 'client29@gmail.com', '$2a$12$1th42KoFZBXrIo7Raa1aX.UGK9RdCL3qTBuiDE1WfV9mFXdSmFf7i', '2CHESS', 'https://t4.ftcdn.net/jpg/09/87/21/59/360_F_987215948_e2K2zbgD1iEoq1BMCr0KFojEJKlPdmYE.jpg', false, 'USER'),
-('client30', 'client30@gmail.com', '$2a$12$1th42KoFZBXrIo7Raa1aX.UGK9RdCL3qTBuiDE1WfV9mFXdSmFf7i', '2CHESS', 'https://t4.ftcdn.net/jpg/09/87/21/59/360_F_987215948_e2K2zbgD1iEoq1BMCr0KFojEJKlPdmYE.jpg', true, 'USER'),
-('client31', 'client31@gmail.com', '$2a$12$1th42KoFZBXrIo7Raa1aX.UGK9RdCL3qTBuiDE1WfV9mFXdSmFf7i', '2CHESS', 'https://t4.ftcdn.net/jpg/09/87/21/59/360_F_987215948_e2K2zbgD1iEoq1BMCr0KFojEJKlPdmYE.jpg', false, 'USER'),
-('client32', 'client32@gmail.com', '$2a$12$1th42KoFZBXrIo7Raa1aX.UGK9RdCL3qTBuiDE1WfV9mFXdSmFf7i', '2CHESS', 'https://t4.ftcdn.net/jpg/09/87/21/59/360_F_987215948_e2K2zbgD1iEoq1BMCr0KFojEJKlPdmYE.jpg', true, 'USER'),
-('client33', 'client33@gmail.com', '$2a$12$1th42KoFZBXrIo7Raa1aX.UGK9RdCL3qTBuiDE1WfV9mFXdSmFf7i', '2CHESS', 'https://t4.ftcdn.net/jpg/09/87/21/59/360_F_987215948_e2K2zbgD1iEoq1BMCr0KFojEJKlPdmYE.jpg', false, 'USER'),
-('client34', 'client34@gmail.com', '$2a$12$1th42KoFZBXrIo7Raa1aX.UGK9RdCL3qTBuiDE1WfV9mFXdSmFf7i', '2CHESS', 'https://t4.ftcdn.net/jpg/09/87/21/59/360_F_987215948_e2K2zbgD1iEoq1BMCr0KFojEJKlPdmYE.jpg', true, 'ADMIN'),
-('client35', 'client35@gmail.com', '$2a$12$1th42KoFZBXrIo7Raa1aX.UGK9RdCL3qTBuiDE1WfV9mFXdSmFf7i', '2CHESS', 'https://t4.ftcdn.net/jpg/09/87/21/59/360_F_987215948_e2K2zbgD1iEoq1BMCr0KFojEJKlPdmYE.jpg', false, 'USER'),
-('client36', 'client36@gmail.com', '$2a$12$1th42KoFZBXrIo7Raa1aX.UGK9RdCL3qTBuiDE1WfV9mFXdSmFf7i', '2CHESS', 'https://t4.ftcdn.net/jpg/09/87/21/59/360_F_987215948_e2K2zbgD1iEoq1BMCr0KFojEJKlPdmYE.jpg', true, 'USER'),
-('client37', 'client37@gmail.com', '$2a$12$1th42KoFZBXrIo7Raa1aX.UGK9RdCL3qTBuiDE1WfV9mFXdSmFf7i', '2CHESS', 'https://t4.ftcdn.net/jpg/09/87/21/59/360_F_987215948_e2K2zbgD1iEoq1BMCr0KFojEJKlPdmYE.jpg', false, 'USER'),
-('user102', 'user102@gmail.com', '$2a$12$1th42KoFZBXrIo7Raa1aX.UGK9RdCL3qTBuiDE1WfV9mFXdSmFf7i', '2CHESS', 'https://t4.ftcdn.net/jpg/09/87/21/59/360_F_987215948_e2K2zbgD1iEoq1BMCr0KFojEJKlPdmYE.jpg', true, 'USER'),
-('client39', 'client39@gmail.com', '$2a$12$1th42KoFZBXrIo7Raa1aX.UGK9RdCL3qTBuiDE1WfV9mFXdSmFf7i', '2CHESS', 'https://t4.ftcdn.net/jpg/09/87/21/59/360_F_987215948_e2K2zbgD1iEoq1BMCr0KFojEJKlPdmYE.jpg', false, 'USER'),
-('client40', 'client40@gmail.com', '$2a$12$1th42KoFZBXrIo7Raa1aX.UGK9RdCL3qTBuiDE1WfV9mFXdSmFf7i', '2CHESS', 'https://t4.ftcdn.net/jpg/09/87/21/59/360_F_987215948_e2K2zbgD1iEoq1BMCr0KFojEJKlPdmYE.jpg', true, 'USER'),
-('client41', 'client41@gmail.com', '$2a$12$1th42KoFZBXrIo7Raa1aX.UGK9RdCL3qTBuiDE1WfV9mFXdSmFf7i', '2CHESS', 'https://t4.ftcdn.net/jpg/09/87/21/59/360_F_987215948_e2K2zbgD1iEoq1BMCr0KFojEJKlPdmYE.jpg', false, 'USER'),
-('client42', 'client42@gmail.com', '$2a$12$1th42KoFZBXrIo7Raa1aX.UGK9RdCL3qTBuiDE1WfV9mFXdSmFf7i', '2CHESS', 'https://t4.ftcdn.net/jpg/09/87/21/59/360_F_987215948_e2K2zbgD1iEoq1BMCr0KFojEJKlPdmYE.jpg', true, 'USER'),
-('client43', 'client43@gmail.com', '$2a$12$1th42KoFZBXrIo7Raa1aX.UGK9RdCL3qTBuiDE1WfV9mFXdSmFf7i', '2CHESS', 'https://t4.ftcdn.net/jpg/09/87/21/59/360_F_987215948_e2K2zbgD1iEoq1BMCr0KFojEJKlPdmYE.jpg', false, 'ADMIN'),
-('client44', 'client44@gmail.com', '$2a$12$1th42KoFZBXrIo7Raa1aX.UGK9RdCL3qTBuiDE1WfV9mFXdSmFf7i', '2CHESS', 'https://t4.ftcdn.net/jpg/09/87/21/59/360_F_987215948_e2K2zbgD1iEoq1BMCr0KFojEJKlPdmYE.jpg', true, 'USER'),
-('Guest10025', 'Guest10025@gmail.com', '$2a$12$1th42KoFZBXrIo7Raa1aX.UGK9RdCL3qTBuiDE1WfV9mFXdSmFf7i', '2CHESS', 'https://t4.ftcdn.net/jpg/09/87/21/59/360_F_987215948_e2K2zbgD1iEoq1BMCr0KFojEJKlPdmYE.jpg', false, 'USER'),
-('client46', 'client46@gmail.com', '$2a$12$1th42KoFZBXrIo7Raa1aX.UGK9RdCL3qTBuiDE1WfV9mFXdSmFf7i', '2CHESS', 'https://t4.ftcdn.net/jpg/09/87/21/59/360_F_987215948_e2K2zbgD1iEoq1BMCr0KFojEJKlPdmYE.jpg', true, 'USER'),
-('client47', 'client47@gmail.com', '$2a$12$1th42KoFZBXrIo7Raa1aX.UGK9RdCL3qTBuiDE1WfV9mFXdSmFf7i', '2CHESS', 'https://t4.ftcdn.net/jpg/09/87/21/59/360_F_987215948_e2K2zbgD1iEoq1BMCr0KFojEJKlPdmYE.jpg', false, 'USER'),
-('client48', 'client48@gmail.com', '$2a$12$1th42KoFZBXrIo7Raa1aX.UGK9RdCL3qTBuiDE1WfV9mFXdSmFf7i', '2CHESS', 'https://t4.ftcdn.net/jpg/09/87/21/59/360_F_987215948_e2K2zbgD1iEoq1BMCr0KFojEJKlPdmYE.jpg', true, 'USER'),
-('client49', 'client49@gmail.com', '$2a$12$1th42KoFZBXrIo7Raa1aX.UGK9RdCL3qTBuiDE1WfV9mFXdSmFf7i', '2CHESS', 'https://t4.ftcdn.net/jpg/09/87/21/59/360_F_987215948_e2K2zbgD1iEoq1BMCr0KFojEJKlPdmYE.jpg', false, 'USER'),
-('ggfkd102', 'ggfkd102@gmail.com', '$2a$12$1th42KoFZBXrIo7Raa1aX.UGK9RdCL3qTBuiDE1WfV9mFXdSmFf7i', '2CHESS', 'https://t4.ftcdn.net/jpg/09/87/21/59/360_F_987215948_e2K2zbgD1iEoq1BMCr0KFojEJKlPdmYE.jpg', true, 'USER'),
-('client51', 'client51@gmail.com', '$2a$12$1th42KoFZBXrIo7Raa1aX.UGK9RdCL3qTBuiDE1WfV9mFXdSmFf7i', '2CHESS', 'https://t4.ftcdn.net/jpg/09/87/21/59/360_F_987215948_e2K2zbgD1iEoq1BMCr0KFojEJKlPdmYE.jpg', false, 'USER'),
-('client52', 'client52@gmail.com', '$2a$12$1th42KoFZBXrIo7Raa1aX.UGK9RdCL3qTBuiDE1WfV9mFXdSmFf7i', '2CHESS', 'https://t4.ftcdn.net/jpg/09/87/21/59/360_F_987215948_e2K2zbgD1iEoq1BMCr0KFojEJKlPdmYE.jpg', true, 'USER'),
-('client53', 'client53@gmail.com', '$2a$12$1th42KoFZBXrIo7Raa1aX.UGK9RdCL3qTBuiDE1WfV9mFXdSmFf7i', '2CHESS', 'https://t4.ftcdn.net/jpg/09/87/21/59/360_F_987215948_e2K2zbgD1iEoq1BMCr0KFojEJKlPdmYE.jpg', false, 'USER'),
-('client54', 'client54@gmail.com', '$2a$12$1th42KoFZBXrIo7Raa1aX.UGK9RdCL3qTBuiDE1WfV9mFXdSmFf7i', '2CHESS', 'https://t4.ftcdn.net/jpg/09/87/21/59/360_F_987215948_e2K2zbgD1iEoq1BMCr0KFojEJKlPdmYE.jpg', true, 'USER'),
-('client55', 'client55@gmail.com', '$2a$12$1th42KoFZBXrIo7Raa1aX.UGK9RdCL3qTBuiDE1WfV9mFXdSmFf7i', '2CHESS', 'https://t4.ftcdn.net/jpg/09/87/21/59/360_F_987215948_e2K2zbgD1iEoq1BMCr0KFojEJKlPdmYE.jpg', false, 'ADMIN'),
-('client56', 'client56@gmail.com', '$2a$12$1th42KoFZBXrIo7Raa1aX.UGK9RdCL3qTBuiDE1WfV9mFXdSmFf7i', '2CHESS', 'https://t4.ftcdn.net/jpg/09/87/21/59/360_F_987215948_e2K2zbgD1iEoq1BMCr0KFojEJKlPdmYE.jpg', true, 'USER'),
-('client57', 'client57@gmail.com', '$2a$12$1th42KoFZBXrIo7Raa1aX.UGK9RdCL3qTBuiDE1WfV9mFXdSmFf7i', '2CHESS', 'https://t4.ftcdn.net/jpg/09/87/21/59/360_F_987215948_e2K2zbgD1iEoq1BMCr0KFojEJKlPdmYE.jpg', false, 'USER'),
-('client58', 'client58@gmail.com', '$2a$12$1th42KoFZBXrIo7Raa1aX.UGK9RdCL3qTBuiDE1WfV9mFXdSmFf7i', '2CHESS', 'https://t4.ftcdn.net/jpg/09/87/21/59/360_F_987215948_e2K2zbgD1iEoq1BMCr0KFojEJKlPdmYE.jpg', true, 'USER'),
-('client59', 'client59@gmail.com', '$2a$12$1th42KoFZBXrIo7Raa1aX.UGK9RdCL3qTBuiDE1WfV9mFXdSmFf7i', '2CHESS', 'https://t4.ftcdn.net/jpg/09/87/21/59/360_F_987215948_e2K2zbgD1iEoq1BMCr0KFojEJKlPdmYE.jpg', false, 'USER'),
-('client60', 'client60@gmail.com', '$2a$12$1th42KoFZBXrIo7Raa1aX.UGK9RdCL3qTBuiDE1WfV9mFXdSmFf7i', '2CHESS', 'https://t4.ftcdn.net/jpg/09/87/21/59/360_F_987215948_e2K2zbgD1iEoq1BMCr0KFojEJKlPdmYE.jpg', true, 'USER'),
-('client61', 'client61@gmail.com', '$2a$12$1th42KoFZBXrIo7Raa1aX.UGK9RdCL3qTBuiDE1WfV9mFXdSmFf7i', '2CHESS', 'https://t4.ftcdn.net/jpg/09/87/21/59/360_F_987215948_e2K2zbgD1iEoq1BMCr0KFojEJKlPdmYE.jpg', false, 'USER'),
-('client62', 'client62@gmail.com', '$2a$12$1th42KoFZBXrIo7Raa1aX.UGK9RdCL3qTBuiDE1WfV9mFXdSmFf7i', '2CHESS', 'https://t4.ftcdn.net/jpg/09/87/21/59/360_F_987215948_e2K2zbgD1iEoq1BMCr0KFojEJKlPdmYE.jpg', true, 'USER'),
-('client63', 'client63@gmail.com', '$2a$12$1th42KoFZBXrIo7Raa1aX.UGK9RdCL3qTBuiDE1WfV9mFXdSmFf7i', '2CHESS', 'https://t4.ftcdn.net/jpg/09/87/21/59/360_F_987215948_e2K2zbgD1iEoq1BMCr0KFojEJKlPdmYE.jpg', false, 'ADMIN'),
-('client64', 'client64@gmail.com', '$2a$12$1th42KoFZBXrIo7Raa1aX.UGK9RdCL3qTBuiDE1WfV9mFXdSmFf7i', '2CHESS', 'https://t4.ftcdn.net/jpg/09/87/21/59/360_F_987215948_e2K2zbgD1iEoq1BMCr0KFojEJKlPdmYE.jpg', true, 'USER'),
-('client65', 'client65@gmail.com', '$2a$12$1th42KoFZBXrIo7Raa1aX.UGK9RdCL3qTBuiDE1WfV9mFXdSmFf7i', '2CHESS', 'https://t4.ftcdn.net/jpg/09/87/21/59/360_F_987215948_e2K2zbgD1iEoq1BMCr0KFojEJKlPdmYE.jpg', false, 'USER'),
-('client66', 'client66@gmail.com', '$2a$12$1th42KoFZBXrIo7Raa1aX.UGK9RdCL3qTBuiDE1WfV9mFXdSmFf7i', '2CHESS', 'https://t4.ftcdn.net/jpg/09/87/21/59/360_F_987215948_e2K2zbgD1iEoq1BMCr0KFojEJKlPdmYE.jpg', true, 'USER'),
-('client67', 'client67@gmail.com', '$2a$12$1th42KoFZBXrIo7Raa1aX.UGK9RdCL3qTBuiDE1WfV9mFXdSmFf7i', '2CHESS', 'https://t4.ftcdn.net/jpg/09/87/21/59/360_F_987215948_e2K2zbgD1iEoq1BMCr0KFojEJKlPdmYE.jpg', false, 'USER'),
-('client68', 'client68@gmail.com', '$2a$12$1th42KoFZBXrIo7Raa1aX.UGK9RdCL3qTBuiDE1WfV9mFXdSmFf7i', '2CHESS', 'https://t4.ftcdn.net/jpg/09/87/21/59/360_F_987215948_e2K2zbgD1iEoq1BMCr0KFojEJKlPdmYE.jpg', true, 'USER'),
-('client69', 'client69@gmail.com', '$2a$12$1th42KoFZBXrIo7Raa1aX.UGK9RdCL3qTBuiDE1WfV9mFXdSmFf7i', '2CHESS', 'https://t4.ftcdn.net/jpg/09/87/21/59/360_F_987215948_e2K2zbgD1iEoq1BMCr0KFojEJKlPdmYE.jpg', false, 'USER');
+('xxplayerxx', 'xxplayerxx@gmail.com', '$2a$12$1th42KoFZBXrIo7Raa1aX.UGK9RdCL3qTBuiDE1WfV9mFXdSmFf7i', '2CHESS', 'defaultImage.png', false, 'USER'),
+('noClient', 'noClient@gmail.com', '$2a$12$1th42KoFZBXrIo7Raa1aX.UGK9RdCL3qTBuiDE1WfV9mFXdSmFf7i', '2CHESS', 'defaultImage.png', true, 'USER'),
+('Test', 'Test@gmail.com', '$2a$12$1th42KoFZBXrIo7Raa1aX.UGK9RdCL3qTBuiDE1WfV9mFXdSmFf7i', '2CHESS', 'defaultImage.png', false, 'USER'),
+('client23', 'client23@gmail.com', '$2a$12$1th42KoFZBXrIo7Raa1aX.UGK9RdCL3qTBuiDE1WfV9mFXdSmFf7i', '2CHESS', 'defaultImage.png', true, 'ADMIN'),
+('client24', 'client24@gmail.com', '$2a$12$1th42KoFZBXrIo7Raa1aX.UGK9RdCL3qTBuiDE1WfV9mFXdSmFf7i', '2CHESS', 'defaultImage.png', true, 'USER'),
+('client25', 'client25@gmail.com', '$2a$12$1th42KoFZBXrIo7Raa1aX.UGK9RdCL3qTBuiDE1WfV9mFXdSmFf7i', '2CHESS', 'defaultImage.png', false, 'USER'),
+('client26', 'client26@gmail.com', '$2a$12$1th42KoFZBXrIo7Raa1aX.UGK9RdCL3qTBuiDE1WfV9mFXdSmFf7i', '2CHESS', 'defaultImage.png', true, 'USER'),
+('client27', 'client27@gmail.com', '$2a$12$1th42KoFZBXrIo7Raa1aX.UGK9RdCL3qTBuiDE1WfV9mFXdSmFf7i', '2CHESS', 'defaultImage.png', false, 'USER'),
+('bss', 'bss@gmail.com', '$2a$12$1th42KoFZBXrIo7Raa1aX.UGK9RdCL3qTBuiDE1WfV9mFXdSmFf7i', '2CHESS', 'defaultImage.png', true, 'USER'),
+('client29', 'client29@gmail.com', '$2a$12$1th42KoFZBXrIo7Raa1aX.UGK9RdCL3qTBuiDE1WfV9mFXdSmFf7i', '2CHESS', 'defaultImage.png', false, 'USER'),
+('client30', 'client30@gmail.com', '$2a$12$1th42KoFZBXrIo7Raa1aX.UGK9RdCL3qTBuiDE1WfV9mFXdSmFf7i', '2CHESS', 'defaultImage.png', true, 'USER'),
+('client31', 'client31@gmail.com', '$2a$12$1th42KoFZBXrIo7Raa1aX.UGK9RdCL3qTBuiDE1WfV9mFXdSmFf7i', '2CHESS', 'defaultImage.png', false, 'USER'),
+('client32', 'client32@gmail.com', '$2a$12$1th42KoFZBXrIo7Raa1aX.UGK9RdCL3qTBuiDE1WfV9mFXdSmFf7i', '2CHESS', 'defaultImage.png', true, 'USER'),
+('client33', 'client33@gmail.com', '$2a$12$1th42KoFZBXrIo7Raa1aX.UGK9RdCL3qTBuiDE1WfV9mFXdSmFf7i', '2CHESS', 'defaultImage.png', false, 'USER'),
+('client34', 'client34@gmail.com', '$2a$12$1th42KoFZBXrIo7Raa1aX.UGK9RdCL3qTBuiDE1WfV9mFXdSmFf7i', '2CHESS', 'defaultImage.png', true, 'ADMIN'),
+('client35', 'client35@gmail.com', '$2a$12$1th42KoFZBXrIo7Raa1aX.UGK9RdCL3qTBuiDE1WfV9mFXdSmFf7i', '2CHESS', 'defaultImage.png', false, 'USER'),
+('client36', 'client36@gmail.com', '$2a$12$1th42KoFZBXrIo7Raa1aX.UGK9RdCL3qTBuiDE1WfV9mFXdSmFf7i', '2CHESS', 'defaultImage.png', true, 'USER'),
+('client37', 'client37@gmail.com', '$2a$12$1th42KoFZBXrIo7Raa1aX.UGK9RdCL3qTBuiDE1WfV9mFXdSmFf7i', '2CHESS', 'defaultImage.png', false, 'USER'),
+('user102', 'user102@gmail.com', '$2a$12$1th42KoFZBXrIo7Raa1aX.UGK9RdCL3qTBuiDE1WfV9mFXdSmFf7i', '2CHESS', 'defaultImage.png', true, 'USER'),
+('client39', 'client39@gmail.com', '$2a$12$1th42KoFZBXrIo7Raa1aX.UGK9RdCL3qTBuiDE1WfV9mFXdSmFf7i', '2CHESS', 'defaultImage.png', false, 'USER'),
+('client40', 'client40@gmail.com', '$2a$12$1th42KoFZBXrIo7Raa1aX.UGK9RdCL3qTBuiDE1WfV9mFXdSmFf7i', '2CHESS', 'defaultImage.png', true, 'USER'),
+('client41', 'client41@gmail.com', '$2a$12$1th42KoFZBXrIo7Raa1aX.UGK9RdCL3qTBuiDE1WfV9mFXdSmFf7i', '2CHESS', 'defaultImage.png', false, 'USER'),
+('client42', 'client42@gmail.com', '$2a$12$1th42KoFZBXrIo7Raa1aX.UGK9RdCL3qTBuiDE1WfV9mFXdSmFf7i', '2CHESS', 'defaultImage.png', true, 'USER'),
+('client43', 'client43@gmail.com', '$2a$12$1th42KoFZBXrIo7Raa1aX.UGK9RdCL3qTBuiDE1WfV9mFXdSmFf7i', '2CHESS', 'defaultImage.png', false, 'ADMIN'),
+('client44', 'client44@gmail.com', '$2a$12$1th42KoFZBXrIo7Raa1aX.UGK9RdCL3qTBuiDE1WfV9mFXdSmFf7i', '2CHESS', 'defaultImage.png', true, 'USER'),
+('Guest10025', 'Guest10025@gmail.com', '$2a$12$1th42KoFZBXrIo7Raa1aX.UGK9RdCL3qTBuiDE1WfV9mFXdSmFf7i', '2CHESS', 'defaultImage.png', false, 'USER'),
+('client46', 'client46@gmail.com', '$2a$12$1th42KoFZBXrIo7Raa1aX.UGK9RdCL3qTBuiDE1WfV9mFXdSmFf7i', '2CHESS', 'defaultImage.png', true, 'USER'),
+('client47', 'client47@gmail.com', '$2a$12$1th42KoFZBXrIo7Raa1aX.UGK9RdCL3qTBuiDE1WfV9mFXdSmFf7i', '2CHESS', 'defaultImage.png', false, 'USER'),
+('client48', 'client48@gmail.com', '$2a$12$1th42KoFZBXrIo7Raa1aX.UGK9RdCL3qTBuiDE1WfV9mFXdSmFf7i', '2CHESS', 'defaultImage.png', true, 'USER'),
+('client49', 'client49@gmail.com', '$2a$12$1th42KoFZBXrIo7Raa1aX.UGK9RdCL3qTBuiDE1WfV9mFXdSmFf7i', '2CHESS', 'defaultImage.png', false, 'USER'),
+('ggfkd102', 'ggfkd102@gmail.com', '$2a$12$1th42KoFZBXrIo7Raa1aX.UGK9RdCL3qTBuiDE1WfV9mFXdSmFf7i', '2CHESS', 'defaultImage.png', true, 'USER'),
+('client51', 'client51@gmail.com', '$2a$12$1th42KoFZBXrIo7Raa1aX.UGK9RdCL3qTBuiDE1WfV9mFXdSmFf7i', '2CHESS', 'defaultImage.png', false, 'USER'),
+('client52', 'client52@gmail.com', '$2a$12$1th42KoFZBXrIo7Raa1aX.UGK9RdCL3qTBuiDE1WfV9mFXdSmFf7i', '2CHESS', 'defaultImage.png', true, 'USER'),
+('client53', 'client53@gmail.com', '$2a$12$1th42KoFZBXrIo7Raa1aX.UGK9RdCL3qTBuiDE1WfV9mFXdSmFf7i', '2CHESS', 'defaultImage.png', false, 'USER'),
+('client54', 'client54@gmail.com', '$2a$12$1th42KoFZBXrIo7Raa1aX.UGK9RdCL3qTBuiDE1WfV9mFXdSmFf7i', '2CHESS', 'defaultImage.png', true, 'USER'),
+('client55', 'client55@gmail.com', '$2a$12$1th42KoFZBXrIo7Raa1aX.UGK9RdCL3qTBuiDE1WfV9mFXdSmFf7i', '2CHESS', 'defaultImage.png', false, 'ADMIN'),
+('client56', 'client56@gmail.com', '$2a$12$1th42KoFZBXrIo7Raa1aX.UGK9RdCL3qTBuiDE1WfV9mFXdSmFf7i', '2CHESS', 'defaultImage.png', true, 'USER'),
+('client57', 'client57@gmail.com', '$2a$12$1th42KoFZBXrIo7Raa1aX.UGK9RdCL3qTBuiDE1WfV9mFXdSmFf7i', '2CHESS', 'defaultImage.png', false, 'USER'),
+('client58', 'client58@gmail.com', '$2a$12$1th42KoFZBXrIo7Raa1aX.UGK9RdCL3qTBuiDE1WfV9mFXdSmFf7i', '2CHESS', 'defaultImage.png', true, 'USER'),
+('client59', 'client59@gmail.com', '$2a$12$1th42KoFZBXrIo7Raa1aX.UGK9RdCL3qTBuiDE1WfV9mFXdSmFf7i', '2CHESS', 'defaultImage.png', false, 'USER'),
+('client60', 'client60@gmail.com', '$2a$12$1th42KoFZBXrIo7Raa1aX.UGK9RdCL3qTBuiDE1WfV9mFXdSmFf7i', '2CHESS', 'defaultImage.png', true, 'USER'),
+('client61', 'client61@gmail.com', '$2a$12$1th42KoFZBXrIo7Raa1aX.UGK9RdCL3qTBuiDE1WfV9mFXdSmFf7i', '2CHESS', 'defaultImage.png', false, 'USER'),
+('client62', 'client62@gmail.com', '$2a$12$1th42KoFZBXrIo7Raa1aX.UGK9RdCL3qTBuiDE1WfV9mFXdSmFf7i', '2CHESS', 'defaultImage.png', true, 'USER'),
+('client63', 'client63@gmail.com', '$2a$12$1th42KoFZBXrIo7Raa1aX.UGK9RdCL3qTBuiDE1WfV9mFXdSmFf7i', '2CHESS', 'defaultImage.png', false, 'ADMIN'),
+('client64', 'client64@gmail.com', '$2a$12$1th42KoFZBXrIo7Raa1aX.UGK9RdCL3qTBuiDE1WfV9mFXdSmFf7i', '2CHESS', 'defaultImage.png', true, 'USER'),
+('client65', 'client65@gmail.com', '$2a$12$1th42KoFZBXrIo7Raa1aX.UGK9RdCL3qTBuiDE1WfV9mFXdSmFf7i', '2CHESS', 'defaultImage.png', false, 'USER'),
+('client66', 'client66@gmail.com', '$2a$12$1th42KoFZBXrIo7Raa1aX.UGK9RdCL3qTBuiDE1WfV9mFXdSmFf7i', '2CHESS', 'defaultImage.png', true, 'USER'),
+('client67', 'client67@gmail.com', '$2a$12$1th42KoFZBXrIo7Raa1aX.UGK9RdCL3qTBuiDE1WfV9mFXdSmFf7i', '2CHESS', 'defaultImage.png', false, 'USER'),
+('client68', 'client68@gmail.com', '$2a$12$1th42KoFZBXrIo7Raa1aX.UGK9RdCL3qTBuiDE1WfV9mFXdSmFf7i', '2CHESS', 'defaultImage.png', true, 'USER'),
+('client69', 'client69@gmail.com', '$2a$12$1th42KoFZBXrIo7Raa1aX.UGK9RdCL3qTBuiDE1WfV9mFXdSmFf7i', '2CHESS', 'defaultImage.png', false, 'USER');
 
 
 INSERT INTO player (player_id, joining_date) VALUES
@@ -592,288 +592,54 @@ INSERT INTO elo (player_id, rating_type, rating_value) VALUES
 (54, 'rapid', 1510),
 (54, 'bullet', 1390);
 
-INSERT INTO friends (sender_id, reciever_id, status) VALUES
--- ── admin (3) — many friends so /messages is rich ──
-(3,  2,  'friends'),   -- admin ↔ zaissi
-(1,  3,  'friends'),   -- YouSsefElhIV ↔ admin
-(3,  4,  'friends'),   -- admin ↔ client19
-(5,  3,  'friends'),   -- xxplayerxx ↔ admin
-(6,  3,  'pending'),   -- noClient → admin  (incoming)
-(3,  7,  'pending'),   -- admin → Test      (outgoing)
-(3,  8,  'friends'),   -- admin ↔ client23
-(3,  9,  'friends'),   -- admin ↔ client24
+-- INSERT INTO friends ( sender_id, reciever_id, status) VALUES
+-- -- ── admin (3) — many friends so /messages is rich ──
+-- (3,  2,  'friends'),   -- admin ↔ zaissi
+-- (1,  3,  'friends'),   -- YouSsefElhIV ↔ admin
+-- (3,  4,  'friends'),   -- admin ↔ client19
+-- (5,  3,  'friends'),   -- xxplayerxx ↔ admin
+-- (6,  3,  'pending'),   -- noClient → admin  (incoming)
+-- (3,  7,  'pending'),   -- admin → Test      (outgoing)
+-- (3,  8,  'friends'),   -- admin ↔ client23
+-- (3,  9,  'friends'),   -- admin ↔ client24
 
--- ── client19 (4) ──
-(4, 10,  'friends'),   -- client19 ↔ client25
-(4, 11,  'friends'),   -- client19 ↔ client26
-(12, 4,  'pending'),   -- client27 → client19  (incoming)
+-- -- ── client19 (4) ──
+-- (4, 10,  'friends'),   -- client19 ↔ client25
+-- (4, 11,  'friends'),   -- client19 ↔ client26
+-- (12, 4,  'pending'),   -- client27 → client19  (incoming)
 
--- ── others (spread across the roster) ──
-(5, 10,  'friends'),   -- xxplayerxx ↔ client25
-(6,  7,  'friends'),   -- noClient  ↔ Test
-(13, 14, 'friends'),   -- bss       ↔ client29
-(15, 16, 'friends'),   -- client30  ↔ client31
-(17, 18, 'friends'),   -- client32  ↔ client33
-(19, 20, 'friends'),   -- client34  ↔ client35
-(21, 22, 'pending'),   -- client36  → client37
-(23, 24, 'friends'),   -- user102   ↔ client39
-(25, 26, 'friends');   -- client40  ↔ client41
-
-
-    -- initial_time BIGINT NOT NULL, -- the initial time for each player
-    -- increment   BIGINT NOT NULL, -- additional time for each move
-    -- white_time  BIGINT, -- remaind time for white player when game is end
-    -- black_time  BIGINT -- remaind time for black player when game is end
-
--- WITH game_data(opponent_id, game_type, days_ago, admin_white, result, reason, message) AS (
---     VALUES
---     -- BLITZ (15)
---     (1,'blitz',39,true,'white win','checkmate','White wins by checkmate'),
---     (2,'blitz',36,false,'black win','time','Black wins on time'),
---     (4,'blitz',33,true,'draw',NULL,'Game drawn by agreement'),
---     (1,'blitz',30,false,'white win','resign','Black resigns'),
---     (2,'blitz',27,true,'black win','checkmate','Black wins by checkmate'),
---     (4,'blitz',24,false,'draw',NULL,'Game drawn by agreement'),
---     (1,'blitz',21,true,'white win','time','Black runs out of time'),
---     (2,'blitz',18,false,'black win','checkmate','Black wins by checkmate'),
---     (4,'blitz',15,true,'draw',NULL,'Game ends in stalemate'),
---     (1,'blitz',12,false,'white win','checkmate','White wins by checkmate'),
---     (2,'blitz',9,true,'black win','resign','White resigns'),
---     (4,'blitz',7,false,'draw',NULL,'Game drawn by agreement'),
---     (1,'blitz',5,true,'white win','checkmate','White wins by checkmate'),
---     (2,'blitz',3,false,'black win','time','White runs out of time'),
---     (4,'blitz',2,true,'draw',NULL,'Game drawn by agreement'),
-
---     -- RAPID (13)
---     (1,'rapid',38,false,'black win','checkmate','Black wins by checkmate'),
---     (2,'rapid',35,true,'white win','resign','Black resigns'),
---     (4,'rapid',32,false,'draw',NULL,'Game drawn by agreement'),
---     (1,'rapid',29,true,'black win','time','White runs out of time'),
---     (2,'rapid',26,false,'white win','checkmate','White wins by checkmate'),
---     (4,'rapid',23,true,'draw',NULL,'Game ends in stalemate'),
---     (1,'rapid',20,false,'black win','resign','White resigns'),
---     (2,'rapid',17,true,'white win','checkmate','White wins by checkmate'),
---     (4,'rapid',14,false,'draw',NULL,'Game drawn by agreement'),
---     (1,'rapid',11,true,'black win','checkmate','Black wins by checkmate'),
---     (2,'rapid',8,false,'white win','time','Black runs out of time'),
---     (4,'rapid',6,true,'white win','resign','Black resigns'),
---     (1,'rapid',4,false,'draw',NULL,'Game drawn by agreement'),
-
---     -- BULLET (12)
---     (2,'bullet',34,true,'white win','time','Black runs out of time'),
---     (4,'bullet',31,false,'black win','checkmate','Black wins by checkmate'),
---     (1,'bullet',28,true,'draw',NULL,'Game drawn by agreement'),
---     (2,'bullet',25,false,'white win','resign','Black resigns'),
---     (4,'bullet',22,true,'black win','checkmate','Black wins by checkmate'),
---     (1,'bullet',19,false,'draw',NULL,'Game ends in stalemate'),
---     (2,'bullet',16,true,'white win','checkmate','White wins by checkmate'),
---     (4,'bullet',13,false,'black win','time','White runs out of time'),
---     (1,'bullet',10,true,'draw',NULL,'Game drawn by agreement'),
---     (2,'bullet',6,false,'white win','checkmate','White wins by checkmate'),
---     (4,'bullet',3,true,'black win','resign','White resigns'),
---     (1,'bullet',1,false,'black win','checkmate','Black wins by checkmate')
--- ),
--- ordered_games AS (
---     SELECT *,
---         ROW_NUMBER() OVER (ORDER BY days_ago DESC, game_type, opponent_id) AS game_order
---     FROM game_data
--- ),
--- ratings AS (
---     SELECT
---         g.*,
---         CASE g.game_type
---             WHEN 'blitz' THEN 1800
---             WHEN 'rapid' THEN 1800
---             WHEN 'bullet' THEN 1800
---         END AS initial_rating,
---         e.rating_value AS opponent_rating
---     FROM ordered_games g
---     JOIN elo e
---       ON e.player_id = g.opponent_id
---      AND e.rating_type = g.game_type
--- ),
--- progression AS (
---     SELECT *,
---         CASE WHEN admin_white THEN initial_rating ELSE opponent_rating END AS white_elo,
---         CASE WHEN admin_white THEN opponent_rating ELSE initial_rating END AS black_elo,
---         CASE
---             WHEN admin_white THEN
---                 1.0 / (1.0 + POWER(10.0, (opponent_rating - initial_rating)::double precision / 400.0))
---             ELSE
---                 1.0 / (1.0 + POWER(10.0, (initial_rating - opponent_rating)::double precision / 400.0))
---         END AS admin_expected
---     FROM ratings
--- )
--- INSERT INTO games (
---     white_id, black_id, white_elo, black_elo, game_type,
---     time_stamp, result, status, reason, message,
---     whiteEx, blackEx, KFact
--- )
--- SELECT
---     CASE WHEN admin_white THEN 3 ELSE opponent_id END,
---     CASE WHEN admin_white THEN opponent_id ELSE 3 END,
---     white_elo,
---     black_elo,
---     game_type,
---     NOW() - (days_ago || ' days')::interval,
---     result,
---     'FINISHED',
---     reason,
---     message,
---     1.0 / (1.0 + POWER(10.0, (black_elo - white_elo)::double precision / 400.0)),
---     1.0 / (1.0 + POWER(10.0, (white_elo - black_elo)::double precision / 400.0)),
---     20
--- FROM progression;
-
-
-WITH game_data(
-    opponent_id,
-    game_type,
-    days_ago,
-    admin_white,
-    result,
-    reason,
-    message
-) AS (
-    VALUES
-    -- BLITZ (15)
-    (1, 'blitz', 39, true,  'white win', 'checkmate', 'White wins by checkmate'),
-    (2, 'blitz', 36, false, 'black win', 'time',      'Black wins on time'),
-    (4, 'blitz', 33, true,  'draw',      NULL,        'Game drawn by agreement'),
-    (1, 'blitz', 30, false, 'white win', 'resign',    'Black resigns'),
-    (2, 'blitz', 27, true,  'black win', 'checkmate', 'Black wins by checkmate'),
-    (4, 'blitz', 24, false, 'draw',      NULL,        'Game drawn by agreement'),
-    (1, 'blitz', 21, true,  'white win', 'time',      'Black runs out of time'),
-    (2, 'blitz', 18, false, 'black win', 'checkmate', 'Black wins by checkmate'),
-    (4, 'blitz', 15, true,  'draw',      NULL,        'Game ends in stalemate'),
-    (1, 'blitz', 12, false, 'white win', 'checkmate', 'White wins by checkmate'),
-    (2, 'blitz',  9, true,  'black win', 'resign',    'White resigns'),
-    (4, 'blitz',  7, false, 'draw',      NULL,        'Game drawn by agreement'),
-    (1, 'blitz',  5, true,  'white win', 'checkmate', 'White wins by checkmate'),
-    (2, 'blitz',  3, false, 'black win', 'time',      'White runs out of time'),
-    (4, 'blitz',  2, true,  'draw',      NULL,        'Game drawn by agreement'),
-
-    -- RAPID (13)
-    (1, 'rapid', 38, false, 'black win', 'checkmate', 'Black wins by checkmate'),
-    (2, 'rapid', 35, true,  'white win', 'resign',    'Black resigns'),
-    (4, 'rapid', 32, false, 'draw',      NULL,        'Game drawn by agreement'),
-    (1, 'rapid', 29, true,  'black win', 'time',      'White runs out of time'),
-    (2, 'rapid', 26, false, 'white win', 'checkmate', 'White wins by checkmate'),
-    (4, 'rapid', 23, true,  'draw',      NULL,        'Game ends in stalemate'),
-    (1, 'rapid', 20, false, 'black win', 'resign',    'White resigns'),
-    (2, 'rapid', 17, true,  'white win', 'checkmate', 'White wins by checkmate'),
-    (4, 'rapid', 14, false, 'draw',      NULL,        'Game drawn by agreement'),
-    (1, 'rapid', 11, true,  'black win', 'checkmate', 'Black wins by checkmate'),
-    (2, 'rapid',  8, false, 'white win', 'time',      'Black runs out of time'),
-    (4, 'rapid',  6, true,  'white win', 'resign',    'Black resigns'),
-    (1, 'rapid',  4, false, 'draw',      NULL,        'Game drawn by agreement'),
-
-    -- BULLET (12)
-    (2, 'bullet', 34, true,  'white win', 'time',      'Black runs out of time'),
-    (4, 'bullet', 31, false, 'black win', 'checkmate', 'Black wins by checkmate'),
-    (1, 'bullet', 28, true,  'draw',      NULL,        'Game drawn by agreement'),
-    (2, 'bullet', 25, false, 'white win', 'resign',    'Black resigns'),
-    (4, 'bullet', 22, true,  'black win', 'checkmate', 'Black wins by checkmate'),
-    (1, 'bullet', 19, false, 'draw',      NULL,        'Game ends in stalemate'),
-    (2, 'bullet', 16, true,  'white win', 'checkmate', 'White wins by checkmate'),
-    (4, 'bullet', 13, false, 'black win', 'time',      'White runs out of time'),
-    (1, 'bullet', 10, true,  'draw',      NULL,        'Game drawn by agreement'),
-    (2, 'bullet',  6, false, 'white win', 'checkmate', 'White wins by checkmate'),
-    (4, 'bullet',  3, true,  'black win', 'resign',    'White resigns'),
-    (1, 'bullet',  1, false, 'black win', 'checkmate', 'Black wins by checkmate')
-),
-
-ordered_games AS (
-    SELECT *,
-           ROW_NUMBER() OVER (
-               ORDER BY days_ago DESC, game_type, opponent_id
-           ) AS game_order
-    FROM game_data
-),
-
-ratings AS (
-    SELECT
-        g.*,
-        1800 AS initial_rating,
-        e.rating_value AS opponent_rating
-    FROM ordered_games g
-    JOIN elo e
-      ON e.player_id = g.opponent_id
-     AND e.rating_type = g.game_type
-),
-
-progression AS (
-    SELECT *,
-        CASE
-            WHEN admin_white THEN initial_rating
-            ELSE opponent_rating
-        END AS white_elo,
-
-        CASE
-            WHEN admin_white THEN opponent_rating
-            ELSE initial_rating
-        END AS black_elo
-    FROM ratings
-)
+-- -- ── others (spread across the roster) ──
+-- (5, 10,  'friends'),   -- xxplayerxx ↔ client25
+-- (6,  7,  'friends'),   -- noClient  ↔ Test
+-- (13, 14, 'friends'),   -- bss       ↔ client29
+-- (15, 16, 'friends'),   -- client30  ↔ client31
+-- (17, 18, 'friends'),   -- client32  ↔ client33
+-- (19, 20, 'friends'),   -- client34  ↔ client35
+-- (21, 22, 'pending'),   -- client36  → client37
+-- (23, 24, 'friends'),   -- user102   ↔ client39
+-- (25, 26, 'friends');   -- client40  ↔ client41
 
 INSERT INTO games (
-    white_id,
-    black_id,
-    white_elo,
-    black_elo,
-    game_type,
-    time_stamp,
-    result,
-    status,
-    reason,
-    message,
-    whiteEx,
-    blackEx,
-    KFact,
-    initial_time,
-    increment
+    white_id, black_id, white_elo, black_elo,
+    game_type, time_stamp, result, status, reason,
+    message, whiteEx, blackEx, KFact,
+    initial_time, increment, white_time, black_time
 )
 SELECT
-    CASE WHEN admin_white THEN 3 ELSE opponent_id END,
-    CASE WHEN admin_white THEN opponent_id ELSE 3 END,
-
-    white_elo,
-    black_elo,
-    game_type,
-
-    NOW() - (days_ago || ' days')::interval,
-
-    result,
+    CASE WHEN n % 2 = 0 THEN p1 ELSE p2 END,
+    CASE WHEN n % 2 = 0 THEN p2 ELSE p1 END,
+    1500 + FLOOR(random() * 500)::BIGINT,
+    1500 + FLOOR(random() * 500)::BIGINT,
+    (ARRAY['rapid', 'blitz', 'bullet'])[1 + FLOOR(random() * 3)::INT],
+    NOW() - random() * INTERVAL '180 days',
+    (ARRAY['white win', 'black win', 'draw'])[1 + FLOOR(random() * 3)::INT],
     'FINISHED',
-    reason,
-    message,
-
-    1.0 / (
-        1.0 + POWER(
-            10.0,
-            (black_elo - white_elo)::double precision / 400.0
-        )
-    ),
-
-    1.0 / (
-        1.0 + POWER(
-            10.0,
-            (white_elo - black_elo)::double precision / 400.0
-        )
-    ),
-
-    20,
-
-    CASE game_type
-        WHEN 'blitz'  THEN 180000
-        WHEN 'rapid'  THEN 600000
-        WHEN 'bullet' THEN 60000
-    END,
-
-    0
-
-FROM progression;
-
-
--- Note: use the chronological Elo progression block below
--- if you need each game's stored Elo to reflect the previous game's result.
+    (ARRAY['checkmate', 'resign', 'time', 'stalemate'])[1 + FLOOR(random() * 4)::INT],
+    'Game completed successfully',
+    0.5, 0.5, 20, 300, 3, 30, 30
+FROM (
+    SELECT a.user_id AS p1, b.user_id AS p2
+    FROM users a
+    JOIN users b ON a.user_id < b.user_id
+) pairs
+CROSS JOIN LATERAL generate_series(1, FLOOR(random() * 41)::INT) AS n;
