@@ -277,13 +277,13 @@ export default function HomePage() {
                       return;
                     }
                     if (type === "search") {
-                      setType("Custom Game")
+                      setType("Custom Game");
+                      cancelMatchmaking(Websocket, connect, gametype, minutes, secound)
                     } else if (type === "Custom Game") {
                       console.log(type);
 
                       joinMatchmaking(Websocket, connect, gametype, minutes, secound, type);
                       setType("search");
-                      console.log();
                     }
                   }}
                   hoverColor="hover:border-[#FFC300] hover:shadow-[0_0_20px_rgba(255,195,0,0.2)]"

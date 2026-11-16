@@ -412,6 +412,7 @@ public class GameControler {
         setting.setPreMove(entity.isPreMove());
         setting.setSoundEffect(entity.isSoundEffect());
         setting.setLegalMoves(entity.isLegalMoves());
+        setting.setAnimation(entity.isAnimation());
 
         gameSettingRepo.save(setting);
 
