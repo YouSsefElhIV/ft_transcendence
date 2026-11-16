@@ -34,7 +34,7 @@ export default function GameSettings() {
             setAnimat(isTrue(data.animation));
         }
         settings();
-    }, [])
+    }, [premove, auto_Queen, sound_effects, legalMoves, animation])
 
     console.log(isChange);
 
@@ -118,7 +118,10 @@ export default function GameSettings() {
                                     autoQueen: myauto, preMove: myPremove,
                                     soundEffect: sounds, legalMoves: legal, animation: animat
                                 });
-                                toast.success(res.data ? res.data : "Settings update successfully");
+                                if (res.data)
+                                    toast.success(res.data);
+                                else
+                                    toast.error("Something is wrong !");
                                 setIsChange(false);
                             }
                             res();
