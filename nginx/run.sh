@@ -22,6 +22,9 @@ server {
     listen 80;
     server_name www.$DOMAIN_NAME $DOMAIN_NAME localhost;
 
+    client_max_body_size 6M;
+
+
     # ssl_certificate /etc/ssl/certs/nginx-selfsigned.crt;
     # ssl_certificate_key /etc/ssl/private/nginx-selfsigned.key;
 

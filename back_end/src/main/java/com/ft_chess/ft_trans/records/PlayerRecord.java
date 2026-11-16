@@ -4,7 +4,6 @@ import jakarta.validation.constraints.NotBlank;
 
 public record PlayerRecord(
     @NotBlank String username,
-    @NotBlank String image,
     Long elo,
     Long rank
 ) {}

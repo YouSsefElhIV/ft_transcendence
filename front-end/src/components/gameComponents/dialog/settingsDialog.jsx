@@ -95,6 +95,7 @@ export default function SettingsDialog({ settingRef }) {
             Cancel
           </button>
           {/* <button
+          {/* <button
             className="flex-1 rounded-lg py-2.5 font-semibold text-sm md:text-base
             bg-success_card_bg border border-success_border text-success_text
             hover:bg-success_text hover:text-white transition-colors"

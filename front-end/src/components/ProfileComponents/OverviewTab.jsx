@@ -107,7 +107,6 @@ export default function OverviewTab( { setTabSelected, playerData } ){
                                     ? <label className="p-4 text-text_secondary opacity-50 text-center flex items-center justify-center h-full text-[9px]">No games yet</label>
                                     : playerData.games.slice(0,4).map( (game) =>
                                             <OneGameHistory username={ game.opponentUsername }
-                                                userImage={ game.opponentImage }
                                                 result={ game.results === 'draw' ? "DRAW"
                                                     : ( (game.opponentColor === 'white' && game.results === 'white win') || (game.opponentColor === 'black' && game.results === 'black win') )
                                                     ? "LOST" : "WIN"
@@ -122,7 +121,7 @@ export default function OverviewTab( { setTabSelected, playerData } ){
                                 playerData.totalFriends === 0
                                 ? <span className="text-[8px] flex items-center justify-center p-4 border-t-[1px] border-border_color text-text_primary opacity-50"> No friends yet </span>
                                 : playerData.friends.map( (friend) => {
-                                    return <OneFriend username={friend.username} image={friend.image} elo={friend.elo} key={friend.username}/>
+                                    return <OneFriend username={friend.username} elo={friend.elo} key={friend.username}/>
                                 })
                             }
 

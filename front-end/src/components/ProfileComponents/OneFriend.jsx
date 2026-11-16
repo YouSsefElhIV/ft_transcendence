@@ -1,9 +1,33 @@
 import { ChevronRight } from "lucide-react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import api from "../AuthComponents/axiosInstance";
 
-export default function OneFriend( { username, image, elo}){
+export default function OneFriend( { username, elo}){
 
+    const [ image, setImage ] = useState(null)
     const nav = useNavigate()
+
+    useEffect( () => {
+
+        const getImage = async () => {
+            try{
+
+                const imageResponse = await api.get(`/images/${username}`,
+                {
+                    responseType: "blob"
+                })
+                setImage(URL.createObjectURL(imageResponse?.data))
+
+            }catch(e){
+                console.log(e)
+                // nav("/home")
+            }
+        }
+        getImage()
+
+    }, [])
+
     
     return (
         <div className="flex w-full justify-between hover:bg-secondary hover:cursor-pointer"  onClick={ () => nav(`/players/${username}`)} >
