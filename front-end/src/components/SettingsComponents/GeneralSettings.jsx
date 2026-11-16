@@ -63,11 +63,6 @@ export default function GeneralSettings(){
             errorFunc(null, "choose another password", null, setErrorMessage, errorTimer, setErrorTimer)
         } else if (passwordsValid()){
             try{
-                console.log("OKKKK SENDTT...")
-                console.log("okk: sending: " + currentPassword)
-                console.log("okk: sending: " + newPassword)
-                console.log("okk: sending: " + confirmPassword)
-    
                 const response = await api.post("/settings/update-password",{
                     currentPassword: currentPassword,
                     password: newPassword,
@@ -89,7 +84,6 @@ export default function GeneralSettings(){
                 successFunc("Password has been updated successfully", setSuccessMessage, successTimer, setSuccessTimer)
                 
             }catch(e){
-                console.log("OKKKKKKKKKKKKKKKKKKKKKKKKKKKK: " + e?.response?.data)
                 if (e?.response?.data === "Same password")
                     errorFunc(null, "choose another password", null, setErrorMessage, errorTimer, setErrorTimer)
                 else if (e?.response?.data === "Incorrect password")
@@ -108,7 +102,6 @@ export default function GeneralSettings(){
             dialoge.close();
             
             const response = await api.post("/settings/update-twoFa",{
-
                 twoFa: value
             })
 

@@ -1,19 +1,36 @@
 package com.ft_chess.ft_trans.services;
 
+import java.io.ByteArrayInputStream;
+import java.io.File;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.util.Date;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
+
+import javax.imageio.ImageIO;
+import javax.imageio.ImageReader;
+import javax.imageio.stream.ImageInputStream;
+
+import java.awt.image.BufferedImage;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
+
 import com.ft_chess.ft_trans.entities.Users;
 import com.ft_chess.ft_trans.entities.Player;
 import com.ft_chess.ft_trans.records.ChangeUsernameRecord;
@@ -59,10 +76,7 @@ public class ProfileService {
             Long userId = jwtUtils.extractUserId(token);
             Users requestOwner = userRepo.getUsersByUserId(userId).orElseThrow( () -> new UsernameNotFoundException("User not found"));
             Users userSeached = userRepo.getUsersByUsername(username).orElseThrow( () -> new UsernameNotFoundException("User not found"));
-            
-            System.out.println("DEBBUGING: i have username = " + username + " i have the owner = "
-             + requestOwner.getUsername() + " i have the taret = username = " + userSeached.getUsername() );
-            System.out.println("is it null ? " + userSeached.getUserId());
+
             PlayerDataRecord player = userRepo.getPlayerData(username, userSeached.getUserId());
            
             if (player == null){
@@ -75,17 +89,21 @@ public class ProfileService {
             if (player.suspend_time() != null && current_time.before(player.suspend_time()))
                 is_suspended = true;
 
-            List<GamesRecord> games = userRepo.getPlayerGames(userSeached.getUserId(), 10);
+            List<GamesRecord> rapidGames = userRepo.getPlayerGamesByMode(userSeached.getUserId(), 10, "rapid");
+            List<GamesRecord> blitzGames = userRepo.getPlayerGamesByMode(userSeached.getUserId(), 5, "blitz");
+            List<GamesRecord> bulletGames = userRepo.getPlayerGamesByMode(userSeached.getUserId(), 2, "bullet");
+            List<GamesRecord> games = userRepo.getPlayerGames(userSeached.getUserId(), 4);
+
             List<FriendsRecord> friends = userRepo.getPlayerFriends(userSeached.getUserId(), 3);
             if (requestOwner.getUsername().equals(username)){
 
-                FullPlayerDataRecord data = new FullPlayerDataRecord(player, games, friends, true, is_suspended);
+                FullPlayerDataRecord data = new FullPlayerDataRecord(player, games, rapidGames, blitzGames, bulletGames, friends, true, is_suspended);
 
                 return ResponseEntity.status(HttpStatus.OK).body( data );
                 
             }else{
 
-                FullPlayerDataRecord data = new FullPlayerDataRecord(player, games, friends, false, is_suspended);
+                FullPlayerDataRecord data = new FullPlayerDataRecord(player, games, rapidGames, blitzGames, bulletGames, friends, false, is_suspended);
 
                 return ResponseEntity.status(HttpStatus.OK).body( data );
             }
@@ -122,17 +140,12 @@ public class ProfileService {
 
         Page<FriendsRecord> friends = userRepo.getPlayerAllFriends(user.getUserId(), userPage);
 
-        System.out.println("");
-
         return ResponseEntity.status(HttpStatus.OK).body( friends );
 
     }
 
     public ResponseEntity<?> updatePassword(HttpServletRequest request, String currentPassword,
             String password, String confirmPassword) {
-                System.out.println("i have currPAssword == " + currentPassword);
-                System.out.println("i have newPassword == " + password);
-                System.out.println("i have confirm == " + confirmPassword);
 
         if (!password.equals(confirmPassword)){
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Passwords must match");
@@ -152,7 +165,7 @@ public class ProfileService {
                 if (passwordEncoder.matches(currentPassword, user.getPassword()) == true){
                     if (currentPassword.equals(password))
                         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Same password");
-                    System.out.println("good the passwords match now i just need to save the new password which is: " + password);
+
                     user.setPassword(passwordEncoder.encode(password));
                     userRepo.save(user);
                     return ResponseEntity.status(HttpStatus.OK).body("Password has been changed successfully");
@@ -166,8 +179,6 @@ public class ProfileService {
     }
 
     public ResponseEntity<?> updateTwoFa(HttpServletRequest request, Boolean twoFa) {
-
-        System.out.println("1: " + twoFa);
 
         Cookie[] cookies = request.getCookies();
         String token = null;
@@ -304,4 +315,116 @@ public class ProfileService {
         }
         return  ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Bad request");
 	}
+
+    public ResponseEntity<?> updatePicture(HttpServletRequest request, MultipartFile image) throws IOException {
+        
+        if (image == null || image.isEmpty())
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Missing image");
+
+        if (image.getSize() > 5 * 1024 * 1024)
+            return ResponseEntity.status(HttpStatus.PAYLOAD_TOO_LARGE).body("Image too large");
+        
+        String imageType = image.getContentType();
+        
+        if (imageType == null || (!imageType.equals("image/png") && !imageType.equals("image/jpeg") ))
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Wrong image type");
+
+        BufferedImage imageBuffered = ImageIO.read(image.getInputStream());
+
+        if (imageBuffered == null)
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Invalid image");
+
+        if (imageBuffered.getHeight() > 1024 || imageBuffered.getWidth() > 1024 || (long)imageBuffered.getHeight() * imageBuffered.getWidth() > 1024L * 1024L)
+            return ResponseEntity.status(HttpStatus.PAYLOAD_TOO_LARGE).body("Image too large");
+
+        String format;
+        try (ImageInputStream input = ImageIO.createImageInputStream( new ByteArrayInputStream(image.getBytes()) ) ) {
+
+            Iterator<ImageReader> readers = ImageIO.getImageReaders(input);
+
+            if (!readers.hasNext()) {
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Invalid image");
+            }
+
+            ImageReader reader = readers.next();
+
+            try {
+                reader.setInput(input);
+                format = reader.getFormatName().toLowerCase();
+            } finally {
+                reader.dispose();
+            }
+        }
+
+        // System.out.println("Format ==" + format);
+        if (!format.equals("png") && !format.equals("jpeg"))
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Invalid image");
+        String imageDir = "/app/uploads/images";
+        File dir = new File(imageDir);
+
+        if (!dir.exists())
+            dir.mkdirs();
+
+        Cookie[] cookies = request.getCookies();
+        String token = null;
+        if (cookies != null){
+            for (Cookie c: cookies){
+                if (c.getName().equals("accessToken")){
+                    token = c.getValue();
+                    break;
+                }
+            }
+            if (token != null){
+                Users user = userRepo.getUsersByUserId(jwtUtils.extractUserId(token)).orElseThrow( () -> new UsernameNotFoundException("User not found"));
+
+                String imageName = UUID.randomUUID() + (format.equals("png") ? ".png" : ".jpeg");
+                Path imagePath = Paths.get("/app/uploads/images/" + imageName);
+
+                Files.write(imagePath, image.getBytes());
+                String prevImage = user.getImage();
+                
+                user.setImage(imageName);
+                userRepo.save(user);
+
+                if (prevImage != null && !prevImage.equals("defaultImage.png")){
+                    Path prevImageDir = Paths.get("/app/uploads/images").toAbsolutePath().normalize();
+                    Path prevImagePath = prevImageDir.resolve(prevImage).normalize();
+                    if (prevImagePath.startsWith(prevImageDir))
+                        Files.deleteIfExists(prevImagePath);
+                }
+
+                return ResponseEntity.status(HttpStatus.OK).body("Image has been updated");
+            }
+        }
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Bad request");
+    }
+
+    public ResponseEntity<?> getPlayerImage(String username) throws IOException {
+
+        Users user = userRepo.getUsersByUsername(username).orElseThrow( () -> new UsernameNotFoundException("User not found"));
+        String imageName = user.getImage();
+
+        if (imageName == null || imageName.isBlank())
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("image not found");
+        Path imageDir = Paths.get("/app/uploads/images").toAbsolutePath().normalize();
+        Path imagePath = imageDir.resolve(imageName).normalize();
+
+        if (!imagePath.startsWith(imageDir))
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("image not found");
+        if (!Files.isRegularFile(imagePath))
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("image not found");
+
+        byte[] image = Files.readAllBytes(imagePath);
+        MediaType imageType;
+        if (imageName.endsWith(".png"))
+            imageType = MediaType.IMAGE_PNG;
+        else if (imageName.endsWith(".jpeg"))    
+            imageType = MediaType.IMAGE_JPEG;
+        else
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("image not found");
+
+        return ResponseEntity.status(HttpStatus.OK).contentType(imageType).body(image);
+    }
+
+
 }

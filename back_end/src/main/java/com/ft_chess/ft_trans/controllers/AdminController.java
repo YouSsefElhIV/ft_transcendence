@@ -21,7 +21,7 @@ import jakarta.validation.constraints.Min;
 import lombok.AllArgsConstructor;
 
 @RestController
-@RequestMapping("/admin")
+@RequestMapping("/api/admin")
 @AllArgsConstructor
 @Validated
 public class AdminController {

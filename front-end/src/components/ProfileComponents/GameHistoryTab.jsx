@@ -19,8 +19,6 @@ export default function GameHistoryTab( { username } ){
 
         const fetchGames = async () => {
             try{
-
-                console.log("searching by: " + mode + " and " + result)
                 const response = await api.get(`/games/${username}`,{
                     params: {
                         pageNo,
@@ -37,8 +35,6 @@ export default function GameHistoryTab( { username } ){
                 }
                 else
                     setCurrPage(response?.data?.number)
-                console.log(response?.data?.content)
-
 
             }catch(e){
                 console.log(e)
@@ -79,7 +75,7 @@ export default function GameHistoryTab( { username } ){
                 {(games === null || games.length === 0)
                     ? <span className="text-[8px] flex items-center justify-center p-4 text-text_primary opacity-50"> No games yet </span>
                     :games.map( (game) => {
-                        return <OneGameHistory opponentColor={game.opponentColor} username={game.opponentUsername} userImage={game.opponentImage} result={game.results}
+                        return <OneGameHistory opponentColor={game.opponentColor} username={game.opponentUsername} result={game.results}
                             date={game.timestamp.split('T')[0]} type={game.gameType} gameId={game.game_id} key={game.game_id} />
                 })}
                 <PaginationButtons totalPages={ totalPages } currPage={ currPage } setPageNo={ setPageNo } users={ games } />

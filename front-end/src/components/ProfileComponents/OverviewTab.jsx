@@ -1,4 +1,4 @@
-import { BarChart3, Swords, Trophy, Users } from "lucide-react";
+import { BarChart3, ChartNoAxesCombined, Swords, Trophy, Users } from "lucide-react";
 import DivLabel from "./DivLabel";
 import Elos from "./Elos";
 import OneFriend from "./OneFriend";
@@ -9,20 +9,19 @@ import { Area, AreaChart, CartesianGrid, Legend, Line, LineChart, ResponsiveCont
 
 export default function OverviewTab( { setTabSelected, playerData } ){
 
-
-    const data = [
-        { number: 1, rapid: 1000, blitz: 1300, bullet: 1410},
-        { number: 2, rapid: 1210, blitz: 1350, bullet: 1420},
-        { number: 3, rapid: 1220, blitz: 1350, bullet: 1460},
-        { number: 4, rapid: 1230, blitz: 1360, bullet: 1470},
-        { number: 5, rapid: 1240, blitz: 1300, bullet: 1480},
-        { number: 7, rapid: 1250, blitz: 1310, bullet: 1440},
-        { number: 8, rapid: 1250, blitz: 1310, bullet: 1440},
-        { number: 9, rapid: 1250, blitz: 1310, bullet: 1440},
-        { number: 10, rapid: 1250, blitz: 1310, bullet: 1440}
-    ]
-
-    console.log( " this player has played " + playerData.games[0])
+    const data = Array.from(
+        { length: Math.max(
+            playerData.rapidGames.length,
+            playerData.blitzGames.length,
+            playerData.bulletGames.length
+        ) },
+        (currElement, i) => ({
+            number: i + 1,
+            rapid: playerData.rapidGames[i]?.opponentElo ?? null,
+            blitz: playerData.blitzGames[i]?.opponentElo ?? null,
+            bullet: playerData.bulletGames[i]?.opponentElo ?? null
+        })
+    );
 
     return (
                 <div className="flex gap-3 flex-col">
@@ -63,22 +62,33 @@ export default function OverviewTab( { setTabSelected, playerData } ){
                             {/* this is the graph section */}
     
                             <div className="w-full pr-4 sm:h-auto h-[200px]">
-                                { playerData.games === null
-                                    ? <label className="text-text_secondary opacity-50 text-center flex items-center justify-center h-full text-[9px]">No games yet</label>
-                                    : <ResponsiveContainer width="100%" height="100%" >
-                                    <LineChart data={playerData.game}>
-                                        <Line strokeDasharray="1" type="monotone" dataKey="rapidElo" strokeWidth={1} stroke="#30D158" fillOpacity={ 0.25 } fill="#133101" />
-                                        <Line strokeDasharray="1" type="monotone" dataKey="blitzElo" strokeWidth={1} stroke="#c5b500" fillOpacity={ 0.25 } fill="#c5b500" />
-                                        <Line strokeDasharray="1" type="monotone" dataKey="bulletElo" strokeWidth={1} stroke="#fb923c" fillOpacity={ 0.25 } fill="#fb923c" />
-                                        <CartesianGrid strokeOpacity={0.16} vertical={false} />
-                                        <XAxis dataKey="number" tick={{ fill: "#777690", fontSize: 9 }} />
-                                        <YAxis domain={['auto', 'auto']} tick={{ fill: "#777690", fontSize: 9 }} />
-                                        <Tooltip labelFormatter={ (label) => `Game ${label}`}
-                                            contentStyle={{ backgroundColor: "#10182B", border: "1px solid #302e55", borderRadius: "8px", color: "#F5F5F5", padding: "10px", fontSize:"10px"}}
-                                            labelStyle={{color: "#B8C0CC", marginBottom: "5px", fontSize:"10px"}}
-                                            itemStyle={{ fontSize:"10px"}}/>
-                                    </LineChart>
-                                </ResponsiveContainer>}
+                            {
+                                data.length === 0 ?
+                                    <div className="h-full flex flex-col items-center justify-center gap-2">
+                                        <ChartNoAxesCombined size={32} className="text-[#997E25]" />
+                                        <p className="text-sm text-text_primary">
+                                            No rating history yet
+                                        </p>
+                                        <p className="text-[10px] text-text_secondary text-center max-w-[220px]">
+                                            Play your first game to start tracking your rating progression.
+                                        </p>
+                                    </div>
+                                    :
+                                    <ResponsiveContainer width="100%" height="100%" >
+                                        <LineChart data={data}>
+                                            <Line strokeDasharray="1" type="monotone" dataKey="rapid" strokeWidth={1} stroke="#30D158" fillOpacity={ 0.25 } fill="#133101" />
+                                            <Line strokeDasharray="1" type="monotone" dataKey="blitz" strokeWidth={1} stroke="#c5b500" fillOpacity={ 0.25 } fill="#c5b500" />
+                                            <Line strokeDasharray="1" type="monotone" dataKey="bullet" strokeWidth={1} stroke="#fb923c" fillOpacity={ 0.25 } fill="#fb923c" />
+                                            <CartesianGrid strokeOpacity={0.16} vertical={false} />
+                                            <XAxis dataKey="number" tick={{ fill: "#777690", fontSize: 9 }} />
+                                            <YAxis domain={['auto', 'auto']} tick={{ fill: "#777690", fontSize: 9 }} />
+                                            <Tooltip labelFormatter={ (label) => `Game ${label}`}
+                                                contentStyle={{ backgroundColor: "#10182B", border: "1px solid #302e55", borderRadius: "8px", color: "#F5F5F5", padding: "10px", fontSize:"10px"}}
+                                                labelStyle={{color: "#B8C0CC", marginBottom: "5px", fontSize:"10px"}}
+                                                itemStyle={{ fontSize:"10px"}}/>
+                                        </LineChart>
+                                    </ResponsiveContainer>
+                            }
                             </div>
                         </div>
                     </div>
@@ -97,7 +107,6 @@ export default function OverviewTab( { setTabSelected, playerData } ){
                                     ? <label className="p-4 text-text_secondary opacity-50 text-center flex items-center justify-center h-full text-[9px]">No games yet</label>
                                     : playerData.games.slice(0,4).map( (game) =>
                                             <OneGameHistory username={ game.opponentUsername }
-                                                userImage={ game.opponentImage }
                                                 result={ game.results === 'draw' ? "DRAW"
                                                     : ( (game.opponentColor === 'white' && game.results === 'white win') || (game.opponentColor === 'black' && game.results === 'black win') )
                                                     ? "LOST" : "WIN"
@@ -112,7 +121,7 @@ export default function OverviewTab( { setTabSelected, playerData } ){
                                 playerData.totalFriends === 0
                                 ? <span className="text-[8px] flex items-center justify-center p-4 border-t-[1px] border-border_color text-text_primary opacity-50"> No friends yet </span>
                                 : playerData.friends.map( (friend) => {
-                                    return <OneFriend username={friend.username} image={friend.image} elo={friend.elo} key={friend.username}/>
+                                    return <OneFriend username={friend.username} elo={friend.elo} key={friend.username}/>
                                 })
                             }
 

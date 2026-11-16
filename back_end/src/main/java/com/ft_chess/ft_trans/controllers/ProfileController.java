@@ -1,5 +1,7 @@
 package com.ft_chess.ft_trans.controllers;
 
+import java.io.IOException;
+
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -8,11 +10,11 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
 
 import com.ft_chess.ft_trans.records.TwoFaRecord;
 import com.ft_chess.ft_trans.records.UpdatePasswordRecord;
 import com.ft_chess.ft_trans.records.ChangeUsernameRecord;
-import com.ft_chess.ft_trans.records.NewUsernameRecord;
 import com.ft_chess.ft_trans.records.UpdateBioRecord;
 import com.ft_chess.ft_trans.services.ProfileService;
 
@@ -23,7 +25,7 @@ import jakarta.validation.constraints.Min;
 import lombok.AllArgsConstructor;
 
 @RestController 
-@RequestMapping ("/")
+@RequestMapping ("/api")
 @AllArgsConstructor 
 public class ProfileController {
     ProfileService profileService;
@@ -80,8 +82,14 @@ public class ProfileController {
         return profileService.updateBio(request, bio.bio());
     }
 
-    // @PostMapping("/settings/updatePicture")
-    // public ResponseEntity<?> updatePicture(HttpServletRequest request, @Valid @RequestBody UpdateProfileRecord profileData){
-    //     return profileService.updatePicture(request, profileData);
-    // }
+    @PostMapping("/settings/update-image")
+    public ResponseEntity<?> updatePicture(HttpServletRequest request, @RequestParam("image") MultipartFile image) throws IOException{
+        return profileService.updatePicture(request, image);
+    }
+
+    @GetMapping("/images/{username}") 
+    public ResponseEntity<?> getPlayerImage(@PathVariable String username) throws IOException{
+        return profileService.getPlayerImage(username);
+    }
+
 }

@@ -5,7 +5,7 @@ function Logo(){
     return (<>
             <div className='flex'>
                 <img src={logo} alt="2Chess" className='h-[30px] lg:h-[50px] ml-5 mr-10 lg:mr-0'/>
-                <div className={`text-golden text-[33px] hidden lg:block font-extrabold`}> 2Chess </div>
+                <div className={`text-golden text-[33px] hidden lg:block font-extrabold`}> Chess </div>
             </div>
     </>);
 } 

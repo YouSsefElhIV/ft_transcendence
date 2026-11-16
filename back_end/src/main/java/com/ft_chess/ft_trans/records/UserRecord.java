@@ -9,7 +9,6 @@ public record UserRecord(
     @NotBlank String username,
     @NotBlank String email,
     @NotBlank String oauthProvider,
-    @NotBlank String image,
     @NotBlank String role,
     @NotBlank Date joiningDate,
     @NotBlank boolean isSetup,

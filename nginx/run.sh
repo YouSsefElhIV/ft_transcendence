@@ -22,18 +22,20 @@ server {
     listen 80;
     server_name www.$DOMAIN_NAME $DOMAIN_NAME localhost;
 
+    client_max_body_size 6M;
+
+
     # ssl_certificate /etc/ssl/certs/nginx-selfsigned.crt;
     # ssl_certificate_key /etc/ssl/private/nginx-selfsigned.key;
 
 
     resolver 127.0.0.11;
     proxy_http_version 1.1;
-    # proxy_set_header Host \$http_host;
-    # proxy_set_header X-Real-IP \$remote_addr;
-    # proxy_set_header X-Forwarded-For \$proxy_add_x_forwarded_for;
-    # proxy_set_header X-Forwarded-Proto \$scheme;
+    proxy_set_header Host \$http_host;
+    proxy_set_header X-Real-IP \$remote_addr;
+    proxy_set_header X-Forwarded-For \$proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto \$scheme;
 
-    include proxy_params;
 
 
     # location ~ ^/(api|verify|register|refresh|forgot|otp-status|reset|verify-reset|ws)(/|$) {

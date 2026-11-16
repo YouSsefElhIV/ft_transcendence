@@ -6,7 +6,6 @@ import jakarta.validation.constraints.NotBlank;
 
 public record PlayerDataRecord(
     @NotBlank String username,
-    @NotBlank String image,
     @NotBlank Date joiningDate,
     String bio,
     boolean is_banned,

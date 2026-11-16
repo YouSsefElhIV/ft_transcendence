@@ -104,8 +104,8 @@ function App() {
                     <Route path="/settings" element={<Setting />}/>
                     <Route path="/leaderboard" element={<Leaderboard />}/>
                     <Route path="/players/:username" element={<Profile />}/>
-                    <Route path='/game/:gameType/:gameId' element={<Game />} />
-                    <Route path='/chat' element={<ChatPage/>} />
+                      <Route path='/game/:gameType/:gameId' element={<Game />} />
+                      <Route path='/chat' element={<ChatPage/>} />
                   </Route>
                   <Route element={<ProtectedRouteWithoutBar/>}>
 
@@ -115,9 +115,6 @@ function App() {
                       <Route path="/terms-of-service" element={<TermsOfService />}/>
                       <Route path="/privacy-policy" element={<Privacy />}/>
                     </Route>
-                    
-                    <Route path="*" element={<ErrorPage/>}/>
-
 
 
 

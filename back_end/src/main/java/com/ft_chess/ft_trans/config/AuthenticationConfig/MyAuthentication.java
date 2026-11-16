@@ -5,6 +5,7 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -44,6 +45,7 @@ import lombok.AllArgsConstructor;
 @AllArgsConstructor
 @RestController
 @Validated 
+@RequestMapping("/api")
 public class MyAuthentication {
     
     MyAuthenticationService myAuthenticationService;
@@ -126,11 +128,6 @@ public class MyAuthentication {
     public ResponseEntity<?> setOauthPassword (@RequestBody NewUsernameRecord req, HttpServletRequest request){
         return myAuthenticationService.setOauthPassword(request, req.username());
     }
-
-    // @PostMapping("/login/generate-otp") // *
-    // public ResponseEntity<?> sendOtpCode2Fa(HttpServletRequest request){
-    //     return myAuthenticationService.sendOtpCode2Fa(request);
-    // }
 
     @PostMapping("/login/verify-otp") // *
     public ResponseEntity<?> verifyOtpCode2Fa(@Valid @RequestBody TwoFaOtpRecord req, HttpServletRequest request){

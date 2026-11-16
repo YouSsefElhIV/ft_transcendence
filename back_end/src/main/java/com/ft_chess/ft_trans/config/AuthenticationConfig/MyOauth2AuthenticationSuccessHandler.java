@@ -101,13 +101,9 @@ public class MyOauth2AuthenticationSuccessHandler implements AuthenticationSucce
                 Optional<Users> userExist = userRepo.getUsersByEmail(email);
                 
                 if (userExist.isPresent()){
-                    System.out.println("logging in with oauth2.0...");
                     Users user = userExist.get();
                     
                     if (user.getOauthProvider().equals("2CHESS")){
-                        // that means he does exist but not as Oauth2 but normal user, so redirect to /login and tell it in a 401 that this email already used
-                        System.out.println("Ok then i need to redirect this user the email already used...\n\n\n\n");
-                        // response.sendError(HttpServletResponse.SC_UNAUTHORIZED, "This email is already used.");
                         response.sendRedirect("http://localhost:5173/login?error=email_used");
                         return ;
                     }
@@ -115,10 +111,6 @@ public class MyOauth2AuthenticationSuccessHandler implements AuthenticationSucce
                     generateTokens(user.getUserId(), user.getUsername(), response);
 
                 }else{
-                    // 1- get the info i need. { email, username, provider's name, provider's sub, picture } PICTURE FOR LATER.             SO USE THE oidc.getGivenName() || oidc.getFullName()
-
-                    // need to validate the name here to avoid conflict in usernames........
-                    System.out.println("registering with oauth2.0...");
                     String username = null;
                     String image = null;
 
@@ -129,27 +121,21 @@ public class MyOauth2AuthenticationSuccessHandler implements AuthenticationSucce
                         image = oidc.getPicture();
                         
                     }else if (provider.getAuthorizedClientRegistrationId().equals("intra")){
-                        // do google setup BS
                         OAuth2User oidc = (OAuth2User) authentication.getPrincipal();
                         username = oidc.getAttribute("login");
                         Map<String, Object> m = oidc.getAttribute("image");
                         image = (String) m.get("link");
                     }
                     if (username == null || image == null){
-                        System.out.println("OKKKKKKKK, username or image is nulllllll\n\n\n\n");
-                        System.out.println("image == " + image + " and username == " + username);
                         response.sendError(400, "Provider not supported.");
                         return ;
                     }
                     if (userRepo.existsByUsername(username)){
-                        // store the user in redis so i can continue later after being provided with the username.... then return.
                         String redisKey = "oauth2-register:" + email;
 
                         template.opsForHash().put(redisKey, "pfp", image);
                         template.opsForHash().put(redisKey, "provider", provider.getAuthorizedClientRegistrationId());
                         template.expire(redisKey, Duration.ofMinutes(10));
-
-                        System.out.println("The profile from google is: " + image);
 
                         ResponseCookie key = ResponseCookie.from("oauth2Register", email)
                             .httpOnly(true)
@@ -169,14 +155,14 @@ public class MyOauth2AuthenticationSuccessHandler implements AuthenticationSucce
                     user.setEmail(email);
                     user.setUsername(username);
                     user.setOauthProvider(provider.getAuthorizedClientRegistrationId());
-                    user.setImage(image);
+                    user.setImage("defaultImage.png");
                     user.setTwoFa(false);
                     user.setRole("USER");
                     userRepo.save(user);
 
                     player.setPlayerId(user.getUserId());
                     player.setJoiningDate(new Date(System.currentTimeMillis()));
-                    player.setUsernameLastUpdate(new Date(System.currentTimeMillis()));
+                    // player.setUsernameLastUpdate(new Date(System.currentTimeMillis()));
                     playerRepo.save(player);
 
                     accountStatus.setAccountId(user.getUserId());
