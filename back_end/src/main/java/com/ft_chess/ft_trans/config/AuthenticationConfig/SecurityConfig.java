@@ -45,15 +45,15 @@ public class SecurityConfig {
         .csrf(c -> c.disable())
         .cors(co -> co.configurationSource(corsConfigurationSource()))
         .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-        .authorizeHttpRequests(auth -> auth.requestMatchers("/login", "/refresh", 
-                                                        "/register/generate-otp", "/register/verify-otp",
-                                                        "/register/otp-status", "/forgot/otp-status", "/forgot", 
-                                                        "/forgot/verify-otp", "/register/resend-otp", "/forgot/resend-otp", "/error", "/oauth/register").permitAll()
-                                            .requestMatchers("/verify").authenticated()
-                                            .requestMatchers("/admin/*").hasRole("ADMIN")
-                                            .requestMatchers("/reset", "/verify-reset").hasAuthority("RESET_AUTHORITY")
-                                            .requestMatchers("/login/generate-otp", "/login/otp-status", "/login/verify-otp", "/login/resend-otp").hasAuthority("2FA_AUTHORITY")
-                                            .requestMatchers("/register/setup").access(
+        .authorizeHttpRequests(auth -> auth.requestMatchers("/api/login", "/api/refresh", 
+                                                        "/api/register/generate-otp", "/api/register/verify-otp",
+                                                        "/api/register/otp-status", "/api/forgot/otp-status", "/api/forgot", 
+                                                        "/api/forgot/verify-otp", "/api/register/resend-otp", "/api/forgot/resend-otp", "/api/error", "/api/oauth/register").permitAll()
+                                            .requestMatchers("/api/verify").authenticated()
+                                            .requestMatchers("/api/admin/*").hasRole("ADMIN")
+                                            .requestMatchers("/api/reset", "/api/verify-reset").hasAuthority("RESET_AUTHORITY")
+                                            .requestMatchers("/api/login/generate-otp", "/api/login/otp-status", "/api/login/verify-otp", "/api/login/resend-otp").hasAuthority("2FA_AUTHORITY")
+                                            .requestMatchers("/api/register/setup").access(
                                                 (authentication, context) -> setUpAuthorization.noSetup(authentication, context))
                                             .anyRequest().access(
                                                 (authentication, context) -> setUpAuthorization.setup(authentication, context)

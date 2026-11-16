@@ -22,7 +22,6 @@ public record RegisterRecord(
             throw new SimilarPasswordException();
         if (accept == false) //Please accept the terms of user
         {
-            System.out.println("innlksdhfkjsgkjdshgkjshgkjdshgfjhkfdgjfd");
             throw new RefusingTermsException("Please accept terms of use");
         }
     }

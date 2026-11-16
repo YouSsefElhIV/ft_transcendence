@@ -16,7 +16,7 @@ export default function Setting ( ){
     const [ tabSelected, setTabSelected ] = useState("Profile settings")
     return (
         <>
-            <div className="flex w-[80%] h-full min-h-screen m-3 rounded-md border-border_color border-[1px] p-3 bg-primary">
+            <div className="flex w-[80%] h-full m-3 rounded-md border-border_color border-[1px] p-3 bg-primary">
                 <div className={`w-[20%] pt-4 border-r-[1px] border-border_color`}>
                     <SettingsTabs title="Profile settings" tabSelected={tabSelected} setTabSelected={setTabSelected} icon={User} />
                     <SettingsTabs title="General settings" tabSelected={tabSelected} setTabSelected={setTabSelected} icon={Settings} />
@@ -30,7 +30,7 @@ export default function Setting ( ){
                         {tabSelected === "General settings" && <h1 className={`text-text_secondary font-semibold mb:2 lg:mb-5 flex justify-start text-[clamp(10px,1vw,15px)] ml-1`}>Update your general settings</h1>}
                         {tabSelected === "Game settings" && <h1 className={`text-text_secondary font-semibold mb:2 lg:mb-5 flex justify-start text-[clamp(10px,1vw,15px)] ml-1`}>Update your game settings for a smooth game</h1>}
                     </div>
-                    <div className="w-full h-full">
+                    <div className="flex-1">
                         {tabSelected === "Profile settings" && <ProfileSettings />}
                         {tabSelected === "General settings" && <GeneralSettings />}
                         {tabSelected === "Game settings" && <GameSettings />}

@@ -73,7 +73,7 @@ export default function Chat() {
     const chat = async (pageNumber) => {
       setLoding(true);
       try {
-        const res = await api.get(`/api/v1/game/${id}/chat?pageNumber=${pageNumber}`);
+        const res = await api.get(`/v1/game/${id}/chat?pageNumber=${pageNumber}`);
 
         for (let m of res.data?.message ?? []) {
           if (m.type === "game") {

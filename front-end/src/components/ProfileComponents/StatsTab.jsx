@@ -1,19 +1,23 @@
-import { ActivityIcon } from "lucide-react";
+import { ActivityIcon, ChartNoAxesCombined } from "lucide-react";
 import { CartesianGrid, LineChart, BarChart, Line, ResponsiveContainer, Tooltip, XAxis, YAxis, Bar } from "recharts";
 import DivLabel from "./DivLabel";
 
 export default function StatsTab ( { playerData }){
 
 
-    const data = [
-        { number: 1, rapid: 1200, blitz: 1300, bullet: 1410},
-        { number: 2, rapid: 1210, blitz: 1350, bullet: 1420},
-        { number: 3, rapid: 1220, blitz: 1350, bullet: 1460},
-        { number: 4, rapid: 1230, blitz: 1360, bullet: 1470},
-        { number: 5, rapid: 1240, blitz: 1300, bullet: 1480},
-        { number: 6, rapid: 1250, blitz: 1310, bullet: 1440}
-
-    ]
+    const data = Array.from(
+        { length: Math.max(
+            playerData.rapidGames.length,
+            playerData.blitzGames.length,
+            playerData.bulletGames.length
+        ) },
+        (currElement, i) => ({
+            number: i + 1,
+            rapid: playerData.rapidGames[i]?.opponentElo ?? null,
+            blitz: playerData.blitzGames[i]?.opponentElo ?? null,
+            bullet: playerData.bulletGames[i]?.opponentElo ?? null
+        })
+    );
 
     const results = [
         { type: "results", wins: playerData.win, lost: playerData.lost, draws: playerData.draw }
@@ -30,20 +34,33 @@ export default function StatsTab ( { playerData }){
             <div className="flex flex-col bg-primary w-full h-[220px] border-[1px] border-border_color p-3">
                 <DivLabel title="Rating Progression" icon={ActivityIcon} steSelectedTab={null} viewAll="false" />
                 <div className="w-full pr-4 h-[200px]">
-                    <ResponsiveContainer width="100%" height="100%" >
-                        <LineChart data={data}>
-                            <Line strokeDasharray="1" type="monotone" dataKey="rapid" strokeWidth={1} stroke="#30D158" fillOpacity={ 0.25 } fill="#133101" />
-                            <Line strokeDasharray="1" type="monotone" dataKey="blitz" strokeWidth={1} stroke="#c5b500" fillOpacity={ 0.25 } fill="#c5b500" />
-                            <Line strokeDasharray="1" type="monotone" dataKey="bullet" strokeWidth={1} stroke="#fb923c" fillOpacity={ 0.25 } fill="#fb923c" />
-                            <CartesianGrid strokeOpacity={0.16} vertical={false} />
-                            <XAxis dataKey="number" tick={{ fill: "#777690", fontSize: 9 }} />
-                            <YAxis domain={['auto', 'auto']} tick={{ fill: "#777690", fontSize: 9 }} />
-                            <Tooltip labelFormatter={ (label) => `Game ${label}`}
-                                contentStyle={{ backgroundColor: "#10182B", border: "1px solid #302e55", borderRadius: "8px", color: "#F5F5F5", padding: "10px", fontSize:"10px"}}
-                                labelStyle={{color: "#B8C0CC", marginBottom: "5px", fontSize:"10px"}}
-                                itemStyle={{ fontSize:"10px"}}/>
-                        </LineChart>
-                    </ResponsiveContainer>
+                    {
+                        data.length === 0 ?
+                            <div className="h-full flex flex-col items-center justify-center gap-2">
+                                <ChartNoAxesCombined size={32} className="text-[#997E25]" />
+                                <p className="text-sm text-text_primary">
+                                    No rating history yet
+                                </p>
+                                <p className="text-[10px] text-text_secondary text-center max-w-[220px]">
+                                    Play your first game to start tracking your rating progression.
+                                </p>
+                            </div>
+                            :
+                            <ResponsiveContainer width="100%" height="100%" >
+                                <LineChart data={data}>
+                                    <Line strokeDasharray="1" type="monotone" dataKey="rapid" strokeWidth={1} stroke="#30D158" fillOpacity={ 0.25 } fill="#133101" />
+                                    <Line strokeDasharray="1" type="monotone" dataKey="blitz" strokeWidth={1} stroke="#c5b500" fillOpacity={ 0.25 } fill="#c5b500" />
+                                    <Line strokeDasharray="1" type="monotone" dataKey="bullet" strokeWidth={1} stroke="#fb923c" fillOpacity={ 0.25 } fill="#fb923c" />
+                                    <CartesianGrid strokeOpacity={0.16} vertical={false} />
+                                    <XAxis dataKey="number" tick={{ fill: "#777690", fontSize: 9 }} />
+                                    <YAxis domain={['auto', 'auto']} tick={{ fill: "#777690", fontSize: 9 }} />
+                                    <Tooltip labelFormatter={ (label) => `Game ${label}`}
+                                        contentStyle={{ backgroundColor: "#10182B", border: "1px solid #302e55", borderRadius: "8px", color: "#F5F5F5", padding: "10px", fontSize:"10px"}}
+                                        labelStyle={{color: "#B8C0CC", marginBottom: "5px", fontSize:"10px"}}
+                                        itemStyle={{ fontSize:"10px"}}/>
+                                </LineChart>
+                            </ResponsiveContainer>
+                    }
                 </div>
             </div>
 

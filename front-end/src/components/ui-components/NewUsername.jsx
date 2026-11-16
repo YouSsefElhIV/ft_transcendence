@@ -37,7 +37,6 @@ function NewUsername(){
                 setSetup(false)
             
             }catch(e){
-                console.log("its a damn error for some reasons... status == " + e?.response?.status)
                 if (e.response?.status === 409){
                     setEmptyUsername("Username already used");
                     errorFunc("Invalid username", "The username choosen is already used, please enter another one", setErrorTitle, setErrorMessage, timer, setTimer)

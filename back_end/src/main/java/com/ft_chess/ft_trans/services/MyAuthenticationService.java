@@ -76,7 +76,6 @@ public class MyAuthenticationService {
 
     public ResponseEntity<?> login(LoginRecord req){
 
-        System.out.println("gets inside the logging even when banned or suspended...");
         try{
             Authentication auth = authManager.authenticate(new UsernamePasswordAuthenticationToken(req.username(), req.password()));
             final UserDetails userDetails = (UserDetails) auth.getPrincipal();
@@ -183,9 +182,6 @@ public class MyAuthenticationService {
         }
     }
 
-    // 1-- generate the OTP and send it to the email provided.
-    // 2-- in another function i need to receive that otp from the user and check if it match or not.
-    // 3- All good, redirect to /setup then /home.
     public ResponseEntity<?> sendOtpCode(RegisterRecord req) {
         if (userRepo.existsByUsername(req.username()))
             return ResponseEntity.status(HttpStatus.CONFLICT).body("Username already used");
@@ -198,7 +194,6 @@ public class MyAuthenticationService {
 
         generateOtpCode(req.username(), req.email());
         
-        // now i need to save this user in redis since he is a condidate to be in the db later.
         String redisKey = "register:" + req.email(); 
         template.opsForHash().put(redisKey, "username", req.username());
         template.opsForHash().put(redisKey, "password", req.password());
@@ -304,14 +299,14 @@ public class MyAuthenticationService {
         user.setUsername(username);
         user.setPassword(passwordEncoder.encode(password));
         user.setOauthProvider("2CHESS");
-        user.setImage("https://t4.ftcdn.net/jpg/09/87/21/59/360_F_987215948_e2K2zbgD1iEoq1BMCr0KFojEJKlPdmYE.jpg");
+        user.setImage("defaultImage.png");
         user.setTwoFa(false);
         user.setRole("USER");
         userRepo.save(user);
 
         player.setPlayerId(user.getUserId());
         player.setJoiningDate(new Date(System.currentTimeMillis()));
-        player.setUsernameLastUpdate(new Date(System.currentTimeMillis()));
+        // player.setUsernameLastUpdate(new Date(System.currentTimeMillis()));
         playerRepo.save(player);
 
         accountStatus.setAccountId(user.getUserId());
@@ -358,7 +353,6 @@ public class MyAuthenticationService {
 
     public void setup(SetupRecord req, HttpServletRequest request){
 
-        System.out.println("Got inside....");
         Cookie[] cookies = request.getCookies();
         String accessCookie = null;
         if (cookies != null){
@@ -478,7 +472,7 @@ public class MyAuthenticationService {
                 .build();
                 return ResponseEntity.status(HttpStatus.BAD_REQUEST).header(HttpHeaders.SET_COOKIE, refreshCookie.toString()).body("You cannot refresh the token, your account is banned");
         }   
-        if (new Date().before(acc.getSuspendTime())){
+        if (acc.getSuspendTime() != null && new Date().before(acc.getSuspendTime())){
             ResponseCookie refreshCookie = ResponseCookie.from("refreshToken", "")
                 .httpOnly(true)
                 .secure(false)      // true in production
@@ -592,20 +586,11 @@ public class MyAuthenticationService {
     }
 
 
-
-    // 1-- Check if the email exist or not. (no: send error and handle it on the front-end. || yes: continue).
-    // 2-- generate the OTP and send it to the email provided.
-    // 3-- in another function i need to receive that otp from the user and check if it match or not.
-    // 4-- All good, generate a token for reseting password and redirect to /reset to reset the password.
-    // 5-- receive the new password and use PUT req to change to the new password in the user column. 
-
     private void generateForgotOtpCode(String email){
         SecureRandom rand = new SecureRandom();
         int otpCode = 100000 + rand.nextInt(900000);
 
         System.out.println("OTP = " + otpCode);
-
-        // now i need to store it in redis so i can later compair it.
 
         String redisKey = "forgot-verification:" + email;
         template.opsForValue().getAndDelete(redisKey);
@@ -710,20 +695,11 @@ public class MyAuthenticationService {
                     return true;
                 // return false;
             }
-            // else{
-            //     return false;
-            // }
         }
         return false;
     }
 
     public ResponseEntity<?> setOauthPassword(HttpServletRequest request, String username) {
-        
-        // here i would need to take the cookie { refuse if no cookie}
-        // find the user on redis { refuse if no user in db and revoke that cookie meaning return that cookie name with ttl 0 }
-        // validate that username { return conflict if already there }
-        // if all good, store the user in the db, make the tokens and return them with 200 OK.
-                System.out.println("got insideeeeeeeeeeeeeee oauth/register");
 
         Cookie[] cookies = request.getCookies();
         String email = null;
@@ -734,18 +710,15 @@ public class MyAuthenticationService {
                     break;
                 }
             }
-            System.out.println("\n\nthe email: " + email);
+
             if (email != null){
                 String redisKey = "oauth2-register:" + email;
-                // cookie is there and valid, i need to search for in the redis...
-                String pfp = (String) template.opsForHash().get(redisKey, "pfp"); // this for later to set the profile of the user.
+
+                // String pfp = (String) template.opsForHash().get(redisKey, "pfp"); // this for later to set the profile of the user.
                 String provider = (String) template.opsForHash().get(redisKey, "provider");
 
-
-                System.out.println("got the cookie, now i have the username == " + username + " the email == " + email + " the provider == " + provider + " the pic == " + pfp);
-                System.out.println("and lastely the cookie session == " + redisKey);
-
-                if (email == null || pfp == null || provider == null) // the user in redis doesnt exist or expired, either way that session cookie is usless so just send 401 and even better remove that cookie.
+                // if (email == null || pfp == null || provider == null) // the user in redis doesnt exist or expired, either way that session cookie is usless so just send 401 and even better remove that cookie.
+                if (email == null || provider == null) // the user in redis doesnt exist or expired, either way that session cookie is usless so just send 401 and even better remove that cookie.
                     return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Invalid request.");
                 
                 if (!userRepo.existsByUsername(username)){
@@ -757,14 +730,14 @@ public class MyAuthenticationService {
                     user.setEmail(email);
                     user.setUsername(username);
                     user.setOauthProvider(provider);
-                    user.setImage(pfp);
+                    user.setImage("defaultImage.png");
                     user.setTwoFa(false);
                     user.setRole("USER");
                     userRepo.save(user);
 
                     player.setPlayerId(user.getUserId());
                     player.setJoiningDate(new Date(System.currentTimeMillis()));
-                    player.setUsernameLastUpdate(new Date(System.currentTimeMillis()));
+                    // player.setUsernameLastUpdate(new Date(System.currentTimeMillis()));
                     playerRepo.save(player);
 
                     accountStatus.setAccountId(user.getUserId());
@@ -828,15 +801,14 @@ public class MyAuthenticationService {
                 }
             }
         }
-        // cookie not there
-        System.out.println("nahh cant be here...");
+
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Invalid request.");
     }
 
     private void generate2FaOtpCode(String username, String email){
         SecureRandom rand = new SecureRandom();
         int otpCode = 100000 + rand.nextInt(900000);
-        // deleting the old otp for this email so that only one otp exist per email. 
+
         System.out.println("OTP = " + otpCode);
         String redisKey = "2fa-verification:" + email;
         template.opsForValue().getAndDelete(redisKey);
@@ -850,7 +822,6 @@ public class MyAuthenticationService {
 
 
 
-        // now i need ot send it to the email.
         try{
             SimpleMailMessage message = new SimpleMailMessage();
 
@@ -1043,8 +1014,6 @@ public class MyAuthenticationService {
     }
 
     public ResponseEntity<?> getUsers(int pageNo, int pageSize, String sortBy, String searchFor) {
-
-        System.out.println("looking for: " + searchFor);
 
         Pageable userPage = PageRequest.of(pageNo, pageSize);
         if (searchFor != null && searchFor.length() > 0){

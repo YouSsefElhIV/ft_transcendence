@@ -116,20 +116,11 @@ export default function Dialogs({nameTodelete, setNameTodelete, setSuccessMessag
                 [type]: value
             }))
 
-            // if (type === "rapid" )
-            //     setNewRapid(value)
-            // else if (type === "blitz")
-            //     setNewBlitz(value)
-            // else if (type === "bullet")
-            //     setNewBullet(value)
-
             setInvalidElo( (prev ) => ({
                 ...prev,
                 [type]: false
             }))
         }
-        console.log("i have the errors: " + invalidElo.rapid, " " + invalidElo.blitz +  " " + invalidElo.bullet)
-
     }
 
     const modifyElo = async () => {
@@ -184,9 +175,6 @@ export default function Dialogs({nameTodelete, setNameTodelete, setSuccessMessag
         dialog.close()
         setNameTodelete("")
 
-        console.log("i have time == " + time)
-        console.log("i have date == " + date + " and that long shit == " + currDate.toISOString().split('T')[0])
-
         if (currDate.toISOString().split('T')[0] > date)
             setInvalidDate("date")
         else if (currDate.toISOString().split('T')[0] === date && time < currDate.toISOString().split('T')[1].split('.')[0])
@@ -194,7 +182,6 @@ export default function Dialogs({nameTodelete, setNameTodelete, setSuccessMessag
         else if (currDate.toISOString().split('T')[0] === date && time < validDate.toISOString().split('T')[1].split('.')[0])
             setInvalidDate("short")
         else{
-            console.log("i have date == " + date + " and time == " + time)
             try {
                 const response = await api.post("/admin/suspend-user",
                 {
@@ -235,8 +222,6 @@ export default function Dialogs({nameTodelete, setNameTodelete, setSuccessMessag
         
         const currDate = new Date()
         const validDate = new Date( currDate.getTime() + 5 * 60 * 1000 )
-
-        console.log(" value == " + value +  " and valid == " + validDate)
 
         if (currDate.toISOString().split('T')[0] > date)
             setInvalidDate("date")

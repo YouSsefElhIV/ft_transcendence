@@ -57,8 +57,6 @@ function VerifyEmail(props){
                 setLoading(false)
             }
         }else if (type == "register"){
-            //this is for /register to verify the email.
-            console.log(" the fucking code is: " + code.join(""))
             setLoading(true)
             try{
                 const response = await api.post("/register/verify-otp",
@@ -73,7 +71,6 @@ function VerifyEmail(props){
                 setSetup(false)
 
             }catch(e){
-                console.log("Error message is: " + e?.response?.data)
                 if (axios.isAxiosError(e)) {
                     if (e.response?.status === 400 && (e?.response?.data) === ("Invalid otp")){
                         setWrongOtp(true);
@@ -110,7 +107,6 @@ function VerifyEmail(props){
 
 
             }catch(e){
-                console.log("Error message is: " + e?.response?.data)
                 if (axios.isAxiosError(e)) {
                     if (e.response?.status === 400 && (e?.response?.data) === ("Invalid otp")){
                         setWrongOtp(true);
@@ -157,7 +153,6 @@ function VerifyEmail(props){
 
 
         }catch(e){
-            console.log("error message == " + e?.response?.data)
                 if (axios.isAxiosError(e)) {
                     if (e.response?.status === 400 && (e?.response?.data) === ("You can't request for a new code yet.")){
                         setWrongOtp(true);
@@ -213,14 +208,10 @@ function VerifyEmail(props){
                         }
                         )
                     }
-                    console.log("otp expiration == " + response?.data?.otpExpiration)
-                    console.log("resend timer  == " + response?.data?.resendTimer)
                     setOtpTimer(response?.data?.otpExpiration)
                     setResendTimer(response?.data?.resendTimer - 60)
                 }catch(e){
-                    console.log("EROOR IN THE OTP STATUS")
-                    console.log("error: " + e)
-                    console.log("error: " + e?.data)
+                    console.log(e)
                 }
             }
 
