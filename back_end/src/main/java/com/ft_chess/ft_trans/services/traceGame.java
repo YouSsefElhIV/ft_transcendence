@@ -79,7 +79,7 @@ public class traceGame {
             String lockKey = "Lock:" + gameId;
 
             Boolean acquired = redis.opsForValue()
-                    .setIfAbsent(lockKey, "Lock", Duration.ofMillis(1000));
+                    .setIfAbsent(lockKey, "Lock", Duration.ofMillis(800));
             if (Boolean.FALSE.equals(acquired)) {
                 continue;
             }
@@ -234,7 +234,7 @@ public class traceGame {
             }
             if (remind <= 0) {
                 boolean isLocked = redis.opsForValue().setIfAbsent("Lock:" + GameKey.split(":")[2], "Lock",
-                        Duration.ofMillis(1000));
+                        Duration.ofMillis(800));
                 if (Boolean.FALSE.equals(isLocked))
                     continue;
 
@@ -351,7 +351,7 @@ public class traceGame {
                 String gameType = wiatingGame.getGameType();
 
                 boolean locked = redis.opsForValue()
-                        .setIfAbsent("Lock:" + gameId, "Lock", Duration.ofMillis(1000));
+                        .setIfAbsent("Lock:" + gameId, "Lock", Duration.ofMillis(800));
                 if (Boolean.FALSE.equals(locked))
                     continue;
 
