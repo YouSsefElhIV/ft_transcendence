@@ -90,8 +90,8 @@ public class ProfileService {
                 is_suspended = true;
 
             List<GamesRecord> rapidGames = userRepo.getPlayerGamesByMode(userSeached.getUserId(), 10, "rapid");
-            List<GamesRecord> blitzGames = userRepo.getPlayerGamesByMode(userSeached.getUserId(), 5, "blitz");
-            List<GamesRecord> bulletGames = userRepo.getPlayerGamesByMode(userSeached.getUserId(), 2, "bullet");
+            List<GamesRecord> blitzGames = userRepo.getPlayerGamesByMode(userSeached.getUserId(), 10, "blitz");
+            List<GamesRecord> bulletGames = userRepo.getPlayerGamesByMode(userSeached.getUserId(), 10, "bullet");
             List<GamesRecord> games = userRepo.getPlayerGames(userSeached.getUserId(), 4);
 
             List<FriendsRecord> friends = userRepo.getPlayerFriends(userSeached.getUserId(), 3);
@@ -125,7 +125,6 @@ public class ProfileService {
         Page<GamesRecord> gamesSortedByMode = userRepo.getAllPlayersGameWithSorting(user.getUserId(), sortByMode, sortByResult, userPage);
 
         return ResponseEntity.status(HttpStatus.OK).body( gamesSortedByMode );
-
 
 	}
 
