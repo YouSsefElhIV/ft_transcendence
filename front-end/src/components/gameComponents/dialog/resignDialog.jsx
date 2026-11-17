@@ -6,7 +6,7 @@ import resign from "../../../assets/images/resign.png"
 import { useGameStore } from "../../../store/gameStore";
 
 export default function ResignDialog({ resignRef }) {
-  const { Websocket, connect } = useWebsocket();
+  const { Websocket, connect, session } = useWebsocket();
   const moves = useBoardStore(state => state.moves);
   const [canResign, setCanResign] = useState(moves.length > 1);
   const id = useGameStore(state => state.id);

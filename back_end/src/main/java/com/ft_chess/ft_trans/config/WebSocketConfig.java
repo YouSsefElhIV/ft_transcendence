@@ -19,7 +19,7 @@ import lombok.RequiredArgsConstructor;
 public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
 
     private final webSocketGard gard;
-    // private final scheduleConfig schedule;
+    private final scheduleConfig schedule;
 
     @Override
     public void registerStompEndpoints(StompEndpointRegistry registry) {
@@ -30,8 +30,8 @@ public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
 
     @Override
     public void configureMessageBroker(MessageBrokerRegistry registry) {
-        // registry.enableSimpleBroker("/topic", "/queue").setHeartbeatValue(new long[]{10000, 10000}).setTaskScheduler(schedule.messageBrokerScheduler());
-        registry.enableSimpleBroker("/topic", "/queue");
+        registry.enableSimpleBroker("/topic", "/queue").setHeartbeatValue(new long[]{10000, 10000}).setTaskScheduler(schedule.messageBrokerScheduler());
+        // registry.enableSimpleBroker("/topic", "/queue");
         // registry.enableSimpleBroker("/topic", "/queue");
         registry.setApplicationDestinationPrefixes("/app");
         registry.setUserDestinationPrefix("/private");

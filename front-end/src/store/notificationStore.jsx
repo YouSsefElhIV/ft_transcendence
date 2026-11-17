@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import { isTrue } from "./gameSettingStore";
 
 
 export const useNotificationStore = create((set) => ({
@@ -6,7 +7,9 @@ export const useNotificationStore = create((set) => ({
     user: "",
     message: "",
     time: "",
-    isRead: false
+    isRead: false,
+    size: 0,
+    cancel: false
 }))
 
 export function resetNotification() {
@@ -25,4 +28,18 @@ export function setNotificationType(value) {
 
 export function setNotificationMessage(value) {
     useNotificationStore.setState({message: value});
+}
+
+export function resetSizeOfNotification() {
+    useNotificationStore.setState({size: 0});
+}
+
+export function addSizeOfNotification() {
+    useNotificationStore.setState((state) => ({
+        size: state.size + 1
+    }))
+}
+
+export function setCancelChallenge(value) {
+    useNotificationStore.setState({cancel: isTrue(value)})
 }
