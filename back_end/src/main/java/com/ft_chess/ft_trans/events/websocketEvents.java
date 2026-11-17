@@ -7,6 +7,7 @@ import java.time.LocalDateTime;
 import java.time.zone.ZoneOffsetTransitionRule.TimeDefinition;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.Map;
 import java.util.Arrays;
@@ -15,6 +16,7 @@ import java.util.Iterator;
 
 import org.springframework.boot.context.event.ApplicationReadyEvent;
 import org.springframework.context.event.EventListener;
+import org.springframework.data.redis.core.RedisCallback;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.messaging.simp.stomp.StompHeaderAccessor;
@@ -67,12 +69,20 @@ public class websocketEvents {
 
         }
 
-        redisClient.unlink(OnlineKey);
+        // redisClient.unlink(OnlineKey);
+        redisClient.execute((RedisCallback<Object>) connection -> {
+            connection.serverCommands().flushAll();
+            return null;
+        });
     }
 
     @EventListener
     public void disconnectEvent(SessionDisconnectEvent disconnect) {
         Principal username = disconnect.getUser();
+
+        if (username == null)
+            return;
+
         String OnlineKey = "Online:Players";
         String hashKey = username.getName();
         String OfflineKey = "Offline:Players";
@@ -80,25 +90,17 @@ public class websocketEvents {
 
         String value = redisClient.opsForValue().get(sessionKey);
 
-
         if (value != null) {
             String[] gameInfo = value.split(":");
             String SpctitorKey = "spctatore:" + gameInfo[0] + ":" + gameInfo[1];
 
-            redisClient.opsForSet().remove(SpctitorKey, hashKey);
+            Long count = redisClient.opsForSet().remove(SpctitorKey, hashKey);
 
             Map<String, String> res = new HashMap<>();
 
             res.put("status", "spectators");
-            res.put("count", "0");
+            res.put("count", count.toString());
             message.convertAndSend("/topic/game/" + gameInfo[0] + "/" + gameInfo[1] + "/status", res);
-
-
-            // Map<String, String> res = new HashMap<>();
-
-            // res.put("status", "spectators");
-            // res.put("count", "0");
-            // message.convertAndSend("/topic/game/" + gameInfo[0] + "/" + gameInfo[1] + "/status", res);
 
             redisClient.unlink(sessionKey);
 
@@ -121,8 +123,17 @@ public class websocketEvents {
         Users offlineUser = userRepo.findFirstByUsername(hashKey);
         Long userId = offlineUser.getUserId();
         for (String type : List.of("rapid", "blitz", "bullet")) {
-            redisClient.opsForZSet().remove("Matchmaking:" + type, userId.toString());
-            redisClient.opsForHash().delete("Matchmaking:" + type + ":Time", userId.toString());
+            Set<String> members = redisClient.opsForZSet().range("Matchmaking:" + type, 0, -1);
+            if (members != null) {
+                String uidPrefix = userId.toString() + ":";
+                for (String m : members) {
+                    if (m.startsWith(uidPrefix)) {
+                        redisClient.opsForZSet().remove("Matchmaking:" + type, m);
+                        redisClient.opsForHash().delete("Matchmaking:" + type + ":Time", m);
+                    }
+                }
+            }
+            redisClient.opsForHash().delete("Matchmaking", userId.toString());
         }
 
         List<Games> blackPlayerGames = gameRepo.findByBlackIdAndStatus(userId, "PLAYING");
@@ -205,7 +216,8 @@ public class websocketEvents {
             res.put("status", "connect");
             res.put("username", username.getName());
             res.put("player", "black");
-            message.convertAndSend("/topic/game/" + blackGame.getGameId() + "/status", res);
+            message.convertAndSend("/topic/game/" + blackGame.getGameType() + "/" + blackGame.getGameId() + "/status",
+                    res);
         } else if (whitePlayerGames != null && !whitePlayerGames.isEmpty()) {
             Map<String, String> res = new HashMap<>();
             Games whiteGame = whitePlayerGames.get(0);
@@ -215,7 +227,8 @@ public class websocketEvents {
             res.put("status", "connect");
             res.put("username", username.getName());
             res.put("player", "white");
-            message.convertAndSend("/topic/game/" + whiteGame.getGameId() + "/status", res);
+            message.convertAndSend("/topic/game/" + whiteGame.getGameType() + "/" + whiteGame.getGameId() + "/status",
+                    res);
         }
     }
 
@@ -227,45 +240,36 @@ public class websocketEvents {
         String username = principal.getName();
         String destination = accessor.getDestination();
         String specPrefix = "/topic/game/";
-        String prefix = "/topic/online/";
-
+        String prefix = "/topic/online";
         String OnlineKey = "Online:Players";
 
-        // List<Games> games = gameRepo.findByStatus("PLAYING");
-        // if (games == null || games.isEmpty())
-        // return;
-        // for (Games game : games) {
-        // String blackUser =
-        // userRepo.findFirstByUserId(game.getBlackId()).getUsername();
-        // String whiteUser =
-        // userRepo.findFirstByUserId(game.getWhiteId()).getUsername();
-        // if (destination != null && !destination.isEmpty()) {
-        // if (destination.contains(prefix + game.getGameId().toString())) {
-        // if (!principal.getName().equals(blackUser) &&
-        // !principal.getName().equals(whiteUser)) {
-        // count.merge(destination, 1, Integer::sum);
-        // subscriptionId.put(accessor.getSessionId() + ":" +
-        // accessor.getSubscriptionId(), destination);
-        // }
-        // }
-        // }
-        // }
+        System.out.println("====>[" + destination + "]");
 
         if (destination.contains(prefix)) {
             int start = destination.lastIndexOf("/") + 1;
             String hashKey = destination.substring(start, destination.length());
-            Map<String, String> res = new HashMap<>();
-            if (redisClient.opsForZSet().score(OnlineKey, hashKey) != null) {
-
-                res.put("status", "online");
+            System.out.println("====>" + hashKey);
+            if (hashKey.equals("online")) {
+                Long OnlinePlayers = redisClient.opsForZSet().size(OnlineKey);
+                Map<String, Object> count = new HashMap<>();
+                count.put("count", OnlinePlayers);
+                message.convertAndSend("/topic/online", count);
 
             } else {
-                res.put("status", "offline");
+                Map<String, String> res = new HashMap<>();
+                if (redisClient.opsForZSet().score(OnlineKey, hashKey) != null) {
+
+                    res.put("status", "online");
+
+                } else {
+                    res.put("status", "offline");
+                }
+                message.convertAndSend(destination, res);
             }
-            message.convertAndSend(destination, res);
-        } else if (destination.contains(specPrefix)) { // destination => [/topic/game/{gameType}/{gameId}/move]
         } else if (destination.contains(specPrefix)) { // destination => [/topic/game/{gameType}/{gameId}/move]
             String[] paths = destination.split("/");
+            if (paths.length < 6)
+                return;
             String gameType = paths[3];
             String gameId = paths[4];
 
@@ -278,6 +282,7 @@ public class websocketEvents {
             System.out.println("===> " + "Games:" + gameType + ":" + gameId);
             if (!gameRedis.containsKey("white"))
                 return;
+            subscriptionId.put(accessor.getSessionId() + ":" + accessor.getSubscriptionId(), destination);
 
             if ("move".equals(paths[5])) {
 
@@ -294,16 +299,6 @@ public class websocketEvents {
 
             }
         }
-
-        // if (destination != null && !destination.isEmpty()) {
-        // count.merge(destination, 1, Integer::sum);
-        // subscriptionId.put(accessor.getSessionId() + ":" +
-        // accessor.getSubscriptionId() + ":" + principal.getName(), destination);
-        // count.merge(destination, 1, Integer::sum);
-        // subscriptionId.put(accessor.getSessionId() + ":" +
-        // accessor.getSubscriptionId() + ":" + principal.getName(), destination);
-
-        // }
 
     }
 
@@ -322,6 +317,8 @@ public class websocketEvents {
         if (destination != null && newDist != null) {
             if (newDist.contains(specPrefix)) {
                 String[] paths = destination.split("/");
+                if (paths.length < 6)
+                    return;
                 String gameType = paths[3];
                 String gameId = paths[4];
                 Map<Object, Object> gameRedis = redisClient.opsForHash().entries("Games:" + gameType + ":" + gameId);
@@ -335,11 +332,11 @@ public class websocketEvents {
                         return;
                     String SpctitorKey = "spctatore:" + gameType + ":" + gameId;
                     // redisClient.opsForSet().add(SpctitorKey, username);
-                    redisClient.opsForSet().remove(SpctitorKey, username);
+                    Long count = redisClient.opsForSet().remove(SpctitorKey, username);
                     Map<String, String> res = new HashMap<>();
 
                     res.put("status", "spectators");
-                    res.put("count", "0");
+                    res.put("count", count.toString());
                     message.convertAndSend("/topic/game/" + gameType + "/" + gameId + "/status", res);
 
                     // String sessionKey = "session:" + username;

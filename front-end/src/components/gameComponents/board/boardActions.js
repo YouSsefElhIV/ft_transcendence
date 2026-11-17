@@ -320,12 +320,8 @@ export function onPieceDrop({ sourceSquare, targetSquare, Websocket }) {
             return;
         }
         if (isTrue(sound_effects)) {
-            // const sound = new Audio(errorSound);
-            // sound.play();
             play("error");
         }
-
-        console.log(error);
     }
 }
 
@@ -401,8 +397,6 @@ export function onPieceClick({ square, setSquareStyle, setPiece, piece }) {
     const gameStatus = useGameStore.getState().status;
     const style = {};
 
-    console.log(piece);
-
 
     if (!piece || !piece.pieceType) {
         updateStyle(setSquareStyle, null);
@@ -424,8 +418,6 @@ export function onPieceClick({ square, setSquareStyle, setPiece, piece }) {
 
     const board = new Chess(fen, { skipValidation: true });
     const turn = board.turn();
-
-    console.log(turn);
 
 
     if (turn === 'w' && gameStatus === "PLAYING") {
@@ -533,9 +525,6 @@ export function onPieceClick({ square, setSquareStyle, setPiece, piece }) {
         }
         try {
             validMoves = board.moves({ square: square, verbose: true });
-            console.log(board.fen());
-            console.log(board.ascii());
-            console.log(validMoves);
         } catch (e) {
             console.log(e);
             // setPiece(null);

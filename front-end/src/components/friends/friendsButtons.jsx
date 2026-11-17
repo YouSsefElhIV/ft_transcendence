@@ -3,6 +3,9 @@ import { isTrue } from "../../store/gameSettingStore";
 import api from "../AuthComponents/axiosInstance"
 import { useWebsocket } from "../../WebSocket/websocketContext";
 import { useEffect, useState } from "react";
+import { setFriendStatus, useFriendsStore } from "../../store/friendsStore";
+import { UserMinus, UserX } from "lucide-react";
+import { setUserStore } from "../../store/userStore";
 
 
 function addFriend(username, Websocket, connect) {
@@ -26,16 +29,22 @@ async function rejectRequest(username) {
     return await api.post("/v1/friends/action", { username: username, action: "reject" })
 }
 
+async function blockUser(username, action) {
+    return await api.post("/v1/friends/action", { username: username, action: action })
+}
 
 
 
 export function GetButtons({ username }) {
     const { Websocket, connect } = useWebsocket();
-    const [result, setResult] = useState("loading")
+    const [result, setResult] = useState("loading");
+    const status = useFriendsStore(state => state.status);
+    const user = useFriendsStore(state => state.username);
+
+    console.log("^^^^^^^" + status);
 
     useEffect(() => {
         let isMounted = true;
-
         const getStatus = async () => {
             try {
 
@@ -52,6 +61,13 @@ export function GetButtons({ username }) {
                     else
                         setResult("pending");
                 }
+                else if (res.data.status === "block") {
+                    if (isTrue(res.data.sender)) {
+                        setResult("blocked");
+                    } else {
+                        setResult("friends");
+                    }
+                }
                 else {
                     setResult("none");
                 }
@@ -63,27 +79,20 @@ export function GetButtons({ username }) {
         }
         getStatus();
         return () => { isMounted = false; }
-    }, [username])
+    }, [username, status])
 
-    // useEffect(() => {
-    //     if (!connect || !Websocket)
-    //         return;
-    //     const sub = Websocket.subscribe("/private/topic/friend/" + username, (msg) => {
-    //         const data = JSON.parse(msg.body);
-    //         if (isTrue(data.isFriend)) {
-    //             setResult("friends");
-    //         } else if (isTrue(data.sendReques)) {
-    //             setResult("pending")
-    //         }
-    //         else if (isTrue(data.isWaiting)) {
-    //             setResult("waite")
-    //         }
-    //         else {
-    //             setResult("none");
-    //         }
-    //     });
-    //     return () => { sub.unsubscribe(); }
-    // }, [connect, username, Websocket])
+    useEffect(() => {
+        if (status === "Friends")
+            setResult("friends");
+        else if (status === "pending") {
+            if (username === user) {
+                setResult("pending");
+            } else
+                setResult("waite");
+        } else if (status === "NOT") {
+            setResult("none");
+        }
+    }, [status, username])
 
     const addFr = () => {
         try {
@@ -112,30 +121,91 @@ export function GetButtons({ username }) {
 
         }
     }
+    const block = async () => {
+        try {
+            blockUser(username, "block");
+            setFriendStatus(username, "blocked");
+            setResult("blocked");
+        } catch (e) {
+
+        }
+    }
+    const unblock = async () => {
+        try {
+            blockUser(username, "unblock");
+            setFriendStatus(username, "friends");
+            setResult("friends");
+        } catch (e) {
+
+        }
+    }
 
     if (result === "none") {
-        return <>
-            <button onClick={addFr}>
-                add friend
+        return (
+            <button
+                onClick={addFr}
+                className="inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold text-slate-950 bg-amber-400 hover:bg-amber-300 active:scale-95 disabled:opacity-50 disabled:pointer-events-none rounded-xl shadow-md hover:shadow-amber-400/20 transition-all duration-200 cursor-pointer"
+            >
+                Add Friend
             </button>
-        </>
+        );
     } else if (result === "friends") {
-        return <>
-            <button onClick={remove}>
-                Remove</button>
-        </>
+        return (
+            <div className="flex items-center justify-center gap-2.5">
+                <button
+                    onClick={remove}
+                    className="inline-flex items-center justify-center gap-2 px-3.5 py-2 text-sm font-medium text-slate-300 hover:text-white bg-slate-800/60 hover:bg-slate-800 active:scale-95 border border-slate-700/60 hover:border-slate-600 rounded-xl transition-all duration-200 cursor-pointer shadow-sm"
+                >
+                    <UserMinus className="w-4 h-4 text-slate-400" />
+                    <span>Remove</span>
+                </button>
+
+                <button
+                    onClick={block}
+                    className="inline-flex items-center justify-center gap-2 px-3.5 py-2 text-sm font-medium text-rose-400 hover:text-rose-300 bg-rose-500/10 hover:bg-rose-500/20 active:scale-95 border border-rose-500/20 hover:border-rose-500/40 rounded-xl transition-all duration-200 cursor-pointer shadow-sm"
+                >
+                    <UserX className="w-4 h-4 text-rose-400" />
+                    <span>Block</span>
+                </button>
+            </div>
+        );
     } else if (result === "pending") {
-        return <>
-            <button onClick={accept}
-            >Accept</button>
-            <button onClick={reject}>
-                Reject
-            </button>
-        </>
+        return (
+            <div className="flex items-center gap-2">
+                <button
+                    onClick={accept}
+                    className="inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold text-emerald-950 bg-emerald-400 hover:bg-emerald-300 active:scale-95 rounded-xl shadow-md hover:shadow-emerald-400/20 transition-all duration-200 cursor-pointer"
+                >
+                    Accept
+                </button>
+                <button
+                    onClick={reject}
+                    className="inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold text-slate-300 hover:text-white bg-slate-800/80 hover:bg-slate-700/80 active:scale-95 border border-slate-700/60 rounded-xl transition-all duration-200 cursor-pointer"
+                >
+                    Reject
+                </button>
+            </div>
+        );
     } else if (result === "waite") {
-        return <>
-            <p>Waiting ...</p>
-        </>
+        return (
+            <div className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-amber-400 bg-amber-400/10 border border-amber-400/20 rounded-xl">
+                <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse" />
+                <span>Friend request sent</span>
+            </div>
+        );
+    } else if (result === "blocked") {
+        return (
+            <button
+                onClick={unblock}
+                className="inline-flex items-center justify-center gap-2 px-3.5 py-2 text-sm font-medium text-green-400 hover:text-green-300 bg-green-500/10 hover:bg-green-500/20 active:scale-95 border border-green-500/20 hover:border-green-500/40 rounded-xl transition-all duration-200 cursor-pointer shadow-sm"
+            >
+                <UserX className="w-4 h-4 text-green-400" />
+                <span>UnBlock</span>
+            </button>
+        )
     }
-    return <></>
+
+    return null;
 }
+
+// <UserX color="#FFC300" />

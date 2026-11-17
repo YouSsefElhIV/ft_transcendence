@@ -1,4 +1,4 @@
-import { create} from 'zustand';
+import { create } from 'zustand';
 
 export const useGameStore = create((set) => ({
     id: 0,
@@ -9,19 +9,21 @@ export const useGameStore = create((set) => ({
     spectators: 0,
     player: "",
     message: "",
+    baseTime: 0, // sec
+    additionTime: 0, // sec
 
 }))
 
 export function setWinner(winner) {
-    useGameStore.setState({winner});
+    useGameStore.setState({ winner });
 }
 
 export function setSpectators(spectators) {
-    useGameStore.setState({spectators});
+    useGameStore.setState({ spectators });
 }
 
 export function setGameStatus(status) {
-    useGameStore.setState({status});
+    useGameStore.setState({ status });
 }
 
 export function setGame(game) {
@@ -29,5 +31,12 @@ export function setGame(game) {
 }
 
 export function setGameMessage(msg) {
-    useGameStore.setState({message: msg});
+    useGameStore.setState({ message: msg });
+}
+
+export function setBaseTime(min, sec) {
+    useGameStore.setState({
+        baseTime: min, // sec
+        additionTime: sec, // sec
+    })
 }

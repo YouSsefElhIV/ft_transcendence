@@ -17,8 +17,6 @@ export default function PlayerClock({ color }) {
 
     const Time = useBoardStore(state => color === "white" ? state.whiteTime : state.blackTime);
 
-    console.log("===> " + color + ":" + Time)
-
 
     // const [myTime, setMyTime] = useState(Time);
 
@@ -56,6 +54,12 @@ export default function PlayerClock({ color }) {
     useEffect(() => {
         // setMyTime(Time);
         if (GameStatus === "FINISHED" || GameStatus === "DRAW" || GameStatus === "ABORTED") {
+            // if (turn === 'b') {
+            //     setTime("black", Number(Timer.value));
+            // }
+            // else {
+            //     setTime("white", Number(Timer.value));
+            // }
             return;
         }
         if (color === "white" && turn === 'b')
@@ -64,7 +68,6 @@ export default function PlayerClock({ color }) {
             return;
 
         const interval = setInterval(() => {
-            // setMyTime(prev => Math.max(0, prev - 100))
             Timer.value = Math.max(0, Timer.value - 100);
         }, 100);
         // const colok = setInterval(() => {

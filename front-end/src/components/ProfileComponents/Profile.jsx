@@ -53,7 +53,7 @@ export default function Profile ( ){
         <div className="flex flex-col h-full min-h-screen w-[85%] mt-2 gap-2">
             <TopProfile username={ playerData.username } image={image} bio={ playerData.bio }
                 joiningDate={ playerData.joiningDate.split('T')[0] } totalFriends={playerData.totalFriends}
-                self={playerData.self} is_banned={playerData.is_banned} is_suspended={playerData.is_suspended} />
+                self={playerData.self} is_banned={playerData.is_banned} is_suspended={playerData.is_suspended} url_user={username}/>
             
             <div className="h-auto gap-2 flex flex-col">
                 <Tabs tabSelected={tabSelected} setTabSelected={setTabSelected} />

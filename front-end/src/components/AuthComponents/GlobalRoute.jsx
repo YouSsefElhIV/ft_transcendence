@@ -5,7 +5,7 @@ import api from './axiosInstance'
 
 function GlobalRoute(){
 
-    const { setAuthenticated, authenticated, setSetup, loading, setLoading, setReseting, reseting, setup, twoFa, setTwoFa, role, setRole, username, setUsername} = useContext(AuthContext)
+    const { setAuthenticated, authenticated, setSetup, loading, setLoading, setReseting, reseting, setup, twoFa, setTwoFa, role, setRole, username, setUsername, image, setImage} = useContext(AuthContext)
 
     useEffect ( () => {
         async function verify(){
@@ -19,6 +19,13 @@ function GlobalRoute(){
                 setTwoFa(response?.data?.twoFa)
                 setRole(response?.data?.role)
                 setUsername(response?.data?.username)
+
+                const imageResponse = await api.get(`/images/${response?.data?.username}`,
+                {
+                    responseType: "blob"
+                })
+
+                setImage(URL.createObjectURL(imageResponse?.data))
 
             }catch(e){
 
@@ -34,7 +41,7 @@ function GlobalRoute(){
         verify()
     }, [])
 
-    if (authenticated === undefined || setup === undefined || reseting === undefined || twoFa === undefined || role === undefined || username === undefined)
+    if (authenticated === undefined || setup === undefined || reseting === undefined || twoFa === undefined || role === undefined || username === undefined || image === undefined)
         return <div> Waiting... </div>
     else
         return (<Outlet />)

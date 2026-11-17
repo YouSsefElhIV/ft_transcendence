@@ -62,6 +62,7 @@ function App() {
   const [ twoFa, setTwoFa ] = useState()
   const [ role, setRole ] = useState("")
   const [ username, setUsername ] = useState("")
+  const [ image, setImage ] = useState(null)
 
   return (
     <>
@@ -70,7 +71,7 @@ function App() {
         <Toaster theme="dark" />
         <Notification />
         <MatchmakingListener/>
-        <AuthContext.Provider value={{ authenticated, setAuthenticated, setup, setSetup, loading, setLoading, otpTimer, setOtpTimer, reseting, setReseting, twoFa, setTwoFa, role, setRole, username, setUsername }}>
+        <AuthContext.Provider value={{ authenticated, setAuthenticated, setup, setSetup, loading, setLoading, otpTimer, setOtpTimer, reseting, setReseting, twoFa, setTwoFa, role, setRole, username, setUsername, image, setImage }}>
           <ErrorContext.Provider value={{ errorTitle, setErrorTitle, errorMessage, setErrorMessage, successMessage, setSuccessMessage }}>
             <Routes>
 

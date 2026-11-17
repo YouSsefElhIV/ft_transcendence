@@ -20,7 +20,7 @@ CREATE TABLE player
 
 CREATE TABLE friends
 (
-    id BIGINT PRIMARY KEY,
+    id BIGSERIAL PRIMARY KEY ,
 
     sender_id BIGINT NOT NULL REFERENCES "users"(user_id) ON DELETE CASCADE,
     reciever_id BIGINT NOT NULL REFERENCES "users"(user_id) ON DELETE CASCADE,
@@ -67,13 +67,17 @@ CREATE TABLE games
     black_elo BIGINT NOT NULL,
     game_type varchar(20) NOT NULL check (game_type IN ('blitz', 'rapid', 'bullet')),
     time_stamp TIMESTAMP NOT NULL DEFAULT NOW(),
-    result varchar(20) check (result IN ('black win', 'white win', 'draw', 'stalemate')),
+    result varchar(20) check (result IN ('black win', 'white win', 'draw')),
     status varchar(20) CHECK(status IN ('WAITING','PLAYING','FINISHED')),
-    reason varchar(20) CHECK(reason IN ('checkmate', 'time', 'resign')),
+    reason varchar(20) CHECK(reason IN ('checkmate', 'time', 'resign', 'stalemate')),
     message varchar(256) NOT NULL,
     whiteEx DOUBLE PRECISION NOT NULL, -- for calculat white elo when win los and draw
     blackEx DOUBLE PRECISION NOT NULL, -- for calculat black elo when win los and draw
-    KFact INT NOT NULL DEFAULT 20
+    KFact INT NOT NULL DEFAULT 20,
+    initial_time BIGINT NOT NULL, -- the initial time for each player
+    increment   BIGINT NOT NULL, -- additional time for each move
+    white_time  BIGINT, -- remaind time for white player when game is end
+    black_time  BIGINT -- remaind time for black player when game is end
 );
 
 CREATE TABLE moves
@@ -588,134 +592,54 @@ INSERT INTO elo (player_id, rating_type, rating_value) VALUES
 (54, 'rapid', 1510),
 (54, 'bullet', 1390);
 
-INSERT INTO friends (id, sender_id, reciever_id, status) VALUES
--- ── admin (3) — many friends so /messages is rich ──
-(1,  3,  2,  'friends'),   -- admin ↔ zaissi
-(2,  1,  3,  'friends'),   -- YouSsefElhIV ↔ admin
-(3,  3,  4,  'friends'),   -- admin ↔ client19
-(4,  5,  3,  'friends'),   -- xxplayerxx ↔ admin
-(5,  6,  3,  'pending'),   -- noClient → admin  (incoming)
-(6,  3,  7,  'pending'),   -- admin → Test      (outgoing)
-(7,  3,  8,  'friends'),   -- admin ↔ client23
-(8,  3,  9,  'friends'),   -- admin ↔ client24
+-- INSERT INTO friends ( sender_id, reciever_id, status) VALUES
+-- -- ── admin (3) — many friends so /messages is rich ──
+-- (3,  2,  'friends'),   -- admin ↔ zaissi
+-- (1,  3,  'friends'),   -- YouSsefElhIV ↔ admin
+-- (3,  4,  'friends'),   -- admin ↔ client19
+-- (5,  3,  'friends'),   -- xxplayerxx ↔ admin
+-- (6,  3,  'pending'),   -- noClient → admin  (incoming)
+-- (3,  7,  'pending'),   -- admin → Test      (outgoing)
+-- (3,  8,  'friends'),   -- admin ↔ client23
+-- (3,  9,  'friends'),   -- admin ↔ client24
 
--- ── client19 (4) ──
-(9,  4, 10,  'friends'),   -- client19 ↔ client25
-(10, 4, 11,  'friends'),   -- client19 ↔ client26
-(11, 12, 4,  'pending'),   -- client27 → client19  (incoming)
+-- -- ── client19 (4) ──
+-- (4, 10,  'friends'),   -- client19 ↔ client25
+-- (4, 11,  'friends'),   -- client19 ↔ client26
+-- (12, 4,  'pending'),   -- client27 → client19  (incoming)
 
--- ── others (spread across the roster) ──
-(12, 5, 10,  'friends'),   -- xxplayerxx ↔ client25
-(13, 6,  7,  'friends'),   -- noClient  ↔ Test
-(14, 13, 14, 'friends'),   -- bss       ↔ client29
-(15, 15, 16, 'friends'),   -- client30  ↔ client31
-(16, 17, 18, 'friends'),   -- client32  ↔ client33
-(17, 19, 20, 'friends'),   -- client34  ↔ client35
-(18, 21, 22, 'pending'),   -- client36  → client37
-(19, 23, 24, 'friends'),   -- user102   ↔ client39
-(20, 25, 26, 'friends');   -- client40  ↔ client41
+-- -- ── others (spread across the roster) ──
+-- (5, 10,  'friends'),   -- xxplayerxx ↔ client25
+-- (6,  7,  'friends'),   -- noClient  ↔ Test
+-- (13, 14, 'friends'),   -- bss       ↔ client29
+-- (15, 16, 'friends'),   -- client30  ↔ client31
+-- (17, 18, 'friends'),   -- client32  ↔ client33
+-- (19, 20, 'friends'),   -- client34  ↔ client35
+-- (21, 22, 'pending'),   -- client36  → client37
+-- (23, 24, 'friends'),   -- user102   ↔ client39
+-- (25, 26, 'friends');   -- client40  ↔ client41
 
-
-
-WITH game_data(opponent_id, game_type, days_ago, admin_white, result, reason, message) AS (
-    VALUES
-    -- BLITZ (15)
-    (1,'blitz',39,true,'white win','checkmate','White wins by checkmate'),
-    (2,'blitz',36,false,'black win','time','Black wins on time'),
-    (4,'blitz',33,true,'draw',NULL,'Game drawn by agreement'),
-    (1,'blitz',30,false,'white win','resign','Black resigns'),
-    (2,'blitz',27,true,'black win','checkmate','Black wins by checkmate'),
-    (4,'blitz',24,false,'draw',NULL,'Game drawn by agreement'),
-    (1,'blitz',21,true,'white win','time','Black runs out of time'),
-    (2,'blitz',18,false,'black win','checkmate','Black wins by checkmate'),
-    (4,'blitz',15,true,'draw',NULL,'Game ends in stalemate'),
-    (1,'blitz',12,false,'white win','checkmate','White wins by checkmate'),
-    (2,'blitz',9,true,'black win','resign','White resigns'),
-    (4,'blitz',7,false,'draw',NULL,'Game drawn by agreement'),
-    (1,'blitz',5,true,'white win','checkmate','White wins by checkmate'),
-    (2,'blitz',3,false,'black win','time','White runs out of time'),
-    (4,'blitz',2,true,'draw',NULL,'Game drawn by agreement'),
-
-    -- RAPID (13)
-    (1,'rapid',38,false,'black win','checkmate','Black wins by checkmate'),
-    (2,'rapid',35,true,'white win','resign','Black resigns'),
-    (4,'rapid',32,false,'draw',NULL,'Game drawn by agreement'),
-    (1,'rapid',29,true,'black win','time','White runs out of time'),
-    (2,'rapid',26,false,'white win','checkmate','White wins by checkmate'),
-    (4,'rapid',23,true,'draw',NULL,'Game ends in stalemate'),
-    (1,'rapid',20,false,'black win','resign','White resigns'),
-    (2,'rapid',17,true,'white win','checkmate','White wins by checkmate'),
-    (4,'rapid',14,false,'draw',NULL,'Game drawn by agreement'),
-    (1,'rapid',11,true,'black win','checkmate','Black wins by checkmate'),
-    (2,'rapid',8,false,'white win','time','Black runs out of time'),
-    (4,'rapid',6,true,'white win','resign','Black resigns'),
-    (1,'rapid',4,false,'draw',NULL,'Game drawn by agreement'),
-
-    -- BULLET (12)
-    (2,'bullet',34,true,'white win','time','Black runs out of time'),
-    (4,'bullet',31,false,'black win','checkmate','Black wins by checkmate'),
-    (1,'bullet',28,true,'draw',NULL,'Game drawn by agreement'),
-    (2,'bullet',25,false,'white win','resign','Black resigns'),
-    (4,'bullet',22,true,'black win','checkmate','Black wins by checkmate'),
-    (1,'bullet',19,false,'draw',NULL,'Game ends in stalemate'),
-    (2,'bullet',16,true,'white win','checkmate','White wins by checkmate'),
-    (4,'bullet',13,false,'black win','time','White runs out of time'),
-    (1,'bullet',10,true,'draw',NULL,'Game drawn by agreement'),
-    (2,'bullet',6,false,'white win','checkmate','White wins by checkmate'),
-    (4,'bullet',3,true,'black win','resign','White resigns'),
-    (1,'bullet',1,false,'black win','checkmate','Black wins by checkmate')
-),
-ordered_games AS (
-    SELECT *,
-        ROW_NUMBER() OVER (ORDER BY days_ago DESC, game_type, opponent_id) AS game_order
-    FROM game_data
-),
-ratings AS (
-    SELECT
-        g.*,
-        CASE g.game_type
-            WHEN 'blitz' THEN 1800
-            WHEN 'rapid' THEN 1800
-            WHEN 'bullet' THEN 1800
-        END AS initial_rating,
-        e.rating_value AS opponent_rating
-    FROM ordered_games g
-    JOIN elo e
-      ON e.player_id = g.opponent_id
-     AND e.rating_type = g.game_type
-),
-progression AS (
-    SELECT *,
-        CASE WHEN admin_white THEN initial_rating ELSE opponent_rating END AS white_elo,
-        CASE WHEN admin_white THEN opponent_rating ELSE initial_rating END AS black_elo,
-        CASE
-            WHEN admin_white THEN
-                1.0 / (1.0 + POWER(10.0, (opponent_rating - initial_rating)::double precision / 400.0))
-            ELSE
-                1.0 / (1.0 + POWER(10.0, (initial_rating - opponent_rating)::double precision / 400.0))
-        END AS admin_expected
-    FROM ratings
-)
 INSERT INTO games (
-    white_id, black_id, white_elo, black_elo, game_type,
-    time_stamp, result, status, reason, message,
-    whiteEx, blackEx, KFact
+    white_id, black_id, white_elo, black_elo,
+    game_type, time_stamp, result, status, reason,
+    message, whiteEx, blackEx, KFact,
+    initial_time, increment, white_time, black_time
 )
 SELECT
-    CASE WHEN admin_white THEN 3 ELSE opponent_id END,
-    CASE WHEN admin_white THEN opponent_id ELSE 3 END,
-    white_elo,
-    black_elo,
-    game_type,
-    NOW() - (days_ago || ' days')::interval,
-    result,
+    CASE WHEN n % 2 = 0 THEN p1 ELSE p2 END,
+    CASE WHEN n % 2 = 0 THEN p2 ELSE p1 END,
+    1500 + FLOOR(random() * 500)::BIGINT,
+    1500 + FLOOR(random() * 500)::BIGINT,
+    (ARRAY['rapid', 'blitz', 'bullet'])[1 + FLOOR(random() * 3)::INT],
+    NOW() - random() * INTERVAL '180 days',
+    (ARRAY['white win', 'black win', 'draw'])[1 + FLOOR(random() * 3)::INT],
     'FINISHED',
-    reason,
-    message,
-    1.0 / (1.0 + POWER(10.0, (black_elo - white_elo)::double precision / 400.0)),
-    1.0 / (1.0 + POWER(10.0, (white_elo - black_elo)::double precision / 400.0)),
-    20
-FROM progression;
-
--- Note: use the chronological Elo progression block below
--- if you need each game's stored Elo to reflect the previous game's result.
+    (ARRAY['checkmate', 'resign', 'time', 'stalemate'])[1 + FLOOR(random() * 4)::INT],
+    'Game completed successfully',
+    0.5, 0.5, 20, 300, 3, 30, 30
+FROM (
+    SELECT a.user_id AS p1, b.user_id AS p2
+    FROM users a
+    JOIN users b ON a.user_id < b.user_id
+) pairs
+CROSS JOIN LATERAL generate_series(1, FLOOR(random() * 41)::INT) AS n;

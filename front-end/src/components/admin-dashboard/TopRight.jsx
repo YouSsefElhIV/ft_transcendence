@@ -11,7 +11,7 @@ import { useNotificationStore } from "../../store/notificationStore";
 import { GetTimeByDayjs } from "../gameComponents/chat";
 import { isTrue } from "../../store/gameSettingStore";
 import { useNavigate } from "react-router-dom";
-import { setUserStore } from "../../store/userStore";
+import { setUserStore, useUserStore } from "../../store/userStore";
 
 
 const ICONS = {
@@ -218,12 +218,10 @@ export default function TopRight() {
 
   function getHtmlUsers() {
     return users?.map((e) => (
-      <Link key={e} className="block px-4 py-2 text-white text-xs lg:text-sm lg:font-normal hover:bg-gray-700/50 hover:text-bright_golden transition-colors truncate" to={`/user/${e}`}>{e}</Link>
+      <Link key={e} className="block px-4 py-2 text-white text-xs lg:text-sm lg:font-normal hover:bg-gray-700/50 hover:text-bright_golden transition-colors truncate" to={`/players/${e}`}>{e}</Link>
     ))
   }
 
-
-  console.log(notificaion);
 
   function getNotification() {
     return notificaion.map((e, i) => {
@@ -232,7 +230,7 @@ export default function TopRight() {
           key={`${e.time}-${i}`}
           onClick={() => {
             setShowNot(false);
-            nav(`/user/${e.sender}`);
+            nav(`/players/${e.sender}`);
           }}
           className={`w-full flex gap-3 px-4 py-3 text-left transition-colors
                   hover:bg-secondary/60 border-b border-border_color/50
@@ -318,6 +316,7 @@ export default function TopRight() {
                       role="option"
                       className={`w-full flex items-center justify-between gap-2 px-3 py-2 text-left text-sm
                     text-text_primary transition-colors bg-secondary hover:bg-gray-700/50 hover:text-bright_golden truncate }`}
+                    to={`/players/${username}`}
                     >
                       <span className="truncate">{username}</span>
                       <ChevronRight className="size-4 text-text_secondary flex-none" />
