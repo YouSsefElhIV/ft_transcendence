@@ -20,7 +20,7 @@ import { addPlayedGames, setOnlineUsers, setUserStore, useUserStore } from "../.
 
 function OnlineUsers() {
 
-  const { Websocket, connect } = useWebsocket();
+  const { Websocket, connect, session } = useWebsocket();
   const online = useUserStore((state) => state.online);
 
   useEffect(() => {
@@ -32,7 +32,7 @@ function OnlineUsers() {
     });
 
     return () => { sub.unsubscribe() }
-  }, [connect, Websocket])
+  }, [connect, Websocket, session])
   return (
     <>
       <div className="hidden md:flex items-center gap-5 bg-[#FFC300] hover:bg-[#FFD640] text-black font-bold py-3 px-5 rounded-full

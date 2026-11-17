@@ -23,7 +23,7 @@ const stat = {
 export default function useGame(gameId, gameType, endRef) {
 
 
-  const { Websocket, connect } = useWebsocket();
+  const { Websocket, connect, session } = useWebsocket();
   const nav = useNavigate();
   // const status = useStatusStore(state => state.status);
   // const GameStatus = useGameStore(state => state.status);
@@ -266,7 +266,7 @@ export default function useGame(gameId, gameType, endRef) {
         subprivet.unsubscribe();
       }
     };
-  }, [connect, gameId, gameType]);
+  }, [connect, gameId, gameType, session]);
 
 
   // return ({
