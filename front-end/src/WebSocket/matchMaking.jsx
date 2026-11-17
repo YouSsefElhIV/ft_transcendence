@@ -4,6 +4,7 @@ import { useNavigate } from "react-router-dom";
 import { useWebsocket } from "./websocketContext";
 import { useEffect } from "react";
 import { toast } from "sonner";
+import { setCancelChallenge } from "../store/notificationStore";
 
 //   if (!connect)
 //     return;
@@ -37,7 +38,7 @@ import { toast } from "sonner";
 // }
 
 export default function MatchmakingListener() {
-  const { Websocket, connect } = useWebsocket();
+  const { Websocket, connect, session } = useWebsocket();
   const nav = useNavigate();
 
   useEffect(() => {
@@ -52,9 +53,11 @@ export default function MatchmakingListener() {
         } else if (body.status === "SEARCHING") {
           toast.info("Searching for an opponent...");
         } else if (body.status === "CANCEL") {
-          if (body.message === "Rematch")
+          if (body.message === "Rematch") {
             toast.info("The Challenge is Cancled!");
-          else
+
+            setCancelChallenge(true);
+          } else
             toast.info("Search cancelled");
         }
       } catch (e) {
@@ -68,7 +71,7 @@ export default function MatchmakingListener() {
       } catch {
       }
     };
-  }, [connect, Websocket, nav]);
+  }, [connect, Websocket, nav, session]);
 
   return null;
 }

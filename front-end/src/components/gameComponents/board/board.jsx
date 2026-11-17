@@ -263,7 +263,7 @@ export default function Board() {
 
 export function RandomBoard({ id, type }) {
     const [squareStyle, setSquareStyle] = useState({})
-    const { Websocket, connect } = useWebsocket();
+    const { Websocket, connect, session } = useWebsocket();
     const [fen, setFen] = useState("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1");
     // const [moveTo, setMoveTo] = useState(null);
     // const [moveFrom, setMoveFrom] = useState(null);
@@ -281,7 +281,7 @@ export function RandomBoard({ id, type }) {
             }
         );
         return () => { sub.unsubscribe(); }
-    }, [id, type, connect])
+    }, [id, type, connect, session])
 
     useEffect(() => {
         const time = setInterval(() => {
