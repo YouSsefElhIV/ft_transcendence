@@ -1006,7 +1006,6 @@ public class WebSocketController {
             // send reject response and show it with toast sonnar
             String gameType = msg.get("gameType");
             String hashKey = "Match:" + gameType;
-            redis.opsForHash().delete(hashKey, desUser);
             Users user = userRepo.findFirstByUsername(username);
             if (redis.opsForHash().get(hashKey, desUser) == null) {
                 Map<String, Object> res = new HashMap<>();
@@ -1037,12 +1036,21 @@ public class WebSocketController {
                 message.convertAndSendToUser(username, "/topic/notification", err);
                 return;
             }
+            // redis.opsForHash().delete(hashKey, desUser);
+            // Map<String, String> res = new HashMap<>();
+            // res.put("type", type);
+            // res.put("user", username);
+            // // res.put("", hashKey)
+            // message.convertAndSendToUser(desUser, "/topic/notification", res);
 
-            Map<String, String> res = new HashMap<>();
-            res.put("type", type);
-            res.put("user", username);
-            // res.put("", hashKey)
-            message.convertAndSendToUser(desUser, "/topic/notification", res);
+            // String gameType = msg.get("gameType");
+            // String hashKey = "Match:" + gameType;
+            redis.opsForHash().delete(hashKey, username);
+            Map<String, String> response = new HashMap<>();
+            response.put("status", "CANCEL");
+            response.put("message", "Rematch");
+            message.convertAndSendToUser(username, "/queue/matchmaking", response);
+            message.convertAndSendToUser(desUser, "/queue/matchmaking", response);
         } else if ("accept".equals(type)) {
             String gameType = msg.get("gameType");
             String hashKey = "Match:" + gameType;

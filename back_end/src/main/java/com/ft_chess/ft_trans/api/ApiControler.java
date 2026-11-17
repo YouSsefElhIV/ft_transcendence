@@ -105,7 +105,7 @@ public class ApiControler {
         Long userId = jwt.extractUserId(cookie);
         PageRequest page = PageRequest.of(size, 10);
 
-        Page<Notification> allNot = notificationRepo.findByPlayerIdOrderById(userId, page);
+        Page<Notification> allNot = notificationRepo.findByPlayerIdOrderByTimeDesc(userId, page);
         List<Map<String, String>> notification = new ArrayList<>();
 
         if (allNot != null && !allNot.isEmpty()) {

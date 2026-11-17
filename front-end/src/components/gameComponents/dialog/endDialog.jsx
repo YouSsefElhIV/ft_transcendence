@@ -33,7 +33,7 @@ function renderRatingChange(player, winner) {
 
 export default function EndDialog({ endRef }) {
 
-  const { Websocket, connect } = useWebsocket();
+  const { Websocket, connect, session } = useWebsocket();
   const nav = useNavigate();
   const GameStatus = useGameStore.getState().status;
   const GameMessage = useGameStore.getState().message;

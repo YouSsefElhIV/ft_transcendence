@@ -96,7 +96,7 @@ import { useEffect, useState } from "react";
 
 
 export function NewOpenent({search}) {
-    const { Websocket, connect } = useWebsocket();
+    const { Websocket, connect, session } = useWebsocket();
     const nav = useNavigate();
     const id = useGameStore(state => state.id);
     const [status, setStatus] = useState(false);

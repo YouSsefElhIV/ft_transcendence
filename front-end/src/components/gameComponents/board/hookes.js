@@ -34,7 +34,7 @@ export function useBoard({ setSquareStyle }) {
 
 export function useWebsocketHook({ setSquareStyle }) {
     const id = useGameStore(state => state.id);
-    const { Websocket, connect } = useWebsocket();
+    const { Websocket, connect, session } = useWebsocket();
     // const prmoves = useBoardStore(state => state.prmoves);
     const isBlack = usePlayer(state => state.blackPlayer.isYou);
     const sound_effect = useGameSettingStore(state => state.sound_effects);
@@ -94,5 +94,5 @@ export function useWebsocketHook({ setSquareStyle }) {
             subMove.unsubscribe();
         };
 
-    }, [connect, id, gameType]);
+    }, [connect, id, gameType, session]);
 }

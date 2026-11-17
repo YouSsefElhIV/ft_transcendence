@@ -1,6 +1,7 @@
 
 import { useEffect, useState } from "react";
 import { useWebsocket } from "../../WebSocket/websocketContext";
+import api from "../AuthComponents/axiosInstance";
 
 
 // export function useGetOnline(username) {
@@ -47,12 +48,13 @@ import { useWebsocket } from "../../WebSocket/websocketContext";
 // }
 
 export function useGetOnline(username) {
-    const {Websocket, connect} = useWebsocket();
+    const { Websocket, connect, session } = useWebsocket();
     const [result, setResult] = useState(false);
+    const [image, setImage] = useState(null);
 
     useEffect(() => {
         if (!connect || username == null)
-            return ;
+            return;
         const sub = Websocket.subscribe("/topic/online/" + username, (msg) => {
             const body = JSON.parse(msg.body);
             if (body.status === "online")
@@ -60,13 +62,26 @@ export function useGetOnline(username) {
             else
                 setResult(false);
         })
-        return () => {sub.unsubscribe()}
-    }, [connect, username]);
+
+        const image = async () => {
+            const imageResponse = await api.get(`/images/${username}`,
+                {
+                    responseType: "blob"
+                })
+            setImage(URL.createObjectURL(imageResponse?.data));
+        }
+    
+
+        image();
+
+        return () => { sub.unsubscribe() }
+    }, [connect, username, session]);
     return result;
 }
 
-export default function PlayerImage({ playerdata, size }) {
+export default function PlayerImage({ playerdata, size, image }) {
     const isOnline = useGetOnline(playerdata.username);
+
 
     return (
         <div className={`relative shrink-0 ${size ? "w-11 h-11 sm:w-13 sm:h-13" : "w-8 h-8 sm:w-10 sm:h-10"}`}>
@@ -78,10 +93,9 @@ export default function PlayerImage({ playerdata, size }) {
                     e.target.src = "https://previews.123rf.com/images/rms164/rms1641504/rms164150400011/38672644-vector-error-icon.jpg"
                 }}
             />
-            <span 
-                className={`absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full border-2 border-gray-950 shadow-sm transition-all ${
-                    isOnline ? "bg-emerald-500 scale-100" : "hidden"
-                }`}
+            <span
+                className={`absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full border-2 border-gray-950 shadow-sm transition-all ${isOnline ? "bg-emerald-500 scale-100" : "hidden"
+                    }`}
             />
         </div>
     );
