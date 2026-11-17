@@ -7,7 +7,7 @@ import { setImage } from "../../store/userStore";
 
 function GlobalRoute() {
 
-    const { setAuthenticated, authenticated, setSetup, loading, setLoading, setReseting, reseting, setup, twoFa, setTwoFa, role, setRole, username, setUsername } = useContext(AuthContext)
+    const { setAuthenticated, authenticated, setSetup, loading, setLoading, setReseting, reseting, setup, twoFa, setTwoFa, role, setRole, username, setUsername} = useContext(AuthContext)
 
     useEffect(() => {
         async function verify() {
@@ -22,14 +22,7 @@ function GlobalRoute() {
                 setRole(response?.data?.role)
                 setUsername(response?.data?.username)
 
-                // const imageResponse = await api.get(`/images/${response?.data?.username}`,
-                // {
-                //     responseType: "blob"
-                // })
-                
-                // setImage(URL.createObjectURL(imageResponse?.data))
-
-            } catch (e) {
+            }catch(e){
 
                 setAuthenticated(false)
                 setSetup(false)
@@ -40,16 +33,15 @@ function GlobalRoute() {
                 setLoading(false)
             }
         }
-        const time = setInterval(() => {
-            verify();
-        }, 500);
+        // const time = setInterval(() => {
+        //     verify();
+        // }, 500);
 
-        return () => { clearInterval(time) }
-        // verify()
+        // return () => { clearInterval(time) }
+        verify()
     }, [])
 
     if (authenticated === undefined || setup === undefined || reseting === undefined || twoFa === undefined || role === undefined || username === undefined)
-        // return <div> Waiting... </div>
         return (
             <>
                 <div className="h-screen w-full bg-[url('/src/assets/images/background.png')] bg-cover bg-center bg-fixed text-gray-100 font-sans flex flex-col lg:flex-row">

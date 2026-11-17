@@ -19,12 +19,12 @@ export default function DivLabel( props ){
     return (
         <div className="flex flex-2 justify-between px-2 ">
             <div className="flex items-center flex-row gap-1 p-2">
-                <props.icon size={13} strokeWidth={1.8} className="text-text_primary" />
-                <label className="text-text_primary text-[clamp(10px,1vw,14px)] font-bold"> {props.title} </label>
+                <props.icon size={16} strokeWidth={1.8} className="text-text_primary" />
+                <label className="text-text_primary text-[14px] font-bold"> {props.title} </label>
             </div>
             { props.viewAll === "true" && 
             <div className="flex flex-row gap-0 items-center">
-                <label className="text-[clamp(8px,1vw,10px)] text-golden font-light hover:cursor-pointer" onClick={switchTabs} >View all</label>
+                <label className="text-[10px] text-golden font-light hover:cursor-pointer" onClick={switchTabs} >View all</label>
                 <ArrowUpRight size={9} strokeWidth={1.5} className="text-golden" />
             </div>}
         </div>
