@@ -35,27 +35,27 @@ export default function OverviewTab( { setTabSelected, playerData } ){
                             <div className="flex flex-row justify-center items-center">
                                 
                                 <div className="flex justify-between flex-col p-3 gap-1">
-                                    <div className="text-text_primary flex items-center justify-between min-w-[100px] rounded-sm px-2 py-1 border-[1px] border-border_color">
-                                        <label className="font-medium  text-[10px]"> { playerData.totalGamesPlayed === 0 ? "-" : playerData.totalGamesPlayed } </label>
-                                        <label className="font-light text-[8px] opacity-50">Games played</label>
+                                    <div className="text-text_primary flex items-center justify-between gap-2 text-nowrap min-w-[100px] rounded-sm px-2 py-1 border-[1px] border-border_color">
+                                        <label className="font-medium  text-[12px]"> { playerData.totalGamesPlayed === 0 ? "-" : playerData.totalGamesPlayed } </label>
+                                        <label className="font-light text-[10px] opacity-50">Games played</label>
                                     </div>
-                                    <div className="text-text_primary flex items-center justify-between min-w-[100px] rounded-sm px-2 py-1 border-[1px] border-border_color">
-                                        <label className="font-medium  text-[10px]"> { Math.max( playerData.rapidElo, playerData.blitzElo, playerData.bulletElo ) === 0 ? "-" : Math.max( playerData.rapidElo, playerData.blitzElo, playerData.bulletElo ) } </label>
-                                        <label className="font-light text-[8px] opacity-50">Highest rating</label>
+                                    <div className="text-text_primary flex items-center justify-between gap-2 text-nowrap min-w-[100px] rounded-sm px-2 py-1 border-[1px] border-border_color">
+                                        <label className="font-medium  text-[12px]"> { Math.max( playerData.rapidElo, playerData.blitzElo, playerData.bulletElo ) === 0 ? "-" : Math.max( playerData.rapidElo, playerData.blitzElo, playerData.bulletElo ) } </label>
+                                        <label className="font-light text-[10px] opacity-50">Highest rating</label>
                                     </div>
                                 </div>
                                 <div className="flex flex-col gap-2 items-center justify-center">
-                                    <div className="text-text_primary flex items-center justify-between min-w-[100px] rounded-sm px-2 py-1 border-[1px] border-border_color">
-                                        <label className="font-medium  text-[10px] text-success_text"> { playerData.totalGamesPlayed === 0 ? "0" : Math.ceil(playerData.win/playerData.totalGamesPlayed * 100)  }% </label>
-                                        <label className="font-light text-[8px] opacity-50">Win Rate</label>
+                                    <div className="text-text_primary flex items-center justify-between gap-2 text-nowrap min-w-[100px] rounded-sm px-2 py-1 border-[1px] border-border_color">
+                                        <label className="font-medium  text-[12px] text-success_text"> { playerData.totalGamesPlayed === 0 ? "0" : Math.ceil(playerData.win/playerData.totalGamesPlayed * 100)  }% </label>
+                                        <label className="font-light text-[10px] opacity-50">Win Rate</label>
                                     </div>
-                                    <div className="text-[8px] text-text_primary flex items-center justify-between min-w-[100px] rounded-sm px-2 py-1  border-[1px] border-border_color">
-                                        <label className="font-medium  text-[10px] text-error_text">{ playerData.totalGamesPlayed === 0 ? "0" : Math.floor(playerData.lost/playerData.totalGamesPlayed * 100)  }% </label>
-                                        <label className="font-light text-[8px] opacity-50">Lose Rate</label>
+                                    <div className="text-[8px] text-text_primary flex items-center justify-between gap-2 text-nowrap min-w-[100px] rounded-sm px-2 py-1  border-[1px] border-border_color">
+                                        <label className="font-medium  text-[12px] text-error_text">{ playerData.totalGamesPlayed === 0 ? "0" : Math.floor(playerData.lost/playerData.totalGamesPlayed * 100)  }% </label>
+                                        <label className="font-light text-[10px] opacity-50">Lose Rate</label>
                                     </div>
-                                    <div className="text-[8px] text-text_primary flex items-center justify-between min-w-[100px] rounded-sm px-2 py-1  border-[1px] border-border_color">
-                                        <label className="font-medium  text-[10px] text-gray-600">{ playerData.totalGamesPlayed === 0 ? "0" : playerData.games === null ? "0" : Math.floor(playerData.draw/playerData.totalGamesPlayed * 100)  }% </label>
-                                        <label className="font-light text-[8px] opacity-50">Draw Rate</label>
+                                    <div className="text-[8px] text-text_primary flex items-center justify-between gap-2 text-nowrap min-w-[100px] rounded-sm px-2 py-1  border-[1px] border-border_color">
+                                        <label className="font-medium  text-[12px] text-gray-600">{ playerData.totalGamesPlayed === 0 ? "0" : playerData.games === null ? "0" : Math.floor(playerData.draw/playerData.totalGamesPlayed * 100)  }% </label>
+                                        <label className="font-light text-[10px] opacity-50">Draw Rate</label>
                                     </div>
                                 </div>
                             </div>
@@ -69,7 +69,7 @@ export default function OverviewTab( { setTabSelected, playerData } ){
                                         <p className="text-sm text-text_primary">
                                             No rating history yet
                                         </p>
-                                        <p className="text-[10px] text-text_secondary text-center max-w-[220px]">
+                                        <p className="text-[12px] text-text_secondary text-center max-w-[220px]">
                                             Play your first game to start tracking your rating progression.
                                         </p>
                                     </div>
@@ -95,16 +95,15 @@ export default function OverviewTab( { setTabSelected, playerData } ){
                     <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[1.8fr_0.8fr_0.8fr]">
                         <div className="bg-primary border-[1px] border-border_color rounded-md">
                             <DivLabel title="Game history" icon={Swords} setTabSelected={setTabSelected} viewAll="true" />
-                                <div className="grid grid-cols-[minmax(0,1.55fr)_0.65fr_0.65fr_0.9fr] text-text_secondary px-4 pb-2 text-[8px] border-b-[1px] border-border_color">
+                                <div className="grid grid-cols-[minmax(0,1.55fr)_0.65fr_0.65fr_0.9fr] text-text_secondary px-4 pb-2 text-[10px] border-b-[1px] border-border_color">
                                     <span>Opponent</span>
                                     <span>Result</span>
                                     <span>Type</span>
                                     <span>Date</span>
                                 </div>
-                                {/* <span className="text-[8px] flex items-center justify-center p-4 text-text_primary opacity-50"> No games yet </span> */}
                                 {
                                     playerData.totalGamesPlayed === 0
-                                    ? <label className="p-4 text-text_secondary opacity-50 text-center flex items-center justify-center h-full text-[9px]">No games yet</label>
+                                    ? <label className="p-4 text-text_secondary opacity-50 text-center flex items-center justify-center h-full text-[10px]">No games yet</label>
                                     : playerData.games.slice(0,4).map( (game) =>
                                             <OneGameHistory username={ game.opponentUsername }
                                                 result={ game.results === 'draw' ? "DRAW"
@@ -119,7 +118,7 @@ export default function OverviewTab( { setTabSelected, playerData } ){
                             <DivLabel title="Friends" icon={Users} setTabSelected={setTabSelected} viewAll="true" />
                             {
                                 playerData.totalFriends === 0
-                                ? <span className="text-[8px] flex items-center justify-center p-4 border-t-[1px] border-border_color text-text_primary opacity-50"> No friends yet </span>
+                                ? <span className="text-[10px] flex items-center justify-center p-4 border-t-[1px] border-border_color text-text_primary opacity-50"> No friends yet </span>
                                 : playerData.friends.map( (friend) => {
                                     return <OneFriend username={friend.username} elo={friend.elo} key={friend.username}/>
                                 })

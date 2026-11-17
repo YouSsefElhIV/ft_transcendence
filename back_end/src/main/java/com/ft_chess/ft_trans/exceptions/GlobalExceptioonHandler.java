@@ -18,27 +18,13 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 public class GlobalExceptioonHandler {
 
     @ExceptionHandler({MethodArgumentNotValidException.class, ConstraintViolationException.class})
-    // public ResponseEntity<List<String>> MethodArgumentNotValidException(MethodArgumentNotValidException e){
     public ResponseEntity<String> MethodArgumentNotValidException(Exception e){
-        //????????????????????????????????????????
-        // List<String> errors = e.getBindingResult()
-        //         .getFieldErrors()
-        //         .stream()
-        //         .map(fieldError -> fieldError.getDefaultMessage())
-        //         .toList();
-        //     return ResponseEntity.badRequest().body(errors);
-        // System.out.println("1-- i have the message maybe is: " + e + "\n");
-        // System.out.println("2-- i have the message maybe is: " + e.getBindingResult().getFieldError().getDefaultMessage());
-        // if (e.getBindingResult().getFieldError().getDefaultMessage().equals("Invalid Username"))
-        //     return ResponseEntity.badRequest().body("Invalid username");
-        return ResponseEntity.badRequest().body("Error to be handled later since here 3 errors apply.");
+        return ResponseEntity.badRequest().body("Invalid request data.");
     }
 
-    
-//the missing check from terms of use is handled here need to custom the error message later.
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public ResponseEntity<String> HttpMessageNotReadableException(HttpMessageNotReadableException e){
-        return ResponseEntity.badRequest().body("Something is worong with the JSON provided");
+        return ResponseEntity.badRequest().body("Something is wrong with the JSON provided");
     }
 
     @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
@@ -53,6 +39,6 @@ public class GlobalExceptioonHandler {
 
     @ExceptionHandler(InvalidOneTimeTokenException.class)
     public ResponseEntity<String> InvalidOneTimeTokenException(InvalidOneTimeTokenException e){
-        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Invalid token");
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Invalid token.");
     }
 }

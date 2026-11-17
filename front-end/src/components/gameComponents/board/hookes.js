@@ -64,8 +64,10 @@ export function useWebsocketHook({ setSquareStyle }) {
                 }
                 console.log(body);
                 setBoard(newBoard);
-                addWhiteCapture(body.whiteCapture);
-                addBlackCapture(body.blackCapture);
+                if (body.whiteCapture)
+                    addWhiteCapture(body.whiteCapture);
+                if (body.blackCapture)
+                    addBlackCapture(body.blackCapture);
                 const move = {
                     blackCapture: useBoardStore.getState().blackCapture,
                     btime: body.blackTime,
@@ -92,5 +94,5 @@ export function useWebsocketHook({ setSquareStyle }) {
             subMove.unsubscribe();
         };
 
-    }, [connect, id]);
+    }, [connect, id, gameType]);
 }

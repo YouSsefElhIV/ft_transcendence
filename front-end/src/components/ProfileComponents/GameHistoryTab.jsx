@@ -66,7 +66,7 @@ export default function GameHistoryTab( { username } ){
                         <option value={"draw"}>Draw</option>
                     </select>
                 </div>
-                <div className="grid grid-cols-[minmax(0,1.55fr)_0.65fr_0.65fr_0.9fr] text-text_secondary px-4 pb-2 text-[8px] border-b-[1px] border-border_color">
+                <div className="grid grid-cols-[minmax(0,1.55fr)_0.65fr_0.65fr_0.9fr] text-text_secondary px-4 pb-2 text-[10px] border-b-[1px] border-border_color">
                     <span>Opponent</span>
                     <span>Result</span>
                     <span>Type</span>
@@ -75,8 +75,12 @@ export default function GameHistoryTab( { username } ){
                 {(games === null || games.length === 0)
                     ? <span className="text-[8px] flex items-center justify-center p-4 text-text_primary opacity-50"> No games yet </span>
                     :games.map( (game) => {
-                        return <OneGameHistory opponentColor={game.opponentColor} username={game.opponentUsername} result={game.results}
-                            date={game.timestamp.split('T')[0]} type={game.gameType} gameId={game.game_id} key={game.game_id} />
+                        return <OneGameHistory username={game.opponentUsername} date={game.timestamp.split('T')[0]}
+                        type={game.gameType} gameId={game.game_id} key={game.game_id}
+                        result={ game.results === 'draw' ? "DRAW"
+                                                    : ( (game.opponentColor === 'white' && game.results === 'white win') || (game.opponentColor === 'black' && game.results === 'black win') )
+                                                    ? "LOST" : "WIN"
+                                                 } />
                 })}
                 <PaginationButtons totalPages={ totalPages } currPage={ currPage } setPageNo={ setPageNo } users={ games } />
 

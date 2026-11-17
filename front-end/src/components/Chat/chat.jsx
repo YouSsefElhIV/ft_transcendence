@@ -7,6 +7,7 @@ import { Send, ArrowLeft, LoaderCircle, MessageCircleMore } from "lucide-react";
 import Input from "../gameComponents/chat/Input";
 import { useWebsocket } from "../../WebSocket/websocketContext";
 import { isTrue } from "../../store/gameSettingStore";
+import { Link } from "react-router-dom";
 
 export default function ChatPage() {
     const username = useUserStore(state => state.username === "" ? "admin" : state.username);
@@ -99,7 +100,7 @@ export default function ChatPage() {
 
 
     return (
-        <div className="min-h-screen w-full bg-[url('/src/assets/images/background.png')] bg-cover bg-center bg-fixed text-gray-100 font-sans flex flex-col ">
+        <div className="w-full bg-[url('/src/assets/images/background.png')] bg-cover bg-center bg-fixed text-gray-100 font-sans flex flex-col ">
             <div className="h-full w-full bg-gray-950/85 backdrop-blur-md p-2 sm:p-4 lg:p-6 flex flex-col lg:flex-row gap-3 lg:gap-6 overflow-hidden">
 
                 <div className={`w-full lg:w-80 xl:w-96 flex flex-col bg-gray-900/70 border border-gray-800/80 rounded-2xl overflow-hidden shadow-2xl backdrop-blur-md transition-all ${id ? 'hidden lg:flex' : 'flex'
@@ -210,12 +211,12 @@ export default function ChatPage() {
                             </button>
 
                             <PlayerImage playerdata={freind} />
-                            <div>
+                            <Link to={`/players/${freind.username}`}>
                                 <h2 className="font-bold text-sm sm:text-base text-gray-100 flex items-center gap-2">
                                     {freind.username || "Select a player"}
                                 </h2>
                                 <p className="text-[11px] text-gray-400">Chess Player</p>
-                            </div>
+                            </Link>
                         </div>
                     </div>
                     {id ? (
@@ -342,7 +343,7 @@ function PrivetMessages({ id, username, reciever }) {
         <div className="flex-1 flex flex-col h-full min-h-0 overflow-hidden">
             <div
                 ref={chatContainerRef}
-                className="flex-1 p-3 sm:p-4 overflow-y-auto space-y-3.5 custom-scrollbar scrollbar-thin scrollbar-thumb-golden scrollbar-track-transparent"
+                className="flex-1 p-3 sm:p-4 overflow-y-visible space-y-3.5 custom-scrollbar scrollbar-thin scrollbar-thumb-golden scrollbar-track-transparent"
                 onScroll={handleScroll}
             >
                 {initialLoading ? (
@@ -359,7 +360,7 @@ function PrivetMessages({ id, username, reciever }) {
 
                         {
                             messages.length <= 0 ? <>
-                                <div className="w-full h-full flex justify-center items-center">
+                                <div className="w-full h-full flex justify-center">
                                     <p className="font-bold text-amber-500 animate-pulse">No messages yet, Say Hello to start this conversation !</p>
                                 </div>
                             </> :

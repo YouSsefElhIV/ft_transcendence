@@ -11,6 +11,7 @@ import org.springframework.http.HttpHeaders;
 import java.security.SecureRandom;
 import java.time.Duration;
 import java.util.Date;
+import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.TimeUnit;
@@ -564,7 +565,7 @@ public class MyAuthenticationService {
 
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).header(HttpHeaders.SET_COOKIE, accessCookie.toString()).header(HttpHeaders.SET_COOKIE, refreshCookie.toString()).body("Unauthorized login attempt");
         }
-
+        
         boolean isSetUp = acc.isSetup();
 
         boolean reseting = resetStatus(req);
@@ -573,7 +574,18 @@ public class MyAuthenticationService {
 
         String userRole = user.getRole();
 
-        return ResponseEntity.status(200).body(Map.of("authenticed", true, "setup", isSetUp, "reseting", reseting, "twoFa", twoFa, "role", userRole, "username", username));
+
+        Map<String, Object> res = new HashMap<>();
+        res.put("authenticed", true);
+        res.put("setup", isSetUp);
+        res.put("reseting", reseting);
+        res.put("twoFa", twoFa);
+        res.put("role", userRole);
+        res.put("username", username);
+        res.put("image", user.getImage());
+
+        return ResponseEntity.status(200).body(res);
+        // return ResponseEntity.status(200).body(Map.of("authenticed", true, "setup", isSetUp, "reseting", reseting, "twoFa", twoFa, "role", userRole, "username", username));
     }
 
     public ResponseEntity<?> otpStatus( String email, String type ) {

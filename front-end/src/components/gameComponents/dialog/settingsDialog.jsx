@@ -95,6 +95,7 @@ export default function SettingsDialog({ settingRef }) {
             Cancel
           </button>
           {/* <button
+          {/* <button
             className="flex-1 rounded-lg py-2.5 font-semibold text-sm md:text-base
             bg-success_card_bg border border-success_border text-success_text
             hover:bg-success_text hover:text-white transition-colors"
@@ -118,7 +119,7 @@ export default function SettingsDialog({ settingRef }) {
             disabled={!isChange}
           > */}
           <button
-            className="rounded-lg py-2.5 font-semibold text-sm md:text-base 
+            className="flex-1 rounded-lg transition-colorsrounded-lg py-2.5 font-semibold text-sm md:text-base 
                bg-success_card_bg border border-success_border text-success_text 
                hover:bg-success_text hover:text-white transition-colors 
                w-1/12 disabled:bg-gray-700 disabled:cursor-not-allowed disabled:text-gray-500 disabled:hover:text-gray-500 disabled:border-gray-700"

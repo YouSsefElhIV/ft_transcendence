@@ -13,17 +13,18 @@ const api = axios.create({
 
 api.interceptors.response.use(response => { return response },
     async error => {
-        if (error?.response.status === 401 && !error.config.url.includes("/login") &&
-            !error.config.url.includes("/register") && !error.config.url.includes("/refresh")
-            && !error.config.url.includes("/forgot") && !error.config.url.includes("otp-status")
-            && !error.config.url.includes("/reset") && !error.config.url.includes("/verify-reset")
-            && !error.config.url.includes("/reset") && !error.config.url.includes("/oauth/register")){
+
+        if (error?.response?.status === 401 && !error.config?.url.includes("/login") &&
+            !error.config?.url.includes("/register") && !error.config?.url.includes("/refresh")
+            && !error.config?.url.includes("/forgot") && !error.config?.url.includes("otp-status")
+            && !error.config?.url.includes("/reset") && !error.config?.url.includes("/verify-reset")
+            && !error.config?.url.includes("/reset") && !error.config?.url.includes("/oauth/register")){
             try{
+                
                 await api.post("/refresh")
                 return api(error.config)
-                
+
             }catch(e){
-                console.log(e)
                 return Promise.reject(e)
             }
         }
