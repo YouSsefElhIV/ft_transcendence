@@ -30,30 +30,37 @@ public class JwtFilter extends OncePerRequestFilter {
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain) throws ServletException, IOException {
         Cookie[] cookies = request.getCookies();
         String jwt = null;
+        String twoFaToken = null;
+        String resetToken = null;
         if (cookies != null){
             for (Cookie c: cookies){
-                if (c.getName().equals("accessToken") || c.getName().equals("resetToken") || c.getName().equals("2faToken")){
+                if (c.getName().equals("accessToken")){
                     jwt = c.getValue();
-                    break;
+                }
+                else if (c.getName().equals("resetToken")){
+                    resetToken = c.getValue();
+                }
+                else if (c.getName().equals("2faToken")){
+                    twoFaToken = c.getValue();
                 }
             }
         }
         try{
-            if (jwt != null){
+            if (jwt != null && jwtUtils.validatToken(jwt)){
                 final MyUserDetails userDetails = userDetailsService.loadUserByUserId(jwtUtils.extractUserId(jwt));
-                if (jwtUtils.validatToken(jwt)){
-                    UsernamePasswordAuthenticationToken autheToken = 
-                        new UsernamePasswordAuthenticationToken(userDetails, null, userDetails.getAuthorities());
-                    SecurityContextHolder.getContext().setAuthentication(autheToken);
-                }else if (jwtUtils.validatResetToken(jwt)){
-                    UsernamePasswordAuthenticationToken autheToken = 
-                        new UsernamePasswordAuthenticationToken(userDetails, null, List.of(new SimpleGrantedAuthority("RESET_AUTHORITY")));
-                    SecurityContextHolder.getContext().setAuthentication(autheToken);
-                }else if (jwtUtils.validat2FaToken(jwt)){
-                    UsernamePasswordAuthenticationToken autheToken = 
-                        new UsernamePasswordAuthenticationToken(userDetails, null, List.of(new SimpleGrantedAuthority("2FA_AUTHORITY")));
-                    SecurityContextHolder.getContext().setAuthentication(autheToken);
-                }
+                UsernamePasswordAuthenticationToken autheToken = 
+                new UsernamePasswordAuthenticationToken(userDetails, null, userDetails.getAuthorities());
+                SecurityContextHolder.getContext().setAuthentication(autheToken);
+            }else if (resetToken!= null && jwtUtils.validatResetToken(resetToken)){
+                final MyUserDetails userDetails = userDetailsService.loadUserByUserId(jwtUtils.extractUserId(resetToken));
+                UsernamePasswordAuthenticationToken autheToken = 
+                new UsernamePasswordAuthenticationToken(userDetails, null, List.of(new SimpleGrantedAuthority("RESET_AUTHORITY")));
+                SecurityContextHolder.getContext().setAuthentication(autheToken);
+            }else if (twoFaToken != null && jwtUtils.validat2FaToken(twoFaToken)){
+                final MyUserDetails userDetails = userDetailsService.loadUserByUserId(jwtUtils.extractUserId(twoFaToken));
+                UsernamePasswordAuthenticationToken autheToken = 
+                    new UsernamePasswordAuthenticationToken(userDetails, null, List.of(new SimpleGrantedAuthority("2FA_AUTHORITY")));
+                SecurityContextHolder.getContext().setAuthentication(autheToken);
             }
         } catch(Exception e){
             log.error("Cannot authenticate user {" + e + "}");

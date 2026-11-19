@@ -89,6 +89,7 @@ export function GetButtons({ username }) {
     const remove = async () => {
         try {
             await api.post("/v1/friends/action", { username: username, action: "remove" });
+            await api.post("/v1/friends/action", { username: username, action: "remove" });
             setResult("none")
         } catch (e) { }
     }
@@ -96,11 +97,13 @@ export function GetButtons({ username }) {
         try {
 
             await api.post("/v1/friends/action", { username: username, action: "accept" });
+            await api.post("/v1/friends/action", { username: username, action: "accept" });
             setResult("friends")
         } catch (e) { }
     }
     const reject = async () => {
         try {
+            await api.post("/v1/friends/action", { username: username, action: "reject" })
             await api.post("/v1/friends/action", { username: username, action: "reject" })
             setResult("none");
         } catch (e) {
@@ -119,6 +122,7 @@ export function GetButtons({ username }) {
     }
     const unblock = async () => {
         try {
+            await api.post("/v1/friends/action", { username: username, action: "unblock" })
             await api.post("/v1/friends/action", { username: username, action: "unblock" })
             setFriendStatus(username, "friends");
             setResult("friends");

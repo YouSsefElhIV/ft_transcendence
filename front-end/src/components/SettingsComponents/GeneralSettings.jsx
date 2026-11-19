@@ -9,7 +9,7 @@ import ErrorPopUp from "../admin-dashboard/ErrorPopUp";
 import { successFunc, errorFunc } from "../functions/errorFunc";
 
 
-export default function GeneralSettings(){
+export default function GeneralSettings( { isOauth2Account }){
 
     const [show, setShow] = useState(false)
     const [showNew, setShowNew] = useState(false)
@@ -20,8 +20,12 @@ export default function GeneralSettings(){
     const [ currentPassword, setCurrentPassword] = useState("")
     const [ newPassword, setNewPassword] = useState("")
     const [ confirmPassword, setConfirmPassword] = useState("")
+    
+    const [ twoFaPassword, setTwoFaPassword] = useState("")
+    const [ showTwoFaPassword, setShowTwoFaPassword ] = useState(false)
 
     const [ twoFa, setTwoFa ] = useState(null)
+    const [ showTwoFa, setShowTwoFa ] = useState(true)
 
     const [ successMessage, setSuccessMessage ] = useState("")
     const [ errorMessage, setErrorMessage ] = useState("")
@@ -96,13 +100,17 @@ export default function GeneralSettings(){
     }
 
     const update2Fa = async (value) => {
+
+        const dialoge = document.getElementById("twoFaDialoge");
+        const Input = document.getElementById("twoPasswordInput");
+        twoPasswordInput.value = ""
+        dialoge.close();
+
         try{
 
-            const dialoge = document.getElementById("twoFaDialoge"); 
-            dialoge.close();
-            
             const response = await api.post("/settings/update-twoFa",{
-                twoFa: value
+                twoFa: value,
+                password: twoFaPassword
             })
 
             setTwoFa(value)
@@ -112,7 +120,10 @@ export default function GeneralSettings(){
                 successFunc("Two-Factore authentication has been disabled", setSuccessMessage, successTimer, setSuccessTimer)
         }catch (e){
             console.log(e)
-            errorFunc(null, "Two-Factore authentication failed to update", null, setErrorMessage, errorTimer, setErrorTimer)
+            if (e?.response?.data === "Invalid password")
+                errorFunc(null, "Wrong password", null, setErrorMessage, errorTimer, setErrorTimer)
+            else
+                errorFunc(null, "Two-Factore authentication failed to update", null, setErrorMessage, errorTimer, setErrorTimer)
 
         }
     }
@@ -127,7 +138,9 @@ export default function GeneralSettings(){
                 setTwoFa(response?.data?.twoFa)
     
             }catch(e){
-                console.log(e)
+                if (e?.response?.data === "No 2fa for this account"){
+                    setShowTwoFa(false)
+                }
             }
         }
 
@@ -239,10 +252,24 @@ export default function GeneralSettings(){
                         <div className='w-[85%] border-[1px] border-border_color m-2'></div>
                         { twoFa === false && <h1 className={`text-text_secondary font-semibold mb:2 lg:mb-5 flex justify-start text-[12px] ml-1`}>Add an extra layer of security to your account. You'll be required to verify your identity using a second authentication step when signing in.</h1> }
                         { twoFa === true && <h1 className={`text-text_secondary font-semibold mb:2 lg:mb-5 flex justify-start text-[12px] ml-1`}>Your account will no longer require a second verification step when signing in. This makes your account less secure if your password is compromised.</h1> }
+
+                        <div className='flex justify-center items-center flex-col'>
+                            <div className='relative mb-3'>
+                                <input id="twoPasswordInput" placeholder="password" type={showTwoFaPassword ? "text" : "password"} onChange={(e) => {setTwoFaPassword(e.currentTarget.value)}}
+                                className={`mt-1.5 w-full rounded-sm border bg-[#171735] px-3 py-2.5 text-[12px] text-[#F5F5F5] outline-none
+                                placeholder:text-[#777b9b] focus:border-[#997E25] transition-all duration-200 ease-in-out border-border_color `}/>
+                                {!showTwoFaPassword && <EyeClosed color="#F5F5F5" className='absolute right-2 lg:right-5 top-7 -translate-y-1/2 lg:h-[35%] h-[25%]' onClick={()=> setShowTwoFaPassword(!showTwoFaPassword)}/>}
+                                {showTwoFaPassword && <Eye color="#F5F5F5" className='absolute right-2 lg:right-5 top-7 -translate-y-1/2 h-[35%]' onClick={()=> setShowTwoFaPassword(!showTwoFaPassword)}/>}
+                            </div>
+                        </div>
+
                         <div className='flex flex-row justify-end gap-3 w-full mt-6'>
-                        <button className='flex items-center justify-center border-[1px] border-border_color px-4 py-2 hover:bg-secondary text-[clamp(8px,1vw,12px)] rounded-md text-text_primary' onClick={() => {const dialoge = document.getElementById("twoFaDialoge");dialoge.close()}}>Cancel</button>
-                        { twoFa === false  && <button className='flex items-center justify-center border-[1px] px-4 py-2 hover:bg-success_card_bg hover:text-text_primary text-[clamp(8px,1vw,12px)] rounded-md bg-transparent border-success_border text-success_text' onClick={() => update2Fa(true)}> Enable </button>}
-                        { twoFa === true  && <button className='flex items-center justify-center border-[1px] px-4 py-2 hover:bg-error_bg hover:text-text_primary text-[clamp(8px,1vw,12px)] rounded-md bg-transparent border-error_border text-error_text' onClick={() => update2Fa(false)}> Disable </button>}
+                        <button className='flex items-center justify-center border-[1px] border-border_color px-4 py-2 hover:bg-secondary text-[clamp(8px,1vw,12px)] rounded-md text-text_primary'
+                         onClick={() => {const dialoge = document.getElementById("twoFaDialoge");dialoge.close();const Input = document.getElementById("twoPasswordInput");twoPasswordInput.value = ""}}>Cancel</button>
+                        { twoFa === false  && <button className='flex items-center justify-center disabled:cursor-not-allowed border-[1px] px-4 py-2 hover:bg-success_card_bg hover:text-text_primary text-[clamp(8px,1vw,12px)] rounded-md bg-transparent border-success_border text-success_text'
+                            disabled={twoFaPassword.length < 7} onClick={() => update2Fa(true)}> Enable </button>}
+                        { twoFa === true  && <button className='flex items-center justify-center disabled:cursor-not-allowed border-[1px] px-4 py-2 hover:bg-error_bg hover:text-text_primary text-[clamp(8px,1vw,12px)] rounded-md bg-transparent border-error_border text-error_text'
+                            disabled={twoFaPassword.length < 7} onClick={() => update2Fa(false)}> Disable </button>}
                         </div>
                     </div>
                 </dialog>
