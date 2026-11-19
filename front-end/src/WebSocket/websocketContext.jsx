@@ -4,7 +4,7 @@ import Websocket from "./websocket";
 
 const WebsocketContext = new createContext(null);
 
-export function WebsocketProvider({ children }) {
+export function WebsocketProvider({ children, enabled }) {
     const [connect, setConnect] = useState(false);
     const [session, setSession] = useState(0);
 
@@ -42,6 +42,15 @@ export function WebsocketProvider({ children }) {
             setConnect(false);
         }
     }, []);
+
+    useEffect(() => {
+    if (enabled) {
+      Websocket.activate();
+    } else {
+      Websocket.disconnect();
+      setConnect(false);
+    }
+  }, [enabled]);
 
     return (
         <WebsocketContext.Provider value={{ Websocket, connect, session }}>
