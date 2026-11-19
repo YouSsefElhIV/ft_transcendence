@@ -28,7 +28,7 @@ export default function Tabs(){
                         <label className={`text-[#f5f5f5cb] hidden md:block text-[clamp(10px,1vw,23px)] font-normal ml-1`}>Leaderboard</label>
                     </div>  
                 </a>
-                {role === "ADMIN" && 
+                {role !== undefined && role === "ADMIN" &&
                     <a href="/admin-dashboard" >
                         <div className="flex justify-between items-center">
                             <UserGroup  color='#f5f5f5cb' className='w-[15px] md:w-[20px] xl:w-[65px] h-[35px]' strokeWidth={1} />

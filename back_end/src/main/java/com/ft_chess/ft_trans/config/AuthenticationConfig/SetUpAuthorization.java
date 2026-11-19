@@ -27,7 +27,7 @@ public class SetUpAuthorization{
     public AuthorizationDecision noSetup(Supplier<Authentication> authentication, RequestAuthorizationContext context) {
 
         Authentication auth = authentication.get();
-        if (auth.getAuthorities().stream().anyMatch( match -> match.getAuthority().equals("RESET_AUTHORITY")))
+        if (auth.getAuthorities().stream().anyMatch( match -> match.getAuthority().equals("RESET_AUTHORITY") || match.getAuthority().equals("2FA_AUTHORITY")))
             return new AuthorizationDecision(false);
 
         String username = auth.getName();
@@ -41,10 +41,10 @@ public class SetUpAuthorization{
 
     //every other api that needs jwt + setup == true.
     public AuthorizationDecision setup(Supplier<Authentication> authentication, RequestAuthorizationContext context) {
-        
+
         Authentication auth = authentication.get();
         
-        if (auth.getAuthorities().stream().anyMatch( match -> match.getAuthority().equals("RESET_AUTHORITY")))
+        if (auth.getAuthorities().stream().anyMatch( match -> match.getAuthority().equals("RESET_AUTHORITY") || match.getAuthority().equals("2FA_AUTHORITY")))
             return new AuthorizationDecision(false);
 
         String username = auth.getName();

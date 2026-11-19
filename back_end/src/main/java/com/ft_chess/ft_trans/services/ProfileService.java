@@ -3,6 +3,7 @@ package com.ft_chess.ft_trans.services;
 import java.io.ByteArrayInputStream;
 import java.io.File;
 import java.io.IOException;
+import java.net.http.HttpRequest;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -38,6 +39,7 @@ import com.ft_chess.ft_trans.records.FriendsRecord;
 import com.ft_chess.ft_trans.records.FullPlayerDataRecord;
 import com.ft_chess.ft_trans.records.GamesRecord;
 import com.ft_chess.ft_trans.records.PlayerDataRecord;
+import com.ft_chess.ft_trans.records.TwoFaRecord;
 import com.ft_chess.ft_trans.repositories.UserRepo;
 import com.ft_chess.ft_trans.repositories.PlayerRepo;
 import com.ft_chess.ft_trans.config.AuthenticationConfig.JwtUtils;
@@ -161,6 +163,11 @@ public class ProfileService {
             }
             if (token != null){
                 Users user = userRepo.getUsersByUserId(jwtUtils.extractUserId(token)).orElseThrow( () -> new UsernameNotFoundException("User not found"));
+                
+                if (!user.getOauthProvider().equals("2CHESS")){
+                    return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("You can't change password for this account");
+
+                }
                 if (passwordEncoder.matches(currentPassword, user.getPassword()) == true){
                     if (currentPassword.equals(password))
                         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Same password");
@@ -177,7 +184,7 @@ public class ProfileService {
         return  ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Bad request");
     }
 
-    public ResponseEntity<?> updateTwoFa(HttpServletRequest request, Boolean twoFa) {
+    public ResponseEntity<?> updateTwoFa(HttpServletRequest request, TwoFaRecord twoFa) {
 
         Cookie[] cookies = request.getCookies();
         String token = null;
@@ -191,13 +198,22 @@ public class ProfileService {
             if (token != null){
                 Users user = userRepo.getUsersByUserId(jwtUtils.extractUserId(token)).orElseThrow( () -> new UsernameNotFoundException("User not found"));
 
-                user.setTwoFa(twoFa);
-                userRepo.save(user);
+                if (!passwordEncoder.matches(twoFa.password(), user.getPassword()))
+                    return ResponseEntity.status(HttpStatus.FORBIDDEN).body("Invalid password");
 
-                if (twoFa == true)
+                if (!user.getOauthProvider().equals("2CHESS"))
+                    return ResponseEntity.status(HttpStatus.FORBIDDEN).body("You can't enable 2FA");
+                
+                if (twoFa.twoFa() == true){
+                    user.setTwoFa(true);
+                    userRepo.save(user);
                     return ResponseEntity.status(200).body("twoFa has been enabled");
-                else
+                }
+                else if (twoFa.twoFa() == false){
+                    user.setTwoFa(false);
+                    userRepo.save(user);
                     return ResponseEntity.status(200).body("twoFa has been disabled");
+                }
             }
         }
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Bad request");
@@ -217,6 +233,8 @@ public class ProfileService {
 
                 Users user = userRepo.getUsersByUserId(jwtUtils.extractUserId(token)).orElseThrow( () -> new UsernameNotFoundException("User not found"));
 
+                if (!user.getOauthProvider().equals("2CHESS"))
+                    return ResponseEntity.status(HttpStatus.FORBIDDEN).body("No 2fa for this account");
                 return ResponseEntity.status(HttpStatus.OK).body(Map.of("twoFa", user.isTwoFa()));
 
             }
@@ -423,6 +441,29 @@ public class ProfileService {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body("image not found");
 
         return ResponseEntity.status(HttpStatus.OK).contentType(imageType).body(image);
+    }
+
+    public ResponseEntity<?> getProvider(HttpServletRequest request) {
+        Cookie[] cookies = request.getCookies();
+        String token = null;
+        if (cookies != null){
+            for (Cookie c: cookies){
+                if (c.getName().equals("accessToken")){
+                    token = c.getValue();
+                    break;
+                }
+            }
+            if (token != null){
+                Users user = userRepo.getUsersByUserId(jwtUtils.extractUserId(token)).orElseThrow( () -> new UsernameNotFoundException("User not found"));
+
+                if (user.getOauthProvider().equals("2CHESS"))
+                    return ResponseEntity.status(200).body(Map.of("isOauth2Account", false));
+                else if (user.getOauthProvider().equals("intra") || user.getOauthProvider().equals("google"))
+                    return ResponseEntity.status(200).body(Map.of("isOauth2Account", true));
+            }
+        }
+        
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Bad request");
     }
 
 

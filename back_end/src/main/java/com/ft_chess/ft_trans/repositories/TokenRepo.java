@@ -16,13 +16,15 @@ public interface TokenRepo extends JpaRepository<Tokens, UUID>{
     Optional<Tokens> getTokensByJti(UUID jti);
 
     @Modifying
-    @Query("""
-        UPDATE Tokens t SET t.revoked=true WHERE t.jti=:jti AND t.revoked=false
-    """)
-    // maybe this is better...
-    // @Query("""
-        // UPDATE Tokens SET revoked=true WHERE jti=:jti AND revoked=false
-    // """)
+    @Query(value="""
+        UPDATE tokens SET revoked=true WHERE jti=:jti AND revoked=false
+    """, nativeQuery=true)
     int revokeIfnotRevoked(@Param("jti")UUID jti);
+
+    @Modifying
+    @Query(value="""
+        UPDATE tokens SET revoked=true WHERE user_id=:userId AND revoked=false
+    """, nativeQuery=true)
+    void revokeAllTokens(@Param("userId") Long userId);
     
 }
