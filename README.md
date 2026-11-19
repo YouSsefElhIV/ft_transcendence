@@ -41,7 +41,16 @@ Zakaria Aissi ( zaissi ) as:
 - Technical Lead
 - Developer
 
-* ZAKATIA RESPONSIBILITIES LIST XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+* ZAKARIA RESPONSIBILITIES LIST XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+* Responsible for Websocket configuration
+* Responsible for Matchmaking system
+* Responsible for Homepage
+* Responsible for Game play (all game types bullet, blitz and rapid), chess board, validate moves, premove ....
+* Responsible for spectator
+* Responsible for Game settings
+* Responsible for Notification system
+* Responsible for friends system
+* Responsible for Chats between friends
 
 ---
 
@@ -147,6 +156,9 @@ XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
 - Recharts: personal preference as it has a nice design chart and easy to customize on modify in the code.
 - Lucide React: Great platform for icons and easy to include and use.
 - Axios
+- Zustand: for state managment
+- Chess.js: a javaScript lib for chess validiation rules
+- STOMP
 
 ### Backend
 - Java
@@ -158,6 +170,8 @@ XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
 - Spring OAuth2 Client
 - JWT Authentication
 - REST API
+- Message Broker
+- Chesslib: a java lib for chess validiation rules
 
 ### Database & Infrastructure
 - PostgreSQL: Chosen as the relational database because the application contains interconnected entities such as users, games, moves, friendships, and ratings. Its relational constraints and transaction support help maintain data consistency.
@@ -247,19 +261,19 @@ the only challenge we faced is the lack of resources on spring boot in compariso
 
 **Objective: Implement real-time features using WebSockets or similar technology.**
 
-ZAISSI DESCRIPTION   XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+This module requires real-time functionality. We use WebSockets with the STOMP subprotocol, which makes real-time chess games, spectating, chat, and notifications all possible.
 
 **Implementation:**
 
-Explain the technologies, architecture, and important technical decisions.
+We chose WebSockets with STOMP because it is simple to implement, works well on both the frontend (React) and backend (Spring Boot), and has excellent documentation on the Spring side.
 
 **Challenges:**
 
-Describe the main technical difficulties and how they were addressed.
+The main challenge we faced was ensuring that only authenticated users can upgrade a connection to a WebSocket. Browsers do not allow JavaScript to attach custom headers to the WebSocket upgrade request — by design, for security reasons. We solved this by switching our authentication mechanism from an Authorization header to a Cookie header, and adding an interceptor on the backend that attaches a Principal (representing the owner of the session) to every STOMP session.
 
 **Value:**
 
-Explain how this module improves the user experience or technical capabilities of 2Chess.
+We learned a lot from this module — how real-time applications work and how to manage users.
 
 ### Module 3 — [Web, major]
 
@@ -295,15 +309,7 @@ A complete notification system for all creation, update, and deletion actions.
 
 **Implementation:**
 
-ZAISSI DESCRIPTION   XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
-
-**Challenges:**
-
-Describe the main technical difficulties and how they were addressed.
-
-**Value:**
-
-Explain how this module improves the user experience or technical capabilities of 2Chess.
+We use Websocket to notificat users when every action is impemented like challenging, deletion matchmaking ....
 
 ### Module 6 — [Web, minor]
 
@@ -432,15 +438,7 @@ Remote players — Enable two players on separate computers to play the same gam
 
 **Implementation:**
 
-XXXXX ZAKARIA EXPLANATION XXXXXXXXXXXXXXXXXXXXXX
-
-**Challenges:**
-
-XXXXXXXXXXXXXXXXXXXXXXX
-
-**Value:**
-
-XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXxxx
+When a player wants to play a game, they first enter matchmaking. There, we search for all players who want to play the same game type and sort them by Elo rating, with a maximum rating difference of ±200. We then pick the opponent who has waited the longest in the queue, and connect both players to a WebSocket so they can send and receive game events such as moves.
 
 ### Module 15 — [Gaming and user experience, minor]
 
@@ -468,18 +466,7 @@ Implement spectator mode for games.
 
 **Implementation:**
 
-XXXXXXXXXXXX ZAKARIA EXPLANATION XXXXXXXXXXXXXXXXXx
-
-**Challenges:**
-
-XXXXXXXXXXXXXXXXXXXXXXXXXXXxxx
-
-**Value:**
-
-XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
-
-
-
+STOMP with a message broker makes this easy: we simply connect spectators to the same WebSocket as the game, so they can receive the same game events.
 
 ---
 

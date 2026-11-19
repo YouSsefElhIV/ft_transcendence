@@ -78,9 +78,8 @@ public class WebSocketController {
 
         String GameKey = "Games:" + gameType + ":" + gameId;
         String MoveKey = "Moves:" + gameType + ":" + gameId;
-        // String MoveHistoryKey = MoveKey + ":SAN";
-        String Lockey = "Lock:" + GameKey.split(":")[2];
-        // String lockValue = UUID.randomUUID().toString();
+        // String Lockey = "Lock:" + GameKey.split(":")[2];
+        String lockId = UUID.randomUUID().toString();
         try {
 
             if (!redis.opsForHash().hasKey(GameKey, "white")) {
@@ -92,7 +91,7 @@ public class WebSocketController {
                 return;
             }
 
-            boolean isLocked = redis.opsForValue().setIfAbsent(Lockey, "Lock", Duration.ofMillis(800));
+            boolean isLocked = redis.opsForValue().setIfAbsent("Lock:" + gameId, lockId, Duration.ofSeconds(10));
 
             if (Boolean.FALSE.equals(isLocked)) {
                 Map<String, String> res = Map.of("status", "RETRY", "message", "Move rejected, try again");
@@ -238,7 +237,9 @@ public class WebSocketController {
 
                 }
             } finally {
-                redis.unlink(Lockey);
+                // redis.unlink(Lockey);
+                if (lockId.equals(redis.opsForValue().get("Lock:" + gameId)))
+                    redis.unlink("Lock:" + gameId);
             }
             Map<String, String> response = new HashMap<>();
             response.put("status", "Not acceptable");
@@ -265,13 +266,27 @@ public class WebSocketController {
         Object drawAllow = redis.opsForHash().get(GameKey, "draw");
         String MoveKey = "Moves:" + gameType + ":" + gameId;
         String MoveHistoryKey = MoveKey + ":SAN";
+        String lockId = UUID.randomUUID().toString();
         boolean locked = redis.opsForValue()
-                .setIfAbsent("Lock:" + gameId, "Lock", Duration.ofMillis(800));
+                .setIfAbsent("Lock:" + gameId, lockId, Duration.ofSeconds(10));
+        Users user = userRepo.findFirstByUsername(username);
+        if (user == null)
+            return;
         if (Boolean.FALSE.equals(locked))
             return;
 
         try {
-
+            Games game = gameRepo.findByGameIdAndStatus(Long.parseLong(gameId), "PLAYING").orElse(null);
+            if (game == null) {
+                // message.convertAndSendToUser(username, "This game is not playing");
+                return;
+            }
+            boolean isBlack = game.getBlackId().equals(user.getUserId());
+            boolean isWhite = game.getWhiteId().equals(user.getUserId());
+            if (!isBlack && !isWhite) {
+                // sendUserError(username, "You're not a player in this game");
+                return;
+            }
             if (drawAllow != null) {
                 System.out.println("====> " + drawAllow);
                 if ("yes".equals(drawAllow)) {
@@ -301,10 +316,10 @@ public class WebSocketController {
             if (!redis.hasKey(GameKey) || !redis.hasKey(MoveKey) || !redis.hasKey(MoveHistoryKey))
                 return;
             Map<Object, Object> gameRedis = redis.opsForHash().entries(GameKey);
-            Games game = gameRepo.findByGameIdAndStatus(Long.parseLong(gameId), "PLAYING")
-                    .orElseThrow(() -> new IllegalStateException("This game not found in DB!!"));
+            // Games game = gameRepo.findByGameIdAndStatus(Long.parseLong(gameId), "PLAYING")
+            //         .orElseThrow(() -> new IllegalStateException("This game not found in DB!!"));
 
-            Users user = userRepo.findFirstByUsername(username);
+            // Users user = userRepo.findFirstByUsername(username);
             // List<Moves> lastMoves = moveRepo.findByGameId(Long.parseLong(gameId))
             // .orElseThrow(() -> new IllegalStateException("This game not found in
             // DB!!!"));
@@ -494,7 +509,8 @@ public class WebSocketController {
                 return;
             }
         } finally {
-            redis.unlink("Lock:" + gameId);
+            if (lockId.equals(redis.opsForValue().get("Lock:" + gameId)))
+                redis.unlink("Lock:" + gameId);
         }
 
         // }
@@ -739,36 +755,46 @@ public class WebSocketController {
         String status = msg.get("status");
 
         Users user = userRepo.findFirstByUsername(principal.getName());
+        String lockId = UUID.randomUUID().toString();
 
         boolean locked = redis.opsForValue()
-                .setIfAbsent("Lock:" + gameId, "Lock", Duration.ofMillis(800));
+                .setIfAbsent("Lock:" + gameId, lockId, Duration.ofSeconds(10));
         if (Boolean.FALSE.equals(locked))
             return;
 
         try {
             if ("abort".equals(status)) {
-                // Games game = gameRepo.findByGameId(Long.parseLong(gameId))
-                // .orElseThrow(() -> new IllegalStateException("NO Game are playing in
-                // DB!!!!"));
-
+                Games game = gameRepo.findByGameId(Long.parseLong(gameId))
+                .orElseThrow(() -> new IllegalStateException("NO Game are playing in DB!!!!"));
                 Map<String, String> res = new HashMap<>();
 
-                // String GameKey = "Games:" + gameType + ":" + gameId;
+                if ("WAITING".equals(game.getStatus())) {
 
-                // String MoveKey = "Moves:" + gameType + ":" + gameId;
-                // String MoveHistoryKey = MoveKey + ":SAN";
+                    if (game.getBlackId().equals(user.getUserId()) || game.getWhiteId().equals(user.getUserId())) {
+                        res.put("message", "The game before start!");
+                        res.put("status", "ABORTED");
+                        res.put("message", "The game is Aborted");
+                        message.convertAndSend("/topic/game/" + gameType + "/" + gameId + "/status", res);
+                        gameRepo.deleteByGameId(Long.valueOf(gameId));
+                        redis.unlink("Games:" + gameType + ":" + gameId);
+                        redis.unlink("Moves:" + gameType + ":" + gameId);
+                        redis.unlink("Moves:" + gameType + ":" + gameId + ":SAN");
+                        redis.unlink("Lock:" + gameId);
+                        return;
+                    } else {
+                        res.put("status", "Error");
+                        res.put("message", "not authorized !");
+                        message.convertAndSendToUser(user.getUsername(), "/topic/notification", res);
+                        return ;
+                    }
+                } else {
 
-                res.put("message", "The game before start!");
-                res.put("status", "ABORTED");
-                res.put("message", "The game is Aborted");
-                message.convertAndSend("/topic/game/" + gameType + "/" + gameId + "/status", res);
-                gameRepo.deleteByGameId(Long.valueOf(gameId));
-                // moveRepo.deleteByGameId(gameId);
-                redis.unlink("Games:" + gameType + ":" + gameId);
-                redis.unlink("Moves:" + gameType + ":" + gameId);
-                redis.unlink("Moves:" + gameType + ":" + gameId + ":SAN");
-                redis.unlink("Lock:" + gameId);
-                return;
+                    res.put("status", "Error");
+                    res.put("message", "This game is started!");
+                    message.convertAndSendToUser(user.getUsername(), "/topic/notification", res);
+                    return ;
+                }
+                
             } else if ("resign".equals(status)) {
                 Games game = gameRepo.findByGameIdAndStatus(Long.parseLong(gameId), "PLAYING")
                         .orElseThrow(() -> new IllegalStateException("NO Game are playing in DB!!!!"));
@@ -903,8 +929,14 @@ public class WebSocketController {
                     message.convertAndSend("/topic/game/" + gameType + "/" + gameId + "/status", res);
                 }
             }
+        } catch (Exception e) {
+            Map<String, String> res = new HashMap<>();
+            res.put("status", "Error");
+            res.put("message", "This game doesn't exist");
+            message.convertAndSendToUser(user.getUsername(), "/topic/notification", res);
         } finally {
-            redis.unlink("Lock:" + gameId);
+            if (lockId.equals(redis.opsForValue().get("Lock:" + gameId)))
+                redis.unlink("Lock:" + gameId);
         }
     }
 
@@ -1007,10 +1039,11 @@ public class WebSocketController {
             String gameType = msg.get("gameType");
             String hashKey = "Match:" + gameType;
             Users user = userRepo.findFirstByUsername(username);
-            if (redis.opsForHash().get(hashKey, desUser) == null) {
+            Object userObject = redis.opsForHash().get(hashKey, desUser);
+            if (userObject == null) {
                 Map<String, Object> res = new HashMap<>();
                 res.put("status", "Error");
-                res.put("Message", "Challenge is Canceled !!!!");
+                res.put("message", "Challenge is Canceled !!!!");
                 message.convertAndSendToUser(username, "/topic/notification", res);
                 return;
             }
@@ -1019,6 +1052,13 @@ public class WebSocketController {
                 err.put("status", "Error");
                 err.put("message", "User not exist!");
                 message.convertAndSendToUser(username, "/topic/notification", err);
+                return;
+            }
+            if (!userObject.toString().equals(username)) {
+                Map<String, Object> res = new HashMap<>();
+                res.put("status", "Error");
+                res.put("message", "This challenge was not addressed to you");
+                message.convertAndSendToUser(username, "/topic/notification", res);
                 return;
             }
 
@@ -1045,7 +1085,7 @@ public class WebSocketController {
 
             // String gameType = msg.get("gameType");
             // String hashKey = "Match:" + gameType;
-            redis.opsForHash().delete(hashKey, username);
+            redis.opsForHash().delete(hashKey, desUser);
             Map<String, String> response = new HashMap<>();
             response.put("status", "CANCEL");
             response.put("message", "Rematch");
@@ -1061,6 +1101,21 @@ public class WebSocketController {
                 err.put("status", "Error");
                 err.put("message", "User not exist!");
                 message.convertAndSendToUser(username, "/topic/notification", err);
+                return;
+            }
+            Object storedRecipient = redis.opsForHash().get(hashKey, desUser);
+            if (storedRecipient == null) {
+                Map<String, Object> res = new HashMap<>();
+                res.put("status", "Error");
+                res.put("message", "Challenge is cancelled");
+                message.convertAndSendToUser(username, "/topic/notification", res);
+                return;
+            }
+            if (!storedRecipient.toString().equals(username)) {
+                Map<String, Object> res = new HashMap<>();
+                res.put("status", "Error");
+                res.put("message", "This challenge was not addressed to you");
+                message.convertAndSendToUser(username, "/topic/notification", res);
                 return;
             }
 
@@ -1115,12 +1170,15 @@ public class WebSocketController {
         } else if ("cancel".equals(type)) {
             String gameType = msg.get("gameType");
             String hashKey = "Match:" + gameType;
+            Object storedRecipient = redis.opsForHash().get(hashKey, username);
+            if (storedRecipient == null)
+                return ;
             redis.opsForHash().delete(hashKey, username);
             Map<String, String> response = new HashMap<>();
             response.put("status", "CANCEL");
             response.put("message", "Rematch");
             message.convertAndSendToUser(username, "/queue/matchmaking", response);
-            message.convertAndSendToUser(desUser, "/queue/matchmaking", response);
+            message.convertAndSendToUser(storedRecipient.toString(), "/queue/matchmaking", response);
         }
 
     }
@@ -1196,7 +1254,7 @@ public class WebSocketController {
 
                 Friends room = friendsRepo.findById(roomId).orElseThrow(() -> new Exception("No friends found"));
                 if (room != null) {
-                    if (room.getStatus().equals("block")) {
+                    if (!room.getStatus().equals("friends")) {
 
                         Map<String, Object> Notification = new HashMap<>();
 

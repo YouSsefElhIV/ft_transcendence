@@ -306,7 +306,7 @@ export default function HomePage() {
             <div className="flex justify-between items-center px-2">
               <h2 className="text-2xl font-bold text-white">Live Games</h2>
             </div>
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 w-full">
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 w-full place-items-center">
               {
                 validGames.map((game) => {
                   return <LastThreeGames key={game.id} gameId={game.id} gameType={game.type} />

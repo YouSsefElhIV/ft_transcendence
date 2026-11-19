@@ -394,8 +394,8 @@ public class GameService {
             redis.unlink(MoveHistoryKey);
         } else if (chess.isDraw(fen)) {
 
-            ratingService.DrawRating(game.getWhiteId(), game.getBlackId(),
-                    game.getGameId(), game.getGameType(), gameRedis);
+            // ratingService.DrawRating(game.getWhiteId(), game.getBlackId(),
+            //         game.getGameId(), game.getGameType(), gameRedis);
             Map<String, String> resThree = new HashMap<>();
 
             Long prevBTime = moveRedis.containsKey("blackTime")
