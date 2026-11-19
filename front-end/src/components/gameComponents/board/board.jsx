@@ -268,6 +268,24 @@ export function RandomBoard({ id, type }) {
     // const [moveTo, setMoveTo] = useState(null);
     // const [moveFrom, setMoveFrom] = useState(null);
     const board = new Chess();
+    const boardContainerRef = useRef(null);
+    const [boardReady, setBoardReady] = useState(false);
+
+    useEffect(() => {
+        const container = boardContainerRef.current;
+
+        if (!container) return;
+
+        const observer = new ResizeObserver(([entry]) => {
+            const { width, height } = entry.contentRect;
+
+            setBoardReady(width > 0 && height > 0);
+        });
+
+        observer.observe(container);
+
+        return () => observer.disconnect();
+    }, []);
 
 
     useEffect(() => {
@@ -284,6 +302,8 @@ export function RandomBoard({ id, type }) {
     }, [id, type, connect, session])
 
     useEffect(() => {
+        if (type && id)
+            return;
         const time = setInterval(() => {
             board.load(fen);
             if (board.isGameOver()) {
@@ -327,6 +347,10 @@ export function RandomBoard({ id, type }) {
 
 
     const chessboardOptions = {
+        boardStyle: {
+            width: "100%",
+            height: "100%",
+        },
         darkSquareStyle: {
             backgroundColor: "#4B5A78"
             // backgroundColor: "#16233e85",
@@ -349,9 +373,22 @@ export function RandomBoard({ id, type }) {
     }
 
 
+    // return (
+    //     <>
+    //         <div className="w-full aspect-square relative">
+
+    //             <Chessboard options={chessboardOptions} />
+    //         </div>
+    //     </>
+    // )
     return (
-        <>
+    <div
+        ref={boardContainerRef}
+        className="w-full h-full min-w-0 min-h-0"
+    >
+        {boardReady && (
             <Chessboard options={chessboardOptions} />
-        </>
-    )
+        )}
+    </div>
+);
 }

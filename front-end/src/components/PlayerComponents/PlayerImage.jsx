@@ -50,7 +50,6 @@ import api from "../AuthComponents/axiosInstance";
 export function useGetOnline(username) {
     const { Websocket, connect, session } = useWebsocket();
     const [result, setResult] = useState(false);
-    const [image, setImage] = useState(null);
 
     useEffect(() => {
         if (!connect || username == null)
@@ -63,8 +62,21 @@ export function useGetOnline(username) {
                 setResult(false);
         })
 
+        return () => { sub.unsubscribe() }
+    }, [connect, username, session]);
+    return result;
+}
+
+export default function PlayerImage({ playerdata, size }) {
+    const isOnline = useGetOnline(playerdata.username);
+
+    const [image, setImage] = useState(null);
+
+    useEffect(() => {
+        if (!playerdata.username)
+            return ;
         const image = async () => {
-            const imageResponse = await api.get(`/images/${username}`,
+            const imageResponse = await api.get(`/images/${playerdata.username}`,
                 {
                     responseType: "blob"
                 })
@@ -73,21 +85,14 @@ export function useGetOnline(username) {
     
 
         image();
-
-        return () => { sub.unsubscribe() }
-    }, [connect, username, session]);
-    return result;
-}
-
-export default function PlayerImage({ playerdata, size, image }) {
-    const isOnline = useGetOnline(playerdata.username);
+    }, [playerdata.username])
 
 
     return (
         <div className={`relative shrink-0 ${size ? "w-11 h-11 sm:w-13 sm:h-13" : "w-8 h-8 sm:w-10 sm:h-10"}`}>
             <img
                 className="w-full h-full rounded-xl object-cover ring-2 ring-gray-700/60 shadow-md bg-gray-950"
-                src={playerdata.image ? playerdata.image : "https://t4.ftcdn.net/jpg/09/87/21/59/360_F_987215948_e2K2zbgD1iEoq1BMCr0KFojEJKlPdmYE.jpg"}
+                src={image ? image : "https://t4.ftcdn.net/jpg/09/87/21/59/360_F_987215948_e2K2zbgD1iEoq1BMCr0KFojEJKlPdmYE.jpg"}
                 alt={playerdata.username}
                 onError={(e) => {
                     e.target.src = "https://previews.123rf.com/images/rms164/rms1641504/rms164150400011/38672644-vector-error-icon.jpg"
