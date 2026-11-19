@@ -92,7 +92,7 @@ public class WebSocketController {
                 return;
             }
 
-            boolean isLocked = redis.opsForValue().setIfAbsent(Lockey, "Lock", Duration.ofMillis(1000));
+            boolean isLocked = redis.opsForValue().setIfAbsent(Lockey, "Lock", Duration.ofMillis(800));
 
             if (Boolean.FALSE.equals(isLocked)) {
                 Map<String, String> res = Map.of("status", "RETRY", "message", "Move rejected, try again");
@@ -266,7 +266,7 @@ public class WebSocketController {
         String MoveKey = "Moves:" + gameType + ":" + gameId;
         String MoveHistoryKey = MoveKey + ":SAN";
         boolean locked = redis.opsForValue()
-                .setIfAbsent("Lock:" + gameId, "Lock", Duration.ofMillis(1000));
+                .setIfAbsent("Lock:" + gameId, "Lock", Duration.ofMillis(800));
         if (Boolean.FALSE.equals(locked))
             return;
 
@@ -741,7 +741,7 @@ public class WebSocketController {
         Users user = userRepo.findFirstByUsername(principal.getName());
 
         boolean locked = redis.opsForValue()
-                .setIfAbsent("Lock:" + gameId, "Lock", Duration.ofMillis(1000));
+                .setIfAbsent("Lock:" + gameId, "Lock", Duration.ofMillis(800));
         if (Boolean.FALSE.equals(locked))
             return;
 

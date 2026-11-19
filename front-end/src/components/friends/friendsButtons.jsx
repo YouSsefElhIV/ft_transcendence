@@ -17,22 +17,6 @@ function addFriend(username, Websocket, connect) {
     return;
 }
 
-async function removeFriend(username) {
-    return await api.post("/v1/friends/action", { username: username, action: "remove" });
-}
-
-async function acceptRequest(username) {
-    return await api.post("/v1/friends/action", { username: username, action: "accept" });
-}
-
-async function rejectRequest(username) {
-    return await api.post("/v1/friends/action", { username: username, action: "reject" })
-}
-
-async function blockUser(username, action) {
-    return await api.post("/v1/friends/action", { username: username, action: action })
-}
-
 
 
 export function GetButtons({ username }) {
@@ -102,20 +86,20 @@ export function GetButtons({ username }) {
     }
     const remove = async () => {
         try {
-            await removeFriend(username);
+            await api.post("/v1/friends/action", { username: username, action: "remove" });
             setResult("none")
         } catch (e) { }
     }
     const accept = async () => {
         try {
 
-            await acceptRequest(username)
+            await api.post("/v1/friends/action", { username: username, action: "accept" });
             setResult("friends")
         } catch (e) { }
     }
     const reject = async () => {
         try {
-            rejectRequest(username)
+            await api.post("/v1/friends/action", { username: username, action: "reject" })
             setResult("none");
         } catch (e) {
 
@@ -123,7 +107,8 @@ export function GetButtons({ username }) {
     }
     const block = async () => {
         try {
-            blockUser(username, "block");
+            
+            await api.post("/v1/friends/action", { username: username, action: "block" })
             setFriendStatus(username, "blocked");
             setResult("blocked");
         } catch (e) {
@@ -132,7 +117,7 @@ export function GetButtons({ username }) {
     }
     const unblock = async () => {
         try {
-            blockUser(username, "unblock");
+            await api.post("/v1/friends/action", { username: username, action: "unblock" })
             setFriendStatus(username, "friends");
             setResult("friends");
         } catch (e) {

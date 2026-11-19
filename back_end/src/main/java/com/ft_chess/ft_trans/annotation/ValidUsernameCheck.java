@@ -24,7 +24,6 @@ public class ValidUsernameCheck implements ConstraintValidator<ValidUsername, St
                 && !(c >= '0' && c <= '9')
                 && c != '-' && c != '_')
                     return false;
-            i++;
         }
 
         // restricted names, better if its a list and i check that list for better code in the future.
