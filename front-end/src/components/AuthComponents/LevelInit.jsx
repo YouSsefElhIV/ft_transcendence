@@ -6,6 +6,7 @@ import { useContext, useState } from 'react'
 import axios from 'axios';
 import api from './axiosInstance'
 import { AuthContext } from '../../App';
+import ErrorPopUp from '../admin-dashboard/ErrorPopUp';
 
 
 function LevelInit(){
@@ -26,12 +27,7 @@ function LevelInit(){
             if (axios.isAxiosError(e)){
                 if (e.response?.status === 401)
                     setAuthenticated(false)
-                else if (e.response?.status === 403){
-                    console.log("not autheticated.. or some shit.")
-                }
-                else if (e.response?.status === 400){
-                    console.log("bad request.")
-                }
+                // errorFunc("Invalid request", "The request failed, please try again later.")
             }
             else{
                 console.log(e);
@@ -42,7 +38,6 @@ function LevelInit(){
     if (!authenticated)
         return <Navigate to="/login"/>
     else if (authenticated && setup){
-        console.log("########going home")
         return <Navigate to="/home" />
     }
     else if (authenticated && !setup)
