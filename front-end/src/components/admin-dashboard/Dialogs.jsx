@@ -102,15 +102,12 @@ export default function Dialogs({nameTodelete, setNameTodelete, setSuccessMessag
 
 
         if (value === "" || !/^\d+$/.test(value) || value < 1 || value > 9999){
-            console.log("WRONG ELO VALUE PROVIDED")
             setInvalidElo( (prev ) => ({
                 ...prev,
                 [type]: true
             }))
         }
-        else{
-            console.log("the values are: " + newElo.rapid+ " " + newElo.blitz + " " + newElo.bullet)
-            
+        else{            
             setNewElo( (prev) => ({
                 ...prev,
                 [type]: value
@@ -130,6 +127,7 @@ export default function Dialogs({nameTodelete, setNameTodelete, setSuccessMessag
         setNameTodelete("")
 
         try {
+
             const response = await api.post("/admin/update-rating",
             {
                 username: nameTodelete,

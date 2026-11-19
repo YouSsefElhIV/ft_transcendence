@@ -17,7 +17,7 @@ public interface EloRepo extends JpaRepository<Elo, EloPrivateKey>{
     @Query("SELECT p FROM Elo p WHERE p.ratingValue BETWEEN :minElo AND :maxElo " +
             "AND p.key.playerId <> :currentUserId AND p.key.ratingType = :ratingType")
     List<Elo> findAvailableInRange(@Param("minElo") int minElo, 
-                                        @Param("maxElo") int maxElo, 
+                                        @Param("maxElo") int maxElo,
                                         @Param("currentUserId") Long currentUserId,
                                         @Param("ratingType") String ratingType);
 

@@ -123,6 +123,7 @@ function ForgotPasswordCard() {
     };
 
     return (
+        
         <div className="w-full flex flex-col gap-5 sm:gap-6">
             <TopCard title="Forgot password?" subtitle="Please enter your email to reset your password" />
 
@@ -137,7 +138,7 @@ function ForgotPasswordCard() {
                         onChange={(e) => setEmail(e.currentTarget.value)}
                         className="pl-11 sm:pl-12 w-full h-12 sm:h-14 text-sm sm:text-base rounded-lg border border-border_color bg-secondary/50 focus:bg-secondary focus:border-bright_golden transition-all"
                     />
-                    <Mail className="absolute left-3.5 sm:left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-text_secondary pointer-events-none" />
+                    <Mail className="absolute left-7 lg:left-10 top-6 lg:top-7 -translate-y-1/2 lg:h-[35%] h-[25%] text-text_secondary pointer-events-none" />
                     {emptyEmail.length > 0 && <ErrorComponent text={emptyEmail} />}
                 </div>
             </div>

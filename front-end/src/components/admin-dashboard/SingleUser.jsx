@@ -1,15 +1,17 @@
-import { useEffect, useState } from "react"
+import { useContext, useEffect, useState } from "react"
 import UserStatus from "./UserStatus"
 import { Ban, ChevronsDown, ChevronsUp, OctagonPause, Pen, TimerOff, Trash, UserShield } from "lucide-react"
 import Dialogs from "./Dialogs"
 import api from "../AuthComponents/axiosInstance"
+import { AuthContext } from "../../App"
 
 
-export default function SingleUser ( { currUser, setSuccessMessage, getPlayers, users } ){
+export default function SingleUser ( { currUser, setSuccessMessage, getPlayers, users, nameTodelete, setNameTodelete } ){
 
     const [ image, setImage ] = useState(null)
     const [ timer, setTimer ] = useState()
-    const [ nameTodelete, setNameTodelete ] = useState("")
+    const { username } = useContext(AuthContext)
+
 
     useEffect ( () => {
         
@@ -35,6 +37,8 @@ export default function SingleUser ( { currUser, setSuccessMessage, getPlayers, 
         console.log(new Date().toISOString())
         const dialog = document.getElementById(type)
         dialog.showModal();
+
+        console.log("cuu fucking user == " + currUser.username)
 
         setNameTodelete(currUser.username)
     }
@@ -66,20 +70,20 @@ export default function SingleUser ( { currUser, setSuccessMessage, getPlayers, 
                     <label className={`text-[#f5f5f5cb] text-[clamp(8px,1vw,12px)] font-extralight ml-1 p-3 pb-5`} > { currUser.joiningDate.slice(0,10) } </label>
 
                     <div className='flex'>
-                        { (currUser.suspendTime !== null && new Date(currUser.suspendTime) > new Date())
+                        { currUser.username === username ? <></> : (currUser.suspendTime !== null && new Date(currUser.suspendTime) > new Date())
                             ? <TimerOff strokeWidth={1} className='text-gray-400 bg-secondary border-[1px] border-border_color lg:mt-2 lg:m-2 mr-1 2xl:w-[45px] w-[25px] h-[25px] 2xl:h-[40px]  rounded-md p-1 2xl:p-2 cursor-pointer' onClick={() => { setUpConfirmation(currUser, "unSuspendDialog")}}  />
                             : <OctagonPause strokeWidth={1} className='text-gray-400 bg-secondary border-[1px] border-border_color lg:mt-2 lg:m-2 mr-1 2xl:w-[45px] w-[25px] h-[25px] 2xl:h-[40px]  rounded-md p-1 2xl:p-2 cursor-pointer' onClick={() => { setUpConfirmation(currUser, "suspendDialog")}}  />}
-                        { currUser.isBanned
+                        { currUser.username === username ? <></> : currUser.isBanned
                             ? <Ban strokeWidth={1} className='text-error_text bg-secondary border-[1px] border-border_color lg:mt-2 lg:m-2 mr-1 2xl:w-[45px] w-[25px] h-[25px] 2xl:h-[40px]  rounded-md p-1 2xl:p-2 cursor-pointer'onClick={() => { setUpConfirmation(currUser, "unBanDialog")}}  />
                             : <Ban strokeWidth={1} className='text-error_text bg-secondary border-[1px] border-border_color lg:mt-2 lg:m-2 mr-1 2xl:w-[45px] w-[25px] h-[25px] 2xl:h-[40px]  rounded-md p-1 2xl:p-2 cursor-pointer'onClick={() => { setUpConfirmation(currUser, "banDialog")}}  />}
-                        <Trash strokeWidth={1} className='text-error_text bg-secondary border-[1px] border-border_color lg:mt-2 lg:m-2 mr-1 2xl:w-[45px] w-[25px] h-[25px] 2xl:h-[40px]  rounded-md p-1 2xl:p-2 cursor-pointer' onClick={ () => { setUpConfirmation(currUser, "deleteDialog")} }  />
-                        <Pen strokeWidth={1} className='text-gray-400 bg-secondary border-[1px] border-border_color lg:mt-2 lg:m-2 mr-1 2xl:w-[45px] w-[25px] 
-                        h-[25px] 2xl:h-[40px]  rounded-md p-1 2xl:p-2 cursor-pointer' onClick={ () => { setUpConfirmation(currUser, "modifyDialog")} }  />
+                        { currUser.username !== username && <Trash strokeWidth={1} className='text-error_text bg-secondary border-[1px] border-border_color lg:mt-2 lg:m-2 mr-1 2xl:w-[45px] w-[25px] h-[25px] 2xl:h-[40px]  rounded-md p-1 2xl:p-2 cursor-pointer' onClick={ () => { setUpConfirmation(currUser, "deleteDialog")} }  /> }
+                        { <Pen strokeWidth={1} className='text-gray-400 bg-secondary border-[1px] border-border_color lg:mt-2 lg:m-2 mr-1 2xl:w-[45px] w-[25px] 
+                        h-[25px] 2xl:h-[40px]  rounded-md p-1 2xl:p-2 cursor-pointer' onClick={ () => { setUpConfirmation(currUser, "modifyDialog")} }  /> }
 
                             <Dialogs nameTodelete={nameTodelete} setNameTodelete={setNameTodelete} 
                             setSuccessMessage={setSuccessMessage}  timer={timer} setTimer={setTimer} getPlayers={ getPlayers } user={ users }/>
 
-                            { currUser.role === 'USER'
+                            { currUser.username === username ? <></> : currUser.role === 'USER'
                                 ? <ChevronsUp strokeWidth={1} className='text-gray-400 bg-secondary border-[1px] border-border_color lg:mt-2 lg:m-2 mr-1 2xl:w-[45px] w-[25px] h-[25px] 2xl:h-[40px]  rounded-md p-1 2xl:p-2 cursor-pointer' onClick={() => { setUpConfirmation(currUser, "promoteDialog")}} />
                                 : <ChevronsDown strokeWidth={1} className='text-gray-400 bg-secondary border-[1px] border-border_color lg:mt-2 lg:m-2 mr-1 2xl:w-[45px] w-[25px] h-[25px] 2xl:h-[40px]  rounded-md p-1 2xl:p-2 cursor-pointer' onClick={() => { setUpConfirmation(currUser, "demoteDialog")}} />}
                         

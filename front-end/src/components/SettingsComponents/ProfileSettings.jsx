@@ -47,8 +47,6 @@ export default function ProfileSettings() {
                 setBio(response?.data?.bio);
                 setNewBio(response?.data?.bio);
 
-                // setImage(response?.data?.image);
-
                 setEmptyUsername("");
 
             } catch (e) {
@@ -250,7 +248,9 @@ export default function ProfileSettings() {
 
                 <div className="mt-5 flex justify-end">
                     <button onClick={updateUsernameDialogue} disabled={ newUsername === username || emptyUsername !== "" }
-                        className="flex items-center gap-2 rounded-lg border border-[#997E25] bg-[#997E25] px-4 py-2.5 text-[12px] font-semibold text-white transition-all hover:bg-[#FFC300] hover:text-[#10182B] disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-[#997E25] disabled:hover:text-white">
+                        className="flex items-center gap-2 rounded-lg border border-[#997E25] bg-[#997E25] px-4 py-2.5 text-[12px] font-semibold
+                        text-white transition-all hover:bg-[#FFC300] hover:text-[#10182B] disabled:cursor-not-allowed disabled:opacity-40
+                        disabled:hover:bg-[#997E25] disabled:hover:text-white">
                         <Check size={14} />
                         Update username
                     </button>

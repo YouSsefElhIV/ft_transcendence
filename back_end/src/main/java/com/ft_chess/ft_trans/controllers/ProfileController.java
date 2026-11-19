@@ -56,16 +56,21 @@ public class ProfileController {
         return profileService.updatePassword(request, passwords.currentPassword(), passwords.password(), passwords.confirmPassword());
     }
 
-
     @PostMapping("/settings/update-twoFa")
     public ResponseEntity<?> updateTwoFa(HttpServletRequest request, @Valid @RequestBody TwoFaRecord twoFa ){
-        return profileService.updateTwoFa(request, twoFa.twoFa());
+        return profileService.updateTwoFa(request, twoFa);
     }
 
     @GetMapping("/twoFa")
     public ResponseEntity<?> getTwoFaValue(HttpServletRequest request){
         return profileService.getTwoFaValue(request);
     }
+
+    @GetMapping("/provider")
+    public ResponseEntity<?> getProvider(HttpServletRequest request){
+        return profileService.getProvider(request);
+    }
+
 
     @GetMapping("/settings/profile-data")
     public ResponseEntity<?> getProfileData(HttpServletRequest request){
