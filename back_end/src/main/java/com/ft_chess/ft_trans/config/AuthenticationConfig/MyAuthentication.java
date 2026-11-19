@@ -77,7 +77,7 @@ public class MyAuthentication {
     }
 
     @PostMapping("/forgot") // ***
-    public ResponseEntity<?> forgotPassword (@RequestBody ForgotRecord email){
+    public ResponseEntity<?> forgotPassword (@Valid @RequestBody ForgotRecord email){
         return myAuthenticationService.forgotPassword(email.email());
     }
 
@@ -120,12 +120,12 @@ public class MyAuthentication {
 
     // this is the api for reseting the password, it would be protected by a jwt.
     @PostMapping("/reset") // ***
-    public ResponseEntity<?> resetPassword (@RequestBody ResetPasswordRecord newPassword, HttpServletRequest request){
+    public ResponseEntity<?> resetPassword (@Valid @RequestBody ResetPasswordRecord newPassword, HttpServletRequest request){
         return myAuthenticationService.resetPassword(request, newPassword);
     }
 
     @PostMapping("/oauth/register")
-    public ResponseEntity<?> setOauthPassword (@RequestBody NewUsernameRecord req, HttpServletRequest request){
+    public ResponseEntity<?> setOauthPassword (@Valid @RequestBody NewUsernameRecord req, HttpServletRequest request){
         return myAuthenticationService.setOauthPassword(request, req.username());
     }
 

@@ -5,11 +5,13 @@ import java.util.List;
 import java.util.Map;
 
 import org.springframework.data.domain.Sort;
+import org.springframework.boot.autoconfigure.couchbase.CouchbaseProperties.Authentication;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 
@@ -24,6 +26,7 @@ import com.ft_chess.ft_trans.repositories.AccountStatusRepo;
 import com.ft_chess.ft_trans.repositories.EloRepo;
 import com.ft_chess.ft_trans.repositories.UserRepo;
 
+import jakarta.transaction.Transactional;
 import lombok.AllArgsConstructor;
 
 @Service
@@ -63,8 +66,12 @@ public class AdminService {
     }
 
     public ResponseEntity<?> banUser(UsernameRecord req){
-        Users user = userRepo.getUsersByUsername(req.username()).orElseThrow( () -> new UsernameNotFoundException("User not found"));
 
+        String requestOwnerUsername = SecurityContextHolder.getContext().getAuthentication().getName();
+        if (requestOwnerUsername.equals(req.username()))
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).body("You can't ban yourself");
+        
+        Users user = userRepo.getUsersByUsername(req.username()).orElseThrow( () -> new UsernameNotFoundException("User not found"));
         AccountStatus userAccount = accountStatusRepo.getAccountStatusByAccountId(user.getUserId()).orElseThrow( () -> new UsernameNotFoundException("User not found"));
 
         userAccount.setBanned(true);
@@ -74,6 +81,11 @@ public class AdminService {
     }
 
     public ResponseEntity<?> unBanUser(UsernameRecord req){
+
+        String requestOwnerUsername = SecurityContextHolder.getContext().getAuthentication().getName();
+        if (requestOwnerUsername.equals(req.username()))
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).body("You can't unban yourself");
+
         Users user = userRepo.getUsersByUsername(req.username()).orElseThrow( () -> new UsernameNotFoundException("User not found"));
 
         AccountStatus userAccount = accountStatusRepo.getAccountStatusByAccountId(user.getUserId()).orElseThrow( () -> new UsernameNotFoundException("User not found"));
@@ -86,6 +98,10 @@ public class AdminService {
 
     public ResponseEntity<?> deleteUser(UsernameRecord req) {
 
+        String requestOwnerUsername = SecurityContextHolder.getContext().getAuthentication().getName();
+        if (requestOwnerUsername.equals(req.username()))
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).body("You can't delete yourself");
+
         Users user = userRepo.getUsersByUsername(req.username()).orElseThrow(() -> new UsernameNotFoundException("User not found"));
 
         userRepo.deleteById(user.getUserId());
@@ -93,6 +109,10 @@ public class AdminService {
     }
 
     public ResponseEntity<?> grantAdmin(UsernameRecord req) {
+
+        String requestOwnerUsername = SecurityContextHolder.getContext().getAuthentication().getName();
+        if (requestOwnerUsername.equals(req.username()))
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).body("You can't promote yourself");
 
         Users user = userRepo.getUsersByUsername(req.username()).orElseThrow(() -> new UsernameNotFoundException("User not found"));
 
@@ -103,6 +123,10 @@ public class AdminService {
 
     public ResponseEntity<?> revokeAdmin(UsernameRecord req) {
 
+        String requestOwnerUsername = SecurityContextHolder.getContext().getAuthentication().getName();
+        if (requestOwnerUsername.equals(req.username()))
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).body("You can't demote yourself");
+
         Users user = userRepo.getUsersByUsername(req.username()).orElseThrow(() -> new UsernameNotFoundException("User not found"));
 
         user.setRole("USER");
@@ -111,6 +135,11 @@ public class AdminService {
     }
 
     public ResponseEntity<?> suspendUser(SuspendRecord req) {
+
+        String requestOwnerUsername = SecurityContextHolder.getContext().getAuthentication().getName();
+        if (requestOwnerUsername.equals(req.username()))
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).body("You can't suspend yourself");
+
         Users user = userRepo.getUsersByUsername(req.username()).orElseThrow(() -> new UsernameNotFoundException("User not found"));
         AccountStatus userAccount = accountStatusRepo.getAccountStatusByAccountId(user.getUserId()).orElseThrow( () -> new UsernameNotFoundException("User not found"));
         Date currDate = new Date();
@@ -125,6 +154,11 @@ public class AdminService {
     }
 
     public ResponseEntity<?> unSuspendUser(UsernameRecord req) {
+
+        String requestOwnerUsername = SecurityContextHolder.getContext().getAuthentication().getName();
+        if (requestOwnerUsername.equals(req.username()))
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).body("You can't unsuspend yourself");
+
         Users user = userRepo.getUsersByUsername(req.username()).orElseThrow(() -> new UsernameNotFoundException("User not found"));
         AccountStatus userAccount = accountStatusRepo.getAccountStatusByAccountId(user.getUserId()).orElseThrow( () -> new UsernameNotFoundException("User not found"));
         
@@ -134,21 +168,23 @@ public class AdminService {
         return ResponseEntity.status(HttpStatus.OK).body("suspension has been removed");
     }
 
+    @Transactional 
     public ResponseEntity<?> updateRating(UpdateRatingRecord req) {
 
         Users user = userRepo.getUsersByUsername(req.username()).orElseThrow(() -> new UsernameNotFoundException("User not found"));
-        List<Elo> targetCurrentRating = eloRepo.findByKeyPlayerId(user.getUserId());
 
-        if (targetCurrentRating.isEmpty() || targetCurrentRating.size() != 3)
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Error with the rating");
+        Elo rapid = eloRepo.findByKeyPlayerIdAndKeyRatingType(user.getUserId(), "rapid").orElse(null);
+        rapid.setRatingValue(req.rapid());
 
-        targetCurrentRating.get(0).setRatingValue(req.blitz());
-        targetCurrentRating.get(1).setRatingValue(req.rapid());
-        targetCurrentRating.get(2).setRatingValue(req.bullet());
+        Elo blitz = eloRepo.findByKeyPlayerIdAndKeyRatingType(user.getUserId(), "blitz").orElse(null);
+        blitz.setRatingValue(req.blitz());
 
-        eloRepo.save(targetCurrentRating.get(0));
-        eloRepo.save(targetCurrentRating.get(1));
-        eloRepo.save(targetCurrentRating.get(2));
+        Elo bullet = eloRepo.findByKeyPlayerIdAndKeyRatingType(user.getUserId(), "bullet").orElse(null);
+        bullet.setRatingValue(req.bullet());
+
+        eloRepo.save(rapid);
+        eloRepo.save(blitz);
+        eloRepo.save(bullet);
 
         return ResponseEntity.status(HttpStatus.OK).body("Rating has been updated successfully");
     }
