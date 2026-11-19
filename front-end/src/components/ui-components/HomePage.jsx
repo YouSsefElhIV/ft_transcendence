@@ -350,7 +350,7 @@ function LastThreeGames({ gameType, gameId }) {
     return (
       <div className="flex w-[75%] aspect-square hover:opacity-50 duration-300 hover:shadow-2xl rounded-lg overflow-hidden">
         <div className="border-[1px] border-gray-500 w-full h-full bg-gray-900/50 flex items-center justify-center">
-          <RandomBoard id={gameId} type={gameType} />
+          <RandomBoard/>
         </div>
       </div>
     )
