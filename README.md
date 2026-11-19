@@ -473,12 +473,12 @@ STOMP with a message broker makes this easy: we simply connect spectators to the
 ## 🚀 Getting Started
 
 ### Prerequisites
-XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
 Make sure you have the following installed:
 
 - Git
 - Docker
 - Docker Compose
+- Make
 
 If running services outside Docker, you may also need:
 
@@ -509,7 +509,6 @@ See [Environment Variables](#-environment-variables) for details.
 ---
 
 ## ⚙️ Environment Variables
-XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXxx
 The application requires environment variables for configuration.
 
 | Variable | Description |
@@ -532,13 +531,12 @@ Add or remove variables according to your actual configuration.
 ---
 
 ## ▶️ Running the Project
-XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
 ### Using Docker Compose
 
 Build and start the application:
 
 ```bash
-docker compose up --build -d
+make
 ```
 
 View running containers:
@@ -556,7 +554,7 @@ docker compose logs -f
 Stop the application:
 
 ```bash
-docker compose down
+make clean
 ```
 
 If your Docker configuration uses persistent volumes, they will remain available unless explicitly removed.
@@ -639,6 +637,10 @@ The following resources were used during the development of 2Chess:
 - [Redis Documentation](https://redis.io/docs/)
 - [Docker Documentation](https://docs.docker.com/)
 - [Lucide Icons](https://lucide.dev/)
+- [Spring Boot Websocket](https://docs.spring.io/spring-framework/reference/web/websocket.html)
+- [Spring Boot STOMP](https://docs.spring.io/spring-framework/reference/web/websocket/stomp.html)
+- [React Chess Board](https://react-chessboard.vercel.app/?path=/docs/get-started--docs)
+- [Chess.js](https://www.npmjs.com/package/chess.js?activeTab=readme)
 
 ### AI Usage
 
