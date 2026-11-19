@@ -172,7 +172,7 @@ public class WebSocketController {
                             Map<String, Object> res = new HashMap<>();
                             Games game = gameRepo.findByGameIdAndStatus(Long.parseLong(gameId), "PLAYING").orElse(null);
                             if (game == null)
-                                return ;
+                                return;
                             ratingService.WinnerRating(blackId, whiteId,
                                     Long.valueOf(gameId), "black", gameType, gameRedis);
                             if (game != null) {
@@ -190,7 +190,8 @@ public class WebSocketController {
                                 res.put("id", game.getGameId().toString());
                                 res.put("winner", gameRedis.get("black").toString());
 
-                                message.convertAndSend("/topic/game/" + game.getGameType() + "/" + game.getGameId() + "/status",
+                                message.convertAndSend(
+                                        "/topic/game/" + game.getGameType() + "/" + game.getGameId() + "/status",
                                         res);
                                 gameRepo.save(game);
 
@@ -199,7 +200,7 @@ public class WebSocketController {
                                 redis.unlink(MoveKey + ":SAN");
                                 redis.unlink("Games:" + gameType + ":" + gameId + ":moveCount");
                             }
-                            return ;
+                            return;
                         }
 
                         if (gameRedis.get("addTime") != null) {
@@ -229,7 +230,7 @@ public class WebSocketController {
                             Map<String, Object> res = new HashMap<>();
                             Games game = gameRepo.findByGameIdAndStatus(Long.parseLong(gameId), "PLAYING").orElse(null);
                             if (game == null)
-                                return ;
+                                return;
                             ratingService.WinnerRating(whiteId, blackId,
                                     Long.valueOf(gameId), "white", gameType, gameRedis);
                             if (game != null) {
@@ -247,7 +248,8 @@ public class WebSocketController {
                                 res.put("id", game.getGameId().toString());
                                 res.put("winner", gameRedis.get("white").toString());
 
-                                message.convertAndSend("/topic/game/" + game.getGameType() + "/" + game.getGameId() + "/status",
+                                message.convertAndSend(
+                                        "/topic/game/" + game.getGameType() + "/" + game.getGameId() + "/status",
                                         res);
                                 gameRepo.save(game);
 
@@ -256,7 +258,7 @@ public class WebSocketController {
                                 redis.unlink(MoveKey + ":SAN");
                                 redis.unlink("Games:" + gameType + ":" + gameId + ":moveCount");
                             }
-                            return ;
+                            return;
                         }
 
                         // adding time if the player have addition time
@@ -687,22 +689,10 @@ public class WebSocketController {
                 userRepo.findFirstByUsername(username).getUserId()).orElseThrow();
         Long userId = player.getPlayerId();
 
-        List<Games> isBlackPlaying = gameRepo.findByBlackIdAndStatus(userId, "PLAYING");
-        List<Games> isWhitePlaying = gameRepo.findByWhiteIdAndStatus(userId, "PLAYING");
-        List<Games> isBlackWaiting = gameRepo.findByBlackIdAndStatus(userId, "WAITING");
-        List<Games> isWhiteWaiting = gameRepo.findByWhiteIdAndStatus(userId, "WAITING");
+        List<Games> isBlackPlaying = gameRepo.findAllPlayingGameByPlayerId(userId);
+        List<Games> isWhitePlaying = gameRepo.findAllPlayingGameByPlayerId(userId);
         if (isBlackPlaying != null && !isBlackPlaying.isEmpty()) {
             Games black = isBlackPlaying.get(0);
-            Map<String, String> response = new HashMap<>();
-            response.put("status", "FOUND");
-            response.put("message", "A PLAYER WAS FOUND");
-            response.put("id", black.getGameId().toString());
-            response.put("type", black.getGameType());
-            message.convertAndSendToUser(username, "/queue/matchmaking", response);
-            return;
-        }
-        if (isBlackWaiting != null && !isBlackWaiting.isEmpty()) {
-            Games black = isBlackWaiting.get(0);
             Map<String, String> response = new HashMap<>();
             response.put("status", "FOUND");
             response.put("message", "A PLAYER WAS FOUND");
@@ -718,17 +708,6 @@ public class WebSocketController {
             response.put("message", "A PLAYER WAS FOUND");
             response.put("id", white.getGameId().toString());
             response.put("type", white.getGameType());
-            message.convertAndSendToUser(username, "/queue/matchmaking", response);
-            return;
-        }
-        if (isWhiteWaiting != null && !isWhiteWaiting.isEmpty()) {
-            Games white = isWhiteWaiting.get(0);
-            Map<String, String> response = new HashMap<>();
-            response.put("status", "FOUND");
-            response.put("message", "A PLAYER WAS FOUND");
-            response.put("id", white.getGameId().toString());
-            response.put("type", white.getGameType());
-
             message.convertAndSendToUser(username, "/queue/matchmaking", response);
             return;
         }
@@ -748,6 +727,39 @@ public class WebSocketController {
         Object additionTimeObject = msg.get("sec");
         if (baseTimeObject != null && baseTimeObject instanceof Number baseTime && additionTimeObject != null
                 && additionTimeObject instanceof Number additionTime) {
+            if (baseTime.longValue() < 30 ) {
+
+                    Map<String, String> response = new HashMap<>();
+                    response.put("status", "Error");
+                    response.put("message", "Invalid Time");
+                    message.convertAndSendToUser(username, "/queue/matchmaking", response);
+                    return ;
+            }
+            if ("rapid".equals(type)) {
+                if (baseTime.longValue() > 1200 || baseTime.longValue() < 600) {
+                    Map<String, String> response = new HashMap<>();
+                    response.put("status", "Error");
+                    response.put("message", "Invalid Time");
+                    message.convertAndSendToUser(username, "/queue/matchmaking", response);
+                    return ;
+                }
+            } else if ("blitz".equals(type)) {
+                if (baseTime.longValue() > 600 || baseTime.longValue() < 180) {
+                    Map<String, String> response = new HashMap<>();
+                    response.put("status", "Error");
+                    response.put("message", "Invalid Time");
+                    message.convertAndSendToUser(username, "/queue/matchmaking", response);
+                    return ;
+                }
+            } else if ("bullet".equals(type)) {
+                if (baseTime.longValue() > 180) {
+                    Map<String, String> response = new HashMap<>();
+                    response.put("status", "Error");
+                    response.put("message", "Invalid Time");
+                    message.convertAndSendToUser(username, "/queue/matchmaking", response);
+                    return ;
+                }
+            }
 
             Long baseTimeMills = baseTime.longValue() * 1000; // to convert sec to millsecunds
             Long additionTimeMills = additionTime.longValue() * 1000; // to convert sec to millsecunds

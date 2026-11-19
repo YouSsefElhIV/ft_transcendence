@@ -76,11 +76,9 @@ public class GameService {
     public void createNewGame(Long playerId, Long opponentId, double playerElo, double opponentElo, String gameType,
             String customTime) {
 
-        List<Games> playing1 = gameRepo.findByBlackIdAndStatus(playerId, "PLAYING");
-        List<Games> playing2 = gameRepo.findByWhiteIdAndStatus(playerId, "PLAYING");
-        List<Games> playing3 = gameRepo.findByBlackIdAndStatus(opponentId, "PLAYING");
-        List<Games> playing4 = gameRepo.findByWhiteIdAndStatus(opponentId, "PLAYING");
-        if (!playing1.isEmpty() || !playing2.isEmpty() || !playing3.isEmpty() || !playing4.isEmpty()) {
+        List<Games> playing1 = gameRepo.findAllPlayingGameByPlayerId(playerId);
+        List<Games> playing3 = gameRepo.findAllPlayingGameByPlayerId(opponentId);
+        if (!playing1.isEmpty() || !playing3.isEmpty()) {
             String username = userRepo.findFirstByUserId(playerId).getUsername();
             String opponent = userRepo.findFirstByUserId(opponentId).getUsername();
             Map<String, String> res = Map.of(
@@ -243,7 +241,7 @@ public class GameService {
         String sanKey = moveKey + ":SAN";
         redis.unlink(moveKey);
         redis.unlink(sanKey);
-        redis.unlink("Games:" + gameType + ":" + gameId + ":moveCount");
+        redis.unlink("Games:" + gameType + ":" + game.getGameId() + ":moveCount");
 
         redis.opsForHash().putAll(gameKey, values);
 

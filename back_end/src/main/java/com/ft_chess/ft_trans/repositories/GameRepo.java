@@ -4,6 +4,8 @@ import java.util.List;
 import java.util.Optional;
 
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 import com.ft_chess.ft_trans.entities.Games;
 
@@ -20,4 +22,13 @@ public interface GameRepo extends JpaRepository<Games, Long> {
 
     List<Games> findAllByStatus(String status);
     Void deleteByGameId(Long gameId);
+
+
+    @Query("""
+        SELECT g FROM Games g 
+        WHERE g.status IN ('WAITING', 'PLAYING') 
+        AND (g.blackId = :playerId OR g.whiteId = :playerId)
+    """)
+    List<Games> findAllPlayingGameByPlayerId(@Param("playerId") Long playerId);
+
 }
