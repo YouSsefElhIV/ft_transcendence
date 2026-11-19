@@ -270,7 +270,7 @@ public class MyAuthenticationService {
         
         Long ttl = template.getExpire("resend:" + redisKey);
 
-        if (ttl > 60)
+        if (ttl > 120)
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("You can't request for a new code yet.");
         if (type.equals("register-verification:"))
             generateOtpCode(username, email);
@@ -1014,7 +1014,7 @@ public class MyAuthenticationService {
                 
                 Long ttl = template.getExpire("resend:" + redisKey);
 
-                if (ttl > 180)
+                if (ttl > 120)
                     return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("You can't request for a new code yet.");
 
                 Users user = userRepo.getUsersByEmail(email).orElseThrow( () -> new UsernameNotFoundException("User not found"));
