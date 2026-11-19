@@ -142,6 +142,7 @@ public class traceGame {
                         redis.unlink(gameKey);
                         redis.unlink("Moves:" + gameType + ":" + gameId);
                         redis.unlink("Moves:" + gameType + ":" + gameId + ":SAN");
+                        redis.unlink("Games:" + gameType + ":" + gameId + ":moveCount");
                     } else if (color.equals("black")) {
 
                         Long prevBTime = moveRedis.containsKey("blackTime")
@@ -180,6 +181,7 @@ public class traceGame {
                         redis.unlink(gameKey);
                         redis.unlink("Moves:" + gameType + ":" + gameId);
                         redis.unlink("Moves:" + gameType + ":" + gameId + ":SAN");
+                        redis.unlink("Games:" + gameType + ":" + gameId + ":moveCount");
                     }
                 }
 
@@ -302,8 +304,9 @@ public class traceGame {
                     redis.unlink(GameKey);
                     redis.unlink(MoveKey);
                     redis.unlink(MoveHistoryKey);
+                    redis.unlink("Games:" + game.getGameType() + ":" + game.getGameId() + ":moveCount");
                 } finally {
-                    redis.unlink("Lock:" + GameKey.split(":")[2]);
+                    // redis.unlink("Lock:" + GameKey.split(":")[2]);
                     if (lockId.equals(redis.opsForValue().get("Lock:" + GameKey.split(":")[2])))
                         redis.unlink("Lock:" + GameKey.split(":")[2]);
                 }
@@ -382,7 +385,8 @@ public class traceGame {
                         redis.unlink("Games:" + gameType + ":" + gameId);
                         redis.unlink("Moves:" + gameType + ":" + gameId);
                         redis.unlink("Moves:" + gameType + ":" + gameId + ":SAN");
-                        redis.unlink("Lock:" + gameId);
+                        // redis.unlink("Lock:" + gameId);
+                        redis.unlink("Games:" + gameType + ":" + gameId + ":moveCount");
                     }
                 } finally {
                     if (lockId.equals(redis.opsForValue().get("Lock:" + gameId)))

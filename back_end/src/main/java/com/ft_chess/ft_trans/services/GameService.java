@@ -243,6 +243,7 @@ public class GameService {
         String sanKey = moveKey + ":SAN";
         redis.unlink(moveKey);
         redis.unlink(sanKey);
+        redis.unlink("Games:" + gameType + ":" + gameId + ":moveCount");
 
         redis.opsForHash().putAll(gameKey, values);
 
@@ -355,6 +356,7 @@ public class GameService {
             redis.unlink(GameKey);
             redis.unlink(MoveKey);
             redis.unlink(MoveHistoryKey);
+            redis.unlink("Games:" + gameType + ":" + gameId + ":moveCount");
         }
         if (chess.isStaleMate(fen)) {
             Long prevBTime = moveRedis.containsKey("blackTime")
@@ -392,6 +394,7 @@ public class GameService {
             redis.unlink(GameKey);
             redis.unlink(MoveKey);
             redis.unlink(MoveHistoryKey);
+            redis.unlink("Games:" + gameType + ":" + gameId + ":moveCount");
         } else if (chess.isDraw(fen)) {
 
             // ratingService.DrawRating(game.getWhiteId(), game.getBlackId(),
@@ -433,6 +436,7 @@ public class GameService {
             redis.unlink(GameKey);
             redis.unlink(MoveKey);
             redis.unlink(MoveHistoryKey);
+            redis.unlink("Games:" + gameType + ":" + gameId + ":moveCount");
         }
 
     }
@@ -449,6 +453,7 @@ public class GameService {
 
         Moves dataMove = new Moves();
         Long MovesSize = redis.opsForHash().size(MoveKey);
+        Long moveNumber = redis.opsForValue().increment("Games:" + gameType + ":" + gameId + ":moveCount");
 
         if ("white".equals(turn)) {
             Object w = redis.opsForHash().get(GameKey, "whiteId");
@@ -486,7 +491,7 @@ public class GameService {
         dataMove.setGameId(gameId);
         dataMove.setMoveFrom(moveData.get("from"));
         // dataMove.setPlayerId((long) 1);
-        dataMove.setMoveNumber(MovesSize);
+        dataMove.setMoveNumber(moveNumber);
         dataMove.setMoveTo(moveData.get("to"));
         dataMove.setMoveValue(moveData.get("from") + moveData.get("to")); // change it to use chess lib
         // dataMove.setPlayerId((long) 1);
