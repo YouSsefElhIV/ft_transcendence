@@ -338,4 +338,18 @@ public class ApiControler {
         return new String();
     }
 
+    @GetMapping("/notification/unread")
+    public Object getUnReadNotification(@CookieValue("accessToken") String cookie) {
+
+        Long userId = jwt.extractUserId(cookie);
+
+        try {
+            List<Notification> allUnRead = notificationRepo.findAllUnReadNotificationsByPlayerId(userId);
+            return ResponseEntity.ok().body(allUnRead.size());
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().build();
+        }
+    }
+    
+
 }
