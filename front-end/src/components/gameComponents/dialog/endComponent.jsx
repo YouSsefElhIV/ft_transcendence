@@ -1,5 +1,5 @@
 import { Clipboard, Shuffle } from "lucide-react";
-import matchMicking, { joinMatchmaking } from "../../../WebSocket/matchMaking";
+import matchMicking, { cancelMatchmaking, joinMatchmaking } from "../../../WebSocket/matchMaking";
 import { Chess } from "chess.js";
 import { toast } from "sonner";
 import { usePlayer } from "../../../store/playerStore";
@@ -115,7 +115,17 @@ export function NewOpenent({search}) {
                 w-full h-11 rounded-xl text-gray-200 transition-all cursor-pointer hover:bg-gray-800
                     active:scale-[0.98] shadow-sm disabled:bg-gray-700/80 disabled:text-gray-500/80 disabled:cursor-not-allowed`}
             role="button"
-            onClick={() => joinMatchmaking(Websocket, connect, gameType, baseTime, additionTime) && setStatus(true)}
+            onClick={() => 
+                {
+                    if (!status) {
+                        joinMatchmaking(Websocket, connect, gameType, Number(Number(baseTime) / 1000), additionTime)
+                        setStatus(true)
+                    }
+                    else {
+                        cancelMatchmaking(Websocket, connect, gameType, Number(Number(baseTime) / 1000), additionTime);
+                        setStatus(false);
+                    }
+                }}
             disabled={search}
         >
             {status ? (

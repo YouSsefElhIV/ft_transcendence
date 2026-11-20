@@ -100,7 +100,8 @@ export default function Game() {
            */}
         <div className="h-full min-h-0 w-full min-w-0 overflow-hidden">
           <div className="h-full min-h-0 w-full min-w-0 bg-[url('/src/assets/images/background.png')] bg-cover bg-center bg-fixed text-gray-100 font-sans overflow-hidden">
-            <div className={`h-full min-h-0 min-w-0 grid ${full ? "" : "xl:grid-cols-3"} xl:grid-rows-[minmax(0,1fr)] w-full xl:gap-1 overflow-y-auto xl:overflow-hidden bg-gray-950/85 backdrop-blur-[10px]`}>
+            <div className={`h-full w-full xl:grid ${full ? "" : "xl:grid-cols-3"} xl:grid-rows-[minmax(0,1fr)] w-full xl:gap-1
+                overflow-y-auto xl:overflow-hidden bg-gray-950/85 backdrop-blur-[10px]`}>
 
               <div className="flex justify-center items-center h-full col-span-2 ">
                 <div className="border-2 border-gray-700 rounded-xl max-h-full max-w-full p-2 flex flex-col">
@@ -120,8 +121,8 @@ export default function Game() {
               </div>
 
               {/* {full ? <></> : */}
-              <div className={`w-full xl:w-full flex-col xl:grid-rows-2 gap-2 p-2 xl:overflow-hidden
-            ${full ? "hidden" : "flex xl:grid"}`}>
+              <div className={`w-full grid-rows-1 block h-full flex-col xl:grid-rows-2 gap-2 p-2 xl:overflow-hidden
+                  ${full ? "hidden" : " xl:grid"}`}>
                 <Moves endRef={endRef} key={`moves-${gameType}-${gameId}`} />
 
                 <Chat key={`chat-${gameType}-${gameId}`} />
