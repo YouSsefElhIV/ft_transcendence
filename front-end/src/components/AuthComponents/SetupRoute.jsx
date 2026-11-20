@@ -1,6 +1,6 @@
 
 import { Outlet, Navigate } from 'react-router-dom'
-import { AuthContext } from '../../App';
+import { AuthContext } from '../../contexts/AuthContext';
 import { useContext } from 'react';
 
 

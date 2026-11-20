@@ -5,7 +5,7 @@ import { validateUsername } from "../functions/errorFunc";
 import api from "../AuthComponents/axiosInstance";
 import SuccessPopUp from "../admin-dashboard/SuccessPopUp";
 import ErrorPopUp from "../admin-dashboard/ErrorPopUp";
-import { ErrorContext } from "../../App";
+import { ErrorContext } from "../../contexts/ErrorContext";
 // Keep your existing api import as well.
 
 export default function ProfileSettings() {

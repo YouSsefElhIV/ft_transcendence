@@ -6,7 +6,7 @@ import { CircleCheck } from 'lucide-react'
 
 import { useContext, useEffect, useState } from 'react'
 import api from '../AuthComponents/axiosInstance'
-import { ErrorContext } from '../../App'
+import { ErrorContext } from '../../contexts/ErrorContext'
 import TableHead from './TableHead'
 import UserRow from './UserRow'
 import PaginationButtons from './PaginationButtons'

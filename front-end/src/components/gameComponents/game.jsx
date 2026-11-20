@@ -18,7 +18,7 @@ import { Toaster } from "sonner";
 import EndDialog from "./dialog/endDialog";
 
 import useGame from "./hooks/useGame"
-import { AuthContext } from "../../App";
+import { AuthContext } from "../../contexts/AuthContext";
 import { Maximize2, Repeat } from "lucide-react";
 import { isTrue, setBoardPosition, setGameSetting, useGameSettingStore } from "../../store/gameSettingStore";
 import startAudio from '../../assets/sounds/start.mp3'

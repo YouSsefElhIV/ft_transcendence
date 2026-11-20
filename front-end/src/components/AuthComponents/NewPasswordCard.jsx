@@ -4,7 +4,8 @@ import TopCard from '../ui-components/TopCard'
 import { KeySquare, Eye, EyeClosed } from "lucide-react"
 import { useState, useContext } from 'react'
 import MyLabel from '../ui-components/MyLabel'
-import { ErrorContext, AuthContext } from '../../App';
+import { AuthContext } from '../../contexts/AuthContext';
+import { ErrorContext } from '../../contexts/ErrorContext';
 import { useNavigate, Navigate } from 'react-router-dom'
 import ErrorComponent from '../ui-components/ErrorComponent';
 import api from './axiosInstance'

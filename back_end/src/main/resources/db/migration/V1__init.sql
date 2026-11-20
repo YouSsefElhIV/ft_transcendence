@@ -152,7 +152,7 @@ INSERT INTO elo (player_id, rating_type, rating_value) VALUES (1, 'rapid', 2534)
 INSERT INTO elo (player_id, rating_type, rating_value) VALUES (1, 'bullet', 2322);
 
 INSERT INTO users (username, email, password, oauth_provider, image, roles) VALUES ('zaissi', 
-'***REMOVED***', '$2a$12$ahB2XrboSnyP40LcqbOuhev60z8guwq1LyBctwbi2.NRKaT7qkrxS',
+'***REMOVED***', '$2a$12$tiNnIJ7c8T.c7PAm7qPJh.7aHSLC6XGkzY0.MOIAsvwi8.re6hjzG',
 '2CHESS', 'defaultImage.png', 'ADMIN');
 INSERT INTO player (player_id) VALUES (2);
 INSERT INTO account_status (account_id) VALUES (2);

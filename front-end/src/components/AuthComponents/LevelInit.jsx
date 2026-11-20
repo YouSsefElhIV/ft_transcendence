@@ -5,7 +5,7 @@ import { CircleChevronRight} from "lucide-react"
 import { useContext, useState } from 'react'
 import axios from 'axios';
 import api from './axiosInstance'
-import { AuthContext } from '../../App';
+import { AuthContext } from '../../contexts/AuthContext';
 import ErrorPopUp from '../admin-dashboard/ErrorPopUp';
 
 

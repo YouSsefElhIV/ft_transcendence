@@ -1,6 +1,6 @@
 import { useContext, useEffect } from "react";
 import { Outlet } from "react-router-dom";
-import { AuthContext } from "../../App";
+import { AuthContext } from "../../contexts/AuthContext";
 import api from './axiosInstance'
 import { setUserName } from "../../store/playerStore";
 import { setImage } from "../../store/userStore";
