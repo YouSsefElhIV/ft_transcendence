@@ -4,7 +4,7 @@ import { useGameStore } from "../../../store/gameStore";
 import { usePlayer } from "../../../store/playerStore";
 
 export default function useInput(url) {
-    const { Websocket, connect } = useWebsocket();
+    const { Websocket, connect, session } = useWebsocket();
     const [message, setMessage] = useState(null);
     const id = useGameStore(state => state.id);
     const [prvMsg, setPrvMsg] = useState(null);
@@ -27,7 +27,7 @@ export default function useInput(url) {
         }
         return () => {sub.unsubscribe(); specSub?.unsubscribe();}
 
-    }, [connect, url, id, blackPlayer.isYou, whitePlayer.isYou, gameType])
+    }, [connect, url, id, blackPlayer.isYou, whitePlayer.isYou, gameType, session])
 
     function sendMessge(destination, msg) {
         Websocket.publish(destination, msg);

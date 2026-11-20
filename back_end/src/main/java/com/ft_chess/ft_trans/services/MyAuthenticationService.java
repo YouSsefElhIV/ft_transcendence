@@ -46,7 +46,6 @@ import com.ft_chess.ft_trans.records.RegisterRecord;
 import com.ft_chess.ft_trans.records.ResetPasswordRecord;
 import com.ft_chess.ft_trans.records.SetupRecord;
 import com.ft_chess.ft_trans.records.TwoFaOtpRecord;
-import com.ft_chess.ft_trans.records.UserRecord;
 import com.ft_chess.ft_trans.repositories.AccountStatusRepo;
 import com.ft_chess.ft_trans.repositories.EloRepo;
 import com.ft_chess.ft_trans.repositories.PlayerRepo;
@@ -96,12 +95,13 @@ public class MyAuthenticationService {
                     .sameSite("Lax")
                     .build();
 
-                    generate2FaOtpCode(user.getUsername(), user.getEmail());
+                    if (generate2FaOtpCode(user.getUsername(), user.getEmail()) == false)
+                        return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).body("Unable to send verification email. Please try again.");
                     String redisKey = "2fa-verification:" + user.getEmail();
 
                 return ResponseEntity.ok()
                     .header(HttpHeaders.SET_COOKIE, twoFaCookie.toString())
-                    .body( Map.of( "otpExpiration", template.getExpire(redisKey, TimeUnit.SECONDS), 
+                    .body( Map.of( "otpExpiration", template.getExpire(redisKey, TimeUnit.SECONDS), // REMOVE COMONNET seems correct
                         "resendTimer", template.getExpire("resend:" + redisKey)) );
             }
             else{
@@ -148,7 +148,7 @@ public class MyAuthenticationService {
     }
 
     // generate code + store it in redis + send it to the email.
-    private void generateOtpCode(String username, String email){
+    private boolean generateOtpCode(String username, String email){
         SecureRandom rand = new SecureRandom();
         int otpCode = 100000 + rand.nextInt(900000);
         // deleting the old otp for this email so that only one otp exist per email. 
@@ -178,7 +178,12 @@ public class MyAuthenticationService {
 
         }catch(Exception e){
             System.out.println(e);
+            template.opsForValue().getAndDelete(redisKey);
+            template.opsForValue().getAndDelete("attempts:" + redisKey);
+            template.opsForValue().getAndDelete("resend:" + redisKey);
+            return false;
         }
+        return true;
     }
 
     public ResponseEntity<?> sendOtpCode(RegisterRecord req) {
@@ -191,7 +196,8 @@ public class MyAuthenticationService {
         if (req.accept() == false)
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Please accept the term of user");
 
-        generateOtpCode(req.username(), req.email());
+        if (generateOtpCode(req.username(), req.email()) == false)
+            return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).body("Unable to send verification email. Please try again.");
         
         String redisKey = "register:" + req.email(); 
         template.opsForHash().put(redisKey, "username", req.username());
@@ -199,7 +205,7 @@ public class MyAuthenticationService {
 
         template.expire(redisKey, Duration.ofHours(12));
 
-        return ResponseEntity.status(HttpStatus.OK).body(Map.of("otpExpiration", template.getExpire(req.email(), TimeUnit.SECONDS)));
+        return ResponseEntity.status(HttpStatus.OK).body(Map.of("otpExpiration", template.getExpire("register-verification" + req.email(), TimeUnit.SECONDS)));
     }
 
     public ResponseEntity<?> verifyOtpCode(OtpRecord req, String type){
@@ -267,15 +273,15 @@ public class MyAuthenticationService {
         }
 
         redisKey = type + email;
-        
+
         Long ttl = template.getExpire("resend:" + redisKey);
 
-        if (ttl > 60)
+        if (ttl != null && ttl > 120)
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("You can't request for a new code yet.");
-        if (type.equals("register-verification:"))
-            generateOtpCode(username, email);
-        else if (type.equals("forgot-verification:"))
-            generateForgotOtpCode(email);
+        if (type.equals("register-verification:") && generateOtpCode(username, email) == false)
+            return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).body("Unable to send verification email. Please try again.");
+        else if (type.equals("forgot-verification:") && generateForgotOtpCode(email) == false)
+            return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).body("Unable to send verification email. Please try again.");
 
         return ResponseEntity.status(HttpStatus.OK).body(Map.of("otpExpiration", template.getExpire(redisKey, TimeUnit.SECONDS),
                                                                 "resendTimer", template.getExpire("resend:" + redisKey)));
@@ -598,7 +604,7 @@ public class MyAuthenticationService {
     }
 
 
-    private void generateForgotOtpCode(String email){
+    private boolean generateForgotOtpCode(String email){
         SecureRandom rand = new SecureRandom();
         int otpCode = 100000 + rand.nextInt(900000);
 
@@ -628,7 +634,12 @@ public class MyAuthenticationService {
 
         }catch(Exception e){
             System.out.println(e);
+            template.opsForValue().getAndDelete(redisKey);
+            template.opsForValue().getAndDelete("attempts:" + redisKey);
+            template.opsForValue().getAndDelete("resend:" + redisKey);
+            return false;
         }
+        return true;
     }
     
     public ResponseEntity<?> forgotPassword(String email) {
@@ -641,9 +652,10 @@ public class MyAuthenticationService {
         if (!user.getOauthProvider().equals("2CHESS"))
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Can't reset password for this account.");
 
-        generateForgotOtpCode(email);
+        if (generateForgotOtpCode(email) == false)
+            return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).body("Unable to send verification email. Please try again.");
 
-        return ResponseEntity.status(HttpStatus.OK).body(Map.of("otpExpiration", template.getExpire(email, TimeUnit.SECONDS)));
+        return ResponseEntity.status(HttpStatus.OK).body(Map.of("otpExpiration", template.getExpire("forgot-verification:" + email, TimeUnit.SECONDS)));
     }
 
     @Transactional
@@ -820,7 +832,7 @@ public class MyAuthenticationService {
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Invalid request.");
     }
 
-    private void generate2FaOtpCode(String username, String email){
+    private boolean generate2FaOtpCode(String username, String email){
         SecureRandom rand = new SecureRandom();
         int otpCode = 100000 + rand.nextInt(900000);
 
@@ -857,7 +869,12 @@ public class MyAuthenticationService {
 
         }catch(Exception e){
             System.out.println(e);
+            template.opsForValue().getAndDelete(redisKey);
+            template.opsForValue().getAndDelete("attempts:" + redisKey);
+            template.opsForValue().getAndDelete("resend:" + redisKey);
+            return false;
         }
+        return true;
     }
 
     public ResponseEntity<?> sendOtpCode2Fa(HttpServletRequest request) {
@@ -877,9 +894,10 @@ public class MyAuthenticationService {
                 if (user.isTwoFa() == false)
                     return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Invalid request");
 
-                generate2FaOtpCode(user.getUsername(), user.getEmail());
+                if (generate2FaOtpCode(user.getUsername(), user.getEmail()) == false)
+                    return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).body("Unable to send verification email. Please try again.");
 
-                return ResponseEntity.status(HttpStatus.OK).body(Map.of("otpExpiration", template.getExpire(user.getEmail(), TimeUnit.SECONDS)));
+                return ResponseEntity.status(HttpStatus.OK).body(Map.of("otpExpiration", template.getExpire("2fa-verification:" + user.getEmail(), TimeUnit.SECONDS)));
             }
         }
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Unauthorized request");
@@ -1014,12 +1032,13 @@ public class MyAuthenticationService {
                 
                 Long ttl = template.getExpire("resend:" + redisKey);
 
-                if (ttl > 180)
+                if (ttl != null && ttl > 120)
                     return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("You can't request for a new code yet.");
 
                 Users user = userRepo.getUsersByEmail(email).orElseThrow( () -> new UsernameNotFoundException("User not found"));
 
-                generate2FaOtpCode(user.getUsername(), email);
+                if (generate2FaOtpCode(user.getUsername(), email) == false)
+                    return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).body("Unable to send verification email. Please try again.");
 
                 return ResponseEntity.status(HttpStatus.OK).body(Map.of("otpExpiration", template.getExpire(redisKey, TimeUnit.SECONDS),
                                                                         "resendTimer", template.getExpire("resend:" + redisKey)));

@@ -184,7 +184,7 @@ export default function Dialogs({nameTodelete, setNameTodelete, setSuccessMessag
                 const response = await api.post("/admin/suspend-user",
                 {
                     username: name,
-                    suspendTime: `${date}T${time}`
+                    suspendTime: `${date}T${time}` // bug here if null
                 })
                 getPlayers()
                 successFunc("User has been suspended", setSuccessMessage, timer, setTimer)

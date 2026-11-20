@@ -12,8 +12,6 @@ export default function TopProfile( { username, image, bio, joiningDate, totalFr
     const nav = useNavigate();
     const visitore = useUserStore(state => state.username);
 
-    console.log(username + " : " + visitore);
-
     return (
         <div className=" min-h-[112px] gap-3 p-3 sm:gap-4 sm:px-5 mb-4 border-[1px] border-border_color flex items-center shadow-black/30 shadow-md rounded-md bg-[url('/src/assets/images/test1.png')] bg-cover bg-center">
             { (image === null || image === undefined) ?

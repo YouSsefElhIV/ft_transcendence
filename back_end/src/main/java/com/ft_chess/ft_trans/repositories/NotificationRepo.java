@@ -9,5 +9,5 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import com.ft_chess.ft_trans.entities.Notification;
 
 public interface NotificationRepo extends JpaRepository<Notification, Long> {
-    Page<Notification> findByPlayerIdOrderById(Long playerId, PageRequest page);
+    Page<Notification> findByPlayerIdOrderByTimeDesc(Long playerId, PageRequest page);
 }

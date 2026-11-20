@@ -7,6 +7,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.http.HttpHeaders;
@@ -36,6 +37,8 @@ import lombok.AllArgsConstructor;
 @AllArgsConstructor
 public class MyOauth2AuthenticationSuccessHandler implements AuthenticationSuccessHandler{
     
+    @Value ("${app.frontend-url}")
+    private final String frontendUrl;
     private final UserRepo userRepo;
     private final JwtUtils jwtUtils;
     private final TokenRepo tokenRepo;
@@ -104,7 +107,7 @@ public class MyOauth2AuthenticationSuccessHandler implements AuthenticationSucce
                     Users user = userExist.get();
                     
                     if (user.getOauthProvider().equals("2CHESS")){
-                        response.sendRedirect("http://localhost:5173/login?error=email_used");
+                        response.sendRedirect(frontendUrl + "/login?error=email_used");
                         return ;
                     }
 
@@ -145,7 +148,7 @@ public class MyOauth2AuthenticationSuccessHandler implements AuthenticationSucce
                             .sameSite("Lax")
                             .build();
                         response.addHeader(HttpHeaders.SET_COOKIE, key.toString());
-                        response.sendRedirect("http://localhost:5173/oauth2/register/");
+                        response.sendRedirect(frontendUrl + "/oauth2/register/");
                         return ;
                     }
                     Users user = new Users();
@@ -172,7 +175,7 @@ public class MyOauth2AuthenticationSuccessHandler implements AuthenticationSucce
         
                     generateTokens(user.getUserId(), username, response);
                 }
-                response.sendRedirect("http://localhost:5173/home");
+                response.sendRedirect(frontendUrl + "/home");
 
 }
 }

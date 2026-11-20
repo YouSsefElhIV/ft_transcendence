@@ -3,7 +3,7 @@ import axios from "axios";
 import { useNavigate, Navigate, Link } from "react-router-dom";
 import GoldenButton from "./GoldenButton";
 import api from '../AuthComponents/axiosInstance'
-import { AuthContext } from "../../App";
+import { AuthContext } from '../../contexts/AuthContext'
 import Footer from "../FooterComponents/Footer";
 import { Client } from "@stomp/stompjs";
 import { useWebsocket } from "../../WebSocket/websocketContext";
@@ -20,7 +20,7 @@ import { addPlayedGames, setOnlineUsers, setUserStore, useUserStore } from "../.
 
 function OnlineUsers() {
 
-  const { Websocket, connect } = useWebsocket();
+  const { Websocket, connect, session } = useWebsocket();
   const online = useUserStore((state) => state.online);
 
   useEffect(() => {
@@ -32,7 +32,7 @@ function OnlineUsers() {
     });
 
     return () => { sub.unsubscribe() }
-  }, [connect, Websocket])
+  }, [connect, Websocket, session])
   return (
     <>
       <div className="hidden md:flex items-center gap-5 bg-[#FFC300] hover:bg-[#FFD640] text-black font-bold py-3 px-5 rounded-full
@@ -306,7 +306,7 @@ export default function HomePage() {
             <div className="flex justify-between items-center px-2">
               <h2 className="text-2xl font-bold text-white">Live Games</h2>
             </div>
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 w-full">
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 w-full place-items-center">
               {
                 validGames.map((game) => {
                   return <LastThreeGames key={game.id} gameId={game.id} gameType={game.type} />
@@ -350,7 +350,7 @@ function LastThreeGames({ gameType, gameId }) {
     return (
       <div className="flex w-[75%] aspect-square hover:opacity-50 duration-300 hover:shadow-2xl rounded-lg overflow-hidden">
         <div className="border-[1px] border-gray-500 w-full h-full bg-gray-900/50 flex items-center justify-center">
-          <RandomBoard id={gameId} type={gameType} />
+          <RandomBoard/>
         </div>
       </div>
     )

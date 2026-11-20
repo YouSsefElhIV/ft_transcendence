@@ -6,7 +6,8 @@ import {ArrowRight, RotateCcw, LoaderCircle, ShieldAlert, ShieldOff, CircleCheck
 import axios from 'axios'
 import { useContext, useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { AuthContext, ErrorContext  } from '../../App'
+import { AuthContext } from '../../contexts/AuthContext'
+import { ErrorContext } from '../../contexts/ErrorContext'
 import api from './axiosInstance'
 import { errorFunc } from '../functions/errorFunc'
 

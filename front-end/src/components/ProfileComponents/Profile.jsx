@@ -12,8 +12,7 @@ import OverviewTab from "./OverviewTab"
 import GameHistoryTab from "./GameHistoryTab"
 import FriendsTab from "./FriendsTab"
 import StatsTab from "./StatsTab"
-import { AuthContext } from "../../App"
-
+import { AuthContext } from '../../contexts/AuthContext'
 
 
 export default function Profile ( ){

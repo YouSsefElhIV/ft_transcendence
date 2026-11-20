@@ -4,10 +4,11 @@ import java.util.Date;
 import java.util.List;
 
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 
 public record FullPlayerDataRecord(
     @NotBlank String username,
-    @NotBlank Date joiningDate,
+    @NotNull Date joiningDate,
     String bio,
     boolean is_banned,
     boolean is_suspended,

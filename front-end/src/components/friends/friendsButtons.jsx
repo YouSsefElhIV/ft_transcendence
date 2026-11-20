@@ -4,8 +4,10 @@ import api from "../AuthComponents/axiosInstance"
 import { useWebsocket } from "../../WebSocket/websocketContext";
 import { useEffect, useState } from "react";
 import { setFriendStatus, useFriendsStore } from "../../store/friendsStore";
-import { UserMinus, UserX } from "lucide-react";
+import { Clock, Flame, Loader2, Timer, UserMinus, UserX, Zap } from "lucide-react";
 import { setUserStore } from "../../store/userStore";
+import { setCancelChallenge, useNotificationStore } from "../../store/notificationStore";
+import { isCancel } from "axios";
 
 
 function addFriend(username, Websocket, connect) {
@@ -20,12 +22,12 @@ function addFriend(username, Websocket, connect) {
 
 
 export function GetButtons({ username }) {
-    const { Websocket, connect } = useWebsocket();
+    const { Websocket, connect, session } = useWebsocket();
     const [result, setResult] = useState("loading");
     const status = useFriendsStore(state => state.status);
     const user = useFriendsStore(state => state.username);
+    const [challenge, setChalleng] = useState(false);
 
-    console.log("^^^^^^^" + status);
 
     useEffect(() => {
         let isMounted = true;
@@ -87,6 +89,7 @@ export function GetButtons({ username }) {
     const remove = async () => {
         try {
             await api.post("/v1/friends/action", { username: username, action: "remove" });
+            await api.post("/v1/friends/action", { username: username, action: "remove" });
             setResult("none")
         } catch (e) { }
     }
@@ -94,11 +97,13 @@ export function GetButtons({ username }) {
         try {
 
             await api.post("/v1/friends/action", { username: username, action: "accept" });
+            await api.post("/v1/friends/action", { username: username, action: "accept" });
             setResult("friends")
         } catch (e) { }
     }
     const reject = async () => {
         try {
+            await api.post("/v1/friends/action", { username: username, action: "reject" })
             await api.post("/v1/friends/action", { username: username, action: "reject" })
             setResult("none");
         } catch (e) {
@@ -107,7 +112,7 @@ export function GetButtons({ username }) {
     }
     const block = async () => {
         try {
-            
+
             await api.post("/v1/friends/action", { username: username, action: "block" })
             setFriendStatus(username, "blocked");
             setResult("blocked");
@@ -118,6 +123,7 @@ export function GetButtons({ username }) {
     const unblock = async () => {
         try {
             await api.post("/v1/friends/action", { username: username, action: "unblock" })
+            await api.post("/v1/friends/action", { username: username, action: "unblock" })
             setFriendStatus(username, "friends");
             setResult("friends");
         } catch (e) {
@@ -127,16 +133,38 @@ export function GetButtons({ username }) {
 
     if (result === "none") {
         return (
-            <button
-                onClick={addFr}
-                className="inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold text-slate-950 bg-amber-400 hover:bg-amber-300 active:scale-95 disabled:opacity-50 disabled:pointer-events-none rounded-xl shadow-md hover:shadow-amber-400/20 transition-all duration-200 cursor-pointer"
-            >
-                Add Friend
-            </button>
+            <>
+                <Challenge challenge={challenge} username={username} />
+                <div className="flex gap-2 items-end">
+                    <button className="inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold text-slate-950 bg-amber-400
+                 hover:bg-amber-300 active:scale-95 disabled:opacity-50 disabled:pointer-events-none rounded-xl shadow-md hover:shadow-amber-400/20 transition-all duration-200 cursor-pointer"
+                        onClick={() => {
+                            setChalleng(!challenge);
+                        }}
+                    >
+                        Challeng
+                    </button>
+                    <button
+                        onClick={addFr}
+                        className="inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold text-slate-950 bg-amber-400 hover:bg-amber-300 active:scale-95 disabled:opacity-50 disabled:pointer-events-none rounded-xl shadow-md hover:shadow-amber-400/20 transition-all duration-200 cursor-pointer"
+                    >
+                        Add Friend
+                    </button>
+                </div>
+            </>
         );
     } else if (result === "friends") {
-        return (
+        return (<>
+            <Challenge challenge={challenge} username={username} />
             <div className="flex items-center justify-center gap-2.5">
+                <button className="inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold text-slate-950 bg-amber-400
+                 hover:bg-amber-300 active:scale-95 disabled:opacity-50 disabled:pointer-events-none rounded-xl shadow-md hover:shadow-amber-400/20 transition-all duration-200 cursor-pointer"
+                    onClick={() => {
+                        setChalleng(!challenge);
+                    }}
+                >
+                    Challeng
+                </button>
                 <button
                     onClick={remove}
                     className="inline-flex items-center justify-center gap-2 px-3.5 py-2 text-sm font-medium text-slate-300 hover:text-white bg-slate-800/60 hover:bg-slate-800 active:scale-95 border border-slate-700/60 hover:border-slate-600 rounded-xl transition-all duration-200 cursor-pointer shadow-sm"
@@ -153,10 +181,20 @@ export function GetButtons({ username }) {
                     <span>Block</span>
                 </button>
             </div>
+        </>
         );
     } else if (result === "pending") {
-        return (
+        return (<>
+            <Challenge challenge={challenge} username={username} />
             <div className="flex items-center gap-2">
+                <button className="inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold text-slate-950 bg-amber-400
+                 hover:bg-amber-300 active:scale-95 disabled:opacity-50 disabled:pointer-events-none rounded-xl shadow-md hover:shadow-amber-400/20 transition-all duration-200 cursor-pointer"
+                    onClick={() => {
+                        setChalleng(!challenge);
+                    }}
+                >
+                    Challeng
+                </button>
                 <button
                     onClick={accept}
                     className="inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold text-emerald-950 bg-emerald-400 hover:bg-emerald-300 active:scale-95 rounded-xl shadow-md hover:shadow-emerald-400/20 transition-all duration-200 cursor-pointer"
@@ -170,13 +208,16 @@ export function GetButtons({ username }) {
                     Reject
                 </button>
             </div>
+        </>
         );
     } else if (result === "waite") {
         return (
-            <div className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-amber-400 bg-amber-400/10 border border-amber-400/20 rounded-xl">
-                <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse" />
-                <span>Friend request sent</span>
-            </div>
+            <><Challenge challenge={challenge} username={username} />
+                <div className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-amber-400 bg-amber-400/10 border border-amber-400/20 rounded-xl">
+                    <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse" />
+                    <span>Friend request sent</span>
+                </div>
+            </>
         );
     } else if (result === "blocked") {
         return (
@@ -191,6 +232,135 @@ export function GetButtons({ username }) {
     }
 
     return null;
+}
+
+
+function Challenge({ challenge, username }) {
+    const [selectedType, setSelectedType] = useState(null);
+    const [inMatch, setInMatch] = useState(false);
+    const [baseTime, setBaseTime] = useState(0);
+    const [autoCancel, setAutoCancel] = useState(false);
+    const { Websocket, connect, session } = useWebsocket();
+    const cancel = useNotificationStore(state => state.cancel);
+
+    useEffect(() => {
+        if (!connect || !Websocket || !selectedType) return;
+
+        if (inMatch) {
+            Websocket.publish("/app/notification", {
+                type: "match",
+                user: username,
+                gameType: selectedType,
+                baseTime: baseTime,
+                additionTime: 0
+            });
+        } else if (!inMatch && autoCancel) {
+            Websocket.publish("/app/notification", {
+                type: "cancel",
+                user: username,
+                gameType: selectedType
+            });
+        }
+        const time = setInterval(() => {
+            if (autoCancel) {
+                Websocket.publish("/app/notification", {
+                    type: "cancel",
+                    user: username,
+                    gameType: selectedType
+                });
+                setAutoCancel(!autoCancel);
+                setInMatch(!inMatch);
+            }
+
+        }, 60000)
+        return () => { clearInterval(time); }
+    }, [inMatch, selectedType, baseTime, connect, Websocket, username, session]);
+
+
+    useEffect(() => {
+        if (localStorage.getItem("type")) {
+            setSelectedType(localStorage.getItem("type"));
+            setInMatch(localStorage.getItem("inMatch"));
+            setBaseTime(localStorage.getItem("baseTime"));
+            setAutoCancel(localStorage.getItem("autoCancel"));
+            setCancelChallenge(localStorage.getItem("cancel"));
+        }
+    }, [])
+
+
+    useEffect(() => {
+        if (!cancel)
+            return;
+        setInMatch(false);
+        setAutoCancel(false);
+
+        localStorage.removeItem("type");
+        localStorage.removeItem("inMatch");
+        localStorage.removeItem("baseTime");
+        localStorage.removeItem("autoCancel");
+        localStorage.removeItem("cancel");
+    }, [cancel])
+
+
+    if (!challenge) return null;
+
+    const handleSelectMode = (modeType, timeInSeconds) => {
+        if (inMatch && selectedType === modeType) {
+            setInMatch(false);
+            setAutoCancel(false);
+            localStorage.removeItem("type");
+            localStorage.removeItem("inMatch");
+            localStorage.removeItem("baseTime");
+            localStorage.removeItem("autoCancel");
+            localStorage.removeItem("cancel");
+        } else {
+            setSelectedType(modeType);
+            setBaseTime(timeInSeconds);
+            setInMatch(true);
+            setAutoCancel(true);
+            localStorage.setItem("type", modeType);
+            localStorage.setItem("inMatch", inMatch);
+            localStorage.setItem("baseTime", baseTime);
+            localStorage.setItem("autoCancel", autoCancel);
+            localStorage.setItem("cancel", cancel);
+        }
+    };
+
+    const modes = [
+        { id: "bullet", label: "Bullet", timeText: "(1|0)", seconds: 60000, icon: Flame, color: "amber" },
+        { id: "blitz", label: "Blitz", timeText: "(3|0)", seconds: 180000, icon: Zap, color: "amber" },
+        { id: "rapid", label: "Rapid", timeText: "(10|0)", seconds: 600000, icon: Timer, color: "emerald" },
+    ];
+
+    return (
+        <div className="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3 p-1">
+            {modes.map((mode) => {
+                const IconComponent = mode.icon;
+                const isSearching = inMatch && selectedType === mode.id;
+
+                return (
+                    <button
+                        key={mode.id}
+                        type="button"
+                        onClick={() => handleSelectMode(mode.id, mode.seconds)}
+                        className={`inline-flex items-center justify-center gap-2 px-3.5 py-2 text-xs sm:text-sm font-medium rounded-xl border transition-all duration-200 cursor-pointer shadow-sm active:scale-95 ${isSearching
+                            ? "bg-amber-400 text-slate-950 border-amber-400 shadow-amber-400/20"
+                            : "text-amber-400 hover:text-amber-300 bg-amber-500/10 hover:bg-amber-500/20 border-amber-500/20 hover:border-amber-500/40"
+                            }`}
+                    >
+                        {isSearching ? (
+                            <Loader2 className="w-4 h-4 animate-spin shrink-0 text-slate-950" />
+                        ) : (
+                            <IconComponent className="w-4 h-4 text-amber-400 shrink-0" />
+                        )}
+                        <span>
+                            {mode.label} <span className={isSearching ? "text-slate-800 text-xs" : "text-amber-400/70 text-xs"}>{mode.timeText}</span>
+                        </span>
+                    </button>
+                );
+            })}
+        </div>
+    );
 }
 
 // <UserX color="#FFC300" />
