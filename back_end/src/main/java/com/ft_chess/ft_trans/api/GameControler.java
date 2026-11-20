@@ -387,6 +387,8 @@ public class GameControler {
             setting.setPlayerId(userId);
             setting.setPreMove(true);
             setting.setSoundEffect(true);
+            setting.setAnimation(false);
+            setting.setLegalMoves(true);
 
             return gameSettingsRepo.save(setting);
         });
@@ -406,7 +408,10 @@ public class GameControler {
         Long userId = jwt.extractUserId(cookie);
 
         // GameSettings setting = new GameSettings();
-        GameSettings setting = gameSettingRepo.findByPlayerId(userId).get();
+        GameSettings setting = gameSettingRepo.findByPlayerId(userId).orElse(null);
+        if (setting == null) {
+            return ResponseEntity.status(404).body("No setting found !");
+        }
 
         setting.setAutoQueen(entity.isAutoQueen());
         setting.setPreMove(entity.isPreMove());
@@ -436,9 +441,9 @@ public class GameControler {
             }
 
             Integer pageN = pageNumber >= 0 ? pageNumber : 0;
-            if (pageN >= Integer.MAX_VALUE) {
+            // if (pageN >= Integer.MAX_VALUE) {
 
-            }
+            // }
             PageRequest pagination = PageRequest.of(pageN, 10);
 
             if (redis.hasKey("Games:rapid:" + gameId)) {
@@ -448,13 +453,12 @@ public class GameControler {
                     type = "game";
                     gameChat = chatRepo.findByRoomIdAndType(gameId, type, pagination);
                 } else
-                    gameChat = chatRepo.findByRoomId(gameId, pagination);
+                    gameChat = chatRepo.findByRoomIdAndType(gameId, type, pagination);
             } else if (redis.hasKey("Games:bullet:" + gameId)) {
                 Long whiteId = Long.parseLong(redis.opsForHash().get("Games:bullet:" + gameId, "whiteId").toString());
                 Long blackId = Long.parseLong(redis.opsForHash().get("Games:bullet:" + gameId, "blackId").toString());
-                if (whiteId.equals(userId) || blackId.equals(userId)) {
+                if (whiteId.equals(userId) || blackId.equals(userId))
                     type = "game";
-                }
 
                 gameChat = chatRepo.findByRoomIdAndType(gameId, type, pagination);
             } else if (redis.hasKey("Games:blitz:" + gameId)) {
@@ -466,7 +470,7 @@ public class GameControler {
 
                 gameChat = chatRepo.findByRoomIdAndType(gameId, type, pagination);
             } else {
-                gameChat = chatRepo.findByRoomId(gameId, pagination);
+                gameChat = chatRepo.findByRoomIdAndType(gameId, type, pagination);
             }
 
             if (gameChat.isEmpty())
