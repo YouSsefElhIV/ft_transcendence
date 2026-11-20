@@ -733,7 +733,7 @@ public class WebSocketController {
                     message.convertAndSendToUser(username, "/queue/matchmaking", response);
                     return ;
             }
-            if ("rapid".equals(type)) {
+            if ("rapid".equals(type)) { // abort 600000
                 if (baseTime.longValue() > 1200 || baseTime.longValue() < 600) {
                     Map<String, String> response = new HashMap<>();
                     response.put("status", "Error");
@@ -831,6 +831,7 @@ public class WebSocketController {
      */
 
     @MessageMapping("/game/{gameType}/{gameId}/resign")
+    @Transactional 
     public void resign(Principal principal, Map<String, String> msg, @DestinationVariable String gameId,
             @DestinationVariable String gameType) {
 
@@ -857,7 +858,8 @@ public class WebSocketController {
                         res.put("status", "ABORTED");
                         res.put("message", "The game is Aborted");
                         message.convertAndSend("/topic/game/" + gameType + "/" + gameId + "/status", res);
-                        gameRepo.deleteByGameId(Long.valueOf(gameId));
+                        int row = gameRepo.deleteByGameId(Long.valueOf(gameId));
+                        System.out.println("Deleted rows: " + row);
                         redis.unlink("Games:" + gameType + ":" + gameId);
                         redis.unlink("Moves:" + gameType + ":" + gameId);
                         redis.unlink("Moves:" + gameType + ":" + gameId + ":SAN");
@@ -1015,6 +1017,7 @@ public class WebSocketController {
                 }
             }
         } catch (Exception e) {
+            System.out.println(e.getMessage());
             Map<String, String> res = new HashMap<>();
             res.put("status", "Error");
             res.put("message", "This game doesn't exist");

@@ -103,7 +103,7 @@ export default function EndDialog({ endRef }) {
   return (
     <dialog
       ref={endRef}
-      className="z-50 w-[95%] lg:w-1/2 fixed inset-0 m-auto bg-gray-950 text-gray-100 rounded-2xl overflow-hidden border border-amber-500/30 shadow-2xl shadow-black/90 backdrop:bg-black/80 backdrop:backdrop-blur-md p-0 focus:outline-none"
+      className="z-50 w-[95%] xl:w-1/2 fixed inset-0 m-auto bg-gray-950 text-gray-100 rounded-2xl overflow-hidden border border-amber-500/30 shadow-2xl shadow-black/90 backdrop:bg-black/80 backdrop:backdrop-blur-md p-0 focus:outline-none"
     >
       <div className="flex flex-col bg-gray-950/90 backdrop-blur-md">
         {/* Header */}
@@ -161,10 +161,9 @@ export default function EndDialog({ endRef }) {
               className="p-3 flex justify-center items-center gap-2 w-full h-11 rounded-xl bg-amber-500 hover:bg-amber-400 text-gray-950 font-bold text-sm tracking-wide transition-all cursor-pointer shadow-lg shadow-amber-500/10 active:scale-[0.98]"
               onClick={() => {
                 if (search) {
-                  cancelMatchmaking(Websocket, connect, gameType, baseTime, additionTime);
-                  toast.info("The search was cancled");
+                  cancelMatchmaking(Websocket, connect, gameType, Number(Number(baseTime) / 1000), additionTime);
                 } else {
-                  joinMatchmaking(Websocket, connect, gameType, baseTime, additionTime);
+                  joinMatchmaking(Websocket, connect, gameType, Number(Number(baseTime) / 1000), additionTime);
                 }
                 setSearch(!search)
               }}
