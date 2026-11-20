@@ -462,7 +462,7 @@ public class GameService {
             if (b != null)
                 dataMove.setPlayerId(Long.valueOf(b.toString()));
         }
-        if (MovesSize != null && MovesSize > 0) {
+        // if (MovesSize != null && MovesSize > 0) {
 
             Long btime = moveRedis.containsKey("blackTime") ? Long.parseLong(moveRedis.get("blackTime").toString())
                     : 600000;
@@ -484,7 +484,7 @@ public class GameService {
                 dataMove.setBlackCapture(Bpiece.split(":"));
             }
 
-        }
+        // }
         dataMove.setFen(moveData.get("fen")); // cheange it to use CHess lib
         dataMove.setGameId(gameId);
         dataMove.setMoveFrom(moveData.get("from"));
