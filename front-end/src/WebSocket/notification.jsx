@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { useWebsocket } from "./websocketContext";
 import { toast } from "sonner";
-import { setNotificationType } from "../store/notificationStore";
+import { addSizeOfNotification, setCancelChallenge, setNotificationType } from "../store/notificationStore";
 import { play } from "../utils/audio";
 import { isTrue, useGameSettingStore } from "../store/gameSettingStore";
 import api from "../components/AuthComponents/axiosInstance";
@@ -10,7 +10,7 @@ import { setFriendStatus } from "../store/friendsStore";
 
 export function Notification() {
 
-    const { Websocket, connect } = useWebsocket();
+    const { Websocket, connect, session } = useWebsocket();
     const sound_effects = useGameSettingStore(state => state.sound_effects);
 
     function autoCancel(body) {
@@ -41,6 +41,7 @@ export function Notification() {
             // console.log(JSON.parse(msg.body));
             const body = JSON.parse(msg.body);
             setNotificationType(body.type);
+            addSizeOfNotification();
             if (isTrue(sound_effects))
                 play("notificaion");
             if (body.type === "match") {
@@ -53,7 +54,7 @@ export function Notification() {
                         label: "Cancel",
                         onClick: () => autoCancel(body)
                     },
-                    duration: 10000,
+                    duration: 50000,
                     onAutoClose: () => {
                         Websocket.publish("/app/notification", {
                             type: "reject",
@@ -61,10 +62,12 @@ export function Notification() {
                             gameType: body.gameType
                         })
                     }
-                });
+                },
+                );
             }
             else if (body.type === "reject") {
                 toast.error(body.user + " refuse the Challenge");
+                setCancelChallenge(true);
             }
             else if (body.type === "removeFriend") {
                 toast.success("You and " + body.user + " are no longer friends");
@@ -90,7 +93,11 @@ export function Notification() {
                 toast.error(body.message || "Invalid move");
                 return;
             }
-            else if (body.type === "friendRequest") {
+            if (body.status === "Error") {
+                toast.error(body.message || body.Message || "Something went wrong");
+                return;
+            }
+            if (body.type === "friendRequest") {
                 setFriendStatus(body.user, "pending");
                 toast.info(body.user + " send you a friends Request", {
                     action: {
@@ -114,7 +121,7 @@ export function Notification() {
                             try {
                                 await api.post("/v1/friends/action",
                                     { username: body.user, action: "reject" });
-                                
+
                                 setFriendStatus(body.user, "NOT");
                             } catch {
                                 toast.error("Could not accept request");
@@ -137,7 +144,7 @@ export function Notification() {
 
         return () => { sub.unsubscribe(); }
 
-    }, [connect])
+    }, [connect, session])
 
     return <></>
 }

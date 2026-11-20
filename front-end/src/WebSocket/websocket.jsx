@@ -10,9 +10,11 @@ class WebsocketClient {
         this.client = new Client();
         // this.client.brokerURL = "/ws";
         this.client.brokerURL = "ws://localhost:8080/ws"
+        // const protocol = window.location.protocol === "https:" ? "wss:" : "ws:";
+        // this.client.brokerURL = `${protocol}//${window.location.host}/ws`;
         this.client.reconnectDelay = 3200;
-        // this.client.heartbeatIncoming = 50000;
-        // this.client.heartbeatOutgoing = 50000;
+        this.client.heartbeatIncoming = 10000;
+        this.client.heartbeatOutgoing = 10000;
         this.client.onConnect = () => {
             console.log("STOMP Connected");
             console.log("****************************");
@@ -45,7 +47,10 @@ class WebsocketClient {
     }
 
     publish(destination, body) {
-        if (this.client.connected) {
+        if (!this.client.connected) {
+            console.warn("[STOMP] publish skipped while disconnected:", destination);
+            return false;
+        } else if (this.client.connected) {
             const serBody = JSON.stringify(body);
             this.client.publish({ destination: destination, body: serBody });
         }

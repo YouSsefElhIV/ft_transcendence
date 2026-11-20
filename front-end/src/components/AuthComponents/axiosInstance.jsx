@@ -1,6 +1,5 @@
 import axios from 'axios'
 import { useNavigate } from 'react-router-dom';
-import { AuthContext } from '../../App';
 import { useContext } from 'react';
 
 // const nav = useNavigate();
@@ -14,12 +13,16 @@ const api = axios.create({
 api.interceptors.response.use(response => { return response },
     async error => {
 
-        if (error?.response?.status === 401 && !error.config?.url.includes("/login") &&
+        const failSafe = error?.config
+
+        if (error?.response?.status === 401 && failSafe && !failSafe.retryRequest && !error.config?.url.includes("/login") &&
             !error.config?.url.includes("/register") && !error.config?.url.includes("/refresh")
             && !error.config?.url.includes("/forgot") && !error.config?.url.includes("otp-status")
             && !error.config?.url.includes("/reset") && !error.config?.url.includes("/verify-reset")
             && !error.config?.url.includes("/reset") && !error.config?.url.includes("/oauth/register")){
             try{
+
+                failSafe.retryRequest = true;
                 
                 await api.post("/refresh")
                 return api(error.config)

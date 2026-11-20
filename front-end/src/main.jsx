@@ -9,8 +9,7 @@ import { Notification } from "./WebSocket/notification.jsx";
 
 createRoot(document.getElementById("root")).render(
   // <StrictMode>
-    <WebsocketProvider>
       <App />
-    </WebsocketProvider>
+    // </WebsocketProvider>
   // </StrictMode>
 );

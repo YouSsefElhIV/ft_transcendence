@@ -3,7 +3,8 @@ import UserStatus from "./UserStatus"
 import { Ban, ChevronsDown, ChevronsUp, OctagonPause, Pen, TimerOff, Trash, UserShield } from "lucide-react"
 import Dialogs from "./Dialogs"
 import api from "../AuthComponents/axiosInstance"
-import { AuthContext } from "../../App"
+import { useNavigate } from "react-router-dom"
+import { AuthContext } from "../../contexts/AuthContext"
 
 
 export default function SingleUser ( { currUser, setSuccessMessage, getPlayers, users, nameTodelete, setNameTodelete } ){
@@ -11,7 +12,7 @@ export default function SingleUser ( { currUser, setSuccessMessage, getPlayers, 
     const [ image, setImage ] = useState(null)
     const [ timer, setTimer ] = useState()
     const { username } = useContext(AuthContext)
-
+    const nav = useNavigate()
 
     useEffect ( () => {
         
@@ -38,22 +39,20 @@ export default function SingleUser ( { currUser, setSuccessMessage, getPlayers, 
         const dialog = document.getElementById(type)
         dialog.showModal();
 
-        console.log("cuu fucking user == " + currUser.username)
-
         setNameTodelete(currUser.username)
     }
 
     return ( <div>
 
                 <div className='bg-gradient-to-r from-primary to-transparent group grid grid-cols-[3fr_1fr_1fr_3fr] lg:grid-cols-[2fr_1fr_1fr_1fr_1.5fr] border-b-[1px] border-border_color pl-5 place-items-center relative lg:p-2'> { /* this is for the TOP, the lables line */}
-                    <div className='self-center justify-self-start flex group lg:ml-5'>
+                    <div className='self-center justify-self-start flex group lg:ml-5 hover:cursor-pointer' onClick={() => nav(`/players/${currUser.username}`)}>
                         <img className="w-6 h-6 lg:w-12 lg:h-12 rounded-full object-cover ring-1 ring-gray-600" src={ image }/>
                         <div className='flex flex-col p-0 m-0'>
                             <div className='flex flex-row gap-1 items-center'>
-                                <label className={`text-[#f5f5f5cb] text-[clamp(8px,1vw,12px)] font-semibold pl-2 `} > { currUser.username } </label>
+                                <label className={`text-[#f5f5f5cb] text-[clamp(8px,1vw,12px)] font-semibold pl-2 hover:cursor-pointer`} > { currUser.username } </label>
                                 { currUser.role === 'ADMIN' ?  <UserShield strokeWidth={1} className='text-bright_golden w-2 xl:w-8 h-[10px] xl:h-[20px]'/> : "" }
                             </div>
-                            <label className={`text-[#f5f5f5cb] text-[clamp(8px,1vw,12px)] font-extralight pl-2 overflow-auto scrollbar-none max-w-[80px] lg:max-w-[100%]`} >{ currUser.email }</label>
+                            <label className={`text-[#f5f5f5cb] text-[clamp(8px,1vw,12px)] font-extralight pl-2 overflow-auto scrollbar-none max-w-[80px] lg:max-w-[100%] hover:cursor-pointer text-nowrap`} >{ currUser.email }</label>
                         <div className='group-hover:block hidden bg-red-'>
                             <label className='text-success_text text-[clamp(5px,1vw,10px)] font-medium '>rapid:{currUser.rapidElo }</label>
                             <label className='text-bright_golden text-[clamp(5px,1vw,10px)] font-medium pl-1 lg:pl-2'>blitz:{currUser.blitzElo }</label>

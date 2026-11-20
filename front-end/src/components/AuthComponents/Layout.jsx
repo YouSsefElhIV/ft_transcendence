@@ -3,7 +3,7 @@ import { Outlet } from 'react-router-dom'
 import LeftSide from '../ui-components/LeftSide';
 import { CircleX, CircleCheck } from 'lucide-react'
 import { useContext } from 'react';
-import { ErrorContext } from '../../App'
+import { ErrorContext } from '../../contexts/ErrorContext'
 
 
 export default function Layout(){

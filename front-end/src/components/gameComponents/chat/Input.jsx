@@ -83,7 +83,7 @@ import { useGameStore } from "../../../store/gameStore";
 export default function Input({setMsg, destination, source}) {
 
     const [input, setInput] = useState("");
-    const {Websocket, connect} = useWebsocket();
+    const {Websocket, connect, session} = useWebsocket();
     const isBanned = usePlayer(state => state.isBanned);
     const gameStatus = useGameStore(state => state.status);
 

@@ -3,7 +3,8 @@ import Input from "./Input";
 import MyLabel from "./MyLabel";
 import ErrorComponent from "./ErrorComponent";
 import { useContext, useState } from "react";
-import { AuthContext, ErrorContext  } from '../../App'
+import { AuthContext } from '../../contexts/AuthContext'
+import { ErrorContext } from '../../contexts/ErrorContext'
 import TopCard from "./TopCard";
 import GoldenButton from "./GoldenButton";
 import api from "../AuthComponents/axiosInstance";

@@ -10,7 +10,8 @@ import intraImg from '../../assets/images/intra.svg'
 import { KeySquare, User, Eye, EyeClosed, ArrowRight, LoaderCircle} from "lucide-react"
 import { useContext, useEffect, useEffectEvent, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { AuthContext, ErrorContext  } from '../../App'
+import { ErrorContext } from '../../contexts/ErrorContext'
+import { AuthContext } from '../../contexts/AuthContext'
 import ErrorComponent from '../ui-components/ErrorComponent'
 import api from './axiosInstance'
 import axios from 'axios'
@@ -66,6 +67,8 @@ function LoginCard(){
                 }
                 else if (err.response?.status === 401 && err.response?.data === "You are suspended"){
                     errorFunc("Cannot login for now", "You are suspended, for more info please contact us", setErrorTitle, setErrorMessage, timerId, setTimerId)
+                }else if (err.response?.status === 503){
+                    errorFunc("Service unavailable", "Unable to send verification email. Please try again.", setErrorTitle, setErrorMessage, timerId, setTimerId)
                 }
                 else{
                     errorFunc("Server unavailable", "Something went wrong Please try again later.", setErrorTitle, setErrorMessage, timerId, setTimerId)

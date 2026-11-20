@@ -33,6 +33,9 @@ export function onPieceDrop({ sourceSquare, targetSquare, Websocket }) {
     const GameStatus = useGameStore.getState().status;
 
     const gameType = useGameStore.getState().gameType;
+    const isPlayer = whitePlayer.isYou || blackPlayer.isYou;
+    if (!isPlayer)
+        return ;
 
 
     // ---------[ Piece promotion logic ]---------

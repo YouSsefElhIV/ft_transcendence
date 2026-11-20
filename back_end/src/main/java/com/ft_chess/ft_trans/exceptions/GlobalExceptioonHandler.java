@@ -1,12 +1,14 @@
 package com.ft_chess.ft_trans.exceptions;
 
 import org.springframework.http.HttpStatus;
+import org.springframework.http.HttpStatusCode;
 
 // import java.util.List;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.authentication.ott.InvalidOneTimeTokenException;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import jakarta.validation.ConstraintViolationException;
@@ -40,5 +42,15 @@ public class GlobalExceptioonHandler {
     @ExceptionHandler(InvalidOneTimeTokenException.class)
     public ResponseEntity<String> InvalidOneTimeTokenException(InvalidOneTimeTokenException e){
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Invalid token.");
+    }
+
+    @ExceptionHandler(MissingEloException.class)
+    public ResponseEntity<String> MissingEloException(Exception e){
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Missing elo for that user");
+    }
+
+    @ExceptionHandler(UsernameNotFoundException.class)
+    public ResponseEntity<String> UsernameNotFoundException(Exception e){
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body("User not found");
     }
 }

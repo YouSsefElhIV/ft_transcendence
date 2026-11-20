@@ -1,11 +1,9 @@
 package com.ft_chess.ft_trans.services;
 
 import java.util.Date;
-import java.util.List;
 import java.util.Map;
 
 import org.springframework.data.domain.Sort;
-import org.springframework.boot.autoconfigure.couchbase.CouchbaseProperties.Authentication;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -18,6 +16,7 @@ import org.springframework.stereotype.Service;
 import com.ft_chess.ft_trans.entities.AccountStatus;
 import com.ft_chess.ft_trans.entities.Elo;
 import com.ft_chess.ft_trans.entities.Users;
+import com.ft_chess.ft_trans.exceptions.MissingEloException;
 import com.ft_chess.ft_trans.records.SuspendRecord;
 import com.ft_chess.ft_trans.records.UpdateRatingRecord;
 import com.ft_chess.ft_trans.records.UserRecord;
@@ -26,6 +25,7 @@ import com.ft_chess.ft_trans.repositories.AccountStatusRepo;
 import com.ft_chess.ft_trans.repositories.EloRepo;
 import com.ft_chess.ft_trans.repositories.UserRepo;
 
+import jakarta.persistence.EntityNotFoundException;
 import jakarta.transaction.Transactional;
 import lombok.AllArgsConstructor;
 
@@ -169,17 +169,18 @@ public class AdminService {
     }
 
     @Transactional 
-    public ResponseEntity<?> updateRating(UpdateRatingRecord req) {
+    public ResponseEntity<?> updateRating(UpdateRatingRecord req)  { // bug was here, i dont knwo if it was fixed
 
         Users user = userRepo.getUsersByUsername(req.username()).orElseThrow(() -> new UsernameNotFoundException("User not found"));
 
-        Elo rapid = eloRepo.findByKeyPlayerIdAndKeyRatingType(user.getUserId(), "rapid").orElse(null);
+        // i dont know why i was using orELse here instead of orElseThrow...
+        Elo rapid = eloRepo.findByKeyPlayerIdAndKeyRatingType(user.getUserId(), "rapid").orElseThrow( () -> new MissingEloException());
         rapid.setRatingValue(req.rapid());
 
-        Elo blitz = eloRepo.findByKeyPlayerIdAndKeyRatingType(user.getUserId(), "blitz").orElse(null);
+        Elo blitz = eloRepo.findByKeyPlayerIdAndKeyRatingType(user.getUserId(), "blitz").orElseThrow( () -> new MissingEloException());
         blitz.setRatingValue(req.blitz());
 
-        Elo bullet = eloRepo.findByKeyPlayerIdAndKeyRatingType(user.getUserId(), "bullet").orElse(null);
+        Elo bullet = eloRepo.findByKeyPlayerIdAndKeyRatingType(user.getUserId(), "bullet").orElseThrow( () -> new MissingEloException());
         bullet.setRatingValue(req.bullet());
 
         eloRepo.save(rapid);

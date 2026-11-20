@@ -17,7 +17,7 @@ export default function ChatPage() {
     const [isFetch, setIsFetch] = useState(true);
     const [isLast, setIsLast] = useState(false);
     const [id, setId] = useState(0);
-    const { Websocket, connect } = useWebsocket();
+    const { Websocket, connect, session } = useWebsocket();
     const [page, setPage] = useState(0);
 
 
@@ -76,7 +76,7 @@ export default function ChatPage() {
 
         })
         return () => sub.unsubscribe();
-    }, [connect])
+    }, [connect, session, Websocket])
 
 
     function getFriends(e) {
@@ -239,7 +239,7 @@ export default function ChatPage() {
 function PrivetMessages({ id, username, reciever }) {
 
     const [messages, setMessage] = useState([]);
-    const { Websocket, connect } = useWebsocket();
+    const { Websocket, connect, session } = useWebsocket();
 
     const [page, setPage] = useState(0);
     const [isLast, setIsLast] = useState(false);
@@ -317,7 +317,7 @@ function PrivetMessages({ id, username, reciever }) {
                 subscription.unsubscribe();
             }
         };
-    }, [id, connect, page]);
+    }, [id, connect, page, session]);
 
     useEffect(() => {
         if (!chatContainerRef.current) return;
