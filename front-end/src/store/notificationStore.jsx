@@ -40,6 +40,10 @@ export function addSizeOfNotification() {
     }))
 }
 
+export function setSizeOfNotification(value) {
+    useNotificationStore.setState({size: Number(value)});
+}
+
 export function setCancelChallenge(value) {
     useNotificationStore.setState({cancel: isTrue(value)})
 }
