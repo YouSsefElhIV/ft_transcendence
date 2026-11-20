@@ -1,6 +1,6 @@
 import { UserGroup, House, Gamepad2, Trophy, MessageSquare, MessagesSquare } from 'lucide-react'
-import { AuthContext } from '../../App'
 import { useContext } from 'react'
+import { AuthContext } from '../../contexts/AuthContext'
 
 export default function Tabs(){
 

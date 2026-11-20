@@ -1,7 +1,7 @@
 import { Outlet, useNavigate } from "react-router-dom";
 import { useContext } from "react";
 import logo from "../../assets/images/logo.png";
-import { AuthContext } from "../../App";
+import { AuthContext } from '../../contexts/AuthContext'
 import TopBar from "../admin-dashboard/TopBar";
 import Footer from "./Footer";
 import Logo from "../ui-components/Logo";

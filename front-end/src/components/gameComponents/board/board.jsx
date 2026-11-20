@@ -265,8 +265,6 @@ export function RandomBoard({ id, type }) {
     const [squareStyle, setSquareStyle] = useState({})
     const { Websocket, connect, session } = useWebsocket();
     const [fen, setFen] = useState("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1");
-    // const [moveTo, setMoveTo] = useState(null);
-    // const [moveFrom, setMoveFrom] = useState(null);
     const board = new Chess();
     const boardContainerRef = useRef(null);
     const [boardReady, setBoardReady] = useState(false);
@@ -302,6 +300,8 @@ export function RandomBoard({ id, type }) {
     }, [id, type, connect, session])
 
     useEffect(() => {
+        if (type && id)
+            return;
         if (type && id)
             return;
         const time = setInterval(() => {
@@ -351,6 +351,10 @@ export function RandomBoard({ id, type }) {
             width: "100%",
             height: "100%",
         },
+        boardStyle: {
+            width: "100%",
+            height: "100%",
+        },
         darkSquareStyle: {
             backgroundColor: "#4B5A78"
             // backgroundColor: "#16233e85",
@@ -373,6 +377,14 @@ export function RandomBoard({ id, type }) {
     }
 
 
+    // return (
+    //     <>
+    //         <div className="w-full aspect-square relative">
+
+    //             <Chessboard options={chessboardOptions} />
+    //         </div>
+    //     </>
+    // )
     return (
         <div
             ref={boardContainerRef}
