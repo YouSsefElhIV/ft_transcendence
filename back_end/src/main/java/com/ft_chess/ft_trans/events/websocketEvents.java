@@ -279,7 +279,6 @@ public class websocketEvents {
             // I need to check if the destination is playing game to let user to subscribe
             // if not reject it. "for performece !!!!!"
             Map<Object, Object> gameRedis = redisClient.opsForHash().entries("Games:" + gameType + ":" + gameId);
-            System.out.println("===> " + "Games:" + gameType + ":" + gameId);
             if (!gameRedis.containsKey("white"))
                 return;
             subscriptionId.put(accessor.getSessionId() + ":" + accessor.getSubscriptionId(), destination);
@@ -294,8 +293,15 @@ public class websocketEvents {
                 String SpctitorKey = "spctatore:" + gameType + ":" + gameId;
                 redisClient.opsForSet().add(SpctitorKey, username);
 
+                Long count = redisClient.opsForSet().size(SpctitorKey);
+
                 String sessionKey = "session:" + username;
                 redisClient.opsForValue().set(sessionKey, gameType + ":" + gameId, Duration.ofMinutes(130));
+                Map<String, String> res = new HashMap<>();
+
+                res.put("status", "spectators");
+                res.put("count", count.toString());
+                message.convertAndSend("/topic/game/" + gameType + "/" + gameId + "/status", res);
 
             }
         }

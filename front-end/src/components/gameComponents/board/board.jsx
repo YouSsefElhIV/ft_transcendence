@@ -318,11 +318,11 @@ export function RandomBoard({ id, type }) {
                 if (newBoard.isCheck())
                     return true;
 
-                const isCapture = !!doMove.captured;
-                const isEnPassant = doMove.flags.includes('e');
-                const isKingsideCastle = doMove.flags.includes('k');
-                const isQueensideCastle = doMove.flags.includes('q');
-                const isPromotion = !!doMove.promotion;
+                const isCapture = doMove.isCapture();
+                const isEnPassant = doMove.isEnPassant();
+                const isKingsideCastle = doMove.isKingsideCastle();
+                const isQueensideCastle = doMove.isQueensideCastle();
+                const isPromotion = doMove.isPromotion();
 
                 return isCapture || isEnPassant || isKingsideCastle || isQueensideCastle || isPromotion;
             })
@@ -373,22 +373,14 @@ export function RandomBoard({ id, type }) {
     }
 
 
-    // return (
-    //     <>
-    //         <div className="w-full aspect-square relative">
-
-    //             <Chessboard options={chessboardOptions} />
-    //         </div>
-    //     </>
-    // )
     return (
-    <div
-        ref={boardContainerRef}
-        className="w-full h-full min-w-0 min-h-0"
-    >
-        {boardReady && (
-            <Chessboard options={chessboardOptions} />
-        )}
-    </div>
-);
+        <div
+            ref={boardContainerRef}
+            className="w-full h-full min-w-0 min-h-0"
+        >
+            {boardReady && (
+                <Chessboard options={chessboardOptions} />
+            )}
+        </div>
+    );
 }

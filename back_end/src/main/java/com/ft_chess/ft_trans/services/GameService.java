@@ -442,7 +442,7 @@ public class GameService {
     @Transactional
     @Async
     public void saveGameMove(Long gameId, String gameType, String symbole, Map<String, String> moveData,
-            Map<Object, Object> moveRedis) {
+            Map<Object, Object> moveRedis, Map<Object, Object> GameRedis) {
         String GameKey = "Games:" + gameType + ":" + gameId;
         String MoveKey = "Moves:" + gameType + ":" + gameId;
         String MoveHistoryKey = MoveKey + ":SAN";
@@ -454,11 +454,11 @@ public class GameService {
         Long moveNumber = redis.opsForValue().increment("Games:" + gameType + ":" + gameId + ":moveCount");
 
         if ("white".equals(turn)) {
-            Object w = redis.opsForHash().get(GameKey, "whiteId");
+            Object w = GameRedis.get("whiteId");
             if (w != null)
                 dataMove.setPlayerId(Long.valueOf(w.toString()));
         } else {
-            Object b = redis.opsForHash().get(GameKey, "blackId");
+            Object b = GameRedis.get("blackId");
             if (b != null)
                 dataMove.setPlayerId(Long.valueOf(b.toString()));
         }

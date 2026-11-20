@@ -70,23 +70,32 @@ export function Notification() {
                 setCancelChallenge(true);
             }
             else if (body.type === "removeFriend") {
-                toast.success("You and " + body.user + " are no longer friends");
+                toast.info(body.message || "Some Error happend!");
                 setFriendStatus(body.user, "NOT");
             }
             else if (body.type === "addFriend") {
-                toast.success("You and " + body.user + " are friends now!");
+                toast.info(body.message || "Some Error happend!");
+                setFriendStatus(body.user, "Friends");
+            }
+            else if (body.type === "unblock") {
+                toast.info(body.message || "Some Error happend!");
                 setFriendStatus(body.user, "Friends");
             }
             else if (body.type === "rejectFriend") {
-                toast.error(body.user + " reject your request");
+                toast.info(body.message || "Some Error happend!");
                 setFriendStatus(body.user, "NOT");
+            } else if (body.type === "unblock") {
+                toast.info(body.message || "You have unblocked some user.");
+                return ;
+            } else if (body.type === "Block") {
+                toast.info(body.message || "Some Error happend!");
             }
             if (body.status === "RETRY") {
                 toast.warning("Move rejected, please retry");
                 return;
             }
             else if (body.state === "Error") {
-                toast.error(body.message ? body.message : "Error, pls waite and try again !");
+                toast.error(body.message || "Error, pls waite and try again !");
                 return;
             }
             if (body.status === "Not acceptable") {
@@ -94,7 +103,7 @@ export function Notification() {
                 return;
             }
             if (body.status === "Error") {
-                toast.error(body.message || body.Message || "Something went wrong");
+                toast.error(body.message || "Something went wrong");
                 return;
             }
             if (body.type === "friendRequest") {

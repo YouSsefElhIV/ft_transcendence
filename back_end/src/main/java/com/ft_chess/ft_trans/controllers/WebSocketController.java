@@ -298,7 +298,7 @@ public class WebSocketController {
 
                     message.convertAndSend("/topic/game/" + gameType + "/" + gameId + "/move", msg);
                     gameService.saveGame(Long.parseLong(gameId), gameType, moveData.get("fen"), t, gameRedis);
-                    gameService.saveGameMove(Long.parseLong(gameId), gameType, symbole, moveData, moveRedis);
+                    gameService.saveGameMove(Long.parseLong(gameId), gameType, symbole, moveData, moveRedis, gameRedis);
 
                     if (!isEnd) {
                         Map<String, String> res = new HashMap<>();
@@ -670,8 +670,6 @@ public class WebSocketController {
     public void join(Principal principal, Map<String, Object> msg) {
         String username = principal.getName();
         String type = msg.get("gameType").toString();
-        System.out.println("the type ===> " + type);
-        boolean isCustom = false;
         String hashKey = "Match:" + type;
 
         Object desUser = redis.opsForHash().get(hashKey, username);
@@ -1276,9 +1274,20 @@ public class WebSocketController {
         String SenderUsername = principal.getName();
         Users Sender = userRepo.findFirstByUsername(SenderUsername);
         Users Reciver = userRepo.findFirstByUsername(msg.get("username"));
-        if (Sender == null || Reciver == null)
-            return;
         Map<String, String> res = new HashMap<>();
+
+        if (Sender == null || Reciver == null) {
+            res.put("status", "Error");
+            res.put("message", "pls make sure to send a username!");
+            message.convertAndSendToUser(SenderUsername, "/topic/notification", res);
+            return ;
+        }
+        if (Sender.getUserId().equals(Reciver.getUserId())) {
+            res.put("status", "Error");
+            res.put("message", "You can't be friends with yourself!");
+            message.convertAndSendToUser(SenderUsername, "/topic/notification", res);
+            return ;
+        }
 
         Optional<Friends> friendsOne = friendsRepo.findBySenderIdAndRecieverId(Sender.getUserId(), Reciver.getUserId());
         Optional<Friends> friendsTwo = friendsRepo.findBySenderIdAndRecieverId(Reciver.getUserId(), Sender.getUserId());
