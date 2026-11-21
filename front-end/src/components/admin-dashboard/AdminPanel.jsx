@@ -47,8 +47,6 @@ export default function AdminPanel() {
                     sortDirection: sortDirection
                 }
             })
-            console.log(response?.data)
-            console.log(response?.data?.content)
 
             setUsers(response?.data?.content)
             setTotalPages(response?.data?.totalPages)

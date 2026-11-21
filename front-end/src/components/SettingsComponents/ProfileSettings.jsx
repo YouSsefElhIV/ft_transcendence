@@ -131,14 +131,12 @@ export default function ProfileSettings() {
             setImageError("")
             updatePicture.disabled = false
         }
-        console.log(imageError)
     }
 
     const updateImage = async () => {
 
         if (image === null)
             return;
-        console.log("image size == " + image.size)
         try{
             const imageData = new FormData()
 
@@ -150,7 +148,6 @@ export default function ProfileSettings() {
             
         }catch(e){
             console.log(e)
-            console.log("reason == " + e?.response?.data)
             popUpFunc("Picture failed to update", setErrorMessage, setSuccessMessage, timer, setTimer)
         }
     }

@@ -26,7 +26,6 @@ public class ValidUsernameCheck implements ConstraintValidator<ValidUsername, St
                     return false;
         }
 
-        // restricted names, better if its a list and i check that list for better code in the future.
         if (value.toLowerCase().equals("admin") || value.toLowerCase().equals("support") || value.toLowerCase().equals("root"))
             return false;
 
