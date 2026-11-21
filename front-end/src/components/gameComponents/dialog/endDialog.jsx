@@ -87,7 +87,7 @@ export default function EndDialog({ endRef }) {
           type: "cancel",
           user: whitePlayer.isYou ? blackPlayer.username : whitePlayer.username,
           gameType: gameType,
-  
+
         })
       }
       setSearch(!search);
@@ -103,11 +103,13 @@ export default function EndDialog({ endRef }) {
   return (
     <dialog
       ref={endRef}
-      className="z-50 w-[95%] xl:w-1/2 fixed inset-0 m-auto bg-gray-950 text-gray-100 rounded-2xl overflow-hidden border border-amber-500/30 shadow-2xl shadow-black/90 backdrop:bg-black/80 backdrop:backdrop-blur-md p-0 focus:outline-none"
+      className="w-[95%] xl:inset-0 2xl:w-1/2 m-auto bg-gray-950 text-gray-100
+        rounded-2xl  border border-amber-500/30 shadow-2xl shadow-black/90 backdrop:bg-black/80
+        backdrop:backdrop-blur-md p-0 focus:outline-none max-h-screen overflow-auto"
     >
       <div className="flex flex-col bg-gray-950/90 backdrop-blur-md">
         {/* Header */}
-        <div className="sticky top-0 z-10 flex justify-between items-center gap-3 px-5 py-4 bg-gray-900/80 border-b border-gray-800/80">
+        <div className="top-0 z-10 flex justify-between items-center gap-3 px-5 py-4 bg-gray-900/80 border-b border-gray-800/80">
           <div className="flex items-center gap-3.5 min-w-0">
             <div className="shrink-0 p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center">
               {GameStatus === "ABORTED"
@@ -131,23 +133,21 @@ export default function EndDialog({ endRef }) {
             <X size={18} />
           </button>
         </div>
-
-        {/* VS section */}
-        <div className="p-4 sm:p-6">
-          <div className="bg-gray-900/50 border border-gray-800/80 rounded-2xl p-4 sm:p-5 flex flex-col md:flex-row md:justify-center md:items-center gap-3 md:gap-4">
-            <div className="w-full md:flex-1">
+        <div className="flex-1 min-h-0 overflow-y-auto p-4 sm:p-6">
+          <div className="bg-gray-900/50 border border-gray-800/80 rounded-2xl p-3 sm:p-5 flex flex-col md:flex-row md:justify-center md:items-center gap-3 md:gap-2">
+            <div className="w-full md:flex-1 min-w-0">
               <PlayerCard Player={whitePlayer} time={whiteTime} />
             </div>
 
             <div className="flex md:flex-col justify-center items-center gap-2 md:gap-1 py-1 md:py-0 shrink-0">
-              <div className="h-px w-1/3 md:h-12 md:w-px bg-gradient-to-r md:bg-gradient-to-b from-transparent via-amber-500/40 to-transparent" />
-              <div className="w-9 h-9 rounded-full bg-gray-950 border border-amber-500/40 flex justify-center items-center text-xs font-black text-amber-400 shadow-inner tracking-wider">
+              <div className="h-px w-1/3 md:h-10 md:w-px bg-gradient-to-r md:bg-gradient-to-b from-transparent via-amber-500/40 to-transparent" />
+              <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-gray-950 border border-amber-500/40 flex justify-center items-center text-xs font-black text-amber-400 shadow-inner tracking-wider shrink-0">
                 VS
               </div>
-              <div className="h-px w-1/3 md:h-12 md:w-px bg-gradient-to-r md:bg-gradient-to-b from-transparent via-amber-500/40 to-transparent" />
+              <div className="h-px w-1/3 md:h-10 md:w-px bg-gradient-to-r md:bg-gradient-to-b from-transparent via-amber-500/40 to-transparent" />
             </div>
 
-            <div className="w-full md:flex-1">
+            <div className="w-full md:flex-1 min-w-0">
               <PlayerCard Player={blackPlayer} time={blackTime} />
             </div>
           </div>
@@ -190,7 +190,7 @@ export default function EndDialog({ endRef }) {
 
               <div className="grid grid-cols-2 gap-2.5">
                 <div className="w-full">
-                  <NewOpenent search={search}/>
+                  <NewOpenent search={search} />
                 </div>
                 <button
                   onClick={RematchSpectate}
@@ -211,4 +211,5 @@ export default function EndDialog({ endRef }) {
       </div>
     </dialog>
   );
+  
 }
