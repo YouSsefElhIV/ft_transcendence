@@ -395,16 +395,6 @@ function CostumGames({ mainType, setMainType, topRated, gameType, setGameType, s
   const { Websocket, connect } = useWebsocket();
 
   console.log("main type is => " + mainType);
-  // console.log("game type is => " + type);
-  // console.log("game in minuts is => " + minutes);
-  // console.log("add time in secound is => " + secound);
-
-  // useEffect(() => {
-  //   if (mainType === "search") {
-  //     joinMatchmaking(Websocket, connect, type, minutes, secound, type);
-  //   }
-
-  // }, [mainType])
 
   return (
     <div className={`w-full h-full bg-gray-950/80 border border-gray-800 rounded-xl

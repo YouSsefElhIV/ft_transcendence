@@ -372,7 +372,6 @@ public class ProfileService {
             }
         }
 
-        // System.out.println("Format ==" + format);
         if (!format.equals("png") && !format.equals("jpeg"))
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Invalid image");
         String imageDir = "/app/uploads/images";

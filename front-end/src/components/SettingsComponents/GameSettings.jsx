@@ -36,8 +36,6 @@ export default function GameSettings() {
         settings();
     }, [premove, auto_Queen, sound_effects, legalMoves, animation])
 
-    console.log(isChange);
-
     return (
         <>
             <div className="flex flex-col text-white h-full">

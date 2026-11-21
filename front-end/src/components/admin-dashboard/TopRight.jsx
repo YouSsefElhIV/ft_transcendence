@@ -80,7 +80,6 @@ export default function TopRight() {
 
   useEffect(() => {
     const login = async () => {
-      console.log("----HOME RESPONSE---")
       try {
         const response = await api.get("/v1/user");
         const data = response?.data;
@@ -115,7 +114,6 @@ export default function TopRight() {
 
   useEffect(() => {
     const login = async () => {
-      console.log("----HOME RESPONSE---")
       try {
         const response = await api.get("/v1/user");
         const data = response?.data;
@@ -154,7 +152,6 @@ export default function TopRight() {
   const logout = async () => {
     try {
       const response = await api.post("/logout")
-      console.log(response.status)
       setAuthenticated(false)
       Websocket.disconnect();
 

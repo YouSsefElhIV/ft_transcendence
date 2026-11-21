@@ -35,7 +35,6 @@ export default function SingleUser ( { currUser, setSuccessMessage, getPlayers, 
 
     const setUpConfirmation = async (currUser, type) => {
 
-        console.log(new Date().toISOString())
         const dialog = document.getElementById(type)
         dialog.showModal();
 
