@@ -29,19 +29,18 @@ Youssef El Hayany ( yel-haya ) as:
 - Technical Lead
 - Developer
 
-* Responsible for the app authentication and everything related to it including Oauth2.0, 2FA and OTP verifiction both front and backend.
-* Responsible for the profile page and it's content both front and backend
-* Responsible for the footer and it's content both front and backend
-* Responsible for the admin dashboard both front and backend.
-* Responsible for the leaderboard page both front and backend.
-* Responsible for the general and profile settings both front and backend.
+* Responsible for the app authentication and everything related to it including Oauth2.0, 2FA and OTP verifiction.
+* Responsible for the profile page and it's content both front and backend.
+* Responsible for the footer and it's content.
+* Responsible for the admin dashboard.
+* Responsible for the leaderboard page.
+* Responsible for the general and profile settings.
 
 Zakaria Aissi ( zaissi ) as:
 - Product Owner (PO)
 - Technical Lead
 - Developer
 
-* ZAKARIA RESPONSIBILITIES LIST XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
 * Responsible for Websocket configuration
 * Responsible for Matchmaking system
 * Responsible for Homepage
@@ -135,14 +134,14 @@ The application combines a modern frontend with a robust backend architecture, p
 
 ## 🖼️ Screenshots
 
-XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
 | Page | Preview |
 |---|---|
 | Home | `screenshots/home.png` |
 | Login | `screenshots/login.png` |
 | Game | `screenshots/game.png` |
 | Player Profile | `screenshots/profile.png` |
-| Statistics | `screenshots/statistics.png` |
+| Leaderboard | `screenshots/leaderboard.png` |
+| Admin Dashboard | `screenshots/adminDashboard.png` |
 | Settings | `screenshots/settings.png` |
  
 ---
@@ -513,20 +512,23 @@ The application requires environment variables for configuration.
 
 | Variable | Description |
 |---|---|
+| `DB_URL` | PostgreSQL database connection url |
 | `POSTGRES_DB` | PostgreSQL database name |
 | `POSTGRES_USER` | PostgreSQL username |
 | `POSTGRES_PASSWORD` | PostgreSQL password |
-| `REDIS_HOST` | Redis hostname |
+| `REDIS_PASSWORD` | Redis password |
 | `REDIS_PORT` | Redis port |
 | `JWT_SECRET` | JWT signing secret |
-| `GOOGLE_CLIENT_ID` | Google OAuth client ID |
-| `GOOGLE_CLIENT_SECRET` | Google OAuth client secret |
-| `INTRA_CLIENT_ID` | 42 Intra OAuth client ID |
-| `INTRA_CLIENT_SECRET` | 42 Intra OAuth client secret |
-
-Add or remove variables according to your actual configuration.
-
-**Never commit real credentials, secrets, or production environment files.**
+| `OAUTH2_GOOGLE_CLIENT_ID` | Google OAuth client ID |
+| `OAUTH2_GOOGLE_SECRET` | Google OAuth client secret |
+| `OAUTH2_INTRA_CLIENT_ID` | 42 Intra OAuth client ID |
+| `OAUTH2_INTRA_SECRET` | 42 Intra OAuth client secret |
+| `MAIL_USERNAME` | Email account used for SMTP authentication |
+| `MAIL_PASSWORD` | Email account password used for SMTP authentication |
+| `EXPIRATION_DATE` | Access token live span ( 5 min ) |
+| `REFRESH_EXPIRATION_DATE` | refresh token live span ( 7 days ) |
+| `LONGER_REFRESH_EXPIRATION_DATE` | refresh token live span with remember me ( 30 days ) |
+| `DOMAIN_NAME` | Application domain name |
 
 ---
 
@@ -557,11 +559,10 @@ Stop the application:
 make clean
 ```
 
-If your Docker configuration uses persistent volumes, they will remain available unless explicitly removed.
-
 ### Accessing the Application
 
 Once the containers are running, access the application through the configured Nginx entry point.
+XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
 
 - Frontend: `http://localhost:<configured-port>`
 - Backend API: `http://localhost:<configured-api-port>`
@@ -579,6 +580,7 @@ The platform implements:
 - JWT-based authentication.
 - Secure password hashing.
 - HTTP-only authentication cookies.
+- HTTPS connection.
 - OAuth2 authentication.
 - Role-based access control.
 - Input validation.
@@ -589,35 +591,330 @@ The platform implements:
 ---
 
 ## 📁 Project Structure
-XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+
 ```text
 ft_transcendence/
 │
-├── frontend/
-│   ├── public/
-│   ├── src/
-│   │   ├── components/
-│   │   ├── pages/
-│   │   ├── hooks/
-│   │   ├── context/
-│   │   ├── services/
-│   │   └── assets/
-│   └── package.json
-│
-├── backend/
-│   ├── src/
-│   │   └── main/
-│   │       ├── java/
-│   │       └── resources/
-│   └── pom.xml
-│
-├── docs/
-│   ├── database/
-│   └── screenshots/
-│
+├── back_end
+│   ├── Dockerfile
+│   ├── HELP.md
+│   ├── images
+│   │   └── defaultImage.png
+│   ├── lombok.config
+│   ├── mvnw
+│   ├── mvnw.cmd
+│   ├── pom.xml
+│   └── src
+│       └── main
+│           ├── java
+│           │   └── com
+│           │       └── ft_chess
+│           │           └── ft_trans
+│           │               ├── annotation
+│           │               │   ├── StrongPasswordCheck.java
+│           │               │   ├── StrongPassword.java
+│           │               │   ├── ValidUsernameCheck.java
+│           │               │   └── ValidUsername.java
+│           │               ├── api
+│           │               │   ├── ApiControler.java
+│           │               │   ├── friendsControler.java
+│           │               │   └── GameControler.java
+│           │               ├── config
+│           │               │   ├── AuthenticationConfig
+│           │               │   │   ├── JwtFilter.java
+│           │               │   │   ├── JwtUtils.java
+│           │               │   │   ├── MyAuthentication.java
+│           │               │   │   ├── MyOauth2AuthenticationSuccessHandler.java
+│           │               │   │   ├── SecurityConfig.java
+│           │               │   │   └── SetUpAuthorization.java
+│           │               │   ├── RedisConfig.java
+│           │               │   ├── scheduleConfig.java
+│           │               │   └── WebSocketConfig.java
+│           │               ├── controllers
+│           │               │   ├── AdminController.java
+│           │               │   ├── ProfileController.java
+│           │               │   └── WebSocketController.java
+│           │               ├── DTO
+│           │               │   ├── ChatDto.java
+│           │               │   ├── GameDto.java
+│           │               │   ├── GameSettingDTO.java
+│           │               │   ├── MovesData.java
+│           │               │   ├── MovesHistory.java
+│           │               │   └── startGame.java
+│           │               ├── entities
+│           │               │   ├── AccountStatus.java
+│           │               │   ├── Chat.java
+│           │               │   ├── Elo.java
+│           │               │   ├── EloPrivateKey.java
+│           │               │   ├── Friends.java
+│           │               │   ├── GameSettings.java
+│           │               │   ├── Games.java
+│           │               │   ├── Moves.java
+│           │               │   ├── Notification.java
+│           │               │   ├── Player.java
+│           │               │   ├── Tokens.java
+│           │               │   └── Users.java
+│           │               ├── events
+│           │               │   └── websocketEvents.java
+│           │               ├── exceptions
+│           │               │   ├── GlobalExceptioonHandler.java
+│           │               │   ├── JwtExceptions.java
+│           │               │   ├── MissingEloException.java
+│           │               │   ├── RefusingTermsException.java
+│           │               │   └── SimilarPasswordException.java
+│           │               ├── FtTransApplication.java
+│           │               ├── records
+│           │               │   ├── ChangeUsernameRecord.java
+│           │               │   ├── ForgotRecord.java
+│           │               │   ├── ForgotResendOtpRecord.java
+│           │               │   ├── FriendsRecord.java
+│           │               │   ├── FullPlayerDataRecord.java
+│           │               │   ├── GamesRecord.java
+│           │               │   ├── LoginRecord.java
+│           │               │   ├── NewUsernameRecord.java
+│           │               │   ├── OtpRecord.java
+│           │               │   ├── PlayerDataRecord.java
+│           │               │   ├── PlayerRecord.java
+│           │               │   ├── RefreshRecord.java
+│           │               │   ├── RegisterRecord.java
+│           │               │   ├── RegisterResendOtpRecord.java
+│           │               │   ├── ResetPasswordRecord.java
+│           │               │   ├── SetupRecord.java
+│           │               │   ├── SuspendRecord.java
+│           │               │   ├── TwoFaOtpRecord.java
+│           │               │   ├── TwoFaRecord.java
+│           │               │   ├── UpdateBioRecord.java
+│           │               │   ├── UpdatePasswordRecord.java
+│           │               │   ├── UpdatePictureRecord.java
+│           │               │   ├── UpdateRatingRecord.java
+│           │               │   ├── UpdateUsernameRecord.java
+│           │               │   ├── UsernameRecord.java
+│           │               │   └── UserRecord.java
+│           │               ├── repositories
+│           │               │   ├── AccountStatusRepo.java
+│           │               │   ├── ChatRepo.java
+│           │               │   ├── EloRepo.java
+│           │               │   ├── FriendsRepo.java
+│           │               │   ├── GameRepo.java
+│           │               │   ├── GameSettingsRepo.java
+│           │               │   ├── MoveRepository.java
+│           │               │   ├── NotificationRepo.java
+│           │               │   ├── PlayerRepo.java
+│           │               │   ├── TokenRepo.java
+│           │               │   └── UserRepo.java
+│           │               └── services
+│           │                   ├── AdminService.java
+│           │                   ├── chessRules.java
+│           │                   ├── GameService.java
+│           │                   ├── MatchmakingService.java
+│           │                   ├── MyAuthenticationService.java
+│           │                   ├── MyUserDetails.java
+│           │                   ├── MyUserDetailsService.java
+│           │                   ├── ProfileService.java
+│           │                   ├── RatingService.java
+│           │                   ├── socketHandsheckInterceptor.java
+│           │                   ├── traceGame.java
+│           │                   └── webSocketGard.java
+│           └── resources
+│               ├── application.properties
+│               └── db
+│                   └── migration
+│                       └── V1__init.sql
 ├── docker-compose.yml
-├── .env.example
-└── README.md
+├── front-end
+│   ├── Dockerfile
+│   ├── index.html
+│   ├── package.json
+│   ├── package-lock.json
+│   ├── postcss.config.js
+│   ├── src
+│   │   ├── App.css
+│   │   ├── App.jsx
+│   │   ├── assets
+│   │   │   ├── images
+│   │   │   │   ├── background404.png
+│   │   │   │   ├── background.png
+│   │   │   │   ├── bell.svg
+│   │   │   │   ├── errorbackground.png
+│   │   │   │   ├── google.png
+│   │   │   │   ├── home.svg
+│   │   │   │   ├── intra.svg
+│   │   │   │   ├── leaderboard.svg
+│   │   │   │   ├── logo.png
+│   │   │   │   ├── original.png
+│   │   │   │   ├── play.svg
+│   │   │   │   ├── resign.png
+│   │   │   │   ├── search.svg
+│   │   │   │   ├── test1.png
+│   │   │   │   ├── users.svg
+│   │   │   │   └── winner.png
+│   │   │   └── sounds
+│   │   │       ├── capture.mp3
+│   │   │       ├── caslt.wav
+│   │   │       ├── castle.mp3
+│   │   │       ├── check.mp3
+│   │   │       ├── error.mp3
+│   │   │       ├── game_over.mp3
+│   │   │       ├── lichess_new_game.mp3
+│   │   │       ├── move.mp3
+│   │   │       ├── notifcation.wav
+│   │   │       ├── promote.mp3
+│   │   │       ├── promotion.wav
+│   │   │       └── start.mp3
+│   │   ├── components
+│   │   │   ├── admin-dashboard
+│   │   │   │   ├── AdminPanel.jsx
+│   │   │   │   ├── Dialogs.jsx
+│   │   │   │   ├── ErrorPopUp.jsx
+│   │   │   │   ├── PaginationButtons.jsx
+│   │   │   │   ├── PanelTitle.jsx
+│   │   │   │   ├── SearchBar.jsx
+│   │   │   │   ├── SingleUser.jsx
+│   │   │   │   ├── SuccessPopUp.jsx
+│   │   │   │   ├── TableHead.jsx
+│   │   │   │   ├── Tabs.jsx
+│   │   │   │   ├── Title.jsx
+│   │   │   │   ├── TopBar.jsx
+│   │   │   │   ├── TopRight.jsx
+│   │   │   │   ├── UserRow.jsx
+│   │   │   │   └── UserStatus.jsx
+│   │   │   ├── AuthComponents
+│   │   │   │   ├── axiosInstance.jsx
+│   │   │   │   ├── ForgotPasswordCard.jsx
+│   │   │   │   ├── GlobalRoute.jsx
+│   │   │   │   ├── Layout.jsx
+│   │   │   │   ├── LevelInit.jsx
+│   │   │   │   ├── LoginCard.jsx
+│   │   │   │   ├── LoginRoute.jsx
+│   │   │   │   ├── NewPasswordCard.jsx
+│   │   │   │   ├── ProtectedRoute.jsx
+│   │   │   │   ├── PublicRoute.jsx
+│   │   │   │   ├── RegisterCard.jsx
+│   │   │   │   ├── SetupRoute.jsx
+│   │   │   │   └── VerifyEmail.jsx
+│   │   │   ├── Chat
+│   │   │   │   └── chat.jsx
+│   │   │   ├── FooterComponents
+│   │   │   │   ├── Contact.jsx
+│   │   │   │   ├── Footer.jsx
+│   │   │   │   ├── FooterWrapper.jsx
+│   │   │   │   ├── Privacy.jsx
+│   │   │   │   └── TermsOfService.jsx
+│   │   │   ├── friends
+│   │   │   │   └── friendsButtons.jsx
+│   │   │   ├── functions
+│   │   │   │   └── errorFunc.jsx
+│   │   │   ├── gameComponents
+│   │   │   │   ├── board
+│   │   │   │   │   ├── boardActions.js
+│   │   │   │   │   ├── board.jsx
+│   │   │   │   │   ├── boardOptions.js
+│   │   │   │   │   ├── hookes.js
+│   │   │   │   │   ├── piecePromotion.js
+│   │   │   │   │   └── style.js
+│   │   │   │   ├── chat
+│   │   │   │   │   └── Input.jsx
+│   │   │   │   ├── chat.jsx
+│   │   │   │   ├── dialog
+│   │   │   │   │   ├── drawDialog.jsx
+│   │   │   │   │   ├── endComponent.jsx
+│   │   │   │   │   ├── endDialog.jsx
+│   │   │   │   │   ├── resignDialog.jsx
+│   │   │   │   │   └── settingsDialog.jsx
+│   │   │   │   ├── game.jsx
+│   │   │   │   ├── hooks
+│   │   │   │   │   ├── useGame.jsx
+│   │   │   │   │   ├── useInput.jsx
+│   │   │   │   │   └── useMoves.jsx
+│   │   │   │   ├── Moves
+│   │   │   │   │   └── MovesAction.jsx
+│   │   │   │   ├── moves.jsx
+│   │   │   │   └── players.jsx
+│   │   │   ├── LeaderboardComponents
+│   │   │   │   ├── Leaderboard.jsx
+│   │   │   │   ├── SingleUser.jsx
+│   │   │   │   ├── TableHead.jsx
+│   │   │   │   └── UserRow.jsx
+│   │   │   ├── PlayerComponents
+│   │   │   │   ├── PlayerCard.jsx
+│   │   │   │   ├── PlayerClock.jsx
+│   │   │   │   └── PlayerImage.jsx
+│   │   │   ├── ProfileComponents
+│   │   │   │   ├── DivLabel.jsx
+│   │   │   │   ├── Elos.jsx
+│   │   │   │   ├── FriendsTab.jsx
+│   │   │   │   ├── GameHistoryTab.jsx
+│   │   │   │   ├── OneFriend.jsx
+│   │   │   │   ├── OneGameHistory.jsx
+│   │   │   │   ├── OverviewTab.jsx
+│   │   │   │   ├── Profile.jsx
+│   │   │   │   ├── StatsTab.jsx
+│   │   │   │   ├── Tabs.jsx
+│   │   │   │   └── TopProfile.jsx
+│   │   │   ├── SettingsComponents
+│   │   │   │   ├── GameSettings.jsx
+│   │   │   │   ├── GeneralSettings.jsx
+│   │   │   │   ├── ProfileSettings.jsx
+│   │   │   │   ├── Setting.jsx
+│   │   │   │   └── SettingsTabs.jsx
+│   │   │   └── ui-components
+│   │   │       ├── BottomLeftComponent.jsx
+│   │   │       ├── card-title.jsx
+│   │   │       ├── ErrorComponent.jsx
+│   │   │       ├── ErrorPage.jsx
+│   │   │       ├── GoldenButton.jsx
+│   │   │       ├── HomePage.jsx
+│   │   │       ├── InfoCol.jsx
+│   │   │       ├── Input.jsx
+│   │   │       ├── LeftSide.jsx
+│   │   │       ├── LoginAlternative.jsx
+│   │   │       ├── Logo.jsx
+│   │   │       ├── MiddleLeftComponent.jsx
+│   │   │       ├── MyLabel.jsx
+│   │   │       ├── NewUsername.jsx
+│   │   │       ├── Otp.jsx
+│   │   │       └── TopCard.jsx
+│   │   ├── contexts
+│   │   │   ├── AuthContext.jsx
+│   │   │   └── ErrorContext.jsx
+│   │   ├── index.css
+│   │   ├── main.jsx
+│   │   ├── store
+│   │   │   ├── boardStore.jsx
+│   │   │   ├── friendsStore.jsx
+│   │   │   ├── gameSettingStore.jsx
+│   │   │   ├── gameStore.jsx
+│   │   │   ├── notificationStore.jsx
+│   │   │   ├── playerStore.jsx
+│   │   │   ├── soundStore.jsx
+│   │   │   ├── StatusStore.jsx
+│   │   │   └── userStore.jsx
+│   │   ├── utils
+│   │   │   └── audio.jsx
+│   │   └── WebSocket
+│   │       ├── matchMaking.jsx
+│   │       ├── notification.jsx
+│   │       ├── websocketContext.jsx
+│   │       └── websocket.jsx
+│   ├── tailwind.config.js
+│   └── vite.config.js
+├── Makefile
+├── nginx
+│   ├── Dockerfile
+│   └── run.sh
+├── package-lock.json
+├── README.md
+├── redis
+│   ├── Dockerfile
+│   └── run.sh
+└── screenshots
+    ├── adminDashboard.png
+    ├── game.png
+    ├── home.png
+    ├── leaderboard.png
+    ├── login.png
+    ├── profile.png
+    └── settings.png
 ```
 
 
