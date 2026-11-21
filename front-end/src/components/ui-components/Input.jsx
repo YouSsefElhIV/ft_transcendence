@@ -8,7 +8,6 @@ function Input(props){
         hover:placeholder:opacity-60 hover:border-2 hover:border-hover_border
         pl-16 lg:pl-24 mb-5 text-text_secondary  text-[clamp(17px,1.2vw,22px)]`}
         placeholder={props.placeholder} type={props.type}></input>
-    </>);
-ƒ}
+    </>);}
 
 export default Input;
