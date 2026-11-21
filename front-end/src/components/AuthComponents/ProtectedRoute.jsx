@@ -29,22 +29,18 @@ function ProtectedRoute() {
     }
     else if (authenticated && setup && reseting === false)
         return (
-            <>
-
-                <div className={`w-full flex flex-col items-center bg-gradient-to-tr from-[#222e4a] to-[#121829]
-                            ${isGamePage ? "h-dvh overflow-hidden" : "min-h-screen"}`}
-                >
-                    <TopBar />
-
-                    <div className={`flex-1 w-full min-h-0 flex justify-center
-                        ${isGamePage ? "overflow-hidden" : "overflow-y-auto"}`}
-                    >
-                        <Outlet />
-                    </div>
-
-                    <Footer />
+            <div className={`w-full flex flex-col items-center bg-gradient-to-tr from-[#222e4a] to-[#121829] ${
+                isGamePage ? "h-screen min-h-[600px] overflow-hidden" : "min-h-screen"
+            }`}>
+                <TopBar />
+                <div className={`flex-1 w-full min-h-0 min-w-0 flex justify-center ${
+                    isGamePage ? "overflow-hidden" : "overflow-y-auto"
+                }`}>
+                    <Outlet />
                 </div>
-            </>
+
+                <Footer />
+            </div>
         );
 
 }
