@@ -230,7 +230,7 @@ The database manages the relationships between users, players, games, moves, rat
 
 Redis is used for temporary data and authentication-related workflows, including OTP verification and token management.
 
-`screenshots/database-diagram.png`
+![Screenshot](screenshots/database-diagram.png)
 
 ---
 
