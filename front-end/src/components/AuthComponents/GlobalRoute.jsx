@@ -4,6 +4,7 @@ import { AuthContext } from "../../contexts/AuthContext";
 import api from './axiosInstance'
 import { setUserName } from "../../store/playerStore";
 import { setImage } from "../../store/userStore";
+import logo from '../../assets/images/logo.png';
 
 function GlobalRoute() {
 
@@ -33,11 +34,6 @@ function GlobalRoute() {
                 setLoading(false)
             }
         }
-        // const time = setInterval(() => {
-        //     verify();
-        // }, 500);
-
-        // return () => { clearInterval(time) }
         verify()
     }, [])
 
@@ -47,7 +43,7 @@ function GlobalRoute() {
                 <div className="h-screen w-full bg-[url('/src/assets/images/background.png')] bg-cover bg-center bg-fixed text-gray-100 font-sans flex flex-col lg:flex-row">
                     <div className="min-h-full w-full bg-gray-950/85 backdrop-blur-[10px] flex justify-center items-center">
                         <img className="w-36 h-36 animate-bounce"
-                            src="/src/assets/images/logo.png" />
+                            src={ logo } />
                     </div>
                 </div>
             </>
