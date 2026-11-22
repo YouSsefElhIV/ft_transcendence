@@ -27,6 +27,7 @@ export function GetButtons({ username }) {
     const status = useFriendsStore(state => state.status);
     const user = useFriendsStore(state => state.username);
     const [challenge, setChalleng] = useState(false);
+    const [selectedType, setSelectedType] = useState(null);
 
 
     useEffect(() => {
@@ -40,12 +41,18 @@ export function GetButtons({ username }) {
 
                 if (res.data.status === "friends") {
                     setResult("friends");
+                    if (res.data?.Type) {
+                        setSelectedType(res.data?.Type);
+                    }
                 }
                 else if (res.data.status === "pending") {
                     if (isTrue(res.data.sender))
                         setResult("waite");
                     else
                         setResult("pending");
+                    if (res.data?.Type) {
+                        setSelectedType(res.data?.Type);
+                    }
                 }
                 else if (res.data.status === "block") {
                     if (isTrue(res.data.sender)) {
@@ -53,9 +60,15 @@ export function GetButtons({ username }) {
                     } else {
                         setResult("friends");
                     }
+                    if (res.data?.Type) {
+                        setSelectedType(res.data?.Type);
+                    }
                 }
                 else {
                     setResult("none");
+                    if (res.data?.Type) {
+                        setSelectedType(res.data?.Type);
+                    }
                 }
 
             } catch (e) {
@@ -134,7 +147,7 @@ export function GetButtons({ username }) {
     if (result === "none") {
         return (
             <>
-                <Challenge challenge={challenge} username={username} />
+                <Challenge challenge={challenge} username={username} selectedType={selectedType} setSelectedType={setSelectedType}/>
                 <div className="flex gap-2 items-end">
                     <button className="inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold text-slate-950 bg-amber-400
                  hover:bg-amber-300 active:scale-95 disabled:opacity-50 disabled:pointer-events-none rounded-xl shadow-md hover:shadow-amber-400/20 transition-all duration-200 cursor-pointer"
@@ -155,7 +168,7 @@ export function GetButtons({ username }) {
         );
     } else if (result === "friends") {
         return (<>
-            <Challenge challenge={challenge} username={username} />
+            <Challenge challenge={challenge} username={username} selectedType={selectedType} setSelectedType={setSelectedType}/>
             <div className="flex items-center justify-center gap-2.5">
                 <button className="inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold text-slate-950 bg-amber-400
                  hover:bg-amber-300 active:scale-95 disabled:opacity-50 disabled:pointer-events-none rounded-xl shadow-md hover:shadow-amber-400/20 transition-all duration-200 cursor-pointer"
@@ -185,7 +198,7 @@ export function GetButtons({ username }) {
         );
     } else if (result === "pending") {
         return (<>
-            <Challenge challenge={challenge} username={username} />
+            <Challenge challenge={challenge} username={username} selectedType={selectedType} setSelectedType={setSelectedType}/>
             <div className="flex items-center gap-2">
                 <button className="inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold text-slate-950 bg-amber-400
                  hover:bg-amber-300 active:scale-95 disabled:opacity-50 disabled:pointer-events-none rounded-xl shadow-md hover:shadow-amber-400/20 transition-all duration-200 cursor-pointer"
@@ -212,7 +225,7 @@ export function GetButtons({ username }) {
         );
     } else if (result === "waite") {
         return (
-            <><Challenge challenge={challenge} username={username} />
+            <><Challenge challenge={challenge} username={username} selectedType={selectedType} setSelectedType={setSelectedType} />
                 <div className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-amber-400 bg-amber-400/10 border border-amber-400/20 rounded-xl">
                     <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse" />
                     <span>Friend request sent</span>
@@ -235,8 +248,7 @@ export function GetButtons({ username }) {
 }
 
 
-function Challenge({ challenge, username }) {
-    const [selectedType, setSelectedType] = useState(null);
+function Challenge({ challenge, username, selectedType, setSelectedType }) {
     const [inMatch, setInMatch] = useState(false);
     const [baseTime, setBaseTime] = useState(0);
     const [autoCancel, setAutoCancel] = useState(false);
@@ -246,21 +258,15 @@ function Challenge({ challenge, username }) {
     useEffect(() => {
         if (!connect || !Websocket || !selectedType) return;
 
-        if (inMatch) {
-            Websocket.publish("/app/notification", {
-                type: "match",
-                user: username,
-                gameType: selectedType,
-                baseTime: baseTime,
-                additionTime: 0
-            });
-        } else if (!inMatch && autoCancel) {
-            Websocket.publish("/app/notification", {
-                type: "cancel",
-                user: username,
-                gameType: selectedType
-            });
+        if (selectedType && !inMatch) {
+            setInMatch(true);
         }
+
+        // if (inMatch) {
+            
+        // } else if (!inMatch && autoCancel) {
+            
+        // }
         const time = setInterval(() => {
             if (autoCancel) {
                 Websocket.publish("/app/notification", {
@@ -277,52 +283,58 @@ function Challenge({ challenge, username }) {
     }, [inMatch, selectedType, baseTime, connect, Websocket, username, session]);
 
 
-    useEffect(() => {
-        if (localStorage.getItem("type")) {
-            setSelectedType(localStorage.getItem("type"));
-            setInMatch(localStorage.getItem("inMatch"));
-            setBaseTime(localStorage.getItem("baseTime"));
-            setAutoCancel(localStorage.getItem("autoCancel"));
-            setCancelChallenge(localStorage.getItem("cancel"));
-        }
-    }, [])
 
+    // useEffect(() => {
+    //     if (!cancel)
+    //         return;
+    //     setInMatch(false);
+    //     setAutoCancel(false);
 
-    useEffect(() => {
-        if (!cancel)
-            return;
-        setInMatch(false);
-        setAutoCancel(false);
-
-        localStorage.removeItem("type");
-        localStorage.removeItem("inMatch");
-        localStorage.removeItem("baseTime");
-        localStorage.removeItem("autoCancel");
-        localStorage.removeItem("cancel");
-    }, [cancel])
+    //     // localStorage.removeItem("type");
+    //     // localStorage.removeItem("inMatch");
+    //     // localStorage.removeItem("baseTime");
+    //     // localStorage.removeItem("autoCancel");
+    //     // localStorage.removeItem("cancel");
+    // }, [cancel])
 
 
     if (!challenge) return null;
 
     const handleSelectMode = (modeType, timeInSeconds) => {
+        if (!connect || !Websocket)
+            return;
         if (inMatch && selectedType === modeType) {
             setInMatch(false);
             setAutoCancel(false);
-            localStorage.removeItem("type");
-            localStorage.removeItem("inMatch");
-            localStorage.removeItem("baseTime");
-            localStorage.removeItem("autoCancel");
-            localStorage.removeItem("cancel");
+            // localStorage.removeItem("type");
+            // localStorage.removeItem("inMatch");
+            // localStorage.removeItem("baseTime");
+            // localStorage.removeItem("autoCancel");
+            // localStorage.removeItem("cancel");
+            Websocket.publish("/app/notification", {
+                type: "cancel",
+                user: username,
+                gameType: modeType
+            });
+            setSelectedType(null);
         } else {
+            // setSelectedType(modeType);
+            Websocket.publish("/app/notification", {
+                type: "match",
+                user: username,
+                gameType: modeType,
+                baseTime: timeInSeconds,
+                additionTime: 0
+            });
             setSelectedType(modeType);
             setBaseTime(timeInSeconds);
             setInMatch(true);
             setAutoCancel(true);
-            localStorage.setItem("type", modeType);
-            localStorage.setItem("inMatch", inMatch);
-            localStorage.setItem("baseTime", baseTime);
-            localStorage.setItem("autoCancel", autoCancel);
-            localStorage.setItem("cancel", cancel);
+            // localStorage.setItem("type", modeType);
+            // localStorage.setItem("inMatch", inMatch);
+            // localStorage.setItem("baseTime", baseTime);
+            // localStorage.setItem("autoCancel", autoCancel);
+            // localStorage.setItem("cancel", cancel);
         }
     };
 

@@ -77,6 +77,7 @@ export default function useGame(gameId, gameType, endRef) {
           blackTime: Number(response.data.btime),
           whiteTime: Number(response.data.wtime),
           go: response.data.moves?.length - 1 || -1,
+          turn: response.data?.fen.split(" ")[1]
         });
 
         const Wplayer = {
@@ -257,6 +258,10 @@ export default function useGame(gameId, gameType, endRef) {
         if (body.status == "BANNED") {
           setIsBanned(true);
           toast.error(body.message);
+        }
+        if (body.status === "info") {
+          toast.info(body.message || "The request has been send it!");
+          return;
         }
       }
     );

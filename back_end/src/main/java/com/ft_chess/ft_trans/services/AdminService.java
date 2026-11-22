@@ -2,6 +2,7 @@ package com.ft_chess.ft_trans.services;
 
 import java.util.Date;
 import java.util.Map;
+import java.util.HashMap;
 
 import org.springframework.data.domain.Sort;
 import org.springframework.data.domain.Page;
@@ -28,6 +29,7 @@ import com.ft_chess.ft_trans.repositories.UserRepo;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.transaction.Transactional;
 import lombok.AllArgsConstructor;
+import org.springframework.messaging.simp.SimpMessagingTemplate;
 
 @Service
 @AllArgsConstructor
@@ -36,6 +38,8 @@ public class AdminService {
     private UserRepo userRepo;
     private AccountStatusRepo accountStatusRepo;
     private EloRepo eloRepo;
+    // For Websocket
+    private final SimpMessagingTemplate message;
 
     public ResponseEntity<?> getUsers(int pageNo, int pageSize, String sortBy, String searchFor, String sortDirection){
 
@@ -76,6 +80,15 @@ public class AdminService {
 
         userAccount.setBanned(true);
         accountStatusRepo.save(userAccount);
+
+        // 
+        Map<String, String> res = new HashMap<>();
+
+        res.put("status", "band");
+        res.put("message", "You have been banned!");
+
+        message.convertAndSendToUser(user.getUsername(), "/topic/notification", res);
+
         
         return ResponseEntity.status(200).body("User has been banned");
     }
@@ -105,6 +118,17 @@ public class AdminService {
         Users user = userRepo.getUsersByUsername(req.username()).orElseThrow(() -> new UsernameNotFoundException("User not found"));
 
         userRepo.deleteById(user.getUserId());
+
+
+// 
+
+        Map<String, String> res = new HashMap<>();
+
+        res.put("status", "band");
+        res.put("message", "You have unband!");
+
+        message.convertAndSendToUser(user.getUsername(), "/topic/notification", res);
+
         return ResponseEntity.status(HttpStatus.OK).body("User has been deleted");
     }
 
@@ -149,6 +173,15 @@ public class AdminService {
         
         userAccount.setSuspendTime(req.suspendTime());
         accountStatusRepo.save(userAccount);
+
+        // 
+
+        Map<String, String> res = new HashMap<>();
+
+        res.put("status", "band");
+        res.put("message", "You have been suspend!");
+
+        message.convertAndSendToUser(user.getUsername(), "/topic/notification", res);
 
         return ResponseEntity.status(HttpStatus.OK).body("User has been suspended");
     }

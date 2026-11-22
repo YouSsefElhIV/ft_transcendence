@@ -489,6 +489,10 @@ public class WebSocketController {
                     res.put("status", "draw");
                     message.convertAndSendToUser(opponent.getUsername(),
                             "/topic/game/" + gameType + "/" + gameId + "/status", res);
+                    res.remove("status");
+                    res.put("status", "info");
+                    res.put("message", "The draw offer has been send it!");
+                    message.convertAndSendToUser(username, "/topic/game/" + gameType + "/" + gameId + "/status", res);
                     return;
                 }
             } else if (game.getWhiteId().equals(user.getUserId())) {
@@ -570,11 +574,15 @@ public class WebSocketController {
                     return;
                 }
 
-                else {
+                else if (status.equals("draw")) {
                     Map<String, String> res = new HashMap<>();
                     res.put("status", "draw");
                     message.convertAndSendToUser(opponent.getUsername(),
                             "/topic/game/" + gameType + "/" + gameId + "/status", res);
+                    res.remove("status");
+                    res.put("status", "info");
+                    res.put("message", "The draw offer has been send it!");
+                    message.convertAndSendToUser(username, "/topic/game/" + gameType + "/" + gameId + "/status", res);
                     return;
                 }
             } else {

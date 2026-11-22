@@ -13,7 +13,9 @@ import {signal, useComputed, useSignal} from "@preact/signals-react";
 
 
 export default function PlayerClock({ color }) {
-    const turn = useBoardStore(state => state.fen.split(" ")[1]);
+    const turn = useBoardStore(state => state.turn);
+    const isGhost = useBoardStore(state => state.isGhost);
+
 
     const Time = useBoardStore(state => color === "white" ? state.whiteTime : state.blackTime);
 
@@ -53,6 +55,8 @@ export default function PlayerClock({ color }) {
 
     useEffect(() => {
         // setMyTime(Time);
+        if (isGhost)
+            return ;
         if (GameStatus === "FINISHED" || GameStatus === "DRAW" || GameStatus === "ABORTED") {
             // if (turn === 'b') {
             //     setTime("black", Number(Timer.value));
