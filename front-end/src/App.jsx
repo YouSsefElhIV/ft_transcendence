@@ -75,7 +75,7 @@ function App() {
 
 
             <WebsocketProvider enabled={authenticated == true}>
-              <Notification/>
+              <Notification setAuthenticated={setAuthenticated}/>
               <MatchmakingListener/>
               <Routes>
 

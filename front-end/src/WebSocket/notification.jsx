@@ -6,12 +6,14 @@ import { play } from "../utils/audio";
 import { isTrue, useGameSettingStore } from "../store/gameSettingStore";
 import api from "../components/AuthComponents/axiosInstance";
 import { setFriendStatus } from "../store/friendsStore";
+import { useNavigate } from "react-router-dom";
 
 
-export function Notification() {
+export function Notification({setAuthenticated}) {
 
     const { Websocket, connect, session } = useWebsocket();
     const sound_effects = useGameSettingStore(state => state.sound_effects);
+    const nav = useNavigate();
 
     function autoCancel(body) {
         Websocket.publish("/app/notification", {
@@ -41,7 +43,6 @@ export function Notification() {
             // console.log(JSON.parse(msg.body));
             const body = JSON.parse(msg.body);
             setNotificationType(body.type);
-            addSizeOfNotification();
             if (isTrue(sound_effects))
                 play("notificaion");
             if (body.type === "match") {
@@ -70,28 +71,40 @@ export function Notification() {
                 setCancelChallenge(true);
             }
             else if (body.type === "removeFriend") {
+                addSizeOfNotification();
                 toast.info(body.message || "Some Error happend!");
                 setFriendStatus(body.user, "NOT");
             }
             else if (body.type === "addFriend") {
+                addSizeOfNotification();
                 toast.info(body.message || "Some Error happend!");
                 setFriendStatus(body.user, "Friends");
             }
             else if (body.type === "unblock") {
+                addSizeOfNotification();
                 toast.info(body.message || "Some Error happend!");
                 setFriendStatus(body.user, "Friends");
             }
             else if (body.type === "rejectFriend") {
+                addSizeOfNotification();
                 toast.info(body.message || "Some Error happend!");
                 setFriendStatus(body.user, "NOT");
             } else if (body.type === "unblock") {
+                addSizeOfNotification();
                 toast.info(body.message || "You have unblocked some user.");
-                return ;
+                return;
             } else if (body.type === "Block") {
+                addSizeOfNotification();
                 toast.info(body.message || "Some Error happend!");
             }
             if (body.status === "RETRY") {
                 toast.warning("Move rejected, please retry");
+                return;
+            }
+            else if (body.status === "band") {
+                toast.error(body.message || "You have been banned!");
+                setAuthenticated(false);
+                nav('/login');
                 return;
             }
             else if (body.state === "Error") {
@@ -107,6 +120,7 @@ export function Notification() {
                 return;
             }
             if (body.type === "friendRequest") {
+                addSizeOfNotification();
                 setFriendStatus(body.user, "pending");
                 toast.info(body.user + " send you a friends Request", {
                     action: {
@@ -147,6 +161,7 @@ export function Notification() {
                     }
                 })
             } else if (body.type === "challengeRejected") {
+                addSizeOfNotification();
                 toast.error("The game is rejected !, One of players is already in game");
             }
         });

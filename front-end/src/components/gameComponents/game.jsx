@@ -102,14 +102,14 @@ export default function Game() {
                     gap-3 p-2 overflow-y-auto xl:overflow-hidden bg-gray-950/85 backdrop-blur-[10px]`}>
 
                     <div className="flex justify-center items-center h-full min-h-0 min-w-0 col-span-1 p-1">
-                        <div className="border-2 border-gray-700 rounded-xl h-full max-h-full w-full  p-2 flex flex-col justify-between items-center min-h-0 min-w-0">
+                        <div className="border-2 border-gray-700 rounded-xl h-full max-h-full w-full  p-2 flex flex-col justify-center items-center min-h-0 min-w-0">
                             
                             <div className="w-full shrink-0">
                                 <Players color={isWhite} key={`playerB-${gameType}-${gameId}`} />
                             </div>
 
-                            <div className="flex-1 min-h-0 w-full flex items-center justify-center p-1">
-                                <div className="aspect-square h-full max-h-full w-auto max-w-full border-[1px] border-gray-500 flex items-center justify-center">
+                            <div className="flex-1 min-h-0 w-full flex items-center justify-center p-1 shrink-0">
+                                <div className="aspect-square max-h-full max-w-full border-[1px] border-gray-500 flex items-center justify-center">
                                     <Board />
                                 </div>
                             </div>

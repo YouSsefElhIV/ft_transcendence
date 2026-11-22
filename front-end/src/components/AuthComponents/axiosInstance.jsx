@@ -6,7 +6,8 @@ import { useContext } from 'react';
 
 const api = axios.create({
     // baseURL: '/',
-    baseURL: 'http://localhost:8080/api', // in prodaction replace it with /
+    // baseURL: 'https://localhost:8080/api', // in prodaction replace it with /
+    baseURL: `${window.location.protocol}//${window.location.host}/api`,
     withCredentials: true,
 })
 

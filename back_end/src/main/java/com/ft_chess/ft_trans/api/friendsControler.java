@@ -30,6 +30,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.data.redis.core.StringRedisTemplate;
 
 @AllArgsConstructor
 @RestController
@@ -40,6 +41,7 @@ public class friendsControler {
     private final FriendsRepo friendsRepo;
     private final SimpMessagingTemplate message;
     private final NotificationRepo notificationRepo;
+    private final StringRedisTemplate redis;
     // private fina
 
     @GetMapping("/{user}")
@@ -55,7 +57,8 @@ public class friendsControler {
         Long senderId = jwt.extractUserId(cookie);
 
         Users reciver = userRepo.findFirstByUsername(user);
-        if (reciver == null) {
+        Users sender = userRepo.findFirstByUserId(senderId);
+        if (reciver == null || sender == null) {
             res.put("status", "error");
             return res;
         }
@@ -64,6 +67,33 @@ public class friendsControler {
             res.put("status", "error");
             return res;
         }
+
+        String RapidHashKey = "Match:rapid";
+        String BulletHashKey = "Match:bullet";
+        String BlitzHashKey = "Match:blitz";
+
+        Object RapidUser = redis.opsForHash().get(RapidHashKey, sender.getUsername());
+        Object BulletUser = redis.opsForHash().get(BulletHashKey, sender.getUsername());
+        Object BlitzUser = redis.opsForHash().get(BlitzHashKey, sender.getUsername());
+        if (RapidUser != null) {
+            String User = RapidUser.toString();
+            if (User.equals(user)) {
+                res.put("Type", "rapid");
+            }
+        }
+        if (BulletUser != null) {
+            String User = BulletUser.toString();
+            if (User.equals(user)) {
+                res.put("Type", "bullet");
+            }
+        }
+        if (BlitzUser != null) {
+            String User = BlitzUser.toString();
+            if (User.equals(user)) {
+                res.put("Type", "blitz");
+            }
+        }
+
 
         Optional<Friends> SenderAndRecieverOptional = friendsRepo.findBySenderIdAndRecieverId(senderId, reciverId);
         if (SenderAndRecieverOptional != null && !SenderAndRecieverOptional.isEmpty()) {

@@ -75,14 +75,14 @@ export default function drawDialog( connect, Websocket) {
       </button>
     </div>
 
-    <button
+    {/* <button
       role="button"
       className="w-full pb-3 text-xs text-text_secondary
         hover:text-error_text transition-colors"
       onClick={() => { reject("forever"); }}
     >
       Disable Draw Offers in this Game?!
-    </button>
+    </button> */}
   </div>
 ), { duration: 60000 });
 

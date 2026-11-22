@@ -107,11 +107,11 @@ export default function MovesAction({resignRef, goFirst, goEnd, goLeft, goRghit,
           <ChevronsRight className="size-9 p-1.5 border rounded-md border-gray-600/70 hover:bg-secondary/60 transition-colors" color="#FFC300" />
         </button>
 
-        {settings ? (
+        {/* {settings ? (
           <button className="grid place-items-center size-9 rounded-md hover:bg-secondary/60 transition-colors" onClick={setting} hidden={gameStatus === "PLAYING"}>
             <Settings className="size-4" />
           </button>
-        ) : <></>}
+        ) : <></>} */}
       </div>
     </div>
   );

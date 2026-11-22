@@ -13,20 +13,20 @@ map \$http_upgrade \$connection_upgrade {
 
 map \$request_method \$target {
     POST    "http://spring:8080";
-    default "http://spring:8080";
-    # default "http://react:5173";
+    # default "http://spring:8080";
+    default "http://react:5173";
 }
 
 server {
-    # listen 443 ssl;
-    listen 80;
+    listen 443 ssl;
+    # listen 80;
     server_name www.$DOMAIN_NAME $DOMAIN_NAME localhost;
 
     client_max_body_size 6M;
 
 
-    # ssl_certificate /etc/ssl/certs/nginx-selfsigned.crt;
-    # ssl_certificate_key /etc/ssl/private/nginx-selfsigned.key;
+    ssl_certificate /etc/ssl/certs/nginx-selfsigned.crt;
+    ssl_certificate_key /etc/ssl/private/nginx-selfsigned.key;
 
 
     resolver 127.0.0.11;
@@ -40,13 +40,13 @@ server {
 
     # location ~ ^/(api|verify|register|refresh|forgot|otp-status|reset|verify-reset|ws)(/|$) {
 
-    # location / {
-    #     proxy_pass http://react:5173;
-    # }
-
     location / {
-        proxy_pass http://spring:8080;
+        proxy_pass http://react:5173;
     }
+
+    # location / {
+    #     proxy_pass http://spring:8080;
+    # }
 
     location /login {
         proxy_pass \$target\$request_uri;
@@ -115,13 +115,13 @@ server {
 
 }
 
-# server {
-#     listen 80;
-#     server_name www.$DOMAIN_NAME $DOMAIN_NAME localhost;
+server {
+    listen 80;
+    server_name www.$DOMAIN_NAME $DOMAIN_NAME localhost;
 
-#     return 301 https://\$host:4343\$request_uri;
+    return 301 https://\$host:4343\$request_uri;
     
-# }
+}
 EOF
 
 nginx -t
