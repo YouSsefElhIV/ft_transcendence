@@ -230,9 +230,7 @@ The database manages the relationships between users, players, games, moves, rat
 
 Redis is used for temporary data and authentication-related workflows, including OTP verification and token management.
 
-XXXXXXXXXXXXXXXXXXDiagram pic is ready, needs updates if anything is changed later XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
-
-`docs/database/ERD.png`
+`screenshots/database-diagram.png`
 
 ---
 
@@ -240,7 +238,7 @@ XXXXXXXXXXXXXXXXXXDiagram pic is ready, needs updates if anything is changed lat
 
 This section documents the modules implemented following the requirements of ft_transcendence. (23 points)
 
-### Module 1 — [Web, major]
+### Module 1 — [Web, major] mandatory
 
 **Objective: Use a framework for both the frontend and backend.**
 
@@ -256,7 +254,7 @@ and wide usability.
 
 the only challenge we faced is the lack of resources on spring boot in comparison with other frameworks, hopefully the documentation was simple and great.
 
-### Module 2 — [Web, major]
+### Module 2 — [Web, major] mandatory
 
 **Objective: Implement real-time features using WebSockets or similar technology.**
 
@@ -274,7 +272,7 @@ The main challenge we faced was ensuring that only authenticated users can upgra
 
 We learned a lot from this module — how real-time applications work and how to manage users.
 
-### Module 3 — [Web, major]
+### Module 3 — [Web, major] mandatory
 
 **Objective: Allow users to interact with other users.**
 
@@ -289,7 +287,7 @@ Zakaria implemented the friends system and the basic chat between the friends an
 
 this module improve the interactivity between users, not just as opponents during games but as friends as well, as well as learning from each other from the game history on the profile.
 
-### Module 4 — [Web, minor]
+### Module 4 — [Web, minor] mandatory
 
 **Objective: Use an ORM for the database.**
 
@@ -300,7 +298,7 @@ This module requires using a ORM for the database.
 We use Spring Data JPA with Hibernate as its ORM solution to interact with the PostgreSQL relational database.
 Instead of writing SQL queries for every database operation, we map database tables to Java entity classes using JPA annotations such as @Entity, @Table, @Id, and @ManyToOne.
 
-### Module 5 — [Web, minor]
+### Module 5 — [Web, minor] bonus
 
 **Objective: Notification system**
 
@@ -310,7 +308,7 @@ A complete notification system for all creation, update, and deletion actions.
 
 We use Websocket to notificat users when every action is impemented like challenging, deletion matchmaking ....
 
-### Module 6 — [Web, minor]
+### Module 6 — [Web, minor] mandatory
 
 **Objective: Custom design and reusable components**
 
@@ -330,7 +328,7 @@ We orginized the code in a component to be reused in many pages when needed inst
 
 Made the workflow united, simple, clean and orginized by following the same design, same color palette and utilizing reusable components instead of redendent code.
 
-### Module 7 — [Web, minor]
+### Module 7 — [Web, minor] bonus
 
 **Objective: advanced search functionality**
 
@@ -344,7 +342,7 @@ We used pagination to orinize the huge data for a better performence and impleme
 
 Better user experience since the performence would improve with pagination implemented as well as easy and direct data access by searching using name, filtering using specific relavent data etc...
 
-### Module 8 — [User Management, major]
+### Module 8 — [User Management, major] mandatory
 
 **Objective: Standard user management and authentication.**
 
@@ -361,7 +359,7 @@ Users can add each others from the profile using a add friend button or remove t
 
 Users can interact with each other more than only from the games which would allow the website to be a chess community rather than just a chess website to play chess.
 
-### Module 9 — [User Management, minor]
+### Module 9 — [User Management, minor] bonus
 
 **Objective: History**
 
@@ -373,7 +371,7 @@ After a game is finished, the data regarding that game is stored in the database
 Using that data we also calculate the win,lose,draw rate of the player.
 There is also a leaderboar that list top players from each rating type (rapid, blitz, bullet).
 
-### Module 10 — [User Management, minor]
+### Module 10 — [User Management, minor] bonus
 
 **Objective: OAuth.0**
 
@@ -392,7 +390,7 @@ With google it was simple, but a bit tricky with intra 42 since they don't use O
 
 Providing the user of varity of ways to use our website for more flexibilty and security.
 
-### Module 11 — [User Management, major]
+### Module 11 — [User Management, major] mandatory
 
 **Objective: Advanced permissions system:**
 
@@ -404,7 +402,7 @@ I focus on only 2 roles ( user, admin ).
 A user can use the website same as an admin with the difference of an admin panle that only show for admin users where they can monitore, ban, suspend or delete user.
 Admins can also change on the user's data if needed.
 
-### Module 12 — [User Management, minor]
+### Module 12 — [User Management, minor] mandatory
 
 **Objective: FA**
 
@@ -419,7 +417,7 @@ When enabled, the user would need to enter the OTP code received on his email af
 
 Adding another security layer for the user.
 
-### Module 13 — [Gaming and user experience, major]
+### Module 13 — [Gaming and user experience, major] mandatory
 
 **Objective: Implement a web-based game**
 
@@ -429,7 +427,7 @@ Implement a complete web-based game where users can play against each other.
 
 we made a 2D chess website where players can play against each other in different modes (Rapid, blitz, bullet, custom) in live matches from same or different machines.
 
-### Module 14 — [Gaming and user experience, major]
+### Module 14 — [Gaming and user experience, major] bonus
 
 **Objective: Remote players**
 
@@ -439,7 +437,7 @@ Remote players — Enable two players on separate computers to play the same gam
 
 When a player wants to play a game, they first enter matchmaking. There, we search for all players who want to play the same game type and sort them by Elo rating, with a maximum rating difference of ±200. We then pick the opponent who has waited the longest in the queue, and connect both players to a WebSocket so they can send and receive game events such as moves.
 
-### Module 15 — [Gaming and user experience, minor]
+### Module 15 — [Gaming and user experience, minor] bonus
 
 **Objective:  Game customization options.**
 
@@ -457,7 +455,7 @@ The player can customize on the game by:
 
 The player gets the freedome of customizing his setting for a smooth gameplay and chess experience.
 
-### Module 16 — [User Management, minor]
+### Module 16 — [User Management, minor] bonus
 
 **Objective: spectator mode**
 
@@ -564,7 +562,7 @@ make clean
 Once the containers are running, access the application through the configured Nginx entry point.
 XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
 
-- Frontend: `http://localhost:<configured-port>`
+- Frontend: `https://localhost:<configured-port>`
 - Backend API: `http://localhost:<configured-api-port>`
 
 
