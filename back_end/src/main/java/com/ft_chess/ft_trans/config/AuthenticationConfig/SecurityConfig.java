@@ -43,7 +43,6 @@ public class SecurityConfig {
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         return http
         .csrf(c -> c.disable())
-        .cors(co -> co.configurationSource(corsConfigurationSource()))
         .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
         .authorizeHttpRequests(auth -> auth.requestMatchers("/api/login", "/api/refresh", 
                                                         "/api/register/generate-otp", "/api/register/verify-otp",
@@ -67,21 +66,6 @@ public class SecurityConfig {
                 response.sendError(HttpServletResponse.SC_UNAUTHORIZED, "wrong username or password") // setting the http status as 401, just construction, not returning anything yet.
         ))
         .build();
-    }
-
-    //for dev, in prod this whole bean would be removed.
-    @Bean
-    CorsConfigurationSource corsConfigurationSource(){
-        CorsConfiguration config = new CorsConfiguration();
-
-        config.setAllowedOrigins(Arrays.asList("http://localhost:8080", "https://localhost:4343", "http://localhost:5173"));
-        config.setAllowedMethods(Arrays.asList("*"));
-        config.setAllowedHeaders(List.of("*"));
-        config.setAllowCredentials(true);
-
-        UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
-        source.registerCorsConfiguration("/**", config);
-        return source;
     }
 
     @Bean

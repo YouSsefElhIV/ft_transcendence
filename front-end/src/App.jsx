@@ -74,7 +74,7 @@ function App() {
           <ErrorContext.Provider value={{ errorTitle, setErrorTitle, errorMessage, setErrorMessage, successMessage, setSuccessMessage }}>
 
 
-            <WebsocketProvider enabled={authenticated == true}>
+            <WebsocketProvider enabled={authenticated === true && setup === true}>
               <Notification setAuthenticated={setAuthenticated}/>
               <MatchmakingListener/>
               <Routes>
@@ -104,6 +104,7 @@ function App() {
 
 
                   <Route element={<ProtectedRoute />}>
+                    <Route path="/" element={<HomePage />} />
                     <Route path="/admin-dashboard" element={<AdminPanel />} />
                     <Route path="/home" element={<HomePage />} />
                     <Route path="/settings" element={<Setting />} />
