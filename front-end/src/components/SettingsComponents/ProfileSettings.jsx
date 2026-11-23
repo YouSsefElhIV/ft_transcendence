@@ -158,7 +158,7 @@ export default function ProfileSettings() {
             { successMessage && <SuccessPopUp successMessage={ successMessage } /> }
             { errorMessage && <ErrorPopUp errorMessage={ errorMessage } /> }
 
-            <dialog id='updateUsername' className='bg-primary mx-auto p-4 rounded-xl border-[1px] border-border_color shadow-2xl backdrop:bg-black/70 max-w-[40%]'>
+            <dialog id='updateUsername'className='bg-primary mx-auto p-4 rounded-xl border-[1px] border-border_color shadow-2xl backdrop:bg-black/70 max-w-[40%]'>
                 <div className='flex justify-center items-center flex-col'>
                     <h1 className={`text-text_primary font-semibold mb:2 flex justify-start text-[clamp(8px,1vw,12px)] ml-1`}>Please enter your password</h1>
                     <div className='w-[85%] border-[1px] border-border_color m-2'></div>
@@ -180,15 +180,15 @@ export default function ProfileSettings() {
             <div className="rounded-md border border-border_color bg-[#16233e85] p-5 sm:p-6 m-4">
 
                 <div className="mb-5 flex items-center gap-3">
-                    <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#997E25]/15">
+                    <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#997E25]/15">
                         <CircleUserRound size={18} className="text-[#FFC300]" />
                     </div>
 
                     <div>
-                        <h3 className="text-sm font-semibold text-text_primary">
+                        <h3 className="sm:text-[14px] text-[10px]  font-semibold text-text_primary">
                             Update profile picture
                         </h3>
-                        <p className="mt-1 text-[11px] text-text_secondary">
+                        <p className="mt-1 sm:text-[11px] text-[9px] text-text_secondary">
                             Update the profile picture on your profile
                         </p>
                     </div>
@@ -196,7 +196,7 @@ export default function ProfileSettings() {
 
                 <div className="space-y-2">
                     <input type="file" onChange={(e) => { setImage(e.target.files[0]); validateImage(e.target.files[0]) }} accept="image/png, image/jpeg"
-                        className="w-full rounded-lg border border-border_color bg-[#10182B] px-4 py-3 text-sm text-text_primary outline-none transition-colors placeholder:text-[#777b9b] focus:border-[#997E25]"/>
+                        className="w-full rounded-lg border border-border_color bg-[#10182B] px-4 py-3 sm:text-sm text-[10px] text-text_primary outline-none transition-colors placeholder:text-[#777b9b] focus:border-[#997E25]"/>
                     { imageError && <label className="text-error_text text-[8px]"> { imageError } </label>}
                 </div>
 
@@ -204,8 +204,9 @@ export default function ProfileSettings() {
                     <button
                         id="updatePicture"
                         onClick={() => updateImage()}
-                        disabled={imageError.length > 0}
-                        className="flex items-center gap-2 rounded-lg border border-[#997E25] bg-[#997E25] px-4 py-2.5 text-[12px] font-semibold text-white transition-all hover:bg-[#FFC300] hover:text-[#10182B] disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-[#997E25] disabled:hover:text-white"
+                        disabled={image === null || imageError.length > 0}
+                        className="flex text-[clamp(6px,1vw,10px)] text-text_primary font-bold border-[1px] border-border_color 
+                        bg-light_golden p-2 rounded-md m-2 hover:opacity-80 hover:text-primary disabled:opacity-50 disabled:cursor-not-allowed gap-1 disabled:text-text_primary"
                     >
                         <Check size={14} />
                         Update picture
@@ -219,13 +220,13 @@ export default function ProfileSettings() {
 
                 <div className="mb-5 flex items-center gap-3">
                     
-                    <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#997E25]/15">
+                    <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#997E25]/15">
                         <User size={18} className="text-[#FFC300]" />
                     </div>
 
                     <div>
-                        <h3 className="text-sm font-semibold text-text_primary"> Change username </h3>
-                        <p className="mt-1 text-[11px] text-text_secondary"> Update the username displayed on your profile.</p>
+                        <h3 className="sm:text-[14px] text-[10px] font-semibold text-text_primary"> Change username </h3>
+                        <p className="mt-1 sm:text-[11px] text-[9px] text-text_secondary"> Update the username displayed on your profile.</p>
                     </div>
                 </div>
 
@@ -237,7 +238,7 @@ export default function ProfileSettings() {
                             setNewUsername(e.currentTarget.value);
                             validateUsername(e.currentTarget.value, setEmptyUsername);
                         }}
-                        className={`w-full rounded-lg border bg-[#10182B] px-4 py-3 text-sm text-text_primary outline-none transition-colors
+                        className={`w-full rounded-lg border bg-[#10182B] px-4 py-3 sm:text-sm text-[10px] text-text_primary outline-none transition-colors
                         placeholder:text-[#777b9b] focus:border-[#997E25]
                         ${emptyUsername ? "border-red-800" : "border-border_color"}`}/>
 
@@ -246,9 +247,8 @@ export default function ProfileSettings() {
 
                 <div className="mt-5 flex justify-end">
                     <button onClick={updateUsernameDialogue} disabled={ newUsername === username || emptyUsername !== "" }
-                        className="flex items-center gap-2 rounded-lg border border-[#997E25] bg-[#997E25] px-4 py-2.5 text-[12px] font-semibold
-                        text-white transition-all hover:bg-[#FFC300] hover:text-[#10182B] disabled:cursor-not-allowed disabled:opacity-40
-                        disabled:hover:bg-[#997E25] disabled:hover:text-white">
+                        className="flex text-[clamp(6px,1vw,10px)] text-text_primary font-bold border-[1px] border-border_color 
+                        bg-light_golden p-2 rounded-md m-2 hover:opacity-80 hover:text-primary disabled:opacity-50 disabled:cursor-not-allowed gap-1 disabled:text-text_primary">
                         <Check size={14} />
                         Update username
                     </button>
@@ -259,15 +259,15 @@ export default function ProfileSettings() {
             <div className="rounded-md border border-border_color bg-[#16233e85] p-5 sm:p-6 m-4">
 
                 <div className="mb-5 flex items-center gap-3">
-                    <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#997E25]/15">
+                    <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#997E25]/15">
                         <SquarePen size={18} className="text-[#FFC300]" />
                     </div>
 
                     <div>
-                        <h3 className="text-sm font-semibold text-text_primary">
+                        <h3 className="sm:text-[14px] text-[10px] font-semibold text-text_primary">
                             Update bio
                         </h3>
-                        <p className="mt-1 text-[11px] text-text_secondary">
+                        <p className="mt-1 sm:text-[11px] text-[9px] text-text_secondary">
                             Tell other players a little about yourself.
                         </p>
                     </div>
@@ -293,7 +293,8 @@ export default function ProfileSettings() {
                     <button
                         onClick={updateBio}
                         disabled={newBio === bio}
-                        className="flex items-center gap-2 rounded-lg border border-[#997E25] bg-[#997E25] px-4 py-2.5 text-[12px] font-semibold text-white transition-all hover:bg-[#FFC300] hover:text-[#10182B] disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-[#997E25] disabled:hover:text-white"
+                        className="flex text-[clamp(6px,1vw,10px)] text-text_primary font-bold border-[1px] border-border_color 
+                        bg-light_golden p-2 rounded-md m-2 hover:opacity-80 hover:text-primary disabled:opacity-50 disabled:cursor-not-allowed gap-1 disabled:text-text_primary"
                     >
                         <Check size={14} />
                         Update bio

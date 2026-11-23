@@ -161,7 +161,7 @@ export default function GeneralSettings( { isOauth2Account }){
                     <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#997E25]/15">
                         <Lock size={19} className="text-[#FFC300]" />
                     </div>
-                        <label className="text-text_primary text-[14px] font-bold">Change password</label>
+                        <label className="text-text_primary sm:text-[14px] text-[10px] font-bold">Change password</label>
                     </div>
                     {/* <div className=""> */}
                         <label className="text-text_primary font-light text-[12px] text-nowrap"> Current Password </label>
@@ -208,19 +208,19 @@ export default function GeneralSettings( { isOauth2Account }){
                                     <ShieldLock size={19} className="text-[#FFC300]" />
                                 </div>
                                 <div className="flex flex-col">
-                                    <label className="text-text_primary text-[12px] font-bold">Two-Factore authentication</label>
-                                    <label className="text-text_primary text-[8px] font-extralight">Add an extra layer of protection to your account</label>
+                                    <label className="text-text_primary sm:text-[12px] text-[10px] font-bold">Two-Factore authentication</label>
+                                    <label className="text-text_primary sm:text-[10px] text-[8px] font-extralight">Add an extra layer of protection to your account</label>
                                 </div>
                             </div>
                         </div>
-                        <div className="flex flex-row items-center gap-4 px-4">
+                        <div className="flex flex-row items-center gap-4 sm:px-4 px-0">
                             {
                                 twoFa === true
                                 ?<>
                                 <div className="flex items-center w-full justify-between border-[1px] border-border_color rounded-md px-4 mt-2 bg-primary">
                                     <div className="flex flex-col">
-                                        <label className="text-text_primary text-[12px] text-nowrap">2FA is enabled</label>
-                                        <label className="text-text_primary text-[9px] font-light text-nowrap">Your account has an additional layer of protection.</label>
+                                        <label className="text-text_primary sm:text-[12px] text-[9px] text-nowrap">2FA is enabled</label>
+                                        <label className="text-text_primary sm:text-[9px] text-[7px] font-light  md:text-nowrap">Your account has an additional layer of protection.</label>
                                     </div>
                                     <button className="flex text-[8px] text-error_text border-[1px]
                                     px-4 py-2 rounded-md m-2  hover:bg-error_card_bg border-error_border font-bold hover:text-text_primary" onClick={() => { const dialog = document.getElementById("twoFaDialoge"); dialog.showModal(); } }>Disable</button>
@@ -228,9 +228,9 @@ export default function GeneralSettings( { isOauth2Account }){
                                 </>
                                 :<>
                                 <div className="flex items-center w-full justify-between border-[1px] border-border_color rounded-md px-4 mt-2 bg-primary">
-                                    <div className="flex flex-col">
-                                        <label className="text-text_primary text-[12px] text-nowrap">2FA is disabled</label>
-                                        <label className="text-text_primary text-[9px] text-nowrap">Your account is currently protected by your password only.</label>
+                                    <div className="flex flex-col px-4 mt-2 gap-1">
+                                        <label className="text-text_primary sm:text-[12px] text-[9px] text-nowrap">2FA is disabled</label>
+                                        <label className="text-text_secondary sm:text-[9px] text-[7px] font-light= md:text-nowrap">Your account is currently protected by your password only.</label>
                                     </div>
                                     <button className="flex text-[8px] text-success_text border-[1px] border-success_border
                                     px-4 py-2 rounded-md m-2  hover:bg-success_card_bg font-bold hover:text-text_primary" onClick={() => { const dialog = document.getElementById("twoFaDialoge"); dialog.showModal(); } }>Enable</button>
@@ -241,7 +241,7 @@ export default function GeneralSettings( { isOauth2Account }){
                     </div>
                     </div>
             </div>
-                <dialog id='twoFaDialoge' className='bg-primary mx-auto p-4 rounded-xl border-[1px] border-border_color shadow-2xl backdrop:bg-black/70 max-w-[40%]'>
+                <dialog id='twoFaDialoge' className='bg-primary mx-auto p-4 rounded-xl border-[1px] border-border_color shadow-2xl backdrop:bg-black/70 sm:max-w-[40%] max-w-[80%]'>
                     <div className='flex justify-center items-center flex-col'>
                        <div className="flex gap-2 items-center">
                             <div className={`flex h-10 w-10 items-center justify-center rounded-lg border-[1px] ${twoFa ? "bg-error_bg border-error_border" : "bg-success_card_bg border-success_border"} `}>
