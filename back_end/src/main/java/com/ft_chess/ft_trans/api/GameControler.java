@@ -83,7 +83,7 @@ public class GameControler {
     // }
 
     @PostMapping("/start")
-    public Object postMethodName(@RequestBody GameDto entity, @CookieValue("accessToken") String cookie) {
+    public Object GetStartedGame(@RequestBody GameDto entity, @CookieValue("accessToken") String cookie) {
 
         String user = null;
         Map<String, String> res = new HashMap<>();
@@ -389,6 +389,7 @@ public class GameControler {
             setting.setSoundEffect(true);
             setting.setAnimation(false);
             setting.setLegalMoves(true);
+            setting.setTheme(1);
 
             return gameSettingsRepo.save(setting);
         });
@@ -397,6 +398,7 @@ public class GameControler {
         res.put("soundEffect", String.valueOf(gameSettings.isSoundEffect()));
         res.put("legalMoves", String.valueOf(gameSettings.isLegalMoves()));
         res.put("animation", String.valueOf(gameSettings.isAnimation()));
+        res.put("theme", String.valueOf(gameSettings.getTheme()));
 
         // System.out.println(res);
 
@@ -413,11 +415,15 @@ public class GameControler {
             return ResponseEntity.status(404).body("No setting found !");
         }
 
+        if (entity.getTheme() <= 0 || entity.getTheme() > 5)
+            return ResponseEntity.badRequest().body("Invalid Request");
+
         setting.setAutoQueen(entity.isAutoQueen());
         setting.setPreMove(entity.isPreMove());
         setting.setSoundEffect(entity.isSoundEffect());
         setting.setLegalMoves(entity.isLegalMoves());
         setting.setAnimation(entity.isAnimation());
+        setting.setTheme(entity.getTheme());
 
         gameSettingRepo.save(setting);
 

@@ -12,7 +12,7 @@ class WebsocketClient {
         // this.client.brokerURL = "ws://localhost:8080/ws"
         const protocol = window.location.protocol === "https:" ? "wss:" : "ws:";
         this.client.brokerURL = `${protocol}//${window.location.host}/ws`;
-        this.client.reconnectDelay = 3200;
+        this.client.reconnectDelay = 5000;
         this.client.heartbeatIncoming = 10000;
         this.client.heartbeatOutgoing = 10000;
         this.client.onConnect = () => {
@@ -28,13 +28,23 @@ class WebsocketClient {
             //     // this.client.deactivate();
             //     window.location.href = "/login";
         };
+        this.client.onWebSocketError = () => {
+            console.warn("[STOMP] Connection lost, retrying...");
+        };
 
         WebsocketClient.instance = this;
     }
 
+    // activate() {
+    //     if (!this.client.active)
+    //         this.client.activate();
+    // }
     activate() {
-        if (!this.client.active)
+        if (!this.client.active) {
             this.client.activate();
+        } else if (!this.client.connected) {
+            this.client.deactivate().then(() => this.client.activate());
+        }
     }
 
     disconnect() {

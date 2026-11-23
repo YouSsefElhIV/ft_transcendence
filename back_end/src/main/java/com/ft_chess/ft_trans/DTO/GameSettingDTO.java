@@ -15,5 +15,5 @@ public class GameSettingDTO {
     private boolean soundEffect;
     private boolean legalMoves;
     private boolean animation;
-
+    private int     theme;
 }

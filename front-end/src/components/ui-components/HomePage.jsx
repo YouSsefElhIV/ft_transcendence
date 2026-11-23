@@ -95,7 +95,7 @@ export default function HomePage() {
         }
       }
       else {
-  
+
         if (isTrue(bullet) || isTrue(rapid)) {
           toast.info("You con't subscribe in to game at the same time");
           return;
@@ -168,20 +168,13 @@ export default function HomePage() {
 
         add.sort((a, b) => b.rating - a.rating);
 
-        console.log(add);
 
         setTopRated(add)
 
         Websocket.activate();
 
       } catch (err) {
-        if (axios.isAxiosError(err)) {
-          console.error("Status:", err.response?.status);
-          console.error("Response:", err.response?.data);
-        } else {
-          console.error(err);
-
-        }
+        toast.error(err);
       }
     };
     login();
@@ -296,7 +289,7 @@ export default function HomePage() {
           {/* Custom Games */}
           {
             <CostumGames mainType={type} setMainType={setType} topRated={topRated} setGameType={setGameType} setMinutes={setMinutes} setSecound={setSecound} gameType={gametype}
-              minutes={minutes} secound={secound}/>
+              minutes={minutes} secound={secound} />
           }
 
 
@@ -350,7 +343,7 @@ function LastThreeGames({ gameType, gameId }) {
     return (
       <div className="flex w-[75%] aspect-square hover:opacity-50 duration-300 hover:shadow-2xl rounded-lg overflow-hidden">
         <div className="border-[1px] border-gray-500 w-full h-full bg-gray-900/50 flex items-center justify-center">
-          <RandomBoard/>
+          <RandomBoard />
         </div>
       </div>
     )
@@ -390,7 +383,7 @@ function GameModeCard({ title, time, icon, onClick, hoverColor, iconColor }) {
 }
 
 
-function CostumGames({ mainType, setMainType, topRated, gameType, setGameType, setMinutes, setSecound, minutes, secound}) {
+function CostumGames({ mainType, setMainType, topRated, gameType, setGameType, setMinutes, setSecound, minutes, secound }) {
 
   const { Websocket, connect } = useWebsocket();
 

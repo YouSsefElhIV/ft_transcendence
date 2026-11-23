@@ -73,7 +73,7 @@ function RegisterCard(props){
                         errorFunc("Server unavailable", "Something went wrong Please try again later.", setErrorTitle, setErrorMessage, timer, setTimer)
                 }
                 else{
-                    console.log(e)
+                    toast.error(e);
                 }
             }finally{
                 setLoading(false)

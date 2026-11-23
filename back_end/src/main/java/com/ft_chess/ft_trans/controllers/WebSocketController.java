@@ -1287,6 +1287,18 @@ public class WebSocketController {
         Users Reciver = userRepo.findFirstByUsername(msg.get("username"));
         Map<String, String> res = new HashMap<>();
 
+
+        String lockId = UUID.randomUUID().toString();
+        boolean locked = redis.opsForValue()
+                .setIfAbsent("Lock:friends", lockId, Duration.ofSeconds(10));
+
+        if (Boolean.FALSE.equals(locked)) {
+            res.put("status", "Error");
+            res.put("message", "Server is busy, pls wait and try again!");
+            message.convertAndSendToUser(SenderUsername, "/topic/notification", res);
+            return ;
+        }
+
         if (Sender == null || Reciver == null) {
             res.put("status", "Error");
             res.put("message", "pls make sure to send a username!");
@@ -1299,6 +1311,7 @@ public class WebSocketController {
             message.convertAndSendToUser(SenderUsername, "/topic/notification", res);
             return ;
         }
+        try {
 
         Optional<Friends> friendsOne = friendsRepo.findBySenderIdAndRecieverId(Sender.getUserId(), Reciver.getUserId());
         Optional<Friends> friendsTwo = friendsRepo.findBySenderIdAndRecieverId(Reciver.getUserId(), Sender.getUserId());
@@ -1335,6 +1348,10 @@ public class WebSocketController {
         res.put("user", SenderUsername);
         res.put("message", newNotification.getMessage());
         message.convertAndSendToUser(Reciver.getUsername(), "/topic/notification", res);
+    } finally {
+        if (lockId.equals(redis.opsForValue().get("Lock:friends")))
+                redis.unlink("Lock:friends");
+    }
     }
 
     @MessageMapping("/chat")

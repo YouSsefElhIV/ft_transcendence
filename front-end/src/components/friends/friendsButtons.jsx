@@ -104,7 +104,9 @@ export function GetButtons({ username }) {
             await api.post("/v1/friends/action", { username: username, action: "remove" });
             await api.post("/v1/friends/action", { username: username, action: "remove" });
             setResult("none")
-        } catch (e) { }
+        } catch (e) {
+            toast.error(e);
+        }
     }
     const accept = async () => {
         try {
@@ -112,7 +114,9 @@ export function GetButtons({ username }) {
             await api.post("/v1/friends/action", { username: username, action: "accept" });
             await api.post("/v1/friends/action", { username: username, action: "accept" });
             setResult("friends")
-        } catch (e) { }
+        } catch (e) {
+            toast.error(e);
+        }
     }
     const reject = async () => {
         try {
@@ -120,7 +124,7 @@ export function GetButtons({ username }) {
             await api.post("/v1/friends/action", { username: username, action: "reject" })
             setResult("none");
         } catch (e) {
-
+            toast.error(e);
         }
     }
     const block = async () => {
@@ -130,7 +134,7 @@ export function GetButtons({ username }) {
             setFriendStatus(username, "blocked");
             setResult("blocked");
         } catch (e) {
-
+            toast.error(e);
         }
     }
     const unblock = async () => {
@@ -140,14 +144,14 @@ export function GetButtons({ username }) {
             setFriendStatus(username, "friends");
             setResult("friends");
         } catch (e) {
-
+            toast.error(e);
         }
     }
 
     if (result === "none") {
         return (
             <>
-                <Challenge challenge={challenge} username={username} selectedType={selectedType} setSelectedType={setSelectedType}/>
+                <Challenge challenge={challenge} username={username} selectedType={selectedType} setSelectedType={setSelectedType} />
                 <div className="flex gap-2 items-end">
                     <button className="inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold text-slate-950 bg-amber-400
                  hover:bg-amber-300 active:scale-95 disabled:opacity-50 disabled:pointer-events-none rounded-xl shadow-md hover:shadow-amber-400/20 transition-all duration-200 cursor-pointer"
@@ -168,7 +172,7 @@ export function GetButtons({ username }) {
         );
     } else if (result === "friends") {
         return (<>
-            <Challenge challenge={challenge} username={username} selectedType={selectedType} setSelectedType={setSelectedType}/>
+            <Challenge challenge={challenge} username={username} selectedType={selectedType} setSelectedType={setSelectedType} />
             <div className="flex items-center justify-center gap-2.5">
                 <button className="inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold text-slate-950 bg-amber-400
                  hover:bg-amber-300 active:scale-95 disabled:opacity-50 disabled:pointer-events-none rounded-xl shadow-md hover:shadow-amber-400/20 transition-all duration-200 cursor-pointer"
@@ -198,7 +202,7 @@ export function GetButtons({ username }) {
         );
     } else if (result === "pending") {
         return (<>
-            <Challenge challenge={challenge} username={username} selectedType={selectedType} setSelectedType={setSelectedType}/>
+            <Challenge challenge={challenge} username={username} selectedType={selectedType} setSelectedType={setSelectedType} />
             <div className="flex items-center gap-2">
                 <button className="inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold text-slate-950 bg-amber-400
                  hover:bg-amber-300 active:scale-95 disabled:opacity-50 disabled:pointer-events-none rounded-xl shadow-md hover:shadow-amber-400/20 transition-all duration-200 cursor-pointer"
@@ -263,9 +267,9 @@ function Challenge({ challenge, username, selectedType, setSelectedType }) {
         }
 
         // if (inMatch) {
-            
+
         // } else if (!inMatch && autoCancel) {
-            
+
         // }
         const time = setInterval(() => {
             if (autoCancel) {

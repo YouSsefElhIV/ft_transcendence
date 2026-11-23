@@ -26,7 +26,7 @@ export default function Setting ( ){
                 setIsOauth2Account(response?.data?.isOauth2Account)
     
             }catch(e){
-                console.log(e)
+                toast.error(e);
             }
         }
 

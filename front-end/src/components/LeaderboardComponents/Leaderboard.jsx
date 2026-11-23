@@ -48,7 +48,7 @@ export default function Leaderboard() {
                 setCurrPage(response?.data?.number)
     
         } catch (e) {
-            console.log(e)
+            toast.error(e);
         } finally {
             setLoading(false)
         }

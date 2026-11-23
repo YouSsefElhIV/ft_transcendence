@@ -94,30 +94,6 @@ export default function SettingsDialog({ settingRef }) {
           >
             Cancel
           </button>
-          {/* <button
-          {/* <button
-            className="flex-1 rounded-lg py-2.5 font-semibold text-sm md:text-base
-            bg-success_card_bg border border-success_border text-success_text
-            hover:bg-success_text hover:text-white transition-colors"
-            onClick={() => {
-              setGameSetting({
-                premove: myPremove,
-                auto_Queen: myauto,
-                sound_effects: sounds,
-                legalMoves: legal,
-                animation: animat
-              });
-              const res = async () => {
-                await api.post("/api/v1/game/save/setting", {
-                  autoQueen: myauto, preMove: myPremove,
-                  soundEffect: sounds, legalMoves: legal, animation: animat
-                })
-              }
-              res();
-              settingRef.current.close();
-            }}
-            disabled={!isChange}
-          > */}
           <button
             className="flex-1 rounded-lg transition-colorsrounded-lg py-2.5 font-semibold text-sm md:text-base 
                bg-success_card_bg border border-success_border text-success_text 
@@ -139,8 +115,12 @@ export default function SettingsDialog({ settingRef }) {
                 toast.success(res.data ? res.data : "Settings update successfully");
                 setIsChange(false);
               }
-              res();
-              settingRef.current.close();
+              try {
+                res();
+                settingRef.current.close();
+              } catch (e) {
+                toast.error(e);
+              }
             }}
             disabled={!isChange}
           >

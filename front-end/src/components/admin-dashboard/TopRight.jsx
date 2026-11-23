@@ -57,6 +57,7 @@ export default function TopRight() {
       } catch (e) {
         setSearchLoading(false)
         setUsers([]);
+        toast.error(e);
       } finally {
         setSearchLoading(false)
       }
@@ -72,7 +73,7 @@ export default function TopRight() {
         const data = res?.data;
         setSizeOfNotification(data);
       } catch (e) {
-
+        toast.error(e);
       }
     }
     getSize();
@@ -100,13 +101,7 @@ export default function TopRight() {
         })
 
       } catch (err) {
-        if (axios.isAxiosError(err)) {
-          console.error("Status:", err.response?.status);
-          console.error("Response:", err.response?.data);
-        } else {
-          console.error(err);
-
-        }
+        toast.error(err);
       }
     };
     login();
@@ -134,13 +129,7 @@ export default function TopRight() {
         })
 
       } catch (err) {
-        if (axios.isAxiosError(err)) {
-          console.error("Status:", err.response?.status);
-          console.error("Response:", err.response?.data);
-        } else {
-          console.error(err);
-
-        }
+        toast.error(err);
       }
     };
     login();
@@ -156,11 +145,7 @@ export default function TopRight() {
       Websocket.disconnect();
 
     } catch (e) {
-      if (axios.isAxiosError()) {
-        console.log("Axios error: " + e)
-      } else {
-        console.log("another: " + e)
-      }
+      toast.error(e);
     }
   }
 
@@ -326,7 +311,7 @@ function Notification({ unReadNot, setShowNot }) {
         if (res.data.isLast) setIsEnd(true);
         setStatusMsg("");
       } catch (e) {
-        console.error("notification fetch failed:", e);
+        toast.error(e);
         setStatusMsg("");
       } finally {
         if (!cancelled) setNotifLoading(false);

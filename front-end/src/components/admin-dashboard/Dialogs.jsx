@@ -42,7 +42,7 @@ export default function Dialogs({nameTodelete, setNameTodelete, setSuccessMessag
             getPlayers()
             successFunc("User has been removed", setSuccessMessage, timer, setTimer)
         }catch(e){
-            console.log(e)
+            toast.error(e);
         }
     }
 
@@ -59,7 +59,7 @@ export default function Dialogs({nameTodelete, setNameTodelete, setSuccessMessag
             getPlayers()
             successFunc("User has been banned", setSuccessMessage, timer, setTimer)
         }catch(e){
-            console.log(e)
+            toast.error(e);
         }
     }
 
@@ -76,7 +76,7 @@ export default function Dialogs({nameTodelete, setNameTodelete, setSuccessMessag
             getPlayers()
             successFunc("User has been unbanned", setSuccessMessage, timer, setTimer)
         }catch(e){
-            console.log(e)
+            toast.error(e);
         }
     }
 
@@ -94,7 +94,7 @@ export default function Dialogs({nameTodelete, setNameTodelete, setSuccessMessag
             getPlayers()
             successFunc("User has become an admin", setSuccessMessage, timer, setTimer)
         }catch(e){
-            console.log(e)
+            toast.error(e);
         }
     }
 
@@ -138,7 +138,7 @@ export default function Dialogs({nameTodelete, setNameTodelete, setSuccessMessag
             getPlayers()
             successFunc("User's elo has been updated", setSuccessMessage, timer, setTimer)
         }catch(e){
-            console.log(e)
+            toast.error(e);
         }
     }
 
@@ -157,7 +157,7 @@ export default function Dialogs({nameTodelete, setNameTodelete, setSuccessMessag
             getPlayers()
             successFunc("User has lost his privileges as admin", setSuccessMessage, timer, setTimer)
         }catch(e){
-            console.log(e)
+            toast.error(e);
         }
     }
 
@@ -189,7 +189,7 @@ export default function Dialogs({nameTodelete, setNameTodelete, setSuccessMessag
                 getPlayers()
                 successFunc("User has been suspended", setSuccessMessage, timer, setTimer)
             }catch(e){
-                console.log(e)
+                toast.error(e);
             }
         }
     }
@@ -208,7 +208,7 @@ export default function Dialogs({nameTodelete, setNameTodelete, setSuccessMessag
             getPlayers()
             successFunc("suspend has been lifted", setSuccessMessage, timer, setTimer)
         }catch(e){
-            console.log(e)
+            toast.error(e);
         }
     }
 
