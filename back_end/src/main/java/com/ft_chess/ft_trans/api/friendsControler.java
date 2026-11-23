@@ -46,7 +46,7 @@ public class friendsControler {
 
     @GetMapping("/{user}")
     @Transactional
-    public Map<String, String> getMethodName(@PathVariable String user, @CookieValue("accessToken") String cookie) {
+    public Map<String, String> getUsers(@PathVariable String user, @CookieValue("accessToken") String cookie) {
         Map<String, String> res = new HashMap<>();
 
         if (!jwt.validatToken(cookie)) {
@@ -59,12 +59,14 @@ public class friendsControler {
         Users reciver = userRepo.findFirstByUsername(user);
         Users sender = userRepo.findFirstByUserId(senderId);
         if (reciver == null || sender == null) {
-            res.put("status", "error");
+            res.put("type", "Error");
+            res.put("message", "Something is Wrong in your request!.");
             return res;
         }
         Long reciverId = reciver.getUserId();
         if (senderId.equals(reciverId)) {
-            res.put("status", "error");
+            res.put("type", "Error");
+            res.put("message", "Something is Wrong in your request!.");
             return res;
         }
 

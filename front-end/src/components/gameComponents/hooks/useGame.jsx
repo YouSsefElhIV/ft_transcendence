@@ -102,18 +102,6 @@ export default function useGame(gameId, gameType, endRef) {
           const mess = `winne ${Wplayer.isYou ? Wplayer.win : Bplayer.win} / draw ${Wplayer.isYou ? Wplayer.draw : Bplayer.draw} / los ${Wplayer.isYou ? Wplayer.los : Bplayer.los}`
           setPlayerMessage(mess);
         }
-        // if (response.data.playerstatus === "disconnect") {
-
-        //   let newstat = {
-        //     player: response.data.player,
-        //     status: response.data.playerStatus,
-        //     time: response.data.playerTime,
-        //   };
-        //   setStatusStore(newstat);
-        //   localStorage.setItem("status", "disconnect");
-        //   localStorage.setItem("player", response.data.player);
-        //   localStorage.setItem("time", response.data.playerTime);
-        // }
 
         setWhitePlayer(Wplayer);
         setBlackPlayer(Bplayer);
@@ -129,7 +117,6 @@ export default function useGame(gameId, gameType, endRef) {
         const setting = await api.get(
           "/v1/game/setting"
         );
-        // const data = JSON.parse(setting.data);
 
         const data = setting.data;
 
@@ -139,13 +126,13 @@ export default function useGame(gameId, gameType, endRef) {
           auto_Queen: isTrue(data.autoQueen),
           sound_effects: isTrue(data.soundEffect),
           legalMoves: isTrue(data.legalMoves),
-          animation: isTrue(data.animation)
+          animation: isTrue(data.animation),
+          theme: Number(data.theme)
         })
       }
       catch (e) {
         // nav("/zisss");
-        console.log(e);
-
+        toast.error(e);
       }
     }
 

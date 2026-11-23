@@ -6,7 +6,7 @@ import { useContext } from 'react';
 
 const api = axios.create({
     // baseURL: '/',
-    // baseURL: 'https://localhost:8080/api', // in prodaction replace it with /
+    // baseURL: 'http://localhost:8080/api', // in prodaction replace it with /
     baseURL: `${window.location.protocol}//${window.location.host}/api`,
     withCredentials: true,
 })
@@ -29,6 +29,7 @@ api.interceptors.response.use(response => { return response },
                 return api(error.config)
 
             }catch(e){
+                toast.error(e);
                 return Promise.reject(e)
             }
         }

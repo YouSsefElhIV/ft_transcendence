@@ -50,7 +50,7 @@ export default function ProfileSettings() {
                 setEmptyUsername("");
 
             } catch (e) {
-                console.log(e);
+                toast.error(e);
             }
         };
 
@@ -71,7 +71,7 @@ export default function ProfileSettings() {
             popUpFunc("Bio has been updated", setSuccessMessage, setErrorMessage, timer, setTimer)
 
         }catch(e){
-            console.log(e)
+            toast.error(e);
             popUpFunc("Failed to update the bio", setErrorMessage, setSuccessMessage, timer, setTimer)
         }
 
@@ -147,7 +147,7 @@ export default function ProfileSettings() {
             setImage(null)
             
         }catch(e){
-            console.log(e)
+            toast.error(e);
             popUpFunc("Picture failed to update", setErrorMessage, setSuccessMessage, timer, setTimer)
         }
     }

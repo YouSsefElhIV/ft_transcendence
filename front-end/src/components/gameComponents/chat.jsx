@@ -35,7 +35,7 @@ export function GetTimeByDayjs({ time }) {
   return (<>{ageGo}</>);
 }
 
-export function GetTimeForChat({time}) {
+export function GetTimeForChat({ time }) {
 
   const res = dayjs(time).format("HH:mm")
 
@@ -87,7 +87,7 @@ export default function Chat() {
         setLoding(false);
       }
       catch (e) {
-        console.log(e);
+        toast.error(e);
       }
     }
     if (!isLast)
@@ -340,8 +340,8 @@ export default function Chat() {
         />
       ) : ("")}
 
-      <ResignDialog resignRef={resignRef}></ResignDialog>
-      <SettingsDialog settingRef={settingRef}></SettingsDialog>
+      <ResignDialog resignRef={resignRef} key={`Resign-${gameType}-${id}`} ></ResignDialog>
+      <SettingsDialog settingRef={settingRef} key={`Settings-${gameType}-${id}`}></SettingsDialog>
     </div>
   )
 }

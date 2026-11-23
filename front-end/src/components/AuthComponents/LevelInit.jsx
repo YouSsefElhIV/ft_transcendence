@@ -30,7 +30,7 @@ function LevelInit(){
                 // errorFunc("Invalid request", "The request failed, please try again later.")
             }
             else{
-                console.log(e);
+                toast.error(e);
             }
         }
     }

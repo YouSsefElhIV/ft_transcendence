@@ -66,15 +66,14 @@ public class ApiControler {
     private final AdminService adminService;
 
     @PostMapping("/search")
-    public ResponseEntity<List<String>> postMethodName(@RequestBody Map<String, String> entity) {
-        // TODO: process POST request
+    public ResponseEntity<List<String>> searchApi(@RequestBody Map<String, String> entity) {
 
         String query = entity.getOrDefault("query", "");
 
         if (query.trim().isEmpty())
             return ResponseEntity.ok(new ArrayList<>());
 
-        String filterQuery = query.trim().replace("%", "");
+        String filterQuery = query.trim().replaceAll("%", "").replaceAll("_", "!_");
 
         if (filterQuery.isEmpty())
             return ResponseEntity.ok(new ArrayList<>());
@@ -83,9 +82,6 @@ public class ApiControler {
 
         return ResponseEntity.ok(res);
 
-        // if (res.isEmpty())
-
-        // return ResponseEntity.status(200).body(res);
     }
 
     @GetMapping("/notification")
@@ -136,7 +132,7 @@ public class ApiControler {
     }
 
     @GetMapping("/user")
-    public Object getMethodName(@CookieValue("accessToken") String cookie) {
+    public Object getHome(@CookieValue("accessToken") String cookie) {
 
         try {
             Long userId = jwt.extractUserId(cookie);
@@ -159,32 +155,6 @@ public class ApiControler {
 
             ResponseEntity<?> leaderBoard = adminService.getUsers(0, 5, "username", null, "DESC");
 
-            // if (redis.opsForZSet().score("Matchmaking:rapid", userId.toString()) != null)
-            // matchMaking = "rapid";
-            // else if (redis.opsForZSet().score("Matchmaking:bullet", userId.toString()) !=
-            // null)
-            // matchMaking = "bullet";
-            // else if (redis.opsForZSet().score("Matchmaking:blitz", userId.toString()) !=
-            // null)
-            // matchMaking = "blitz";
-
-            // List<Elo> leaderBord = eloRepo.findAllOrderByRatingValue();
-            // List<Map<String, Object>> leaderBordList = new ArrayList<>();
-
-            // if (leaderBord != null && !leaderBord.isEmpty()) {
-            // int i = 0;
-            // for (Elo board : leaderBord) {
-            // if (i >= 5)
-            // break ;
-            // Map<String, Object> one = new HashMap<>();
-            // Users user1 = userRepo.findFirstByUserId(board.getKey().getPlayerId());
-            // one.put("user", user1.getUsername());
-            // one.put("rating", board.getRatingValue());
-            // leaderBordList.add(one);
-            // i++;
-            // }
-            // }
-
             for (String mode : List.of("rapid", "bullet", "blitz")) {
                 if (redis.opsForZSet().score("Matchmaking:" + mode, userId.toString()) != null) {
                     matchMaking = mode;
@@ -202,11 +172,6 @@ public class ApiControler {
                 for (Games playedGame : allPlayingGames) {
                     if (i >= 4)
                         break;
-                    // List<Moves> moves =
-                    // moveRepo.findByGameIdOrderByMoveId(playedGame.getGameId());
-                    // if (moves != null && !moves.isEmpty()) {
-
-                    // }
                     Map<String, Object> game = new HashMap<>();
                     game.put("id", playedGame.getGameId());
                     game.put("type", playedGame.getGameType());
@@ -287,14 +252,14 @@ public class ApiControler {
             return ResponseEntity.noContent().build();
         } catch (Exception e) {
 
-            return ResponseEntity.badRequest().build();
+            return ResponseEntity.status(400).body("Something is Wrong in your Request");
 
         }
 
     }
 
     @GetMapping("/messages/{id}")
-    public Object getMethodName(@RequestParam(defaultValue = "0") Integer page, @PathVariable Long id,
+    public Object getMessagesForUser(@RequestParam(defaultValue = "0") Integer page, @PathVariable Long id,
             @CookieValue("accessToken") String cookie) {
 
         try {
@@ -332,7 +297,7 @@ public class ApiControler {
             }
 
         } catch (Exception e) {
-            return ResponseEntity.badRequest().build();
+            return ResponseEntity.status(400).body("Something is Wrong in your Request");
         }
 
         return new String();
@@ -347,7 +312,7 @@ public class ApiControler {
             List<Notification> allUnRead = notificationRepo.findAllUnReadNotificationsByPlayerId(userId);
             return ResponseEntity.ok().body(allUnRead.size());
         } catch (Exception e) {
-            return ResponseEntity.badRequest().build();
+            return ResponseEntity.status(400).body("Something is Wrong in your Request");
         }
     }
     

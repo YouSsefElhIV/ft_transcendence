@@ -35,7 +35,7 @@ export default function FriendsTab( { username } ){
                     setCurrPage(response?.data?.number)
 
             }catch(e){
-                console.log(e)
+                toast.error(e);
             }
 
         }

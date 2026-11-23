@@ -16,9 +16,10 @@ import { usePlayer } from "../../../store/playerStore";
 
 // --------------------------------[ sounds ]---------------------------------
 
-import { isTrue, useGameSettingStore } from "../../../store/gameSettingStore";
+import { isTrue, setSqureStyle, useGameSettingStore } from "../../../store/gameSettingStore";
 import { play } from "../../../utils/audio";
 import { RandomUpdateStyle } from "./style";
+import api from "../../AuthComponents/axiosInstance";
 
 // --------------------------------[ endSounds ]------------------------------
 
@@ -268,6 +269,8 @@ export function RandomBoard({ id, type }) {
     const board = new Chess();
     const boardContainerRef = useRef(null);
     const [boardReady, setBoardReady] = useState(false);
+    const dark = useGameSettingStore(state => state.dark);
+    const light = useGameSettingStore(state => state.light);
 
     useEffect(() => {
         const container = boardContainerRef.current;
@@ -284,6 +287,33 @@ export function RandomBoard({ id, type }) {
 
         return () => observer.disconnect();
     }, []);
+
+    useEffect(() => {
+        const settings = async () => {
+            const res = await api.get("/v1/game/setting");
+            const data = res.data;
+            const theme = Number(data?.theme);
+            console.log(theme);
+            if (theme === 1) {
+                setSqureStyle("#4B5A78", "#E8EBF0");
+            } else if (theme === 2) {
+                setSqureStyle("#769656", "#EEEED2");
+            } else if (theme === 3) {
+                setSqureStyle("#B7C0D8", "#E8EDF9");
+            } else if (theme === 4) {
+                setSqureStyle("#B8734C", "#EAD5B7");
+            } else if (theme === 5) {
+                setSqureStyle("#583E26", "#DDB88C")
+            } else {
+                setSqureStyle("#4B5A78", "#E8EBF0");
+            }
+        }
+        try {
+            settings();
+        } catch (e) {
+            toast.error(e);
+        }
+    }, [])
 
 
     useEffect(() => {
@@ -356,19 +386,16 @@ export function RandomBoard({ id, type }) {
             height: "100%",
         },
         darkSquareStyle: {
-            backgroundColor: "#4B5A78"
-            // backgroundColor: "#16233e85",
-            // backgroundColor: "#1C2730"
+            backgroundColor: dark
         },
         darkSquareNotationStyle: {
-            color: "#E8EBF0"
+            color: dark
         },
         lightSquareStyle: {
-            backgroundColor: "#E8EBF0"
-            // backgroundColor: "#997E25"
+            backgroundColor: light
         },
         lightSquareNotationStyle: {
-            color: "#4B5A78"
+            color: light
         },
         position: fen,
         animationDurationInMs: 150,
