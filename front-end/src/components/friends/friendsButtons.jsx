@@ -281,26 +281,13 @@ function Challenge({ challenge, username, selectedType, setSelectedType }) {
                 });
                 setAutoCancel(!autoCancel);
                 setInMatch(!inMatch);
+                setSelectedType(null);
             }
 
         }, 60000)
         return () => { clearInterval(time); }
     }, [inMatch, selectedType, baseTime, connect, Websocket, username, session]);
 
-
-
-    // useEffect(() => {
-    //     if (!cancel)
-    //         return;
-    //     setInMatch(false);
-    //     setAutoCancel(false);
-
-    //     // localStorage.removeItem("type");
-    //     // localStorage.removeItem("inMatch");
-    //     // localStorage.removeItem("baseTime");
-    //     // localStorage.removeItem("autoCancel");
-    //     // localStorage.removeItem("cancel");
-    // }, [cancel])
 
 
     if (!challenge) return null;
@@ -335,11 +322,6 @@ function Challenge({ challenge, username, selectedType, setSelectedType }) {
             setBaseTime(timeInSeconds);
             setInMatch(true);
             setAutoCancel(true);
-            // localStorage.setItem("type", modeType);
-            // localStorage.setItem("inMatch", inMatch);
-            // localStorage.setItem("baseTime", baseTime);
-            // localStorage.setItem("autoCancel", autoCancel);
-            // localStorage.setItem("cancel", cancel);
         }
     };
 
