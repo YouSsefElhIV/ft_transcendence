@@ -62,14 +62,14 @@ public class MyOauth2AuthenticationSuccessHandler implements AuthenticationSucce
     
         ResponseCookie accessCookie = ResponseCookie.from("accessToken", token)
             .httpOnly(true)
-            .secure(false)      // true in production (HTTPS)
+            .secure(true)      // true in production (HTTPS)
             .path("/")
             .maxAge((jwtUtils.extractExpireDate(token).getTime() - System.currentTimeMillis()) / 1000)
             .sameSite("Lax")
             .build();
         ResponseCookie refreshCookie = ResponseCookie.from("refreshToken", refreshToken)
             .httpOnly(true)
-            .secure(false)      // true in production
+            .secure(true)      // true in production
             .path("/")
             .maxAge((jwtUtils.extractExpireDate(refreshToken).getTime() - System.currentTimeMillis()) / 1000)
             .sameSite("Lax")
@@ -142,7 +142,7 @@ public class MyOauth2AuthenticationSuccessHandler implements AuthenticationSucce
 
                         ResponseCookie key = ResponseCookie.from("oauth2Register", email)
                             .httpOnly(true)
-                            .secure(false)      // true in production
+                            .secure(true)      // true in production
                             .path("/")
                             .maxAge((Duration.ofMinutes(10))) // valid for 10 minutes.
                             .sameSite("Lax")

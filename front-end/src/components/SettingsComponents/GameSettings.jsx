@@ -141,10 +141,8 @@ export default function GameSettings() {
 
                 <div className="flex px-4 pb-4 justify-end w-full items-end h-full">
                     <button
-                        className="rounded-lg font-semibold text-sm md:text-base 
-               bg-success_card_bg border border-success_border text-success_text 
-               hover:bg-success_text hover:text-white transition-colors min-w-fit w-14 max-h-fit h-12
-                disabled:bg-gray-700 disabled:cursor-not-allowed disabled:text-gray-500 disabled:hover:text-gray-500 disabled:border-gray-700"
+                        className="flex text-[clamp(6px,1vw,10px)] text-text_primary font-bold border-[1px] border-border_color 
+                            bg-light_golden p-2 rounded-md m-2 hover:opacity-80 hover:text-primary disabled:opacity-50 disabled:cursor-not-allowed gap-1 disabled:text-text_primary"
                         onClick={() => {
                             setGameSetting({
                                 premove: myPremove,
