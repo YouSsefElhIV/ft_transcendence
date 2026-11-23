@@ -29,4 +29,7 @@ public class GameSettings {
 
     @Column(name = "animation")
     private boolean animation;
+
+    @Column(name = "theme")
+    private int theme;
 }

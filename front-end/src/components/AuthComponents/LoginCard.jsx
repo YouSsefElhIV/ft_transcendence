@@ -74,7 +74,7 @@ function LoginCard(){
                     errorFunc("Server unavailable", "Something went wrong Please try again later.", setErrorTitle, setErrorMessage, timerId, setTimerId)
                 }
             } else {
-                console.error(err);
+                toast.error(e);
             }
             }finally{
                 setLoading(false)

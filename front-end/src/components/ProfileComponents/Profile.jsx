@@ -38,7 +38,7 @@ export default function Profile ( ){
 
     
             }catch(e){
-                console.log(e)
+                toast.error(e);
                 nav("/home")
             }
         }

@@ -12,6 +12,7 @@ import UserRow from './UserRow'
 import PaginationButtons from './PaginationButtons'
 import PanelTitle from './PanelTitle'
 import SuccessPopUp from './SuccessPopUp'
+import { toast } from 'sonner'
 
 
 export default function AdminPanel() {
@@ -56,7 +57,7 @@ export default function AdminPanel() {
                 setCurrPage(response?.data?.number)
 
         } catch (e) {
-            console.log(e)
+            toast.error(e);
         } finally {
             setLoading(false)
         }

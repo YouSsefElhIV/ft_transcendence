@@ -119,7 +119,7 @@ export default function GeneralSettings( { isOauth2Account }){
             else if (value === false)
                 successFunc("Two-Factore authentication has been disabled", setSuccessMessage, successTimer, setSuccessTimer)
         }catch (e){
-            console.log(e)
+            toast.error(e);
             if (e?.response?.data === "Invalid password")
                 errorFunc(null, "Wrong password", null, setErrorMessage, errorTimer, setErrorTimer)
             else

@@ -20,7 +20,7 @@ export default function OneFriend( { username, elo}){
                 setImage(URL.createObjectURL(imageResponse?.data))
 
             }catch(e){
-                console.log(e)
+                toast.error(e);
                 // nav("/home")
             }
         }
