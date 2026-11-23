@@ -88,7 +88,7 @@ export default function Chat() {
         setLoding(false);
       }
       catch (e) {
-        toast.error(e);
+        toast.error(e.message);
       }
     }
     if (!isLast)

@@ -58,7 +58,7 @@ export default function TopRight() {
       } catch (e) {
         setSearchLoading(false)
         setUsers([]);
-        toast.error(e);
+        toast.error(e.message);
       } finally {
         setSearchLoading(false)
       }
@@ -74,7 +74,7 @@ export default function TopRight() {
         const data = res?.data;
         setSizeOfNotification(data);
       } catch (e) {
-        toast.error(e);
+        toast.error(e.message);
       }
     }
     getSize();
@@ -102,7 +102,7 @@ export default function TopRight() {
         })
 
       } catch (err) {
-        toast.error(err);
+        toast.error(err.message);
       }
     };
     login();
@@ -130,7 +130,7 @@ export default function TopRight() {
         })
 
       } catch (err) {
-        toast.error(err);
+        toast.error(err.message);
       }
     };
     login();
@@ -146,7 +146,7 @@ export default function TopRight() {
       Websocket.disconnect();
 
     } catch (e) {
-      toast.error(e);
+      toast.error(e.message);
     }
   }
 
@@ -312,7 +312,7 @@ function Notification({ unReadNot, setShowNot }) {
         if (res.data.isLast) setIsEnd(true);
         setStatusMsg("");
       } catch (e) {
-        toast.error(e);
+        toast.error(e.message);
         setStatusMsg("");
       } finally {
         if (!cancelled) setNotifLoading(false);

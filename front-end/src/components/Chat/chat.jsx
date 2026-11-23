@@ -51,7 +51,7 @@ export default function ChatPage() {
         try {
             getInfo();
         } catch (e) {
-            toast.error(e);
+            toast.error(e.message);
         }
     }, [page])
 
@@ -286,7 +286,7 @@ function PrivetMessages({ id, username, reciever }) {
 
                 setIsLast(isTrue(data.data.isLast));
             } catch (error) {
-                toast.error(error);
+                toast.error(error.message);
             } finally {
                 if (!isCancelled) {
                     if (page === 0) setInitialLoading(false);

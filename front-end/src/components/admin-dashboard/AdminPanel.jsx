@@ -57,7 +57,7 @@ export default function AdminPanel() {
                 setCurrPage(response?.data?.number)
 
         } catch (e) {
-            toast.error(e);
+            toast.error(e.message);
         } finally {
             setLoading(false)
         }
