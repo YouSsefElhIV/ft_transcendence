@@ -52,7 +52,7 @@ function VerifyEmail(props){
                         errorFunc("Server unavailable", "Something went wrong Please try again later.", setErrorTitle, setErrorMessage, refTimer, setRefTimer)
                     }
                 } else {
-                    console.error(e);
+                    toast.error(e);
                 }
             }finally{
                 setLoading(false)
@@ -86,7 +86,7 @@ function VerifyEmail(props){
                         errorFunc("Server unavailable", "Something went wrong Please try again later.", setErrorTitle, setErrorMessage, refTimer, setRefTimer)
                     }
                 } else {
-                    console.error(e);
+                    toast.error(e);
                 }
             }finally{
                 setLoading(false)
@@ -122,7 +122,7 @@ function VerifyEmail(props){
                         errorFunc("Server unavailable", "Something went wrong Please try again later.", setErrorTitle, setErrorMessage, refTimer, setRefTimer)
                     }
                 } else {
-                    console.error(e);
+                    toast.error(e);
                 }
             }finally{
                 setLoading(false)
@@ -173,7 +173,7 @@ function VerifyEmail(props){
                         errorFunc("Server unavailable", "Something went wrong Please try again later.", setErrorTitle, setErrorMessage, refTimer, setRefTimer)
                     }
                 } else {
-                    console.error(e);
+                    toast.error(e);
                 }
         }finally{
             setResendLoading(false)
@@ -212,7 +212,7 @@ function VerifyEmail(props){
                     setOtpTimer(response?.data?.otpExpiration)
                     setResendTimer(response?.data?.resendTimer - 60)
                 }catch(e){
-                    console.log(e)
+                    toast.error(e);
                 }
             }
 

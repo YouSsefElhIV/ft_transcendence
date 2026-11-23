@@ -114,7 +114,8 @@ CREATE TABLE game_setting
     pre_move    BOOLEAN DEFAULT TRUE NOT NULL,
     sound_effect BOOLEAN DEFAULT TRUE NOT NULL,
     legal_move BOOLEAN DEFAULT TRUE NOT NULL,
-    animation   BOOLEAN DEFAULT FALSE NOT NULL
+    animation   BOOLEAN DEFAULT FALSE NOT NULL,
+    theme       BIGINT  DEFAULT 1 CHECK (theme IN (1, 2, 3, 4, 5))
 );
 
 CREATE TABLE chat

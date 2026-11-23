@@ -98,6 +98,9 @@ export function boardOptions({ onDrop, onClick, squareStyle, setSquareStyle, squ
     const isPremove = useBoardStore(state => state.isPremove);
     const sound_effects = useGameSettingStore(state => state.sound_effects);
     const animation = useGameSettingStore(state => state.animation);
+    const theme = useGameSettingStore(state => state.theme);
+    const dark = useGameSettingStore(state => state.dark);
+    const light = useGameSettingStore(state => state.light);
 
     // console.log("colore is ==> " + colore + "is you => " + whitePlayer.isYou);
 
@@ -113,8 +116,8 @@ export function boardOptions({ onDrop, onClick, squareStyle, setSquareStyle, squ
 // const GohstStyleD = isGhost ? "rgba(140, 162, 173, 0.60)" : "#8CA2AD";
 // const GohstStyleW = isGhost ? "rgba(222, 227, 230, 0.60)" : "#DEE3E6";
 
-const GohstStyleD = isGhost ? "rgba(100, 120, 150, 0.50)" : "#4B5A78";
-const GohstStyleW = isGhost ? "rgba(240, 240, 245, 0.55)" : "#E8EBF0";
+const GohstStyleD = isGhost ? "rgba(100, 120, 150, 0.50)" : dark;
+const GohstStyleW = isGhost ? "rgba(240, 240, 245, 0.55)" : light;
 
     if (chess.isCheckmate()) {
         if (chess.turn() == 'b') {

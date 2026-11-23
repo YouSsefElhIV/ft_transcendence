@@ -47,7 +47,11 @@ export default function ChatPage() {
                 setIsLast(isTrue(res.data.isLast));
             }
         }
-        getInfo()
+        try {
+            getInfo();
+        } catch (e) {
+            toast.error(e);
+        }
     }, [page])
 
     useEffect(() => {
@@ -281,7 +285,7 @@ function PrivetMessages({ id, username, reciever }) {
 
                 setIsLast(isTrue(data.data.isLast));
             } catch (error) {
-                console.error("Failed to fetch messages:", error);
+                toast.error(error);
             } finally {
                 if (!isCancelled) {
                     if (page === 0) setInitialLoading(false);
