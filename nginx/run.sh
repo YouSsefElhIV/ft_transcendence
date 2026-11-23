@@ -11,12 +11,6 @@ map \$http_upgrade \$connection_upgrade {
     ""      close;
 }
 
-map \$request_method \$target {
-    POST    "http://spring:8080";
-    # default "http://spring:8080";
-    default "http://react:5173";
-}
-
 server {
     listen 443 ssl;
     # listen 80;
@@ -36,67 +30,12 @@ server {
     proxy_set_header X-Forwarded-For \$proxy_add_x_forwarded_for;
     proxy_set_header X-Forwarded-Proto \$scheme;
 
-
-    # location ~ ^/(api|verify|register|refresh|forgot|otp-status|reset|verify-reset|ws)(/|$) {
-
     location / {
         proxy_pass http://react:5173;
     }
-
-    # location / {
-    #     proxy_pass http://spring:8080;
-    # }
-
-    location /login {
-        proxy_pass \$target\$request_uri;
-    }
-
-    location /login/ {
-        proxy_pass http://spring:8080;
-    }
-
-    location /oauth2 {
-        proxy_pass http://spring:8080;
-
-    }
-
     location /api {
         proxy_pass http://spring:8080;
-    }
-
-    location /verify {
-        proxy_pass http://spring:8080;
-    }
-
-    location /logout {
-        proxy_pass http://spring:8080;
-    }
-
-    location /register {
-        proxy_pass http://spring:8080;
-    }
-
-    location /refresh {
-        proxy_pass http://spring:8080;
-    }
-
-    location /forgot {
-        proxy_pass http://spring:8080;
-    }
-
-    location /otp-status {
-        proxy_pass http://spring:8080;
-    }
-
-    location /reset {
-        proxy_pass http://spring:8080;
-    }
-
-    location /verify-reset {
-        proxy_pass http://spring:8080;
-    }
-
-    
+    }    
 
     location /ws {
         proxy_http_version 1.1;
