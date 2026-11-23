@@ -46,6 +46,7 @@ export function Notification({setAuthenticated}) {
             if (isTrue(sound_effects))
                 play("notificaion");
             if (body.type === "match") {
+                addSizeOfNotification();
                 toast(body.user + " send you a challeng !", {
                     position: "top-center", action: {
                         label: "Accept",
