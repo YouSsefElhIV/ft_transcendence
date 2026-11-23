@@ -11,6 +11,8 @@ function SetupRoute(){
 
     if (twoFa)
         return <Navigate to="/login/verify" />
+    if (reseting)
+        return <Navigate to="/reset" />
     if (!authenticated)
         return <Navigate to="/login" />
     if (authenticated && setup)
