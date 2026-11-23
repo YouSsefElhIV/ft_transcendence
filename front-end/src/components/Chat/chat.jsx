@@ -8,6 +8,7 @@ import Input from "../gameComponents/chat/Input";
 import { useWebsocket } from "../../WebSocket/websocketContext";
 import { isTrue } from "../../store/gameSettingStore";
 import { Link } from "react-router-dom";
+import { toast } from "sonner";
 
 export default function ChatPage() {
     const username = useUserStore(state => state.username === "" ? "admin" : state.username);

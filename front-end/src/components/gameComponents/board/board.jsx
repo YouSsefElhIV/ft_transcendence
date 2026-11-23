@@ -20,6 +20,7 @@ import { isTrue, setSqureStyle, useGameSettingStore } from "../../../store/gameS
 import { play } from "../../../utils/audio";
 import { RandomUpdateStyle } from "./style";
 import api from "../../AuthComponents/axiosInstance";
+import { toast } from "sonner";
 
 // --------------------------------[ endSounds ]------------------------------
 

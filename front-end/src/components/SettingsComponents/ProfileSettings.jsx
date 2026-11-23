@@ -6,6 +6,7 @@ import api from "../AuthComponents/axiosInstance";
 import SuccessPopUp from "../admin-dashboard/SuccessPopUp";
 import ErrorPopUp from "../admin-dashboard/ErrorPopUp";
 import { ErrorContext } from "../../contexts/ErrorContext";
+import { toast } from "sonner";
 // Keep your existing api import as well.
 
 export default function ProfileSettings() {

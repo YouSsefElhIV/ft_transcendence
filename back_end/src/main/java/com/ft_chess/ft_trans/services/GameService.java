@@ -257,10 +257,12 @@ public class GameService {
 
     @Transactional
     // @Async // <- I can remove this !!
-    public void saveGame(Long gameId, String gameType, String fen, Side turn, Map<Object, Object> gameRedis) {
+    public void saveGame(Long gameId, String gameType, String fen, Side turn, Map<Object, Object> gameRedis, String san) {
         String GameKey = "Games:" + gameType + ":" + gameId;
         String MoveKey = "Moves:" + gameType + ":" + gameId;
         String MoveHistoryKey = MoveKey + ":SAN";
+
+        List<String> MoveHistory = redis.opsForList().range(MoveKey + ":SAN", 0, -1);
 
         Games game = gameRepo.findByGameId(gameId)
                 .orElseThrow(() -> new IllegalStateException("No game are Waiting in DB!!!"));
@@ -393,10 +395,10 @@ public class GameService {
             redis.unlink(MoveKey);
             redis.unlink(MoveHistoryKey);
             redis.unlink("Games:" + gameType + ":" + gameId + ":moveCount");
-        } else if (chess.isDraw(fen)) {
+        } else if (chess.isDraw(fen, MoveHistory, san)) {
 
             // ratingService.DrawRating(game.getWhiteId(), game.getBlackId(),
-            //         game.getGameId(), game.getGameType(), gameRedis);
+            // game.getGameId(), game.getGameType(), gameRedis);
             Map<String, String> resThree = new HashMap<>();
 
             Long prevBTime = moveRedis.containsKey("blackTime")
@@ -464,25 +466,25 @@ public class GameService {
         }
         // if (MovesSize != null && MovesSize > 0) {
 
-            Long btime = moveRedis.containsKey("blackTime") ? Long.parseLong(moveRedis.get("blackTime").toString())
-                    : 600000;
-            Long wtime = moveRedis.containsKey("whiteTime") ? Long.parseLong(moveRedis.get("whiteTime").toString())
-                    : 600000;
+        Long btime = moveRedis.containsKey("blackTime") ? Long.parseLong(moveRedis.get("blackTime").toString())
+                : 600000;
+        Long wtime = moveRedis.containsKey("whiteTime") ? Long.parseLong(moveRedis.get("whiteTime").toString())
+                : 600000;
 
-            dataMove.setBlackTime(btime);
-            dataMove.setWhiteTime(wtime);
-            String Wpiece = moveRedis.containsKey("whiteCapture")
-                    ? moveRedis.get("whiteCapture").toString()
-                    : null;
-            if (Wpiece != null) {
-                dataMove.setWhiteCapture(Wpiece.split(":"));
-            }
-            String Bpiece = moveRedis.containsKey("blackCapture")
-                    ? moveRedis.get("blackCapture").toString()
-                    : null;
-            if (Bpiece != null) {
-                dataMove.setBlackCapture(Bpiece.split(":"));
-            }
+        dataMove.setBlackTime(btime);
+        dataMove.setWhiteTime(wtime);
+        String Wpiece = moveRedis.containsKey("whiteCapture")
+                ? moveRedis.get("whiteCapture").toString()
+                : null;
+        if (Wpiece != null) {
+            dataMove.setWhiteCapture(Wpiece.split(":"));
+        }
+        String Bpiece = moveRedis.containsKey("blackCapture")
+                ? moveRedis.get("blackCapture").toString()
+                : null;
+        if (Bpiece != null) {
+            dataMove.setBlackCapture(Bpiece.split(":"));
+        }
 
         // }
         dataMove.setFen(moveData.get("fen")); // cheange it to use CHess lib
