@@ -560,10 +560,9 @@ make clean
 ### Accessing the Application
 
 Once the containers are running, access the application through the configured Nginx entry point.
-XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
 
-- Frontend: `https://localhost:<configured-port>`
-- Backend API: `http://localhost:<configured-api-port>`
+- Frontend: `https://localhost:4343`
+- Backend API: `https://localhost:4343/api`
 
 
 
