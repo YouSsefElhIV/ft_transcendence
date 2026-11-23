@@ -162,7 +162,7 @@ export default function SettingsDialog({ settingRef }) {
                 res();
                 settingRef.current.close();
               } catch (e) {
-                toast.error(e);
+                toast.error(e.message);
               }
             }}
             disabled={!isChange}

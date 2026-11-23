@@ -38,7 +38,7 @@ export default function GameHistoryTab( { username } ){
                     setCurrPage(response?.data?.number)
 
             }catch(e){
-                toast.error(e);
+                toast.error(e.message);
             }
 
         }

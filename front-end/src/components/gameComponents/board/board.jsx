@@ -312,7 +312,7 @@ export function RandomBoard({ id, type }) {
         try {
             settings();
         } catch (e) {
-            toast.error(e);
+            toast.error(e.message);
         }
     }, [])
 

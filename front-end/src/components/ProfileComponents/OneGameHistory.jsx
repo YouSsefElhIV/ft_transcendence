@@ -22,7 +22,7 @@ export default function OneGameHistory( { opponentColor, username, result, date,
                 setImage(URL.createObjectURL(imageResponse?.data))
 
             }catch(e){
-                toast.error(e);
+                toast.error(e.message);
                 // nav("/home")
             }
         }

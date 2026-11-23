@@ -39,7 +39,7 @@ export default function GameSettings() {
         try {
             settings();
         } catch (e) {
-            toast.error(e);
+            toast.error(e.message);
         }
     }, [premove, auto_Queen, sound_effects, legalMoves, animation])
 
@@ -141,10 +141,10 @@ export default function GameSettings() {
 
                 <div className="flex px-4 pb-4 justify-end w-full items-end h-full">
                     <button
-                        className="rounded-lg py-2.5 font-semibold text-sm md:text-base 
+                        className="rounded-lg font-semibold text-sm md:text-base 
                bg-success_card_bg border border-success_border text-success_text 
-               hover:bg-success_text hover:text-white transition-colors 
-               w-1/12 disabled:bg-gray-700 disabled:cursor-not-allowed disabled:text-gray-500 disabled:hover:text-gray-500 disabled:border-gray-700"
+               hover:bg-success_text hover:text-white transition-colors min-w-fit w-14 max-h-fit h-12
+                disabled:bg-gray-700 disabled:cursor-not-allowed disabled:text-gray-500 disabled:hover:text-gray-500 disabled:border-gray-700"
                         onClick={() => {
                             setGameSetting({
                                 premove: myPremove,

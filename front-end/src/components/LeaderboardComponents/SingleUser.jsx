@@ -20,7 +20,7 @@ export default function SingleUser({ currUser }) {
                 })
             setImage(URL.createObjectURL(imageResponse?.data))
             }catch(e){
-                toast.error(e);
+                toast.error(e.message);
             }
         }
 

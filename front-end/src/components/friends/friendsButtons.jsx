@@ -4,7 +4,7 @@ import api from "../AuthComponents/axiosInstance"
 import { useWebsocket } from "../../WebSocket/websocketContext";
 import { useEffect, useState } from "react";
 import { setFriendStatus, useFriendsStore } from "../../store/friendsStore";
-import { Clock, Flame, Loader2, Timer, UserMinus, UserX, Zap } from "lucide-react";
+import { Clock, Flame, Loader2, Swords, Timer, UserCheck, UserMinus, UserPlus, UserX, Zap } from "lucide-react";
 import { setUserStore } from "../../store/userStore";
 import { setCancelChallenge, useNotificationStore } from "../../store/notificationStore";
 import { isCancel } from "axios";
@@ -103,29 +103,25 @@ export function GetButtons({ username }) {
     const remove = async () => {
         try {
             await api.post("/v1/friends/action", { username: username, action: "remove" });
-            await api.post("/v1/friends/action", { username: username, action: "remove" });
             setResult("none")
         } catch (e) {
-            toast.error(e);
+            toast.error(e.message);
         }
     }
     const accept = async () => {
         try {
-
-            await api.post("/v1/friends/action", { username: username, action: "accept" });
             await api.post("/v1/friends/action", { username: username, action: "accept" });
             setResult("friends")
         } catch (e) {
-            toast.error(e);
+            toast.error(e.message);
         }
     }
     const reject = async () => {
         try {
             await api.post("/v1/friends/action", { username: username, action: "reject" })
-            await api.post("/v1/friends/action", { username: username, action: "reject" })
             setResult("none");
         } catch (e) {
-            toast.error(e);
+            toast.error(e.message);
         }
     }
     const block = async () => {
@@ -135,117 +131,123 @@ export function GetButtons({ username }) {
             setFriendStatus(username, "blocked");
             setResult("blocked");
         } catch (e) {
-            toast.error(e);
+            toast.error(e.message);
         }
     }
     const unblock = async () => {
         try {
             await api.post("/v1/friends/action", { username: username, action: "unblock" })
-            await api.post("/v1/friends/action", { username: username, action: "unblock" })
             setFriendStatus(username, "friends");
             setResult("friends");
         } catch (e) {
-            toast.error(e);
+            toast.error(e.message);
         }
     }
 
     if (result === "none") {
         return (
-            <>
+            <div className="flex flex-col items-center gap-3 w-full max-w-md mx-auto">
                 <Challenge challenge={challenge} username={username} selectedType={selectedType} setSelectedType={setSelectedType} />
-                <div className="flex gap-2 items-end">
-                    <button className="inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold text-slate-950 bg-amber-400
-                 hover:bg-amber-300 active:scale-95 disabled:opacity-50 disabled:pointer-events-none rounded-xl shadow-md hover:shadow-amber-400/20 transition-all duration-200 cursor-pointer"
+                <div className="flex items-center justify-center gap-2 sm:gap-3 w-full sm:w-auto">
+                    <button 
+                        className="inline-flex items-center justify-center gap-2 text-xs sm:text-sm font-semibold text-slate-950 bg-amber-400
+                        hover:bg-amber-300 active:scale-95 disabled:opacity-50 disabled:pointer-events-none rounded-xl shadow-md hover:shadow-amber-400/20
+                        transition-all duration-200 cursor-pointer h-10 px-4 min-w-[2.5rem] flex-1 sm:flex-initial"
                         onClick={() => {
                             setChalleng(!challenge);
                         }}
                     >
-                        Challeng
+                        <Swords className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" />
                     </button>
                     <button
                         onClick={addFr}
-                        className="inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold text-slate-950 bg-amber-400 hover:bg-amber-300 active:scale-95 disabled:opacity-50 disabled:pointer-events-none rounded-xl shadow-md hover:shadow-amber-400/20 transition-all duration-200 cursor-pointer"
+                        className="inline-flex items-center justify-center gap-2 text-xs sm:text-sm font-semibold 
+                        text-slate-950 bg-amber-400 hover:bg-amber-300 active:scale-95 disabled:opacity-50
+                        disabled:pointer-events-none rounded-xl shadow-md hover:shadow-amber-400/20 transition-all
+                        duration-200 cursor-pointer h-10 px-4 min-w-[2.5rem] flex-1 sm:flex-initial"
                     >
-                        Add Friend
+                        <UserPlus className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" />
                     </button>
                 </div>
-            </>
+            </div>
         );
     } else if (result === "friends") {
-        return (<>
-            <Challenge challenge={challenge} username={username} selectedType={selectedType} setSelectedType={setSelectedType} />
-            <div className="flex items-center justify-center gap-2.5">
-                <button className="inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold text-slate-950 bg-amber-400
-                 hover:bg-amber-300 active:scale-95 disabled:opacity-50 disabled:pointer-events-none rounded-xl shadow-md hover:shadow-amber-400/20 transition-all duration-200 cursor-pointer"
-                    onClick={() => {
-                        setChalleng(!challenge);
-                    }}
-                >
-                    Challeng
-                </button>
-                <button
-                    onClick={remove}
-                    className="inline-flex items-center justify-center gap-2 px-3.5 py-2 text-sm font-medium text-slate-300 hover:text-white bg-slate-800/60 hover:bg-slate-800 active:scale-95 border border-slate-700/60 hover:border-slate-600 rounded-xl transition-all duration-200 cursor-pointer shadow-sm"
-                >
-                    <UserMinus className="w-4 h-4 text-slate-400" />
-                    <span>Remove</span>
-                </button>
+        return (
+            <div className="flex flex-col items-center gap-3 w-full max-w-md mx-auto">
+                <Challenge challenge={challenge} username={username} selectedType={selectedType} setSelectedType={setSelectedType} />
+                <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-2.5 w-full">
+                    <button className="inline-flex items-center justify-center gap-2 px-3.5 sm:px-4 py-2 text-xs sm:text-sm font-semibold text-slate-950 bg-amber-400
+                    hover:bg-amber-300 active:scale-95 disabled:opacity-50 disabled:pointer-events-none rounded-xl shadow-md hover:shadow-amber-400/20 transition-all duration-200 cursor-pointer flex-1 min-w-[100px] sm:flex-none h-10"
+                        onClick={() => {
+                            setChalleng(!challenge);
+                        }}
+                    >
+                        <Swords className="w-4 h-4 shrink-0" />
+                    </button>
+                    <button
+                        onClick={remove}
+                        className="inline-flex items-center justify-center gap-2 px-3 sm:px-3.5 py-2 text-xs sm:text-sm font-medium text-slate-300 hover:text-white bg-slate-800/60 hover:bg-slate-800 active:scale-95 border border-slate-700/60 hover:border-slate-600 rounded-xl transition-all duration-200 cursor-pointer shadow-sm flex-1 min-w-[90px] sm:flex-none h-10"
+                    >
+                        <UserMinus className="w-4 h-4 text-slate-400 shrink-0" />
+                    </button>
 
-                <button
-                    onClick={block}
-                    className="inline-flex items-center justify-center gap-2 px-3.5 py-2 text-sm font-medium text-rose-400 hover:text-rose-300 bg-rose-500/10 hover:bg-rose-500/20 active:scale-95 border border-rose-500/20 hover:border-rose-500/40 rounded-xl transition-all duration-200 cursor-pointer shadow-sm"
-                >
-                    <UserX className="w-4 h-4 text-rose-400" />
-                    <span>Block</span>
-                </button>
+                    <button
+                        onClick={block}
+                        className="inline-flex items-center justify-center gap-2 px-3 sm:px-3.5 py-2 text-xs sm:text-sm font-medium text-rose-400 hover:text-rose-300 bg-rose-500/10 hover:bg-rose-500/20 active:scale-95 border border-rose-500/20 hover:border-rose-500/40 rounded-xl transition-all duration-200 cursor-pointer shadow-sm flex-1 min-w-[80px] sm:flex-none h-10"
+                    >
+                        <UserX className="w-4 h-4 text-rose-400 shrink-0" />
+                    </button>
+                </div>
             </div>
-        </>
         );
     } else if (result === "pending") {
-        return (<>
-            <Challenge challenge={challenge} username={username} selectedType={selectedType} setSelectedType={setSelectedType} />
-            <div className="flex items-center gap-2">
-                <button className="inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold text-slate-950 bg-amber-400
-                 hover:bg-amber-300 active:scale-95 disabled:opacity-50 disabled:pointer-events-none rounded-xl shadow-md hover:shadow-amber-400/20 transition-all duration-200 cursor-pointer"
-                    onClick={() => {
-                        setChalleng(!challenge);
-                    }}
-                >
-                    Challeng
-                </button>
-                <button
-                    onClick={accept}
-                    className="inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold text-emerald-950 bg-emerald-400 hover:bg-emerald-300 active:scale-95 rounded-xl shadow-md hover:shadow-emerald-400/20 transition-all duration-200 cursor-pointer"
-                >
-                    Accept
-                </button>
-                <button
-                    onClick={reject}
-                    className="inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold text-slate-300 hover:text-white bg-slate-800/80 hover:bg-slate-700/80 active:scale-95 border border-slate-700/60 rounded-xl transition-all duration-200 cursor-pointer"
-                >
-                    Reject
-                </button>
+        return (
+            <div className="flex flex-col items-center gap-3 w-full max-w-md mx-auto">
+                <Challenge challenge={challenge} username={username} selectedType={selectedType} setSelectedType={setSelectedType} />
+                <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-2.5 w-full">
+                    <button className="inline-flex items-center justify-center gap-2 px-3 sm:px-4 py-2 text-xs sm:text-sm font-semibold text-slate-950 bg-amber-400
+                    hover:bg-amber-300 active:scale-95 disabled:opacity-50 disabled:pointer-events-none rounded-xl shadow-md hover:shadow-amber-400/20 transition-all duration-200 cursor-pointer flex-1 min-w-[90px] sm:flex-none h-10"
+                        onClick={() => {
+                            setChalleng(!challenge);
+                        }}
+                    >
+                        <Swords className="w-4 h-4 shrink-0" />
+                    </button>
+                    <button
+                        onClick={accept}
+                        className="inline-flex items-center justify-center gap-2 px-3 sm:px-4 py-2 text-xs sm:text-sm font-semibold text-emerald-950 bg-emerald-400 hover:bg-emerald-300 active:scale-95 rounded-xl shadow-md hover:shadow-emerald-400/20 transition-all duration-200 cursor-pointer flex-1 min-w-[80px] sm:flex-none h-10"
+                    >
+                        <UserCheck className="w-4 h-4 shrink-0" />
+                    </button>
+                    <button
+                        onClick={reject}
+                        className="inline-flex items-center justify-center gap-2 px-3 sm:px-4 py-2 text-xs sm:text-sm font-semibold text-slate-300 hover:text-white bg-slate-800/80 hover:bg-slate-700/80 active:scale-95 border border-slate-700/60 rounded-xl transition-all duration-200 cursor-pointer flex-1 min-w-[80px] sm:flex-none h-10"
+                    >
+                        <UserMinus className="w-4 h-4 shrink-0" />
+                    </button>
+                </div>
             </div>
-        </>
         );
     } else if (result === "waite") {
         return (
-            <><Challenge challenge={challenge} username={username} selectedType={selectedType} setSelectedType={setSelectedType} />
-                <div className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-amber-400 bg-amber-400/10 border border-amber-400/20 rounded-xl">
-                    <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse" />
-                    <span>Friend request sent</span>
+            <div className="flex flex-col items-center gap-3 w-full max-w-md mx-auto">
+                <Challenge challenge={challenge} username={username} selectedType={selectedType} setSelectedType={setSelectedType} />
+                <div className="inline-flex items-center justify-center gap-2 px-3.5 py-2 text-xs sm:text-sm font-medium text-amber-400 bg-amber-400/10 border border-amber-400/20 rounded-xl max-w-full text-center">
+                    <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse shrink-0" />
+                    <span className="truncate hidden md:block">Friend request sent</span>
                 </div>
-            </>
+            </div>
         );
     } else if (result === "blocked") {
         return (
-            <button
-                onClick={unblock}
-                className="inline-flex items-center justify-center gap-2 px-3.5 py-2 text-sm font-medium text-green-400 hover:text-green-300 bg-green-500/10 hover:bg-green-500/20 active:scale-95 border border-green-500/20 hover:border-green-500/40 rounded-xl transition-all duration-200 cursor-pointer shadow-sm"
-            >
-                <UserX className="w-4 h-4 text-green-400" />
-                <span>UnBlock</span>
-            </button>
+            <div className="flex items-center justify-center w-full max-w-md mx-auto">
+                <button
+                    onClick={unblock}
+                    className="inline-flex items-center justify-center gap-2 px-3.5 py-2 text-xs sm:text-sm font-medium text-green-400 hover:text-green-300 bg-green-500/10 hover:bg-green-500/20 active:scale-95 border border-green-500/20 hover:border-green-500/40 rounded-xl transition-all duration-200 cursor-pointer shadow-sm h-10"
+                >
+                    <UserX className="w-4 h-4 text-green-400 shrink-0" />
+                </button>
+            </div>
         )
     }
 
@@ -267,11 +269,6 @@ function Challenge({ challenge, username, selectedType, setSelectedType }) {
             setInMatch(true);
         }
 
-        // if (inMatch) {
-
-        // } else if (!inMatch && autoCancel) {
-
-        // }
         const time = setInterval(() => {
             if (autoCancel) {
                 Websocket.publish("/app/notification", {
@@ -298,11 +295,6 @@ function Challenge({ challenge, username, selectedType, setSelectedType }) {
         if (inMatch && selectedType === modeType) {
             setInMatch(false);
             setAutoCancel(false);
-            // localStorage.removeItem("type");
-            // localStorage.removeItem("inMatch");
-            // localStorage.removeItem("baseTime");
-            // localStorage.removeItem("autoCancel");
-            // localStorage.removeItem("cancel");
             Websocket.publish("/app/notification", {
                 type: "cancel",
                 user: username,
@@ -310,7 +302,6 @@ function Challenge({ challenge, username, selectedType, setSelectedType }) {
             });
             setSelectedType(null);
         } else {
-            // setSelectedType(modeType);
             Websocket.publish("/app/notification", {
                 type: "match",
                 user: username,
@@ -332,7 +323,7 @@ function Challenge({ challenge, username, selectedType, setSelectedType }) {
     ];
 
     return (
-        <div className="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3 p-1">
+        <div className="grid grid-cols-3 gap-1.5 sm:gap-2.5 w-full p-1 max-w-full">
             {modes.map((mode) => {
                 const IconComponent = mode.icon;
                 const isSearching = inMatch && selectedType === mode.id;
@@ -342,18 +333,18 @@ function Challenge({ challenge, username, selectedType, setSelectedType }) {
                         key={mode.id}
                         type="button"
                         onClick={() => handleSelectMode(mode.id, mode.seconds)}
-                        className={`inline-flex items-center justify-center gap-2 px-3.5 py-2 text-xs sm:text-sm font-medium rounded-xl border transition-all duration-200 cursor-pointer shadow-sm active:scale-95 ${isSearching
+                        className={`inline-flex items-center justify-center gap-1 sm:gap-2 px-2 sm:px-3.5 py-2 text-[11px] xs:text-xs sm:text-sm font-medium rounded-xl border transition-all duration-200 cursor-pointer shadow-sm active:scale-95 w-full ${isSearching
                             ? "bg-amber-400 text-slate-950 border-amber-400 shadow-amber-400/20"
                             : "text-amber-400 hover:text-amber-300 bg-amber-500/10 hover:bg-amber-500/20 border-amber-500/20 hover:border-amber-500/40"
                             }`}
                     >
                         {isSearching ? (
-                            <Loader2 className="w-4 h-4 animate-spin shrink-0 text-slate-950" />
+                            <Loader2 className="w-3.5 h-3.5 sm:w-4 sm:h-4 animate-spin shrink-0 text-slate-950" />
                         ) : (
-                            <IconComponent className="w-4 h-4 text-amber-400 shrink-0" />
+                            <IconComponent className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-amber-400 shrink-0" />
                         )}
-                        <span>
-                            {mode.label} <span className={isSearching ? "text-slate-800 text-xs" : "text-amber-400/70 text-xs"}>{mode.timeText}</span>
+                        <span className="truncate">
+                            {mode.label} <span className={isSearching ? "text-slate-800 text-[10px] sm:text-xs" : "text-amber-400/70 text-[10px] sm:text-xs"}>{mode.timeText}</span>
                         </span>
                     </button>
                 );
@@ -361,5 +352,3 @@ function Challenge({ challenge, username, selectedType, setSelectedType }) {
         </div>
     );
 }
-
-// <UserX color="#FFC300" />
