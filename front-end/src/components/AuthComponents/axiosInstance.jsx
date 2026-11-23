@@ -28,7 +28,7 @@ api.interceptors.response.use(response => { return response },
                 return api(error.config)
 
             }catch(e){
-                toast.error(e);
+                // toast.error(e);
                 return Promise.reject(e)
             }
         }
