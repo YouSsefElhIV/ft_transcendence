@@ -60,8 +60,6 @@ export default function GameSettings() {
         }
     }, [theme])
 
-    console.log(theme);
-
 
     return (
         <>
@@ -184,7 +182,7 @@ export default function GameSettings() {
 }
 
 
-function Themes() {
+export function Themes() {
 
     const dark = useGameSettingStore(state => state.dark);
     const light = useGameSettingStore(state => state.light);

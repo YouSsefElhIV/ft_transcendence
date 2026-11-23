@@ -7,6 +7,7 @@ import api from "../AuthComponents/axiosInstance";
 import SuccessPopUp from "../admin-dashboard/SuccessPopUp";
 import ErrorPopUp from "../admin-dashboard/ErrorPopUp";
 import { successFunc, errorFunc } from "../functions/errorFunc";
+import { toast } from "sonner";
 
 
 export default function GeneralSettings( { isOauth2Account }){
