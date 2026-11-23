@@ -1,10 +1,13 @@
 package com.ft_chess.ft_trans.services;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 import org.springframework.stereotype.Service;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.ft_chess.ft_trans.DTO.MovesHistory;
 import com.github.bhlangonijr.chesslib.Board;
 import com.github.bhlangonijr.chesslib.Piece;
 import com.github.bhlangonijr.chesslib.Side;
@@ -13,19 +16,13 @@ import com.github.bhlangonijr.chesslib.game.Game;
 import com.github.bhlangonijr.chesslib.move.Move;
 import com.github.bhlangonijr.chesslib.move.MoveList;
 
-@Service
-public class chessRules {
-    // public boolean checkMove(String moveTo, String moveFrom, String fen) {
-    // Move move = new Move(Square.fromValue(moveFrom.toUpperCase()),
-    // Square.fromValue(moveTo.toUpperCase()));
-    // Board board = new Board();
-    // board.loadFromFen(fen);
+import lombok.AllArgsConstructor;
 
-    // if (board.isMoveLegal(move, true))
-    // return true;
-    // else
-    // return false;
-    // }
+@Service
+@AllArgsConstructor
+public class chessRules {
+
+    private final ObjectMapper mapper;
 
     private Piece getPromotionPiece(String promotion, Side side) {
 
@@ -107,9 +104,28 @@ public class chessRules {
         return board.isStaleMate();
     }
 
-    public boolean isDraw(String fen) {
+    public boolean isDraw(String fen, List<String> moveHistory, String san) {
         Board board = new Board();
-        board.loadFromFen(fen);
+        int i = 0;
+
+        try {
+            while (i < moveHistory.size()) {
+                MovesHistory extractMove = mapper.readValue(moveHistory.get(i), MovesHistory.class);
+                // Move move = null;
+                // board.doMove(extractMove.getSan());
+                // move.setSan();
+                board.doMove(extractMove.getSan());
+                System.out.println(board.toString());
+                i++;
+            }
+            if (san != null) {
+                // Move move = null;
+                // move.setSan(san);
+                board.doMove(san);
+            }
+        } catch (Exception e) {
+            System.err.println(e);
+        }
         return board.isDraw();
     }
 
@@ -175,14 +191,12 @@ public class chessRules {
 
         Board board = new Board();
         board.loadFromFen(fen);
-    
 
         String side = board.getSideToMove() == Side.WHITE ? "white" : "black";
 
         Square sq1 = Square.fromValue(from.toUpperCase());
         Square sq2 = Square.fromValue(to.toUpperCase());
         Piece piece = getPiece(sq2, fen);
-
 
         Side sideToMove = board.getSideToMove();
         Move move;
@@ -192,8 +206,6 @@ public class chessRules {
             move = new Move(sq1, sq2, prom);
         } else
             move = new Move(sq1, sq2);
-
-        
 
         String uci = move.toString();
         board.doMove(move);
@@ -213,6 +225,5 @@ public class chessRules {
             res.put("piece", "none");
         return res;
     }
-
 
 }

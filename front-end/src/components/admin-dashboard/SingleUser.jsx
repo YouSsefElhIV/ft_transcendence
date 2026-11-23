@@ -5,6 +5,7 @@ import Dialogs from "./Dialogs"
 import api from "../AuthComponents/axiosInstance"
 import { useNavigate } from "react-router-dom"
 import { AuthContext } from "../../contexts/AuthContext"
+import { toast } from "sonner"
 
 
 export default function SingleUser ( { currUser, setSuccessMessage, getPlayers, users, nameTodelete, setNameTodelete } ){

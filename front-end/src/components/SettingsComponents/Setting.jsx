@@ -8,6 +8,7 @@ import GeneralSettings from "./GeneralSettings";
 import ProfileSettings from "./ProfileSettings";
 import GameSettings from "./GameSettings";
 import api from "../AuthComponents/axiosInstance";
+import { toast } from "sonner";
 
 
 

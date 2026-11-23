@@ -8,6 +8,7 @@ import { Clock, Flame, Loader2, Timer, UserMinus, UserX, Zap } from "lucide-reac
 import { setUserStore } from "../../store/userStore";
 import { setCancelChallenge, useNotificationStore } from "../../store/notificationStore";
 import { isCancel } from "axios";
+import { toast } from "sonner";
 
 
 function addFriend(username, Websocket, connect) {

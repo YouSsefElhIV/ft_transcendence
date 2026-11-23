@@ -13,6 +13,7 @@ import { useContext } from 'react'
 import api from './axiosInstance'
 import axios from 'axios'
 import { errorFunc, validateEmail, validatePassword, validateUsername } from '../functions/errorFunc'
+import { toast } from 'sonner'
 
 function RegisterCard(props){
 

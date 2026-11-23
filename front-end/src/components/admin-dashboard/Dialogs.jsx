@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import api from '../AuthComponents/axiosInstance'
 import { Ban, ChevronsDown, ChevronsUp, OctagonPause, Pen, TimerOff, Trash } from 'lucide-react'
+import { toast } from 'sonner'
 
 
 export default function Dialogs({nameTodelete, setNameTodelete, setSuccessMessage, timer, setTimer, getPlayers}) {

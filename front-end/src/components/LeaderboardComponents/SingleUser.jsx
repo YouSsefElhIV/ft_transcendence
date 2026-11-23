@@ -2,6 +2,7 @@ import { useState, useEffect } from "react"
 import { Crown, Medal, Award } from 'lucide-react'
 import api from "../AuthComponents/axiosInstance"
 import { useNavigate } from "react-router-dom"
+import { toast } from "sonner"
 
 export default function SingleUser({ currUser }) {
 
