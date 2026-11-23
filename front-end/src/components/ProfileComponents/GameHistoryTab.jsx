@@ -4,6 +4,7 @@ import DivLabel from "./DivLabel";
 import { useEffect, useState } from "react";
 import api from "../AuthComponents/axiosInstance";
 import PaginationButtons from "../admin-dashboard/PaginationButtons";
+import { toast } from "sonner";
 
 
 export default function GameHistoryTab( { username } ){

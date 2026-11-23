@@ -13,6 +13,7 @@ import GameHistoryTab from "./GameHistoryTab"
 import FriendsTab from "./FriendsTab"
 import StatsTab from "./StatsTab"
 import { AuthContext } from '../../contexts/AuthContext'
+import { toast } from "sonner"
 
 
 export default function Profile ( ){

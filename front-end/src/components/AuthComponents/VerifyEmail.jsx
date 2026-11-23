@@ -10,6 +10,7 @@ import { AuthContext } from '../../contexts/AuthContext'
 import { ErrorContext } from '../../contexts/ErrorContext'
 import api from './axiosInstance'
 import { errorFunc } from '../functions/errorFunc'
+import { toast } from 'sonner'
 
 
 function VerifyEmail(props){

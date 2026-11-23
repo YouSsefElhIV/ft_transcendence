@@ -9,7 +9,7 @@ import drawDialog from "../dialog/drawDialog";
 import { setBaseTime, setGame, setGameMessage, setGameStatus, setSpectators, setWinner, useGameStore } from "../../../store/gameStore";
 import { resetStatus, setStatusMessage, setStatusStore, useStatusStore } from "../../../store/StatusStore";
 import { Chess } from "chess.js";
-import { isTrue, setBoardPosition, setGameSetting, useGameSettingStore } from "../../../store/gameSettingStore";
+import { isTrue, setBoardPosition, setGameSetting, setSqureStyle, useGameSettingStore } from "../../../store/gameSettingStore";
 import api from "../../AuthComponents/axiosInstance";
 
 
@@ -129,6 +129,20 @@ export default function useGame(gameId, gameType, endRef) {
           animation: isTrue(data.animation),
           theme: Number(data.theme)
         })
+        if (Number(data.theme) === 1) {
+          setSqureStyle("#4B5A78", "#E8EBF0");
+        } else if (Number(data.theme) === 2) {
+          setSqureStyle("#769656", "#EEEED2");
+        } else if (Number(data.theme) === 3) {
+          setSqureStyle("#B7C0D8", "#E8EDF9");
+        } else if (Number(data.theme) === 4) {
+          setSqureStyle("#B8734C", "#EAD5B7");
+        } else if (Number(data.theme) === 5) {
+          setSqureStyle("#583E26", "#DDB88C")
+        } else {
+          setSqureStyle("#4B5A78", "#E8EBF0");
+        }
+        console.log(Number(data.theme));
       }
       catch (e) {
         // nav("/zisss");

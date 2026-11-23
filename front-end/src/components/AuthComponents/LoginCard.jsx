@@ -16,6 +16,7 @@ import ErrorComponent from '../ui-components/ErrorComponent'
 import api from './axiosInstance'
 import axios from 'axios'
 import { errorFunc } from '../functions/errorFunc'
+import { toast } from 'sonner'
 
 function LoginCard(){
 
