@@ -352,7 +352,13 @@ export function OnSquareClick({ square, piece, setSquareStyle, setPiece }) {
 
     const fen = useBoardStore.getState().fen;
     const turn = fen.split(" ")[1];
-    if (piece == null) {
+
+
+
+    updateStyle(setSquareStyle, null);
+    const board = new Chess(fen, { skipValidation: true });
+
+    if (!board.get(square) && piece == null) {
         if (isPremove) {
             setPremove(false);
             addPremove(null);
@@ -363,14 +369,10 @@ export function OnSquareClick({ square, piece, setSquareStyle, setPiece }) {
                 go: moves.length - 1
             })
         }
+    }
+    if (piece == null) {
         return false;
     }
-
-
-
-    updateStyle(setSquareStyle, null);
-    const board = new Chess(fen, { skipValidation: true });
-
 
     const myPiece = board.get(piece);
     if (board.get(square)?.color === myPiece.color && turn === myPiece.color) {

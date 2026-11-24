@@ -37,7 +37,7 @@ function onSquareRightClick(setSquareStyle) {
             go: moves.length - 1
         })
     }
-    updateStyle(setSquareStyle);
+    // updateStyle(setSquareStyle);
 }
 
 
