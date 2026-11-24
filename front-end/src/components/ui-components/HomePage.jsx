@@ -472,7 +472,7 @@ function CostumGames({ mainType, setMainType, topRated, gameType, setGameType, s
         <div className="w-full flex flex-col gap-6 mt-2 relative">
           <div className={`w-full h-full z-50 absolute items-center justify-center ${mainType === "search" ? "flex flex-col gap-4" : "hidden"}`}>
             <h1 className="text-6xl">Searching For Opponent ...</h1>
-            <img src={logo}></img>
+            <img src={logo} className="max-h-14 max-w-14 animate-bounce"></img>
           </div>
           <div className={`grid grid-cols-3 gap-2 md:gap-4 w-full ${mainType === "search" ? " opacity-35" : ""}`}>
             <GameModeCard
