@@ -8,10 +8,9 @@ import { AuthContext } from "../../contexts/AuthContext"
 import { toast } from "sonner"
 
 
-export default function SingleUser ( { currUser, setSuccessMessage, getPlayers, users, nameTodelete, setNameTodelete } ){
+export default function SingleUser ( { currUser, getPlayers, users, nameTodelete, setNameTodelete } ){
 
     const [ image, setImage ] = useState(null)
-    const [ timer, setTimer ] = useState()
     const { username } = useContext(AuthContext)
     const nav = useNavigate()
 
@@ -79,8 +78,7 @@ export default function SingleUser ( { currUser, setSuccessMessage, getPlayers, 
                         { <Pen strokeWidth={1} className='text-gray-400 bg-secondary border-[1px] border-border_color lg:mt-2 lg:m-2 mr-1 2xl:w-[45px] w-[25px] 
                         h-[25px] 2xl:h-[40px]  rounded-md p-1 2xl:p-2 cursor-pointer' onClick={ () => { setUpConfirmation(currUser, "modifyDialog")} }  /> }
 
-                            <Dialogs nameTodelete={nameTodelete} setNameTodelete={setNameTodelete} 
-                            setSuccessMessage={setSuccessMessage}  timer={timer} setTimer={setTimer} getPlayers={ getPlayers } user={ users }/>
+                            <Dialogs nameTodelete={nameTodelete} setNameTodelete={setNameTodelete} getPlayers={ getPlayers } user={ users }/>
 
                             { currUser.username === username ? <></> : currUser.role === 'USER'
                                 ? <ChevronsUp strokeWidth={1} className='text-gray-400 bg-secondary border-[1px] border-border_color lg:mt-2 lg:m-2 mr-1 2xl:w-[45px] w-[25px] h-[25px] 2xl:h-[40px]  rounded-md p-1 2xl:p-2 cursor-pointer' onClick={() => { setUpConfirmation(currUser, "promoteDialog")}} />
