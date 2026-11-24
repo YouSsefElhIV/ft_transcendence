@@ -21,21 +21,15 @@ import { defaultPieces } from "react-chessboard";
 // ------------------------------------[ endSound ]----------------------------------
 
 
-function onSquareRightClick(square, piece, setSquareStyle, squareStyle) {
-    const from = useBoardStore.getState().from;
-    const to = useBoardStore.getState().to;
+function onSquareRightClick(setSquareStyle) {
     const isPremove = useBoardStore.getState().isPremove;
     const moves = useBoardStore.getState().moves;
     const isGhost = useBoardStore.getState().isGhost;
-    // updateStyle(setSquareStyle);
 
     if (isPremove || isGhost) {
         setPremove(false);
         setGhost(false);
-        // setPremoveTo(null);
-        // setPremoveFrom(null);
         addPremove(null);
-        // console.log
         setBoard({
             fen: moves[moves.length - 1].fen,
             to: moves[moves.length - 1].to,
@@ -44,43 +38,6 @@ function onSquareRightClick(square, piece, setSquareStyle, squareStyle) {
         })
     }
     updateStyle(setSquareStyle);
-
-    // setSquareStyle(prev => {
-
-    //     if (prev[square.square]) {
-    //         if (square.square == from || square.square == to) {
-    //             if (prev[square.square].backgroundColor == "rgba(255,238,140,.5)") {
-    //                 return {
-    //                     ...prev,
-    //                     [square.square]: {
-    //                         backgroundColor: "rgba(255, 0, 0, 0.6)",
-    //                     }
-    //                 }
-    //             }
-    //             else {
-    //                 return {
-    //                     ...prev,
-    //                     [square.square]: {
-    //                         backgroundColor: "rgba(255,238,140,.5)",
-    //                     }
-    //                 }
-    //             }
-    //         }
-    //         // else {
-    //         //     const newStyle = {...prev};
-    //         //     delete newStyle[square.square];
-    //         //     return newStyle;
-    //         // }
-    //     }
-    //     else {
-    //         return {
-    //             ...prev,
-    //             [square.square]: {
-    //                 backgroundColor: "rgba(5, 5, 5, 0.6)",
-    //             }
-    //         }
-    //     }
-    // })
 }
 
 

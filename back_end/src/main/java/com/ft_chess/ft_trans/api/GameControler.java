@@ -430,9 +430,11 @@ public class GameControler {
         return ResponseEntity.ok().body("Settings update successfully");
     }
 
-    @GetMapping("/{gameId}/chat")
-    public Object getGameChat(@PathVariable Long gameId, @CookieValue("accessToken") String cookie,
+    @GetMapping("/{gameType}/{gameId}/chat")
+    public Object getGameChat(@PathVariable Long gameId, @PathVariable String gameType, @CookieValue("accessToken") String cookie,
             @RequestParam(defaultValue = "0") Integer pageNumber) {
+
+        String GameKey = "Games:" + gameType + ":" + gameId;
 
         try {
             Long userId = (long) 0;
@@ -450,33 +452,18 @@ public class GameControler {
             // if (pageN >= Integer.MAX_VALUE) {
 
             // }
-            PageRequest pagination = PageRequest.of(pageN, 10);
+            PageRequest pagination = PageRequest.of(pageN, 20);
 
-            if (redis.hasKey("Games:rapid:" + gameId)) {
-                Long whiteId = Long.parseLong(redis.opsForHash().get("Games:rapid:" + gameId, "whiteId").toString());
-                Long blackId = Long.parseLong(redis.opsForHash().get("Games:rapid:" + gameId, "blackId").toString());
+            if (Boolean.TRUE.equals(redis.hasKey(GameKey))) {
+                Long whiteId = Long.parseLong(redis.opsForHash().get(GameKey, "whiteId").toString());
+                Long blackId = Long.parseLong(redis.opsForHash().get(GameKey, "blackId").toString());
                 if (whiteId.equals(userId) || blackId.equals(userId)) {
                     type = "game";
                     gameChat = chatRepo.findByRoomIdAndType(gameId, type, pagination);
                 } else
                     gameChat = chatRepo.findByRoomIdAndType(gameId, type, pagination);
-            } else if (redis.hasKey("Games:bullet:" + gameId)) {
-                Long whiteId = Long.parseLong(redis.opsForHash().get("Games:bullet:" + gameId, "whiteId").toString());
-                Long blackId = Long.parseLong(redis.opsForHash().get("Games:bullet:" + gameId, "blackId").toString());
-                if (whiteId.equals(userId) || blackId.equals(userId))
-                    type = "game";
-
-                gameChat = chatRepo.findByRoomIdAndType(gameId, type, pagination);
-            } else if (redis.hasKey("Games:blitz:" + gameId)) {
-                Long whiteId = Long.parseLong(redis.opsForHash().get("Games:blitz:" + gameId, "whiteId").toString());
-                Long blackId = Long.parseLong(redis.opsForHash().get("Games:blitz:" + gameId, "blackId").toString());
-                if (whiteId.equals(userId) || blackId.equals(userId)) {
-                    type = "game";
-                }
-
-                gameChat = chatRepo.findByRoomIdAndType(gameId, type, pagination);
             } else {
-                gameChat = chatRepo.findByRoomIdAndType(gameId, type, pagination);
+                gameChat = chatRepo.findByRoomIdForGame(gameId, pagination);
             }
 
             if (gameChat.isEmpty())

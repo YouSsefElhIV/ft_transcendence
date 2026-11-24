@@ -618,7 +618,6 @@ public class WebSocketController {
         if (!redis.hasKey(GameKey))
             return;
 
-        // DateTimeFormatter format = DateTimeFormatter.ofPattern("HH:mm");
         ProfanityFilter filter = new ProfanityFilter();
 
         Map<String, String> data = new HashMap<>();
@@ -630,7 +629,6 @@ public class WebSocketController {
                 data.put("message", "You have been bannd for sending message in this game");
                 message.convertAndSendToUser(username, "/topic/game/" + gameType + "/" + gameId + "/status", data);
 
-                // banned the user in database here !!!!!!!!!!!!
 
                 return;
             }
