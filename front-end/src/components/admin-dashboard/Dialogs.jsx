@@ -4,7 +4,7 @@ import { Ban, ChevronsDown, ChevronsUp, OctagonPause, Pen, TimerOff, Trash } fro
 import { toast } from 'sonner'
 
 
-export default function Dialogs({nameTodelete, setNameTodelete, setSuccessMessage, timer, setTimer, getPlayers}) {
+export default function Dialogs({nameTodelete, setNameTodelete, getPlayers}) {
 
     const [ date, setDate ] = useState(new Date().toISOString().split('T')[0])
     const [ time, setTime ] = useState(new Date().toISOString().split('T')[1].split('.')[0  ])
@@ -21,13 +21,6 @@ export default function Dialogs({nameTodelete, setNameTodelete, setSuccessMessag
         bullet: true
     })
 
-    const successFunc = (msg, setSuccessMessage, timer, setTimer) => {
-                setSuccessMessage(msg)
-                clearTimeout(timer);
-                setTimer(setTimeout(() => {
-                    setSuccessMessage("");
-                }, 4000))}
-
     const deleteUser = async () => {
         const deleteDialog = document.getElementById("deleteDialog")
         deleteDialog.close()
@@ -41,9 +34,9 @@ export default function Dialogs({nameTodelete, setNameTodelete, setSuccessMessag
                 }
             })
             getPlayers()
-            successFunc("User has been removed", setSuccessMessage, timer, setTimer)
+            toast.success("User has been removed")
         }catch(e){
-            toast.error(e.message);
+            toast.error("Failed to delete the user");
         }
     }
 
@@ -58,9 +51,9 @@ export default function Dialogs({nameTodelete, setNameTodelete, setSuccessMessag
                 username: nameTodelete
             })
             getPlayers()
-            successFunc("User has been banned", setSuccessMessage, timer, setTimer)
+            toast.success("User has been banned")
         }catch(e){
-            toast.error(e.message);
+            toast.error("Failed to ban the user");
         }
     }
 
@@ -75,9 +68,9 @@ export default function Dialogs({nameTodelete, setNameTodelete, setSuccessMessag
                 username: nameTodelete
             })
             getPlayers()
-            successFunc("User has been unbanned", setSuccessMessage, timer, setTimer)
+            toast.success("User has been unbanned")
         }catch(e){
-            toast.error(e.message);
+            toast.error("Failed to unban the user");
         }
     }
 
@@ -93,9 +86,9 @@ export default function Dialogs({nameTodelete, setNameTodelete, setSuccessMessag
                 username: name
             })
             getPlayers()
-            successFunc("User has become an admin", setSuccessMessage, timer, setTimer)
+            toast.success("the user has become an admin")
         }catch(e){
-            toast.error(e.message);
+            toast.error("Failed to promote the user");
         }
     }
 
@@ -137,9 +130,9 @@ export default function Dialogs({nameTodelete, setNameTodelete, setSuccessMessag
                 bullet: newElo.bullet
             })
             getPlayers()
-            successFunc("User's elo has been updated", setSuccessMessage, timer, setTimer)
+            toast.success("the user elo has been updated")
         }catch(e){
-            toast.error(e.message);
+            toast.error("Failed to change the user's elo");
         }
     }
 
@@ -156,15 +149,11 @@ export default function Dialogs({nameTodelete, setNameTodelete, setSuccessMessag
                 username: name
             })
             getPlayers()
-            successFunc("User has lost his privileges as admin", setSuccessMessage, timer, setTimer)
+            toast.success("User has his lost privileges as admin")
         }catch(e){
-            toast.error(e.message);
+            toast.error("Failed to demote the user");
         }
     }
-
-    // this should first valdate the date it should be todays date and valid and construct it to send one data not 2 seperate ones.
-    // validate it in the backend as well ofc.
-    // then send  the info, username and suspend time. the date and time.
 
     const suspendUser = async (name) => {
         const dialog = document.getElementById("suspendDialog")
@@ -188,9 +177,9 @@ export default function Dialogs({nameTodelete, setNameTodelete, setSuccessMessag
                     suspendTime: `${date}T${time}` // bug here if null
                 })
                 getPlayers()
-                successFunc("User has been suspended", setSuccessMessage, timer, setTimer)
+                toast.success("User has been suspended")
             }catch(e){
-                toast.error(e.message);
+                toast.error("Failed to suspend the user");
             }
         }
     }
@@ -207,13 +196,11 @@ export default function Dialogs({nameTodelete, setNameTodelete, setSuccessMessag
                 username: name
             })
             getPlayers()
-            successFunc("suspend has been lifted", setSuccessMessage, timer, setTimer)
+            toast.success("suspend has been lifted")
         }catch(e){
-            toast.error(e.message);
+            toast.error("Failed to unsuspend the user");
         }
     }
-
-    // handle if the timeout is less than 5 minutes or time invalid, each need to show an error at the bottom with a valid message
 
     const initTime = (value) => {
         
