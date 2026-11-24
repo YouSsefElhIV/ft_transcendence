@@ -4,9 +4,6 @@ import MyLabel from "../ui-components/MyLabel";
 import ErrorComponent from "../ui-components/ErrorComponent";
 import { useEffect, useState } from "react";
 import api from "../AuthComponents/axiosInstance";
-import SuccessPopUp from "../admin-dashboard/SuccessPopUp";
-import ErrorPopUp from "../admin-dashboard/ErrorPopUp";
-import { successFunc, errorFunc } from "../functions/errorFunc";
 import { toast } from "sonner";
 
 
@@ -27,11 +24,6 @@ export default function GeneralSettings( { isOauth2Account }){
 
     const [ twoFa, setTwoFa ] = useState(null)
     const [ showTwoFa, setShowTwoFa ] = useState(true)
-
-    const [ successMessage, setSuccessMessage ] = useState("")
-    const [ errorMessage, setErrorMessage ] = useState("")
-    const [ successTimer, setSuccessTimer ] = useState(null)
-    const [ errorTimer, setErrorTimer ] = useState(null)
 
     const isValidPassword = (password) => {
         return password.length >= 8 &&
@@ -65,7 +57,7 @@ export default function GeneralSettings( { isOauth2Account }){
 
         if (currentPassword.length > 0 && currentPassword === newPassword){
             setEmptyNewPassword(true)
-            errorFunc(null, "choose another password", null, setErrorMessage, errorTimer, setErrorTimer)
+            toast.error("choose another password")
         } else if (passwordsValid()){
             try{
                 const response = await api.post("/settings/update-password",{
@@ -85,16 +77,15 @@ export default function GeneralSettings( { isOauth2Account }){
                 input1.value = ""
                 input2.value = ""
                 input3.value = ""
-
-                successFunc("Password has been updated successfully", setSuccessMessage, successTimer, setSuccessTimer)
+                toast.success("Password has been updated successfully")
                 
             }catch(e){
                 if (e?.response?.data === "Same password")
-                    errorFunc(null, "choose another password", null, setErrorMessage, errorTimer, setErrorTimer)
+                    toast.error("choose another password")
                 else if (e?.response?.data === "Incorrect password")
-                    errorFunc(null, "Incorrect password", null, setErrorMessage, errorTimer, setErrorTimer)
+                    toast.error("Incorrect password")
                 else
-                    errorFunc(null, "password failed to update", null, setErrorMessage, errorTimer, setErrorTimer)
+                    toast.error("password failed to update")
             }
         }
         button.disabled = false
@@ -116,15 +107,14 @@ export default function GeneralSettings( { isOauth2Account }){
 
             setTwoFa(value)
             if (value === true)
-                successFunc("Two-Factore authentication has been enabled", setSuccessMessage, successTimer, setSuccessTimer)
+                toast.success("Two-Factore authentication has been enabled")
             else if (value === false)
-                successFunc("Two-Factore authentication has been disabled", setSuccessMessage, successTimer, setSuccessTimer)
+                toast.success("Two-Factore authentication has been disabled")
         }catch (e){
-            toast.error(e.message);
             if (e?.response?.data === "Invalid password")
-                errorFunc(null, "Wrong password", null, setErrorMessage, errorTimer, setErrorTimer)
+                toast.error("Wrong password")
             else
-                errorFunc(null, "Two-Factore authentication failed to update", null, setErrorMessage, errorTimer, setErrorTimer)
+                toast.error("Two-Factore authentication failed to update")
 
         }
     }
@@ -152,9 +142,6 @@ export default function GeneralSettings( { isOauth2Account }){
         <>
             {/* this is for the password */}
             <div className="p-5 gap-3 flex flex-col">
-                { successMessage && <SuccessPopUp successMessage={ successMessage } /> }
-                { errorMessage && <ErrorPopUp errorMessage={ errorMessage } /> }
-
                 <div className="p-3 rounded-md bg-secondary border-[1px] border-border_color">
 
                     <div className="flex gap-2 items-center">
