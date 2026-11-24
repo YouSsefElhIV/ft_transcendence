@@ -126,7 +126,7 @@ The application combines a modern frontend with a robust backend architecture, p
 - Player rating management. (Zakaria)
 - Account suspension and banning. (Youssef)
 - spectator mode. (Zakaria)
-- game chat && basic friends char. (Zakaria)
+- game chat && basic friends chat. (Zakaria)
 - Admin Dashboard. (Youssef)
 - Leaderboard. (Youssef)
 
