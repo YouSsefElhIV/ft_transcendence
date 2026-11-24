@@ -23,12 +23,16 @@ import java.util.Map;
 import java.util.Map.Entry;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.TimeUnit;
 import java.time.LocalDateTime;
 import java.time.temporal.Temporal;
 import java.time.Duration;
 
 import javax.swing.text.html.parser.Entity;
 
+import org.redisson.api.RLock;
+import org.redisson.api.RedissonClient;
 import org.springframework.data.redis.core.Cursor;
 import org.springframework.data.redis.core.ScanOptions;
 import org.springframework.data.redis.core.StringRedisTemplate;
@@ -52,6 +56,7 @@ public class traceGame {
     private final EloRepo eloRepo;
     private final RatingService ratingService;
     private Map<String, Integer> lastCount = new HashMap<String, Integer>();
+    private final RedissonClient redissonClient;
 
     @Scheduled(fixedDelay = 1000)
     @Transactional
@@ -78,15 +83,20 @@ public class traceGame {
             Long gameId = Long.parseLong(parts[1]);
             String gameType = parts[2];
             String gameKey = "Games:" + gameType + ":" + gameId;
-            String lockKey = "Lock:" + gameId;
+            String lockKey = "Lock:" + gameType + ":" + gameId;
+            RLock lock = redissonClient.getLock(lockKey);
+            boolean acquired = false;
 
-            Boolean acquired = redis.opsForValue()
-                    .setIfAbsent(lockKey, lockId, Duration.ofSeconds(10));
-            if (Boolean.FALSE.equals(acquired)) {
-                continue;
-            }
+            // Boolean acquired = redis.opsForValue()
+            // .setIfAbsent(lockKey, lockId, Duration.ofSeconds(10));
+            // if (Boolean.FALSE.equals(acquired)) {
+            // continue;
+            // }
 
             try {
+                acquired = lock.tryLock(500, TimeUnit.MILLISECONDS);
+                if (Boolean.FALSE.equals(acquired))
+                    continue;
 
                 Map<String, String> res = new HashMap<>();
 
@@ -186,12 +196,12 @@ public class traceGame {
                 }
 
                 redis.opsForZSet().remove(OfflineKey, player);
-            } catch (IllegalStateException e) {
-                // System.out.println(e);
-                redis.opsForZSet().remove(OfflineKey, player);
+            } catch (InterruptedException e) {
+                e.printStackTrace();
             } finally {
-                if (lockId.equals(redis.opsForValue().get("Lock:" + gameId)))
-                    redis.unlink("Lock:" + gameId);
+                if (acquired && lock.isHeldByCurrentThread()) {
+                    lock.unlock();
+                }
             }
         }
 
@@ -211,6 +221,9 @@ public class traceGame {
             String MoveKey = "Moves:" + game.getGameType() + ":" + game.getGameId();
             String MoveHistoryKey = MoveKey + ":SAN";
             String lockId = UUID.randomUUID().toString();
+            String lockKey = "Lock:" + game.getGameType() + ":" + game.getGameId();
+            RLock lock = redissonClient.getLock(lockKey);
+            boolean acquired = false;
 
             Map<Object, Object> redisGame = redis.opsForHash().entries(GameKey);
             Map<Object, Object> redisMoves = redis.opsForHash().entries(MoveKey);
@@ -239,12 +252,16 @@ public class traceGame {
                 System.out.println("White Time is ==> " + remind);
             }
             if (remind <= 0) {
-                boolean isLocked = redis.opsForValue().setIfAbsent("Lock:" + GameKey.split(":")[2], lockId,
-                        Duration.ofSeconds(10));
-                if (Boolean.FALSE.equals(isLocked))
-                    continue;
+                // boolean isLocked = redis.opsForValue().setIfAbsent("Lock:" +
+                // GameKey.split(":")[2], lockId,
+                // Duration.ofSeconds(10));
+                // if (Boolean.FALSE.equals(isLocked))
+                // continue;
 
                 try {
+                    acquired = lock.tryLock(500, TimeUnit.MILLISECONDS);
+                    if (Boolean.FALSE.equals(acquired))
+                        continue;
                     remind = (long) 0;
                     game.setStatus("FINISHED");
                     Moves lastMove = moveRepo.findTopByGameIdOrderByMoveIdDesc(game.getGameId());
@@ -269,7 +286,7 @@ public class traceGame {
 
                         response.put("wtime", redisMoves.get("whiteTime").toString());
                         response.put("btime", "0");
-                
+
                         // response.put("welo", res.get("white").toString());
                         // response.put("belo", res.get("black").toString());
                     } else {
@@ -305,10 +322,11 @@ public class traceGame {
                     redis.unlink(MoveKey);
                     redis.unlink(MoveHistoryKey);
                     redis.unlink("Games:" + game.getGameType() + ":" + game.getGameId() + ":moveCount");
+                } catch (Exception e) {
+                    e.printStackTrace();
                 } finally {
-                    // redis.unlink("Lock:" + GameKey.split(":")[2]);
-                    if (lockId.equals(redis.opsForValue().get("Lock:" + GameKey.split(":")[2])))
-                        redis.unlink("Lock:" + GameKey.split(":")[2]);
+                    if (acquired && lock.isHeldByCurrentThread())
+                        lock.unlock();
                 }
             }
         }
@@ -358,14 +376,20 @@ public class traceGame {
                 LocalDateTime starTime = wiatingGame.getTimeStamp();
                 Long timout = Duration.between(starTime, LocalDateTime.now()).toSeconds();
                 String gameType = wiatingGame.getGameType();
-                String lockId = UUID.randomUUID().toString();
 
-                boolean locked = redis.opsForValue()
-                        .setIfAbsent("Lock:" + gameId, lockId, Duration.ofSeconds(10));
-                if (Boolean.FALSE.equals(locked))
-                    continue;
+                String lockKey = "Lock:" + gameType + ":" + gameId;
+                RLock lock = redissonClient.getLock(lockKey);
+                boolean acquired = false;
+
+                // boolean locked = redis.opsForValue()
+                //         .setIfAbsent("Lock:" + gameId, lockId, Duration.ofSeconds(10));
+                // if (Boolean.FALSE.equals(locked))
+                //     continue;
 
                 try {
+                    acquired = lock.tryLock(500, TimeUnit.MILLISECONDS);
+                    if (Boolean.FALSE.equals(acquired))
+                        continue;
                     if (timout >= 10) {
                         Map<String, String> res = new HashMap<>();
                         Long resTime = Math.abs(timout - 40);
@@ -388,9 +412,11 @@ public class traceGame {
                         // redis.unlink("Lock:" + gameId);
                         redis.unlink("Games:" + gameType + ":" + gameId + ":moveCount");
                     }
+                } catch (Exception e) {
+                    e.printStackTrace();
                 } finally {
-                    if (lockId.equals(redis.opsForValue().get("Lock:" + gameId)))
-                        redis.unlink("Lock:" + gameId);
+                    if (acquired && lock.isHeldByCurrentThread())
+                        lock.unlock();
                 }
             }
         }
