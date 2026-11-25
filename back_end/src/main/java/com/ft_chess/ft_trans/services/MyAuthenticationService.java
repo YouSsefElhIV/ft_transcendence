@@ -200,6 +200,7 @@ public class MyAuthenticationService {
         
         String redisKey = "register:" + req.email(); 
         template.opsForHash().put(redisKey, "username", req.username());
+        // hash this shit
         template.opsForHash().put(redisKey, "password", req.password());
 
         template.expire(redisKey, Duration.ofHours(12));
@@ -293,6 +294,7 @@ public class MyAuthenticationService {
         
         String redisKey = "register:" + req.email();
         String username = (String) template.opsForHash().get(redisKey, "username");
+        // already hashed so no need to re hash it when storing it below...
         String password = (String) template.opsForHash().get(redisKey, "password");
 
         Users user = new Users();
@@ -1045,6 +1047,9 @@ public class MyAuthenticationService {
 
         Pageable userPage = PageRequest.of(pageNo, pageSize);
         if (searchFor != null && searchFor.length() > 0){
+            System.out.println("old seachFor == " + searchFor);
+            searchFor = searchFor.replaceAll("%", "!%").replaceAll("_", "!_");
+            System.out.println("new seachFor == " + searchFor);
             Page<PlayerRecord> users = userRepo.findPlayer(searchFor, sortBy, userPage);
 
             return ResponseEntity.status(200).body(users);

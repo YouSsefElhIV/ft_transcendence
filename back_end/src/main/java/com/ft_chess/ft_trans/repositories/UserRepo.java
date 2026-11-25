@@ -71,7 +71,6 @@ public interface UserRepo extends JpaRepository<Users, Long>{
     @Query(value="""
      SELECT * from (
         SELECT u.username AS username,
-        u.image AS image,
         MAX(CASE WHEN e.rating_type = :ratingType
                  THEN e.rating_value END) AS elo,
         ROW_NUMBER() OVER (
@@ -80,7 +79,7 @@ public interface UserRepo extends JpaRepository<Users, Long>{
         ) AS rank
     FROM users u
     JOIN elo e ON u.user_id = e.player_id
-    GROUP BY u.user_id, u.username, u.image ) players_found
+    GROUP BY u.user_id, u.username ) players_found
     where players_found.username LIKE CONCAT('%', :username, '%') ESCAPE '!'
     ORDER BY players_found.elo DESC
     """, 

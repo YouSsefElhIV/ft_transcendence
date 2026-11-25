@@ -31,16 +31,12 @@ export default function AdminPanel() {
 
         try {
             setLoading(true)
-            let findUserCleaned = findUser
-            if (findUser!=  null && findUser.length > 0){
-                findUserCleaned = findUser.replaceAll("%", "!%").replaceAll("_", "!_")
-            }
 
             const response = await api.get(`/admin/get-users`, {
                 params: {
                     pageNo,
                     sortBy: sortBy,
-                    searchFor: findUserCleaned,
+                    searchFor: findUser,
                     sortDirection: sortDirection
                 }
             })
