@@ -256,15 +256,15 @@ public class GameService {
     }
 
     @Transactional
-    // @Async // <- I can remove this !!
     public void saveGame(Long gameId, String gameType, String fen, Side turn, Map<Object, Object> gameRedis, String san) {
         String GameKey = "Games:" + gameType + ":" + gameId;
         String MoveKey = "Moves:" + gameType + ":" + gameId;
         String MoveHistoryKey = MoveKey + ":SAN";
 
-        List<String> MoveHistory = redis.opsForList().range(MoveKey + ":SAN", 0, -1);
+        List<String> MoveHistory = redis.opsForList().range(MoveHistoryKey, 0, -1);
 
-        Games game = gameRepo.findByGameId(gameId)
+
+        Games game = gameRepo.findByGameIdAndType(gameId, gameType)
                 .orElseThrow(() -> new IllegalStateException("No game are Waiting in DB!!!"));
         Map<Object, Object> moveRedis = redis.opsForHash().entries(MoveKey);
         long btime = 600000;
@@ -279,8 +279,10 @@ public class GameService {
                     .toMillis();
         }
 
-        if (game.getStatus().equals("WAITING"))
-            game.setStatus("PLAYING");
+        if (MoveHistory.size() >= 1) {
+            if (game.getStatus().equals("WAITING"))
+                game.setStatus("PLAYING");
+        }
 
         if (chess.isCheckMate(fen)) {
 

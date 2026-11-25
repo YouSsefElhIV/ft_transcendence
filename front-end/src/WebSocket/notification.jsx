@@ -43,8 +43,6 @@ export function Notification({setAuthenticated}) {
             // console.log(JSON.parse(msg.body));
             const body = JSON.parse(msg.body);
             setNotificationType(body.type);
-            if (isTrue(sound_effects))
-                play("notificaion");
             if (body.type === "match") {
                 addSizeOfNotification();
                 toast(body.user + " send you a challeng !", {

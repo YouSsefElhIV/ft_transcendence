@@ -151,6 +151,10 @@ public class WebSocketController {
                     if (moveData.get("san").equals("O-O") || moveData.get("san").equals("O-O-O"))
                         msg.setEffect("castle");
 
+                    if (moveData.get("san").contains("+")) {
+                        msg.setEffect("check");
+                    }
+
                     if ("white".equals(turn)) {
                         Object w = redis.opsForHash().get(GameKey, "white");
                         if (w != null && !w.equals(principal.getName())) {
@@ -852,6 +856,11 @@ public class WebSocketController {
         String lockKey = "Lock:" + gameType + ":" + gameId;
         RLock lock = redissonClient.getLock(lockKey);
         Boolean acquired = false;
+        String MoveKey = "Moves:" + gameType + ":" + gameId;
+        String GameKey = "Games:" + gameType + ":" + gameId;
+        String MoveHistoryKey = MoveKey + ":SAN";
+
+        Map<Object, Object> gameRedis = redis.opsForHash().entries(GameKey);
 
         try {
             acquired = lock.tryLock(500, TimeUnit.MILLISECONDS);
@@ -871,9 +880,38 @@ public class WebSocketController {
                 if ("WAITING".equals(game.getStatus())) {
 
                     if (game.getBlackId().equals(user.getUserId()) || game.getWhiteId().equals(user.getUserId())) {
+
+                    Map<Object, Object> moveRedis = redis.opsForHash().entries(MoveKey);
+                    long btime = 600000;
+                    long wtime = 600000;
+                    long timenow = 0;
+                    if (moveRedis.containsKey("time")) {
+                        Long lastMove = Long.parseLong(moveRedis.get("time").toString());
+                        timenow = System.currentTimeMillis() - lastMove;
+                    } else {
+                        timenow = Duration
+                                .between(LocalDateTime.parse(gameRedis.get("gameTime").toString()), LocalDateTime.now())
+                                .toMillis();
+                    }
+                    Long prevBTime = moveRedis.containsKey("blackTime")
+                            ? Long.parseLong(moveRedis.get("blackTime").toString())
+                            : Long.parseLong(gameRedis.get("blackTime").toString());
+                    Long prevWTime = moveRedis.containsKey("whiteTime")
+                            ? Long.parseLong(moveRedis.get("whiteTime").toString())
+                            : Long.parseLong(gameRedis.get("whiteTime").toString());
+                    if (!moveRedis.containsKey("blackTime")) {
+                        wtime = Math.max(0, prevWTime - timenow);
+                        btime = prevBTime;
+                    } else {
+                        wtime = prevWTime;
+                        btime = Math.max(0, prevBTime - timenow);
+                    }
+
                         res.put("message", "The game before start!");
                         res.put("status", "ABORTED");
                         res.put("message", "The game is Aborted");
+                        res.put("wtime", Long.toString(wtime));
+                        res.put("btime", Long.toString(btime));
                         message.convertAndSend("/topic/game/" + gameType + "/" + gameId + "/status", res);
                         int row = gameRepo.deleteByGameId(Long.valueOf(gameId));
                         System.out.println("Deleted rows: " + row);
@@ -903,11 +941,6 @@ public class WebSocketController {
 
                 Map<String, String> res = new HashMap<>();
 
-                String GameKey = "Games:" + gameType + ":" + gameId;
-
-                String MoveKey = "Moves:" + gameType + ":" + gameId;
-                String MoveHistoryKey = MoveKey + ":SAN";
-                Map<Object, Object> gameRedis = redis.opsForHash().entries(GameKey);
 
                 if (game.getBlackId().equals(user.getUserId())) {
                     ratingService.WinnerRating(game.getWhiteId(), game.getBlackId(), game.getGameId(), "white",
@@ -1034,6 +1067,7 @@ public class WebSocketController {
                 }
             }
         } catch (Exception e) {
+            e.printStackTrace(); 
             Map<String, String> res = new HashMap<>();
             res.put("status", "Error");
             res.put("message", "This game doesn't exist");

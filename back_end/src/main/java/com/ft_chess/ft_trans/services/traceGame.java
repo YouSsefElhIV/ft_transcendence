@@ -87,12 +87,6 @@ public class traceGame {
             RLock lock = redissonClient.getLock(lockKey);
             boolean acquired = false;
 
-            // Boolean acquired = redis.opsForValue()
-            // .setIfAbsent(lockKey, lockId, Duration.ofSeconds(10));
-            // if (Boolean.FALSE.equals(acquired)) {
-            // continue;
-            // }
-
             try {
                 acquired = lock.tryLock(500, TimeUnit.MILLISECONDS);
                 if (Boolean.FALSE.equals(acquired))
@@ -148,7 +142,7 @@ public class traceGame {
                         res.put("wtime", String.valueOf(wtime));
                         res.put("btime", String.valueOf(btime));
 
-                        res.put("winner", "black");
+                        res.put("winner", gameRaw.get("black").toString());
 
                         message.convertAndSend("/topic/game/" + gameType + "/" + gameId + "/status", res);
                         redis.unlink(gameKey);
@@ -187,7 +181,7 @@ public class traceGame {
                         res.put("message", "Opponent has fled. Victory by default.");
                         res.put("wtime", String.valueOf(wtime));
                         res.put("btime", String.valueOf(btime));
-                        res.put("winner", "white");
+                        res.put("winner", gameRaw.get("white").toString());
                         message.convertAndSend("/topic/game/" + gameType + "/" + gameId + "/status", res);
                         // message.convertAndSend("/topic/game/" + gameType + "/" + gameId + "/status",
                         // res);
@@ -374,6 +368,9 @@ public class traceGame {
         if (allWiatingGames != null && !allWiatingGames.isEmpty()) {
             for (int i = 0; i < allWiatingGames.size(); i++) {
                 Games wiatingGame = allWiatingGames.get(i);
+                if (!wiatingGame.getStatus().equals("WAITING")) {
+                    continue;
+                }
                 Long gameId = wiatingGame.getGameId();
 
                 LocalDateTime starTime = wiatingGame.getTimeStamp();
