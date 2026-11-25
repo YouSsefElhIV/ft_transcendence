@@ -24,6 +24,8 @@ export default function useGame(gameId, gameType, endRef) {
 
 
   const { Websocket, connect, session } = useWebsocket();
+  const sound_effect = useGameSettingStore(state => state.sound_effect);
+
   const nav = useNavigate();
   // const status = useStatusStore(state => state.status);
   // const GameStatus = useGameStore(state => state.status);
@@ -179,6 +181,10 @@ export default function useGame(gameId, gameType, endRef) {
           setTime("black", body.btime);
           setTime("white", body.wtime);
 
+          if (isTrue(sound_effect)) {
+            play("gameOver");
+          }
+
           localStorage.removeItem("time");
           localStorage.removeItem("status");
           localStorage.removeItem("player");
@@ -191,6 +197,9 @@ export default function useGame(gameId, gameType, endRef) {
 
           setGameStatus("FINISHED"); // old DRAW
           setGameMessage(body.message);
+          if (isTrue(sound_effect)) {
+            play("gameOver");
+          }
 
           localStorage.removeItem("time");
           localStorage.removeItem("status");
@@ -234,6 +243,10 @@ export default function useGame(gameId, gameType, endRef) {
           // });
           setGameStatus("ABORTED");
           setGameMessage(body.message);
+          
+          if (isTrue(sound_effect)) {
+            play("gameOver");
+          }
         }
         if (body.status == "PLAYING") {
           resetStatus();

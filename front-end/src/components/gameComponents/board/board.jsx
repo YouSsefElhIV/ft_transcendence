@@ -144,8 +144,6 @@ export default function Board() {
     function squarClick(args) {
         if (OnSquareClick({ ...args, piece, setSquareStyle, setPiece })) {
 
-            // setSquareStyle({});
-
             setPiece(null);
             const promotion = onPieceDrop({ sourceSquare: piece, targetSquare: args.square, Websocket });
             if (promotion) {
@@ -153,19 +151,6 @@ export default function Board() {
             }
         }
         else {
-            // let isExist = false;
-
-            // for (const key of Object.keys(squareStyle)) {
-            //     if (key == args.square)
-            //         isExist = true;
-            // }
-            // if (isExist) {
-            //     setSquareStyle(prev => {
-            //         const next = { ...prev };
-            //         delete next[args.square];
-            //         return next;
-            //     });
-            // }
             onPieceClick({ ...args, setSquareStyle, setPiece });
         }
     }

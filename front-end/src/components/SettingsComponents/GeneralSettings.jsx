@@ -77,7 +77,6 @@ export default function GeneralSettings( { isOauth2Account }){
                 input1.value = ""
                 input2.value = ""
                 input3.value = ""
-
                 toast.success("Password has been updated successfully")
                 
             }catch(e){
@@ -143,7 +142,6 @@ export default function GeneralSettings( { isOauth2Account }){
         <>
             {/* this is for the password */}
             <div className="p-5 gap-3 flex flex-col">
-
                 <div className="p-3 rounded-md bg-secondary border-[1px] border-border_color">
 
                     <div className="flex gap-2 items-center">

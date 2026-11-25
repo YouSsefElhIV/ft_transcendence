@@ -14,7 +14,7 @@ import FriendsTab from "./FriendsTab"
 import StatsTab from "./StatsTab"
 import { AuthContext } from '../../contexts/AuthContext'
 import { toast } from "sonner"
-import logo from '../../assets/images/logo.png'
+import logo from '../../assets/images/logo.png';
 
 
 export default function Profile ( ){
@@ -36,13 +36,11 @@ export default function Profile ( ){
                 {
                     responseType: "blob"
                 })
-
-                console.log("games == " + response?.data)
                 setImage(URL.createObjectURL(imageResponse?.data))
 
     
             }catch(e){
-                toast.error("Failed to get the profile data, please try again later");
+                toast.error(e.message);
                 nav("/home")
             }
         }

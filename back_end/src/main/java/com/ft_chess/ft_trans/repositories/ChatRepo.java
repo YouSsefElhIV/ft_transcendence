@@ -15,7 +15,22 @@ import java.util.Optional;
 
 public interface ChatRepo extends JpaRepository<Chat, Long> {
 
-  Page<Chat> findByRoomIdAndType(Long roomId, String type, PageRequest pagination);
+  @Query("""
+      SELECT c FROM Chat c
+       WHERE c.roomId = :roomId
+       AND c.type = :type
+       ORDER BY c.time
+      """)
+  Page<Chat> findByRoomIdAndType(@Param("roomId") Long roomId, @Param("type") String type, PageRequest pagination);
+
+  @Query("""
+    SELECT c FROM Chat c
+    WHERE c.roomId = :roomId
+    AND (c.type = 'game' OR c.type = 'spectators')
+    ORDER BY c.time
+  """)
+
+  Page<Chat> findByRoomIdForGame(@Param("roomId") Long roomId, PageRequest pagination);
 
   Page<Chat> findByRoomId(Long roomId, PageRequest pagination);
 

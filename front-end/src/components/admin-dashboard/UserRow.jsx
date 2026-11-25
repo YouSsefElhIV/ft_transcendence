@@ -20,8 +20,8 @@ export default function UserRow ( { loading, users, getPlayers } ){
                         No user found
                     </div>
                 : users.map( (currUser) =>  (
-                    <SingleUser key={currUser.email} currUser={currUser}
-                    getPlayers={getPlayers} users={users} nameTodelete={ nameTodelete } setNameTodelete={ setNameTodelete }  />
+                    <SingleUser key={currUser.email} currUser={currUser} getPlayers={getPlayers} users={users}
+                    nameTodelete={ nameTodelete } setNameTodelete={ setNameTodelete }  />
                 ))
             }
         </>

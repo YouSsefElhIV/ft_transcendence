@@ -21,6 +21,19 @@ import { play } from "../../../utils/audio";
 
 
 export function onPieceDrop({ sourceSquare, targetSquare, Websocket }) {
+    if (
+        typeof sourceSquare !== "string" ||
+        typeof targetSquare !== "string" ||
+        sourceSquare.length !== 2 ||
+        targetSquare.length !== 2
+    ) {
+        console.warn("Invalid drop:", {
+            sourceSquare,
+            targetSquare
+        });
+
+        return;
+    }
     const { whitePlayer, blackPlayer } = usePlayer.getState();
 
     const id = useGameStore.getState().id;
@@ -35,7 +48,7 @@ export function onPieceDrop({ sourceSquare, targetSquare, Websocket }) {
     const gameType = useGameStore.getState().gameType;
     const isPlayer = whitePlayer.isYou || blackPlayer.isYou;
     if (!isPlayer)
-        return ;
+        return;
 
 
     // ---------[ Piece promotion logic ]---------
@@ -70,7 +83,7 @@ export function onPieceDrop({ sourceSquare, targetSquare, Websocket }) {
 
         const color = board.get(sourceSquare).color;
         if (turn == "w" && blackPlayer.isYou) {
-            if (color == "b" && !isGhost && sourceSquare != targetSquare) {
+            if (color === "b" && !isGhost && sourceSquare != targetSquare) {
                 try {
 
                     const kingSquare = board.findPiece({ type: 'k', color: 'w' })[0];
@@ -207,7 +220,7 @@ export function onPieceDrop({ sourceSquare, targetSquare, Websocket }) {
                         board.put(oldPiece, sourceSquare);
                     }
 
-                    const moves = board.move({ from: sourceSquare, to: targetSquare, promotion: QUEEN, verbose: true});
+                    const moves = board.move({ from: sourceSquare, to: targetSquare, promotion: QUEEN, verbose: true });
                     if (moves) {
                         board.load(fen, { skipValidation: true });
                         board.remove(sourceSquare);
@@ -333,19 +346,33 @@ export function OnSquareClick({ square, piece, setSquareStyle, setPiece }) {
 
     // I need to make same style for the move style !!!!!!!
     const sound_effects = useGameSettingStore.getState().sound_effects;
+    const isPremove = useBoardStore.getState().isPremove;
+    const moves = useBoardStore.getState().moves;
 
 
     const fen = useBoardStore.getState().fen;
     const turn = fen.split(" ")[1];
-    if (piece == null) {
-        return false;
-    }
 
 
 
     updateStyle(setSquareStyle, null);
     const board = new Chess(fen, { skipValidation: true });
 
+    if (!board.get(square) && piece == null) {
+        if (isPremove) {
+            setPremove(false);
+            addPremove(null);
+            setBoard({
+                fen: moves[moves.length - 1].fen,
+                to: moves[moves.length - 1].to,
+                from: moves[moves.length - 1].from,
+                go: moves.length - 1
+            })
+        }
+    }
+    if (piece == null) {
+        return false;
+    }
 
     const myPiece = board.get(piece);
     if (board.get(square)?.color === myPiece.color && turn === myPiece.color) {

@@ -23,16 +23,14 @@ public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
 
     @Override
     public void registerStompEndpoints(StompEndpointRegistry registry) {
-        // registry.addEndpoint("/ws");
-        registry.addEndpoint("/ws").setAllowedOriginPatterns("*").addInterceptors(new socketHandsheckInterceptor());
-        // registry.addEndpoint("/ss")
+        registry.addEndpoint("/ws").setAllowedOriginPatterns("https://localhost:*",
+            "https://2Chess.ma",
+            "https://www.2Chess.ma").addInterceptors(new socketHandsheckInterceptor());
     }
 
     @Override
     public void configureMessageBroker(MessageBrokerRegistry registry) {
         registry.enableSimpleBroker("/topic", "/queue").setHeartbeatValue(new long[]{10000, 10000}).setTaskScheduler(schedule.messageBrokerScheduler());
-        // registry.enableSimpleBroker("/topic", "/queue");
-        // registry.enableSimpleBroker("/topic", "/queue");
         registry.setApplicationDestinationPrefixes("/app");
         registry.setUserDestinationPrefix("/private");
     }

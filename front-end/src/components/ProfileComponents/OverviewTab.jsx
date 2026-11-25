@@ -110,7 +110,7 @@ export default function OverviewTab( { setTabSelected, playerData } ){
                                                     : ( (game.opponentColor === 'white' && game.results === 'white win') || (game.opponentColor === 'black' && game.results === 'black win') )
                                                     ? "LOST" : "WIN"
                                                  }
-                                                date={game.timestamp.split('T')[0]} type={ game.gameType } gameId={game.game_id} key={game.game_id} />)
+                                                date={game.timestamp.split('T')[0]} type={ game.gameType } key={game.game_id} />)
                                 }
 
                         </div>

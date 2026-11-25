@@ -36,7 +36,7 @@ export default function Dialogs({nameTodelete, setNameTodelete, getPlayers}) {
             getPlayers()
             toast.success("User has been removed")
         }catch(e){
-            toast.error("Failed to delete the user");
+            toast.error("Failed to remove the player, please try again later");
         }
     }
 
@@ -70,7 +70,7 @@ export default function Dialogs({nameTodelete, setNameTodelete, getPlayers}) {
             getPlayers()
             toast.success("User has been unbanned")
         }catch(e){
-            toast.error("Failed to unban the user");
+            toast.error("Failed to unban, please try again later");
         }
     }
 
@@ -86,9 +86,9 @@ export default function Dialogs({nameTodelete, setNameTodelete, getPlayers}) {
                 username: name
             })
             getPlayers()
-            toast.success("the user has become an admin")
+            toast.success("User has become an admin")
         }catch(e){
-            toast.error("Failed to promote the user");
+            toast.error("Failed promote user, please try again later");
         }
     }
 
@@ -130,9 +130,9 @@ export default function Dialogs({nameTodelete, setNameTodelete, getPlayers}) {
                 bullet: newElo.bullet
             })
             getPlayers()
-            toast.success("the user elo has been updated")
+            toast.success("User's elo has been updated")
         }catch(e){
-            toast.error("Failed to change the user's elo");
+            toast.error("Failed to update the elo, please try again");
         }
     }
 
@@ -149,9 +149,9 @@ export default function Dialogs({nameTodelete, setNameTodelete, getPlayers}) {
                 username: name
             })
             getPlayers()
-            toast.success("User has his lost privileges as admin")
+            toast.success("User has lost his privileges as admin")
         }catch(e){
-            toast.error("Failed to demote the user");
+            toast.error("Failed to revoke privileges, please try again later");
         }
     }
 
@@ -179,7 +179,7 @@ export default function Dialogs({nameTodelete, setNameTodelete, getPlayers}) {
                 getPlayers()
                 toast.success("User has been suspended")
             }catch(e){
-                toast.error("Failed to suspend the user");
+                toast.error("Failed to suspend, please try again later");
             }
         }
     }
@@ -198,9 +198,11 @@ export default function Dialogs({nameTodelete, setNameTodelete, getPlayers}) {
             getPlayers()
             toast.success("suspend has been lifted")
         }catch(e){
-            toast.error("Failed to unsuspend the user");
+            toast.error("Failed to unsuspend, please try again later");
         }
     }
+
+    // handle if the timeout is less than 5 minutes or time invalid, each need to show an error at the bottom with a valid message
 
     const initTime = (value) => {
         

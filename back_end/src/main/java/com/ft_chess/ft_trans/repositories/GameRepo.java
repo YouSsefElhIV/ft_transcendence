@@ -38,8 +38,15 @@ public interface GameRepo extends JpaRepository<Games, Long> {
             """)
     List<Games> findAllPlayingGameByPlayerId(@Param("playerId") Long playerId);
 
+
     @Modifying 
     @Query("DELETE FROM Games g WHERE g.gameId = :gameId")
     int deleteByGameId(@Param("gameId") Long gameId);
 
+
+    @Query("""
+        SELECT g FROM Games g
+        WHERE g.gameType = :type AND g.gameId = :id
+    """)
+    Optional<Games> findByGameIdAndType(@Param("id") Long id, @Param("type") String type);
 }

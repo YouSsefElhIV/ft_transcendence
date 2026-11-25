@@ -4,7 +4,6 @@ import { useState, useEffect, useContext } from "react";
 import { validateUsername } from "../functions/errorFunc";
 import api from "../AuthComponents/axiosInstance";
 import { toast } from "sonner";
-// Keep your existing api import as well.
 
 export default function ProfileSettings() {
 
@@ -38,7 +37,7 @@ export default function ProfileSettings() {
                 setEmptyUsername("");
 
             } catch (e) {
-                toast.error("Failed to get the player's data, please try again later");
+                toast.error("Failed to get the profile data, please try again later");
             }
         };
 
@@ -59,7 +58,7 @@ export default function ProfileSettings() {
             toast.success("Bio has been updated")
 
         }catch(e){
-            toast.error("Failed to update the bio")
+            toast.error("Failed to update the bio");
         }
 
     };
@@ -80,7 +79,6 @@ export default function ProfileSettings() {
             toast.success("Username has been updated")
 
         }catch(e){
-            setSuccessMessage("")
             if (e?.response?.data === "Wrong password")
                 toast.error("Wrong password")
             else if (e?.response?.status === 409)
@@ -130,16 +128,17 @@ export default function ProfileSettings() {
             imageData.append("image", image)
             const response = await api.post("/settings/update-image", imageData)
 
-            toast.success("Picture has been updated")
+            toast.success("Picture has been updated");
             setImage(null)
             
         }catch(e){
-            toast.error("Picture failed to update")
+            toast.error("Picture failed to update");
         }
     }
 
     return (
         <div className="w-full space-y-6">
+
             <dialog id='updateUsername'className='bg-primary mx-auto p-4 rounded-xl border-[1px] border-border_color shadow-2xl backdrop:bg-black/70 max-w-[40%]'>
                 <div className='flex justify-center items-center flex-col'>
                     <h1 className={`text-text_primary font-semibold mb:2 flex justify-start text-[clamp(8px,1vw,12px)] ml-1`}>Please enter your password</h1>

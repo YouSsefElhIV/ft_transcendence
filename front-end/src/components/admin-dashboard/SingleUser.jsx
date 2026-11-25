@@ -25,7 +25,7 @@ export default function SingleUser ( { currUser, getPlayers, users, nameTodelete
                 })
             setImage(URL.createObjectURL(imageResponse?.data))
             }catch(e){
-                toast.error("Failed to fetch the images, please try agai later.");
+                toast.error(e.message);
             }
         }
 

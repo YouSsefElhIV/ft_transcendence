@@ -53,7 +53,7 @@ export default function AdminPanel() {
                 setCurrPage(response?.data?.number)
 
         } catch (e) {
-            toast.error("Failed to get the users, please try again later");
+            toast.error("Failed to load, please try again later");
         } finally {
             setLoading(false)
         }

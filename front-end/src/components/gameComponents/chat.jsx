@@ -46,55 +46,27 @@ export function GetTimeForChat({ time }) {
 
 export default function Chat() {
 
-  const [msg, setMsg] = useState([]);
   const [spectMsg, setSpectMsg] = useState([]);
   const [show, setShow] = useState(0);
   const id = useGameStore(state => state.id);
-  const { whitePlayer, blackPlayer, username } = usePlayer();
+  const { whitePlayer, blackPlayer } = usePlayer();
   const spectators = useGameStore(state => state.spectators);
   const Message = usePlayer(state => state.message);
   const status = useStatusStore(state => state.status);
   const settingRef = useRef(null);
   const GameStatus = useGameStore(state => state.status);
   const gameType = useGameStore(state => state.gameType);
+  const [msg, setMsg] = useState([]);
+  const resignRef = useRef(null);
   let gameOver = false;
   let spec;
 
   const [remindToAbort, setRemindToAbort] = useState(30);
 
-  const [pageNumber, setPageNumber] = useState(0);
-  const [isLast, setIsLast] = useState(false);
-  const [loding, setLoding] = useState(true);
 
   console.log(id);
 
-  useEffect(() => {
-    if (!id)
-      return;
-    const chat = async (pageNumber) => {
-      setLoding(true);
-      try {
-        const res = await api.get(`/v1/game/${id}/chat?pageNumber=${pageNumber}`);
 
-        for (let m of res.data?.message ?? []) {
-          if (m.type === "game") {
-            setMsg(prev => [...prev, m]);
-          }
-          else
-            setSpectMsg(prev => [...prev, m]);
-        }
-
-        setIsLast(isTrue(res.data.isLast));
-        setLoding(false);
-      }
-      catch (e) {
-        toast.error(e.message);
-      }
-    }
-    if (!isLast)
-      chat(pageNumber);
-
-  }, [id, pageNumber])
 
   if (spectators >= 1000) {
     spec = spectators / 1000 + "K";
@@ -108,14 +80,7 @@ export default function Chat() {
     gameOver = true;
   }
 
-  useEffect(() => {
-    setMsg(prev => [...prev, message]);
 
-    if (prvMsg) {
-      setSpectMsg(prev => [...prev, prvMsg]);
-    }
-
-  }, [message, isLast, prvMsg])
 
   const { goFirst, goEnd, goLeft, goRghit } = useMovesHook();
 
@@ -126,77 +91,34 @@ export default function Chat() {
   else if (gameOver)
     showPrivate = true;
 
-  const resignRef = useRef(null);
-  const scrollRef = useRef(null);
 
 
-  function getMsgs() {
-    if (msg == null)
-      return null;
-    const result = msg.map((value, index) => {
-      if (value == null)
-        return null;
+  // function getSpectetorsMsg() {
+  //   if (spectMsg == null || spectMsg.length === 0)
+  //     return;
+  //   const result = spectMsg.map((value, index) => {
+  //     if (value == null)
+  //       return null;
 
-      let position = ""
-      let round = "rounded-r-xl"
+  //     let position = ""
+  //     let round = "rounded-r-xl"
 
-      if (value.username == username) {
-        position = "items-end"
-        round = "rounded-l-xl rounded-br-xl"
-      }
+  //     if (value.username == username) {
+  //       position = "items-end"
+  //       round = "rounded-l-xl rounded-br-xl"
+  //     }
 
-      return (
-        <div key={index} className="flex gap-2 items-start text-sm leading-relaxed py-0.5">
-          <p className="font-semibold shrink-0 flex-none text-bright_golden/90">{value.username}:</p>
-          <p className="break-words whitespace-pre-wrap flex-auto text-text_primary">{value.message}</p>
-        </div>
-      )
-    })
-    return result;
-  }
+  //     return (
+  //       <div key={index} className="flex gap-2 items-start text-sm leading-relaxed py-0.5">
+  //         <p className="font-semibold shrink-0 flex-none text-bright_golden/90">{value.username}:</p>
+  //         <p className="break-words whitespace-pre-wrap flex-auto text-text_primary">{value.message}</p>
+  //       </div>
+  //     )
+  //   })
+  //   return result;
 
-  function getSpectetorsMsg() {
-    if (spectMsg == null || spectMsg.length === 0)
-      return;
-    const result = spectMsg.map((value, index) => {
-      if (value == null)
-        return null;
+  // }
 
-      let position = ""
-      let round = "rounded-r-xl"
-
-      if (value.username == username) {
-        position = "items-end"
-        round = "rounded-l-xl rounded-br-xl"
-      }
-
-      return (
-        <div key={index} className="flex gap-2 items-start text-sm leading-relaxed py-0.5">
-          <p className="font-semibold shrink-0 flex-none text-bright_golden/90">{value.username}:</p>
-          <p className="break-words whitespace-pre-wrap flex-auto text-text_primary">{value.message}</p>
-        </div>
-      )
-    })
-    return result;
-
-  }
-
-  const getScroll = (e) => {
-    const target = e.target;
-
-    if (target.scrollHeight <= target.clientHeight + target.scrollTop + 1) {
-      const newEle = document.createElement('h6');
-      if (!isLast) {
-        newEle.textContent = "LODING ..........";
-        newEle.className = "font-bold bg-red-600 text-center";
-        setPageNumber((prev) => prev + 1);
-      }
-      else if (isLast) {
-        newEle.textContent = " END ";
-        newEle.className = "font-bold bg-red-600 text-center";
-      }
-    }
-  }
 
 
   useEffect(() => {
@@ -213,11 +135,7 @@ export default function Chat() {
     };
   }, []);
 
-  useEffect(() => {
-    if (!scrollRef.current)
-      return;
-    scrollRef.current?.lastElementChild?.scrollIntoView();
-  }, [msg, spectMsg])
+
 
 
   useEffect(() => {
@@ -228,6 +146,8 @@ export default function Chat() {
       }, 1000);
       if (remindToAbort < 0)
         clearInterval(timer);
+
+      return () => { clearInterval(timer) }
     }
   }, [status, gameOver])
 
@@ -251,7 +171,7 @@ export default function Chat() {
               ${show === 1 ? "font-semibold text-bright_golden bg-bright_golden/10" : "text-text_secondary hover:text-text_primary"}
               ${showPrivate ? "" : "hidden"}`}
             onClick={() => { setShow(1) }}>
-            Private
+            Spectators
           </button>
           <button
             className={`xl:hidden px-3 py-1 text-sm rounded-md transition-colors
@@ -269,8 +189,6 @@ export default function Chat() {
 
       {/* Messages */}
       <div
-        ref={scrollRef}
-        onScroll={getScroll}
         className="w-full min-h-0 flex-1 px-3 py-2 flex flex-col gap-2
           overflow-y-auto scrollbar-thin scrollbar-thumb-golden/50 scrollbar-track-transparent"
       >
@@ -285,41 +203,24 @@ export default function Chat() {
         )}
 
         {Message}
+        <div className={show === 0 ? "flex flex-col min-h-0 flex-1" : "hidden"}>
+          <PlayersChat msg={msg} setMsg={setMsg} id={id} gameType={gameType} />
+        </div>
 
-        {show === 0 ? (<>
-          <div className="flex justify-center items-center gap-3 my-1">
-            <div className="h-px flex-1 bg-gradient-to-r from-transparent to-bright_golden/60"></div>
-            <p className="text-[11px] font-semibold tracking-widest text-bright_golden/80 uppercase">Chat</p>
-            <div className="h-px flex-1 bg-gradient-to-l from-transparent to-bright_golden/60"></div>
-          </div>
-          <div className="flex-1 overflow-y-auto scrollbar-none flex flex-col">
-            {getMsgs()}
-          </div>
-        </>
-        ) : ("")}
+        <div className={show === 1 ? "flex flex-col min-h-0 flex-1" : "hidden"}>
+          <SpectatorsChat spectMsg={spectMsg} setSpectMsg={setSpectMsg} id={id} gameType={gameType} />
+        </div>
 
-        {show === 1 ? (
-          <>
-            <div className="flex justify-center items-center gap-3 my-1">
-              <div className="h-px flex-1 bg-gradient-to-r from-transparent to-bright_golden/60"></div>
-              <p className="text-[11px] font-semibold tracking-widest text-bright_golden/80 uppercase">Spectators</p>
-              <div className="h-px flex-1 bg-gradient-to-l from-transparent to-bright_golden/60"></div>
-            </div>
-            <div className="flex-1 overflow-y-auto scrollbar-none flex flex-col">
-              {getSpectetorsMsg()}
-            </div>
-          </>
-        ) : ("")}
 
-        {show === 2 ? (<>
+
+        <div className={show === 2 ? "flex flex-col min-h-0 flex-1" : "hidden"}>
           <div className="flex justify-center items-center gap-3 my-1">
             <div className="h-px flex-1 bg-gradient-to-r from-transparent to-bright_golden/60"></div>
             <p className="text-[11px] font-semibold tracking-widest text-bright_golden/80 uppercase">Moves</p>
             <div className="h-px flex-1 bg-gradient-to-l from-transparent to-bright_golden/60"></div>
           </div>
           <MoveList />
-        </>
-        ) : ("")}
+        </div>
       </div>
 
       {show === 0 && (whitePlayer.isYou || blackPlayer.isYou) ? (
@@ -345,4 +246,188 @@ export default function Chat() {
       <SettingsDialog settingRef={settingRef} key={`Settings-${gameType}-${id}`}></SettingsDialog>
     </div>
   )
+}
+
+
+
+function PlayersChat({ msg, setMsg, id, gameType }) {
+  const [chatNumber, setChatNumber] = useState(0);
+  const [isLast, setIsLast] = useState(false);
+  const [loding, setLoding] = useState(true);
+  const chatRef = useRef(null);
+
+  const { message } = useInput("/topic/game/" + gameType + "/" + id + "/chat");
+
+  useEffect(() => {
+    if (!id)
+      return;
+    const chat = async (chatNumber) => {
+      setLoding(true);
+      try {
+        const res = await api.get(`/v1/game/${gameType}/${id}/chat?page=${chatNumber}`);
+        if (res.status === 204)
+          return;
+
+        for (let m of res.data?.message ?? []) {
+          if (m.type === "game") {
+            setMsg(prev => [...prev, m]);
+          }
+        }
+        setIsLast(isTrue(res.data.isLast));
+        setLoding(false);
+      }
+      catch (e) {
+        toast.error(e.message);
+      }
+    }
+    if (!isLast)
+      chat(chatNumber);
+
+  }, [id, chatNumber, gameType])
+
+  useEffect(() => {
+    setMsg(prev => [...prev, message]);
+
+  }, [message])
+
+  useEffect(() => {
+    if (!chatRef.current)
+      return;
+    chatRef.current?.lastElementChild?.scrollIntoView();
+  }, [message])
+
+  return (
+    <>
+      <div className="flex justify-center items-center gap-3 my-1">
+        <div className="h-px flex-1 bg-gradient-to-r from-transparent to-bright_golden/60"></div>
+        <p className="text-[11px] font-semibold tracking-widest text-bright_golden/80 uppercase">Chat</p>
+        <div className="h-px flex-1 bg-gradient-to-l from-transparent to-bright_golden/60"></div>
+      </div>
+      <div className="flex-1 overflow-y-auto scrollbar-none flex flex-col"
+        ref={chatRef}
+        onScroll={(e) => {
+          const { scrollHeight, scrollTop, clientHeight } = e.target;
+
+          if (scrollHeight - scrollTop <= clientHeight + 1 && !loding && !isLast) {
+            const newEle = document.createElement('h6');
+            if (!isLast) {
+              newEle.textContent = "LODING ..........";
+              newEle.className = "font-bold bg-red-600 text-center";
+              setChatNumber((prev) => prev + 1);
+            }
+            else if (isLast) {
+              newEle.textContent = " END ";
+              newEle.className = "font-bold bg-red-600 text-center";
+            }
+          }
+        }}>
+        {/* {getMsgs()} */}
+        <GetMsgs msg={msg} />
+      </div>
+    </>
+  )
+}
+
+
+function SpectatorsChat({ spectMsg, setSpectMsg, id, gameType }) {
+  const [chatNumber, setChatNumber] = useState(0);
+  const [isLast, setIsLast] = useState(false);
+  const [loding, setLoding] = useState(true);
+  const spectRef = useRef(null);
+
+  const { prvMsg } = useInput("/topic/game/" + gameType + "/" + id + "/chat");
+
+  useEffect(() => {
+    if (!id)
+      return;
+    const chat = async (chatNumber) => {
+      setLoding(true);
+      try {
+        const res = await api.get(`/v1/game/${gameType}/${id}/spectator/chat?page=${chatNumber}`);
+        if (res.status === 204)
+          return;
+
+        for (let m of res.data?.message ?? []) {
+          if (m.type === "spectators") {
+            setSpectMsg(prev => [...prev, m]);
+          }
+        }
+        setIsLast(isTrue(res.data.isLast));
+        setLoding(false);
+      }
+      catch (e) {
+      }
+    }
+    if (!isLast)
+      chat(chatNumber);
+
+  }, [id, chatNumber, gameType])
+
+  useEffect(() => {
+    setSpectMsg(prev => [...prev, prvMsg]);
+
+  }, [prvMsg, isLast, gameType, id])
+
+  useEffect(() => {
+    if (!spectRef.current)
+      return;
+    spectRef.current?.lastElementChild?.scrollIntoView();
+  }, [prvMsg])
+
+  return (
+    <>
+      <div className="flex justify-center items-center gap-3 my-1">
+        <div className="h-px flex-1 bg-gradient-to-r from-transparent to-bright_golden/60"></div>
+        <p className="text-[11px] font-semibold tracking-widest text-bright_golden/80 uppercase">Spectators</p>
+        <div className="h-px flex-1 bg-gradient-to-l from-transparent to-bright_golden/60"></div>
+      </div>
+      <div className="flex-1 overflow-y-auto scrollbar-none flex flex-col"
+        ref={spectRef}
+        onScroll={(e) => {
+          const { scrollHeight, scrollTop, clientHeight } = e.target;
+
+          if (scrollHeight - scrollTop <= clientHeight + 1) {
+            const newEle = document.createElement('h6');
+            if (!isLast) {
+              newEle.textContent = "LODING ..........";
+              newEle.className = "font-bold bg-red-600 text-center";
+              setChatNumber((prev) => prev + 1);
+            }
+            else if (isLast) {
+              newEle.textContent = " END ";
+              newEle.className = "font-bold bg-red-600 text-center";
+            }
+          }
+        }}>
+        <GetMsgs msg={spectMsg} />
+      </div>
+    </>
+  )
+}
+
+
+function GetMsgs({ msg }) {
+  const username = usePlayer(state => state.username);
+  if (msg == null)
+    return null;
+  const result = msg.map((value, index) => {
+    if (value == null)
+      return null;
+
+    let position = ""
+    let round = "rounded-r-xl"
+
+    if (value.username == username) {
+      position = "items-end"
+      round = "rounded-l-xl rounded-br-xl"
+    }
+
+    return (
+      <div key={index} className="flex gap-2 items-start text-sm leading-relaxed py-0.5">
+        <p className="font-semibold shrink-0 flex-none text-bright_golden/90">{value.username}:</p>
+        <p className="break-words whitespace-pre-wrap flex-auto text-text_primary">{value.message}</p>
+      </div>
+    )
+  })
+  return result;
 }

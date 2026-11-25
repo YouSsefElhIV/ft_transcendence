@@ -89,7 +89,7 @@ public class MyAuthenticationService {
                 String token = jwtUtils.generate2FaToken(user.getUserId());
                 ResponseCookie twoFaCookie = ResponseCookie.from("2faToken", token)
                     .httpOnly(true)
-                    .secure(false)      // true in production (HTTPS)
+                    .secure(true)      // true in production (HTTPS)
                     .path("/")
                     .maxAge((jwtUtils.extractExpireDate(token).getTime() - System.currentTimeMillis()) / 1000)
                     .sameSite("Lax")
@@ -119,7 +119,7 @@ public class MyAuthenticationService {
         
             ResponseCookie accessCookie = ResponseCookie.from("accessToken", token)
                     .httpOnly(true)
-                    .secure(false)      // true in production (HTTPS)
+                    .secure(true)      // true in production (HTTPS)
                     .path("/")
                     .maxAge((jwtUtils.extractExpireDate(token).getTime() - System.currentTimeMillis()) / 1000)
                     .sameSite("Lax")
@@ -127,7 +127,7 @@ public class MyAuthenticationService {
         
             ResponseCookie refreshCookie = ResponseCookie.from("refreshToken", refreshToken)
                     .httpOnly(true)
-                    .secure(false)      // true in production
+                    .secure(true)      // true in production
                     .path("/")
                     .maxAge((jwtUtils.extractExpireDate(refreshToken).getTime() - System.currentTimeMillis()) / 1000)
                     .sameSite("Lax")
@@ -237,7 +237,7 @@ public class MyAuthenticationService {
                 // make a cookie and return it.
                 ResponseCookie resetCookie = ResponseCookie.from("resetToken", resetToken)
                         .httpOnly(true)
-                        .secure(false)      // true in production (HTTPS)
+                        .secure(true)      // true in production (HTTPS)
                         .path("/")
                         .maxAge((jwtUtils.extractExpireDate(resetToken).getTime() - System.currentTimeMillis()) / 1000)
                         .sameSite("Lax")
@@ -334,7 +334,7 @@ public class MyAuthenticationService {
 
     ResponseCookie accessCookie = ResponseCookie.from("accessToken", token)
             .httpOnly(true)
-            .secure(false)      // true in production (HTTPS)
+            .secure(true)      // true in production (HTTPS)
             .path("/")
             .maxAge((jwtUtils.extractExpireDate(token).getTime() - System.currentTimeMillis()) / 1000)
             .sameSite("Lax")
@@ -342,7 +342,7 @@ public class MyAuthenticationService {
 
     ResponseCookie refreshCookie = ResponseCookie.from("refreshToken", refreshToken)
             .httpOnly(true)
-            .secure(false)      // true in production
+            .secure(true)      // true in production
             .path("/")
             .maxAge((jwtUtils.extractExpireDate(refreshToken).getTime() - System.currentTimeMillis()) / 1000)
             .sameSite("Lax")
@@ -431,7 +431,7 @@ public class MyAuthenticationService {
         
         ResponseCookie accessCookie = ResponseCookie.from("accessToken", "")
         .httpOnly(true)
-        .secure(false)      // true in production (HTTPS)
+        .secure(true)      // true in production (HTTPS)
         .path("/")
         .maxAge(0)
         .sameSite("Lax")
@@ -439,7 +439,7 @@ public class MyAuthenticationService {
 
         ResponseCookie refreshCookie = ResponseCookie.from("refreshToken", "")
         .httpOnly(true)
-        .secure(false)      // true in production
+        .secure(true)      // true in production
         .path("/")
         .maxAge(0)
         .sameSite("Lax")
@@ -473,7 +473,7 @@ public class MyAuthenticationService {
         if (acc.isBanned()){
             ResponseCookie refreshCookie = ResponseCookie.from("refreshToken", "")
                 .httpOnly(true)
-                .secure(false)      // true in production
+                .secure(true)      // true in production
                 .path("/")
                 .maxAge(0)
                 .sameSite("Lax")
@@ -483,7 +483,7 @@ public class MyAuthenticationService {
         if (acc.getSuspendTime() != null && new Date().before(acc.getSuspendTime())){
             ResponseCookie refreshCookie = ResponseCookie.from("refreshToken", "")
                 .httpOnly(true)
-                .secure(false)      // true in production
+                .secure(true)      // true in production
                 .path("/")
                 .maxAge(0)
                 .sameSite("Lax")
@@ -509,7 +509,7 @@ public class MyAuthenticationService {
 
     ResponseCookie accessCookie = ResponseCookie.from("accessToken", token)
             .httpOnly(true)
-            .secure(false)      // true in production (HTTPS)
+            .secure(true)      // true in production (HTTPS)
             .path("/")
             .maxAge((jwtUtils.extractExpireDate(token).getTime() - System.currentTimeMillis()) / 1000)
             .sameSite("Lax")
@@ -517,7 +517,7 @@ public class MyAuthenticationService {
 
     ResponseCookie refreshCookie = ResponseCookie.from("refreshToken", refreshToken)
             .httpOnly(true)
-            .secure(false)      // true in production
+            .secure(true)      // true in production
             .path("/")
             .maxAge((jwtUtils.extractExpireDate(refreshToken).getTime() - System.currentTimeMillis()) / 1000)
             .sameSite("Lax")
@@ -557,14 +557,14 @@ public class MyAuthenticationService {
         if (acc.isBanned() || ( acc.getSuspendTime() != null && new Date().before(acc.getSuspendTime()) )){
             ResponseCookie accessCookie = ResponseCookie.from("accessToken", "")
                 .httpOnly(true)
-                .secure(false)      // true in production
+                .secure(true)      // true in production
                 .path("/")
                 .maxAge(0)
                 .sameSite("Lax")
                 .build();
             ResponseCookie refreshCookie = ResponseCookie.from("refreshToken", "")
                 .httpOnly(true)
-                .secure(false)      // true in production
+                .secure(true)      // true in production
                 .path("/")
                 .maxAge(0)
                 .sameSite("Lax")
@@ -685,7 +685,7 @@ public class MyAuthenticationService {
                     userRepo.save(user);
                 ResponseCookie resetCookie = ResponseCookie.from("resetToken", "")
                     .httpOnly(true)
-                    .secure(false)      // true in production
+                    .secure(true)      // true in production
                     .path("/")
                     .maxAge(0)
                     .sameSite("Lax")
@@ -786,7 +786,7 @@ public class MyAuthenticationService {
             
                     ResponseCookie accessCookie = ResponseCookie.from("accessToken", token)
                             .httpOnly(true)
-                            .secure(false)      // true in production (HTTPS)
+                            .secure(true)      // true in production (HTTPS)
                             .path("/")
                             .maxAge((jwtUtils.extractExpireDate(token).getTime() - System.currentTimeMillis()) / 1000)
                             .sameSite("Lax")
@@ -794,7 +794,7 @@ public class MyAuthenticationService {
                 
                     ResponseCookie refreshCookie = ResponseCookie.from("refreshToken", refreshToken)
                             .httpOnly(true)
-                            .secure(false)      // true in production
+                            .secure(true)      // true in production
                             .path("/")
                             .maxAge((jwtUtils.extractExpireDate(refreshToken).getTime() - System.currentTimeMillis()) / 1000)
                             .sameSite("Lax")
@@ -802,7 +802,7 @@ public class MyAuthenticationService {
 
                     ResponseCookie emailCookie = ResponseCookie.from("oauth2Register", "")
                             .httpOnly(true)
-                            .secure(false)      // true in production
+                            .secure(true)      // true in production
                             .path("/")
                             .maxAge(0)
                             .sameSite("Lax")
@@ -810,7 +810,7 @@ public class MyAuthenticationService {
 
                     ResponseCookie sessionCookie = ResponseCookie.from("JSESSIONID", "")
                             .httpOnly(true)
-                            .secure(false)      // true in production
+                            .secure(true)      // true in production
                             .path("/")
                             .maxAge(0)
                             .sameSite("Lax")
@@ -945,21 +945,21 @@ public class MyAuthenticationService {
                         // make a cookie and return it.
                         ResponseCookie accessCookie = ResponseCookie.from("accessToken", accessToken)
                                 .httpOnly(true)
-                                .secure(false)      // true in production (HTTPS)
+                                .secure(true)      // true in production (HTTPS)
                                 .path("/")
                                 .maxAge((jwtUtils.extractExpireDate(accessToken).getTime() - System.currentTimeMillis()) / 1000)
                                 .sameSite("Lax")
                                 .build();
                         ResponseCookie refreshCookie = ResponseCookie.from("refreshToken", refreshToken)
                                 .httpOnly(true)
-                                .secure(false)      // true in production (HTTPS)
+                                .secure(true)      // true in production (HTTPS)
                                 .path("/")
                                 .maxAge((jwtUtils.extractExpireDate(refreshToken).getTime() - System.currentTimeMillis()) / 1000)
                                 .sameSite("Lax")
                                 .build();
                         ResponseCookie twoFaCookie = ResponseCookie.from("2faToken", "")
                                 .httpOnly(true)
-                                .secure(false)      // true in production (HTTPS)
+                                .secure(true)      // true in production (HTTPS)
                                 .path("/")
                                 .maxAge(0)
                                 .sameSite("Lax")
