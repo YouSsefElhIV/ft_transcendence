@@ -6,9 +6,15 @@ rm -rif /etc/nginx/sites-available/default /etc/nginx/sites-enabled/default
 ln -s /etc/nginx/sites-available/2Chess.conf /etc/nginx/sites-enabled/2Chess.conf
 
 cat > /etc/nginx/sites-available/2Chess.conf << EOF 
+
 map \$http_upgrade \$connection_upgrade {
     default upgrade;
     ""      close;
+}
+
+map \$http_x_forwarded_host \$forwarded_port {
+    default "";
+    "" 4343;
 }
 
 server {
@@ -46,6 +52,29 @@ server {
         proxy_read_timeout 3600s;
         proxy_send_timeout 3600s;
         proxy_buffering off;
+
+        proxy_pass http://spring:8080;
+    }
+
+    location /oauth2/authorization {
+        proxy_http_version 1.1;
+        proxy_set_header Host \$http_host;
+        proxy_set_header X-Real-IP \$remote_addr;
+        proxy_set_header X-Forwarded-For \$proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto \$scheme;
+        # proxy_set_header X-Forwarded-Port 4343;
+        proxy_set_header X-Forwarded-Port \$forwarded_port;
+
+
+        proxy_pass http://spring:8080;
+    }
+    location /login/oauth2 {
+        proxy_http_version 1.1;
+        proxy_set_header Host \$http_host;
+        proxy_set_header X-Real-IP \$remote_addr;
+        proxy_set_header X-Forwarded-For \$proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto \$scheme;
+        proxy_set_header X-Forwarded-Port \$forwarded_port;
 
         proxy_pass http://spring:8080;
     }

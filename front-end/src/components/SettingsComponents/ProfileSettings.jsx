@@ -1,5 +1,5 @@
 
-import { SquarePen, User, Check, EyeClosed, Eye, CircleUserRound } from "lucide-react";
+import { SquarePen, User, Check, EyeClosed, Eye, CircleUserRound, Loader } from "lucide-react";
 import { useState, useEffect, useContext } from "react";
 import { validateUsername } from "../functions/errorFunc";
 import api from "../AuthComponents/axiosInstance";
@@ -21,6 +21,7 @@ export default function ProfileSettings() {
     const [ show, setShow ] = useState(false)
 
     const [ password, setPassword ] = useState("")
+    const [ loading, setLoading ] = useState(false)
 
     useEffect(() => {
 
@@ -110,7 +111,7 @@ export default function ProfileSettings() {
             setImageError("invalid image: image should be max 5MB")
         }
         else if (file.type !== "image/jpeg" && file.type !== "image/png"){
-            setImageError("invalid image: image should be .png or .jpeg")
+            setImageError("invalid image: image should be .png or .jpeg or jpg")
         }
         else{
             setImageError("")
@@ -123,6 +124,7 @@ export default function ProfileSettings() {
         if (image === null)
             return;
         try{
+            setLoading(true)
             const imageData = new FormData()
 
             imageData.append("image", image)
@@ -132,7 +134,9 @@ export default function ProfileSettings() {
             setImage(null)
             
         }catch(e){
-            toast.error("Picture failed to update");
+            toast.error("Picture failed to update: e?.response?.data");
+        }finally{
+            setLoading(false)
         }
     }
 
@@ -176,22 +180,34 @@ export default function ProfileSettings() {
                 </div>
 
                 <div className="space-y-2">
-                    <input type="file" onChange={(e) => { setImage(e.target.files[0]); validateImage(e.target.files[0]) }} accept="image/png, image/jpeg"
+                    <input type="file" onChange={(e) => { setImage(e.target.files[0]); validateImage(e.target.files[0]) }} accept="image/png, image/jpeg, image/jpg"
                         className="w-full rounded-lg border border-border_color bg-[#10182B] px-4 py-3 sm:text-sm text-[10px] text-text_primary outline-none transition-colors placeholder:text-[#777b9b] focus:border-[#997E25]"/>
                     { imageError && <label className="text-error_text text-[8px]"> { imageError } </label>}
                 </div>
 
                 <div className="mt-5 flex justify-end">
-                    <button
-                        id="updatePicture"
-                        onClick={() => updateImage()}
-                        disabled={image === null || imageError.length > 0}
-                        className="flex text-[clamp(6px,1vw,10px)] text-text_primary font-bold border-[1px] border-border_color 
-                        bg-light_golden p-2 rounded-md m-2 hover:opacity-80 hover:text-primary disabled:opacity-50 disabled:cursor-not-allowed gap-1 disabled:text-text_primary"
-                    >
-                        <Check size={14} />
-                        Update picture
-                    </button>
+                    {
+                        loading === true ? 
+                        <button
+                            disabled={true}
+                            className="flex text-[clamp(6px,1vw,10px)] text-text_primary font-bold border-[1px] border-border_color 
+                            bg-light_golden p-2 rounded-md m-2 hover:opacity-80 hover:text-primary disabled:opacity-50 disabled:cursor-not-allowed gap-1 disabled:text-text_primary"
+                        >
+                            <Loader size={14} />
+                            loading...
+                        </button>                        
+                        :
+                        <button
+                            id="updatePicture"
+                            onClick={() => updateImage()}
+                            disabled={image === null || imageError.length > 0}
+                            className="flex text-[clamp(6px,1vw,10px)] text-text_primary font-bold border-[1px] border-border_color 
+                            bg-light_golden p-2 rounded-md m-2 hover:opacity-80 hover:text-primary disabled:opacity-50 disabled:cursor-not-allowed gap-1 disabled:text-text_primary"
+                        >
+                            <Check size={14} />
+                            Update picture
+                        </button>
+                    }
                 </div>
 
             </div>

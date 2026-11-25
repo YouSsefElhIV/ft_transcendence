@@ -334,25 +334,31 @@ public class ProfileService {
 
     public ResponseEntity<?> updatePicture(HttpServletRequest request, MultipartFile image) throws IOException {
         
+        System.out.println("Filename: " + image.getOriginalFilename());
+System.out.println("Content type: " + image.getContentType());
+System.out.println("Size: " + image.getSize());
+
         if (image == null || image.isEmpty())
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Missing image");
 
+System.out.println("image not empty");
+
         if (image.getSize() > 5 * 1024 * 1024)
             return ResponseEntity.status(HttpStatus.PAYLOAD_TOO_LARGE).body("Image too large");
-        
+System.out.println("not too large");
         String imageType = image.getContentType();
         
         if (imageType == null || (!imageType.equals("image/png") && !imageType.equals("image/jpeg") ))
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Wrong image type");
-
+System.out.println("forma is good");
         BufferedImage imageBuffered = ImageIO.read(image.getInputStream());
 
         if (imageBuffered == null)
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Invalid image");
-
-        if (imageBuffered.getHeight() > 1024 || imageBuffered.getWidth() > 1024 || (long)imageBuffered.getHeight() * imageBuffered.getWidth() > 1024L * 1024L)
+System.out.println("valid after buffering");
+        if (imageBuffered.getHeight() > 4096 || imageBuffered.getWidth() > 4096 || (long)imageBuffered.getHeight() * imageBuffered.getWidth() > 4096L * 4096L)
             return ResponseEntity.status(HttpStatus.PAYLOAD_TOO_LARGE).body("Image too large");
-
+System.out.println("size is good again");
         String format;
         try (ImageInputStream input = ImageIO.createImageInputStream( new ByteArrayInputStream(image.getBytes()) ) ) {
 
@@ -361,7 +367,7 @@ public class ProfileService {
             if (!readers.hasNext()) {
                 return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Invalid image");
             }
-
+System.out.println("its valid does have a next");
             ImageReader reader = readers.next();
 
             try {
@@ -374,6 +380,7 @@ public class ProfileService {
 
         if (!format.equals("png") && !format.equals("jpeg"))
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Invalid image");
+        System.out.println("valid format");
         String imageDir = "/app/uploads/images";
         File dir = new File(imageDir);
 
@@ -392,7 +399,7 @@ public class ProfileService {
             if (token != null){
                 Users user = userRepo.getUsersByUserId(jwtUtils.extractUserId(token)).orElseThrow( () -> new UsernameNotFoundException("User not found"));
 
-                String imageName = UUID.randomUUID() + (format.equals("png") ? ".png" : ".jpeg");
+                String imageName = UUID.randomUUID() + (format.equals("png") ? ".png" : format.equals("jpeg") ? ".jpeg" : ".jpg");
                 Path imagePath = Paths.get("/app/uploads/images/" + imageName);
 
                 Files.write(imagePath, image.getBytes());
@@ -411,6 +418,7 @@ public class ProfileService {
                 return ResponseEntity.status(HttpStatus.OK).body("Image has been updated");
             }
         }
+        System.out.println("BRUUH");
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Bad request");
     }
 
@@ -433,7 +441,7 @@ public class ProfileService {
         MediaType imageType;
         if (imageName.endsWith(".png"))
             imageType = MediaType.IMAGE_PNG;
-        else if (imageName.endsWith(".jpeg"))    
+        else if (imageName.endsWith(".jpeg") || imageName.endsWith(".jpg"))    
             imageType = MediaType.IMAGE_JPEG;
         else
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body("image not found");
