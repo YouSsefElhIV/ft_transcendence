@@ -365,6 +365,7 @@ public class GameControler {
             // game.printGame();
             return game;
         } catch (Exception e) {
+            e.printStackTrace();
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Something is Wrong in your request");
         }
     }
@@ -432,15 +433,13 @@ public class GameControler {
 
     @GetMapping("/{gameType}/{gameId}/chat")
     public Object getGameChat(@PathVariable Long gameId, @PathVariable String gameType, @CookieValue("accessToken") String cookie,
-            @RequestParam(defaultValue = "0") Integer pageNumber) {
+            @RequestParam(defaultValue = "0") Integer page) {
 
         String GameKey = "Games:" + gameType + ":" + gameId;
 
         try {
             Long userId = (long) 0;
-            String type = "spectators";
-
-            Page<Chat> gameChat = null;
+            // String type = "spectators";
 
             if (!jwt.validatToken(cookie)) {
                 return ResponseEntity.status(403).body("Unauthorized!");
@@ -448,23 +447,27 @@ public class GameControler {
                 userId = jwt.extractUserId(cookie);
             }
 
-            Integer pageN = pageNumber >= 0 ? pageNumber : 0;
-            // if (pageN >= Integer.MAX_VALUE) {
+            Games isGameInDB = gameRepo.findByGameIdAndType(Long.valueOf(gameId), gameType).orElse(null);
+            if (isGameInDB == null) {
+                return ResponseEntity.status(404).body("Game doesn't exist !");
+            }
 
-            // }
+            Integer pageN = page >= 0 ? page : 0;
             PageRequest pagination = PageRequest.of(pageN, 20);
 
-            if (Boolean.TRUE.equals(redis.hasKey(GameKey))) {
-                Long whiteId = Long.parseLong(redis.opsForHash().get(GameKey, "whiteId").toString());
-                Long blackId = Long.parseLong(redis.opsForHash().get(GameKey, "blackId").toString());
-                if (whiteId.equals(userId) || blackId.equals(userId)) {
-                    type = "game";
-                    gameChat = chatRepo.findByRoomIdAndType(gameId, type, pagination);
-                } else
-                    gameChat = chatRepo.findByRoomIdAndType(gameId, type, pagination);
-            } else {
-                gameChat = chatRepo.findByRoomIdForGame(gameId, pagination);
-            }
+            // if (Boolean.TRUE.equals(redis.hasKey(GameKey))) {
+            //     Long whiteId = Long.parseLong(redis.opsForHash().get(GameKey, "whiteId").toString());
+            //     Long blackId = Long.parseLong(redis.opsForHash().get(GameKey, "blackId").toString());
+            //     if (whiteId.equals(userId) || blackId.equals(userId)) {
+            //         // type = "game";
+            //         gameChat = chatRepo.findByRoomIdAndType(gameId, type, pagination);
+            //     } else
+            //         gameChat = chatRepo.findByRoomIdAndType(gameId, type, pagination);
+            // } else {
+            //     gameChat = chatRepo.findByRoomIdForGame(gameId, pagination);
+            // }
+            
+            Page<Chat> gameChat =  chatRepo.findByRoomIdAndType(gameId, "game", pagination);
 
             if (gameChat.isEmpty())
                 return ResponseEntity.noContent().build();
@@ -479,11 +482,72 @@ public class GameControler {
 
                 String username = chat.getSenderId() == null ? "deleted"
                         : userRepo.findFirstByUserId(chat.getSenderId()).getUsername();
-                // newChat.setId(chat.getId());
-                // newChat.setMessage(chat.getMessage());
-                // newChat.setTime(chat.getTime() == null ? new Timestamp(0) : chat.getTime());
-                // newChat.setUsername(username);
-                // newChat.setLast(false);
+                newChat.put("id", chat.getId());
+                newChat.put("username", username);
+                newChat.put("message", chat.getMessage());
+                newChat.put("time", chat.getTime());
+                newChat.put("type", chat.getType());
+
+                game.add(newChat);
+            }
+
+            HashMap<String, Object> response = new HashMap<>();
+
+            response.put("message", game);
+            response.put("isLast", gameChat.isLast());
+
+            return ResponseEntity.ok(response);
+        } catch (Exception e) {
+            return ResponseEntity.status(400).body("bad argument");
+        }
+    }
+
+    @GetMapping("/{gameType}/{gameId}/spectator/chat")
+    public Object getGameSpectatorChat(@PathVariable Long gameId, @PathVariable String gameType, @CookieValue("accessToken") String cookie,
+            @RequestParam(defaultValue = "0") Integer page) {
+
+        String GameKey = "Games:" + gameType + ":" + gameId;
+
+        try {
+            Long userId = (long) 0;
+
+            if (!jwt.validatToken(cookie)) {
+                return ResponseEntity.status(403).body("Unauthorized!");
+            } else {
+                userId = jwt.extractUserId(cookie);
+            }
+            
+            Games isGameInDB = gameRepo.findByGameIdAndType(Long.valueOf(gameId), gameType).orElse(null);
+            if (isGameInDB == null) {
+                return ResponseEntity.status(404).body("Game doesn't exist !");
+            }
+
+            Integer pageN = page >= 0 ? page : 0;
+            PageRequest pagination = PageRequest.of(pageN, 20);
+
+            if (Boolean.TRUE.equals(redis.hasKey(GameKey))) {
+                Long whiteId = Long.parseLong(redis.opsForHash().get(GameKey, "whiteId").toString());
+                Long blackId = Long.parseLong(redis.opsForHash().get(GameKey, "blackId").toString());
+                if (whiteId.equals(userId) || blackId.equals(userId)) {
+                    return ResponseEntity.status(403).body("Unauthorized to see spectators chat!");
+                }
+            }
+            
+            Page<Chat> gameChat =  chatRepo.findByRoomIdAndType(gameId, "spectators", pagination);
+
+            if (gameChat.isEmpty())
+                return ResponseEntity.noContent().build();
+
+            // List<ChatDto> res = new ArrayList<>();
+            List<Map<String, Object>> game = new ArrayList<>();
+
+            for (Chat chat : gameChat) {
+                // ChatDto newChat = new ChatDto();
+
+                Map<String, Object> newChat = new HashMap<>();
+
+                String username = chat.getSenderId() == null ? "deleted"
+                        : userRepo.findFirstByUserId(chat.getSenderId()).getUsername();
                 newChat.put("id", chat.getId());
                 newChat.put("username", username);
                 newChat.put("message", chat.getMessage());

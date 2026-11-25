@@ -148,6 +148,8 @@ public class traceGame {
                         res.put("wtime", String.valueOf(wtime));
                         res.put("btime", String.valueOf(btime));
 
+                        res.put("winner", "black");
+
                         message.convertAndSend("/topic/game/" + gameType + "/" + gameId + "/status", res);
                         redis.unlink(gameKey);
                         redis.unlink("Moves:" + gameType + ":" + gameId);
@@ -185,6 +187,7 @@ public class traceGame {
                         res.put("message", "Opponent has fled. Victory by default.");
                         res.put("wtime", String.valueOf(wtime));
                         res.put("btime", String.valueOf(btime));
+                        res.put("winner", "white");
                         message.convertAndSend("/topic/game/" + gameType + "/" + gameId + "/status", res);
                         // message.convertAndSend("/topic/game/" + gameType + "/" + gameId + "/status",
                         // res);
