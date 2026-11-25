@@ -22,9 +22,9 @@ export default function OneFriend( { username, elo}){
 
             }catch(e){
                 toast.error(e.message);
-                // nav("/home")
             }
         }
+
         getImage()
 
     }, [])

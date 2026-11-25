@@ -36,6 +36,8 @@ export default function Profile ( ){
                 {
                     responseType: "blob"
                 })
+
+                console.log("games == " + response?.data)
                 setImage(URL.createObjectURL(imageResponse?.data))
 
     

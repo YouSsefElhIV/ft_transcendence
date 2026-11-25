@@ -17,6 +17,7 @@ import org.springframework.security.oauth2.client.authentication.OAuth2Authentic
 import org.springframework.security.oauth2.core.oidc.user.OidcUser;
 import org.springframework.security.oauth2.core.user.OAuth2User;
 import org.springframework.security.web.authentication.AuthenticationSuccessHandler;
+import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import com.ft_chess.ft_trans.entities.AccountStatus;
 import com.ft_chess.ft_trans.entities.Player;
@@ -37,8 +38,6 @@ import lombok.AllArgsConstructor;
 @AllArgsConstructor
 public class MyOauth2AuthenticationSuccessHandler implements AuthenticationSuccessHandler{
     
-    @Value ("${app.frontend-url}")
-    private final String frontendUrl;
     private final UserRepo userRepo;
     private final JwtUtils jwtUtils;
     private final TokenRepo tokenRepo;
@@ -82,6 +81,11 @@ public class MyOauth2AuthenticationSuccessHandler implements AuthenticationSucce
     @Override
     public void onAuthenticationSuccess(HttpServletRequest request, HttpServletResponse response,
             Authentication authentication) throws IOException, ServletException {
+
+                String frontendUrl = ServletUriComponentsBuilder
+                    .fromCurrentContextPath()
+                    .build()
+                    .toUriString();
 
                 OAuth2AuthenticationToken provider = (OAuth2AuthenticationToken) authentication;
                 String email = null;
