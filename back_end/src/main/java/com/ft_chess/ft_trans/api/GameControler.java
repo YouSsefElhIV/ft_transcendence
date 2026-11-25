@@ -1,6 +1,5 @@
 package com.ft_chess.ft_trans.api;
 
-import java.sql.Timestamp;
 import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -24,7 +23,6 @@ import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.ft_chess.ft_trans.DTO.ChatDto;
 import com.ft_chess.ft_trans.DTO.GameDto;
 import com.ft_chess.ft_trans.DTO.GameSettingDTO;
 import com.ft_chess.ft_trans.DTO.startGame;
@@ -314,21 +312,10 @@ public class GameControler {
 
             String player = (String) GameRedis.get("white");
 
-            // Calculate Elo rating System
 
-            double whiteEx = Double.parseDouble(GameRedis.get("whiteExSc").toString());
-            double BlackEx = Double.parseDouble(GameRedis.get("blackExSc").toString());
-
-            // game.setBdraw(GameRedis.get("Bdraw").toString());
             game.setBdraw(String.valueOf(Math.round(Double.parseDouble(GameRedis.get("Bdraw").toString()))));
             game.setBlose(String.valueOf(Math.round(Double.parseDouble(GameRedis.get("Blos").toString()))));
             game.setBwin(String.valueOf(Math.round(Double.parseDouble(GameRedis.get("Bwin").toString()))));
-            // game.setBlose(GameRedis.get("Blos").toString());
-            // game.setBwin(GameRedis.get("Bwin").toString());
-
-            // game.setWdraw(GameRedis.get("Wdraw").toString());
-            // game.setWlose(GameRedis.get("Wlos").toString());
-            // game.setWwin(GameRedis.get("Wwin").toString());
 
             game.setWdraw(String.valueOf(Math.round(Double.parseDouble(GameRedis.get("Wdraw").toString()))));
             game.setWlose(String.valueOf(Math.round(Double.parseDouble(GameRedis.get("Wlos").toString()))));
@@ -347,22 +334,6 @@ public class GameControler {
             elo = String.valueOf((int) Double.parseDouble((String) GameRedis.get("blackElo")));
             game.setBelo(elo);
 
-            // player => "color : gameId : game type" => "white:1:rapid";
-            // String keyW = "white:" + game.getId() + ":" + game.getGame_type();
-            // String keyB = "black:" + game.getId() + ":" + game.getGame_type();
-            // if (redis.opsForZSet().score(OfflineKey, keyW) != null) {
-            // game.setPlayerStatus("disconnect");
-            // game.setPlayer("white");
-            // game.setPlayerTime(redis.opsForZSet().score(OfflineKey, keyW).toString());
-            // }
-            // else if (redis.opsForZSet().score(OfflineKey, keyB) != null) {
-            // game.setPlayerStatus("disconnect");
-            // game.setPlayer("black");
-            // game.setPlayerTime(redis.opsForZSet().score(OfflineKey, keyB).toString());
-            // }
-
-            System.out.println("WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW");
-            // game.printGame();
             return game;
         } catch (Exception e) {
             e.printStackTrace();
@@ -376,11 +347,6 @@ public class GameControler {
 
         Map<String, String> res = new HashMap<>();
         Long userId = jwt.extractUserId(cookie);
-
-        // GameSettings gameSetting =
-        // gameSettingRepo.findById(user.getUserId()).orElseThrow(() -> new
-        // UsernameNotFoundException("Game not found!"));
-        // // if (gameSettingsOp.)
 
         GameSettings gameSettings = gameSettingRepo.findByPlayerId(userId).orElseGet(() -> {
             GameSettings setting = new GameSettings();
@@ -401,7 +367,6 @@ public class GameControler {
         res.put("animation", String.valueOf(gameSettings.isAnimation()));
         res.put("theme", String.valueOf(gameSettings.getTheme()));
 
-        // System.out.println(res);
 
         return res;
     }
@@ -410,7 +375,6 @@ public class GameControler {
     public Object saveSetting(@RequestBody GameSettingDTO entity, @CookieValue("accessToken") String cookie) {
         Long userId = jwt.extractUserId(cookie);
 
-        // GameSettings setting = new GameSettings();
         GameSettings setting = gameSettingRepo.findByPlayerId(userId).orElse(null);
         if (setting == null) {
             return ResponseEntity.status(404).body("No setting found !");
@@ -435,16 +399,11 @@ public class GameControler {
     public Object getGameChat(@PathVariable Long gameId, @PathVariable String gameType, @CookieValue("accessToken") String cookie,
             @RequestParam(defaultValue = "0") Integer page) {
 
-        String GameKey = "Games:" + gameType + ":" + gameId;
 
         try {
-            Long userId = (long) 0;
-            // String type = "spectators";
 
             if (!jwt.validatToken(cookie)) {
                 return ResponseEntity.status(403).body("Unauthorized!");
-            } else {
-                userId = jwt.extractUserId(cookie);
             }
 
             Games isGameInDB = gameRepo.findByGameIdAndType(Long.valueOf(gameId), gameType).orElse(null);
@@ -455,18 +414,6 @@ public class GameControler {
             Integer pageN = page >= 0 ? page : 0;
             PageRequest pagination = PageRequest.of(pageN, 20);
 
-            // if (Boolean.TRUE.equals(redis.hasKey(GameKey))) {
-            //     Long whiteId = Long.parseLong(redis.opsForHash().get(GameKey, "whiteId").toString());
-            //     Long blackId = Long.parseLong(redis.opsForHash().get(GameKey, "blackId").toString());
-            //     if (whiteId.equals(userId) || blackId.equals(userId)) {
-            //         // type = "game";
-            //         gameChat = chatRepo.findByRoomIdAndType(gameId, type, pagination);
-            //     } else
-            //         gameChat = chatRepo.findByRoomIdAndType(gameId, type, pagination);
-            // } else {
-            //     gameChat = chatRepo.findByRoomIdForGame(gameId, pagination);
-            // }
-            
             Page<Chat> gameChat =  chatRepo.findByRoomIdAndType(gameId, "game", pagination);
 
             if (gameChat.isEmpty())

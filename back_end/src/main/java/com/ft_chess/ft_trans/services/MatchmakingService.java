@@ -4,35 +4,24 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.ft_chess.ft_trans.entities.Friends;
-import com.ft_chess.ft_trans.entities.Games;
-import com.ft_chess.ft_trans.entities.Users;
-import com.ft_chess.ft_trans.repositories.EloRepo;
 import com.ft_chess.ft_trans.repositories.FriendsRepo;
-import com.ft_chess.ft_trans.repositories.GameRepo;
 import com.ft_chess.ft_trans.repositories.UserRepo;
 
 import lombok.AllArgsConstructor;
-import lombok.val;
 
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.context.annotation.Configuration;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.data.redis.core.ZSetOperations.TypedTuple;
-import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.scheduling.annotation.EnableScheduling;
 import org.springframework.scheduling.annotation.Scheduled;
 
 import java.time.Duration;
 import java.time.Instant;
-import java.time.LocalDateTime;
-import java.time.LocalTime;
+
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.Random;
 import java.util.Set;
 
 @Service
@@ -40,7 +29,6 @@ import java.util.Set;
 @AllArgsConstructor
 public class MatchmakingService {
 
-    private final EloRepo eloRepo;
     private final GameService gameService;
     private final UserRepo userRepo;
     private final StringRedisTemplate redisClient;

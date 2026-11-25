@@ -10,13 +10,10 @@ import com.ft_chess.ft_trans.entities.Users;
 import com.ft_chess.ft_trans.repositories.FriendsRepo;
 import com.ft_chess.ft_trans.repositories.NotificationRepo;
 import com.ft_chess.ft_trans.repositories.UserRepo;
-import com.nimbusds.oauth2.sdk.http.HTTPResponse;
 
 import jakarta.transaction.Transactional;
 import lombok.AllArgsConstructor;
 
-import java.net.HttpRetryException;
-import java.net.http.HttpResponse;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
@@ -27,7 +24,6 @@ import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.web.bind.annotation.CookieValue;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.data.redis.core.StringRedisTemplate;

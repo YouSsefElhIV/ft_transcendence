@@ -2,8 +2,6 @@ package com.ft_chess.ft_trans.services;
 
 import java.time.Duration;
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -447,14 +445,12 @@ public class GameService {
     @Async
     public void saveGameMove(Long gameId, String gameType, String symbole, Map<String, String> moveData,
             Map<Object, Object> moveRedis, Map<Object, Object> GameRedis) {
-        String GameKey = "Games:" + gameType + ":" + gameId;
         String MoveKey = "Moves:" + gameType + ":" + gameId;
         String MoveHistoryKey = MoveKey + ":SAN";
 
         String turn = moveData.get("turn");
 
         Moves dataMove = new Moves();
-        Long MovesSize = redis.opsForHash().size(MoveKey);
         Long moveNumber = redis.opsForValue().increment("Games:" + gameType + ":" + gameId + ":moveCount");
 
         if ("white".equals(turn)) {

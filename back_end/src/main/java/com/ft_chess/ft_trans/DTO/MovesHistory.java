@@ -1,6 +1,5 @@
 package com.ft_chess.ft_trans.DTO;
 
-import java.util.List;
 
 public class MovesHistory {
     private String san;

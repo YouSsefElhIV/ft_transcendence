@@ -1,18 +1,12 @@
 package com.ft_chess.ft_trans.events;
 
 import java.security.Principal;
-import java.security.Timestamp;
 import java.time.Duration;
-import java.time.LocalDateTime;
-import java.time.zone.ZoneOffsetTransitionRule.TimeDefinition;
 import java.util.List;
-import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.Map;
-import java.util.Arrays;
 import java.util.HashMap;
-import java.util.Iterator;
 
 import org.springframework.boot.context.event.ApplicationReadyEvent;
 import org.springframework.context.event.EventListener;
@@ -51,7 +45,6 @@ public class websocketEvents {
     @EventListener(ApplicationReadyEvent.class)
     public void startup() {
 
-        String OnlineKey = "Online:Players";
         System.out.println("#--------------------------------------------#");
         System.out.println("#---------[ The Server Is Running ]----------#");
         System.out.println("#--------------------------------------------#");
@@ -69,7 +62,6 @@ public class websocketEvents {
 
         }
 
-        // redisClient.unlink(OnlineKey);
         redisClient.execute((RedisCallback<Object>) connection -> {
             connection.serverCommands().flushAll();
             return null;

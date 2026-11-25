@@ -5,38 +5,23 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.ft_chess.ft_trans.entities.Games;
 import com.ft_chess.ft_trans.entities.Moves;
-import com.ft_chess.ft_trans.events.websocketEvents;
-import com.ft_chess.ft_trans.repositories.EloRepo;
 import com.ft_chess.ft_trans.repositories.GameRepo;
 import com.ft_chess.ft_trans.repositories.MoveRepository;
-import com.ft_chess.ft_trans.repositories.UserRepo;
-import com.github.bhlangonijr.chesslib.Side;
-import com.github.bhlangonijr.chesslib.game.Game;
 
-// import ch.qos.logback.core.util.Duration;
 import lombok.AllArgsConstructor;
 
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Map.Entry;
 import java.util.Set;
-import java.util.UUID;
-import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
 import java.time.LocalDateTime;
-import java.time.temporal.Temporal;
 import java.time.Duration;
 
-import javax.swing.text.html.parser.Entity;
 
 import org.redisson.api.RLock;
 import org.redisson.api.RedissonClient;
-import org.springframework.data.redis.core.Cursor;
-import org.springframework.data.redis.core.ScanOptions;
 import org.springframework.data.redis.core.StringRedisTemplate;
-import org.springframework.expression.spel.ast.OpGE;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.scheduling.annotation.EnableScheduling;
 import org.springframework.scheduling.annotation.Scheduled;
@@ -49,13 +34,8 @@ public class traceGame {
     private final SimpMessagingTemplate message;
     private final StringRedisTemplate redis;
     private final GameRepo gameRepo;
-    private final UserRepo userRepo;
     private final MoveRepository moveRepo;
-    private final chessRules chess;
-    private final websocketEvents event;
-    private final EloRepo eloRepo;
     private final RatingService ratingService;
-    private Map<String, Integer> lastCount = new HashMap<String, Integer>();
     private final RedissonClient redissonClient;
 
     @Scheduled(fixedDelay = 1000)
@@ -64,7 +44,6 @@ public class traceGame {
         long timeNow = System.currentTimeMillis();
         long TimeOut = 30000;
         String OfflineKey = "Offline:Players";
-        String lockId = UUID.randomUUID().toString();
 
         Set<String> allOfflinePlayers = redis.opsForZSet().rangeByScore(OfflineKey, 0, timeNow - TimeOut);
 
@@ -211,29 +190,21 @@ public class traceGame {
         if (allGames == null || allGames.isEmpty())
             return;
         for (Games game : allGames) {
-            // List<Moves> allMoves = moveRepo.findByGameIdOrderByMoveId(game.getGameId());
-            // List<Moves> allMoves = moveRepo.findByGameIdOrderByMoveId(game.getGameId());
 
             String GameKey = "Games:" + game.getGameType() + ":" + game.getGameId();
             String MoveKey = "Moves:" + game.getGameType() + ":" + game.getGameId();
             String MoveHistoryKey = MoveKey + ":SAN";
-            String lockId = UUID.randomUUID().toString();
             String lockKey = "Lock:" + game.getGameType() + ":" + game.getGameId();
             RLock lock = redissonClient.getLock(lockKey);
             boolean acquired = false;
 
-            Map<Object, Object> redisGame = redis.opsForHash().entries(GameKey);
             Map<Object, Object> redisMoves = redis.opsForHash().entries(MoveKey);
 
             if (redisMoves == null || redisMoves.isEmpty())
                 continue;
 
-            // System.out.println("====> turn ==> " +
-            // redisMoves.get("FEN").toString().split(" ")[1]);
             String turn = redisMoves.get("FEN").toString().split(" ")[1];
 
-            // Long diff = Duration.between(redisMoves.get("time"),
-            // LocalDateTime.now()).toMillis();
             Long diff = System.currentTimeMillis() - Long.parseLong(redisMoves.get("time").toString());
             String Winner = null;
             Long remind;
@@ -276,16 +247,10 @@ public class traceGame {
                         lastMove.setBlackTime(remind);
 
                         response.put("message", "Time depleted. White wins.");
-                        Map<String, Double> res = ratingService.WinnerRating(
-                                Long.parseLong(redisGame.get("whiteId").toString()),
-                                Long.parseLong(redisGame.get("blackId").toString()), game.getGameId(), "white",
-                                game.getGameType(), redisGame);
 
                         response.put("wtime", redisMoves.get("whiteTime").toString());
                         response.put("btime", "0");
 
-                        // response.put("welo", res.get("white").toString());
-                        // response.put("belo", res.get("black").toString());
                     } else {
                         game.setResult("black win");
                         game.setMessage("Clock frozen. Black emerges victorious.");
@@ -296,15 +261,10 @@ public class traceGame {
                         lastMove.setWhiteTime(remind);
 
                         response.put("message", "Clock frozen. Black emerges victorious.");
-                        Map<String, Double> res = ratingService.WinnerRating(
-                                Long.parseLong(redisGame.get("blackId").toString()),
-                                Long.parseLong(redisGame.get("whiteId").toString()), game.getGameId(), "black",
-                                game.getGameType(), redisGame);
 
                         response.put("btime", lastMove.getBlackTime().toString());
                         response.put("wtime", remind.toString());
-                        // response.put("welo", res.get("white").toString());
-                        // response.put("belo", res.get("black").toString());
+
                     }
                     response.put("status", "FINISHED");
                     response.put("id", game.getGameId().toString());
@@ -331,37 +291,6 @@ public class traceGame {
 
     @Scheduled(fixedDelay = 1000)
     @Transactional
-    public void traceSpectators() {
-        // List<Games> allGames = gameRepo.findByStatus("PLAYING");
-
-        // I should to get the users who playing and remove it from the count, because
-        // if the some player quite from the game it counted!!!!!!!
-
-        // now I should to move playing games to redis
-        // Map<String, String> res = new HashMap<>();
-
-        // if (allGames != null && !allGames.isEmpty()) {
-
-        // for (Games game : allGames) {
-
-        // String gameType = game.getGameType();
-        // String gameId = game.getGameId().toString();
-        // String SpctitorKey = "spctatore:" + gameType + ":" + gameId;
-
-        // Long count = redis.opsForSet().size(SpctitorKey);
-        // if (count != null && count > 0) {
-        // res.put("status", "spectators");
-        // res.put("count", count.toString());
-        // message.convertAndSend("/topic/game/" + gameType + "/" + gameId + "/status",
-        // res);
-        // }
-        // }
-        // }
-
-    }
-
-    @Scheduled(fixedDelay = 1000)
-    @Transactional
     public void endGameIfNoMove() {
 
         List<Games> allWiatingGames = gameRepo.findByStatus("WAITING");
@@ -380,11 +309,6 @@ public class traceGame {
                 String lockKey = "Lock:" + gameType + ":" + gameId;
                 RLock lock = redissonClient.getLock(lockKey);
                 boolean acquired = false;
-
-                // boolean locked = redis.opsForValue()
-                //         .setIfAbsent("Lock:" + gameId, lockId, Duration.ofSeconds(10));
-                // if (Boolean.FALSE.equals(locked))
-                //     continue;
 
                 try {
                     acquired = lock.tryLock(500, TimeUnit.MILLISECONDS);

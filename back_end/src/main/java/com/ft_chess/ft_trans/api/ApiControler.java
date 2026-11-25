@@ -1,28 +1,23 @@
 package com.ft_chess.ft_trans.api;
 
-import com.ft_chess.ft_trans.exceptions.GlobalExceptioonHandler;
 import com.ft_chess.ft_trans.repositories.ChatRepo;
 import com.ft_chess.ft_trans.repositories.EloRepo;
 import com.ft_chess.ft_trans.repositories.FriendsRepo;
 import com.ft_chess.ft_trans.repositories.GameRepo;
-import com.ft_chess.ft_trans.repositories.MoveRepository;
 import com.ft_chess.ft_trans.repositories.NotificationRepo;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.fasterxml.jackson.databind.cfg.MapperBuilder;
 import com.ft_chess.ft_trans.config.AuthenticationConfig.JwtUtils;
 import com.ft_chess.ft_trans.entities.Chat;
 import com.ft_chess.ft_trans.entities.Elo;
 import com.ft_chess.ft_trans.entities.Friends;
 import com.ft_chess.ft_trans.entities.Games;
-import com.ft_chess.ft_trans.entities.Moves;
 import com.ft_chess.ft_trans.entities.Notification;
 import com.ft_chess.ft_trans.entities.Users;
 import com.ft_chess.ft_trans.repositories.UserRepo;
 import com.ft_chess.ft_trans.services.AdminService;
 
-import jakarta.websocket.server.PathParam;
 import lombok.AllArgsConstructor;
 
 import java.util.ArrayList;
@@ -31,14 +26,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
-import org.apache.commons.lang3.ObjectUtils.Null;
-// import org.springframework.boot.autoconfigure.data.web.SpringDataWebProperties.Pageable;
 import org.springframework.data.domain.Pageable;
-// import org.springframework.data.domain.PageRequest;
-import org.springframework.boot.autoconfigure.security.SecurityProperties.User;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
-import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CookieValue;
@@ -53,7 +43,6 @@ import org.springframework.web.bind.annotation.RequestParam;
 @RequestMapping("/api/v1/")
 public class ApiControler {
 
-    private final GlobalExceptioonHandler globalExceptioonHandler;
     private final ChatRepo chatRepo;
     private final FriendsRepo friendsRepo;
     private final GameRepo gameRepo;
@@ -62,7 +51,6 @@ public class ApiControler {
     private final UserRepo userRepo;
     private final JwtUtils jwt;
     private final StringRedisTemplate redis;
-    private final MoveRepository moveRepo;
     private final AdminService adminService;
 
     @PostMapping("/search")

@@ -333,32 +333,26 @@ public class ProfileService {
 	}
 
     public ResponseEntity<?> updatePicture(HttpServletRequest request, MultipartFile image) throws IOException {
-        
-        System.out.println("Filename: " + image.getOriginalFilename());
-System.out.println("Content type: " + image.getContentType());
-System.out.println("Size: " + image.getSize());
 
         if (image == null || image.isEmpty())
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Missing image");
 
-System.out.println("image not empty");
-
         if (image.getSize() > 5 * 1024 * 1024)
             return ResponseEntity.status(HttpStatus.PAYLOAD_TOO_LARGE).body("Image too large");
-System.out.println("not too large");
+
         String imageType = image.getContentType();
         
         if (imageType == null || (!imageType.equals("image/png") && !imageType.equals("image/jpeg") ))
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Wrong image type");
-System.out.println("forma is good");
+
         BufferedImage imageBuffered = ImageIO.read(image.getInputStream());
 
         if (imageBuffered == null)
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Invalid image");
-System.out.println("valid after buffering");
+
         if (imageBuffered.getHeight() > 4096 || imageBuffered.getWidth() > 4096 || (long)imageBuffered.getHeight() * imageBuffered.getWidth() > 4096L * 4096L)
             return ResponseEntity.status(HttpStatus.PAYLOAD_TOO_LARGE).body("Image too large");
-System.out.println("size is good again");
+
         String format;
         try (ImageInputStream input = ImageIO.createImageInputStream( new ByteArrayInputStream(image.getBytes()) ) ) {
 
@@ -367,7 +361,7 @@ System.out.println("size is good again");
             if (!readers.hasNext()) {
                 return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Invalid image");
             }
-System.out.println("its valid does have a next");
+
             ImageReader reader = readers.next();
 
             try {
@@ -380,7 +374,7 @@ System.out.println("its valid does have a next");
 
         if (!format.equals("png") && !format.equals("jpeg"))
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Invalid image");
-        System.out.println("valid format");
+
         String imageDir = "/app/uploads/images";
         File dir = new File(imageDir);
 
@@ -418,7 +412,6 @@ System.out.println("its valid does have a next");
                 return ResponseEntity.status(HttpStatus.OK).body("Image has been updated");
             }
         }
-        System.out.println("BRUUH");
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Bad request");
     }
 

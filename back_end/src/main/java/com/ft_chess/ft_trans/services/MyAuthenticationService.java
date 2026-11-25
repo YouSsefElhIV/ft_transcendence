@@ -151,8 +151,6 @@ public class MyAuthenticationService {
     private boolean generateOtpCode(String username, String email){
         SecureRandom rand = new SecureRandom();
         int otpCode = 100000 + rand.nextInt(900000);
-
-        System.out.println("OTP = " + otpCode);  // for dev rn, to be deleted before pushing the project
         
         String redisKey = "register-verification:" + email;
         template.opsForValue().getAndDelete(redisKey);
@@ -609,8 +607,6 @@ public class MyAuthenticationService {
         SecureRandom rand = new SecureRandom();
         int otpCode = 100000 + rand.nextInt(900000);
 
-        System.out.println("OTP = " + otpCode);  // for dev now, to be deleted before pushing
-
         String redisKey = "forgot-verification:" + email;
         template.opsForValue().getAndDelete(redisKey);
         template.opsForValue().getAndDelete("attempts:" + redisKey);
@@ -834,8 +830,6 @@ public class MyAuthenticationService {
     private boolean generate2FaOtpCode(String username, String email){
         SecureRandom rand = new SecureRandom();
         int otpCode = 100000 + rand.nextInt(900000);
-
-        System.out.println("OTP = " + otpCode);  // for dev now, to be deleted before pushing
 
         String redisKey = "2fa-verification:" + email;
         template.opsForValue().getAndDelete(redisKey);
