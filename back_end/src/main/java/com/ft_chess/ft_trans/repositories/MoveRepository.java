@@ -12,7 +12,5 @@ public interface MoveRepository extends JpaRepository<Moves, Integer> {
     List<Moves> findByGameId(Long gameId);
     List<Moves> findByGameIdOrderByMoveId(Long gameId);
 
-    // List<Moves> findByGameIdToList(Long gameId);
-
     Moves findTopByGameIdOrderByMoveIdDesc(Long gameId);
 }

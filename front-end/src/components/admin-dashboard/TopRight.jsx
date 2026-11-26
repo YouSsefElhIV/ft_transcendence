@@ -3,15 +3,13 @@ import ProfileImage from "../../assets/images/winner.png"
 import { AuthContext } from '../../contexts/AuthContext';
 import { useWebsocket } from "../../WebSocket/websocketContext";
 import { useContext, useEffect, useState, useRef } from "react";
-import axios from "axios";
 import api from "../AuthComponents/axiosInstance";
-import Input from "../ui-components/Input";
 import { Link } from "react-router-dom";
 import { resetSizeOfNotification, setSizeOfNotification, useNotificationStore } from "../../store/notificationStore";
 import { GetTimeByDayjs } from "../gameComponents/chat";
 import { isTrue } from "../../store/gameSettingStore";
 import { useNavigate } from "react-router-dom";
-import { setUserStore, useUserStore } from "../../store/userStore";
+import { setUserStore } from "../../store/userStore";
 import { toast } from "sonner";
 
 
@@ -33,18 +31,15 @@ function GetIcon({ type }) {
 
 
 export default function TopRight() {
-  const { Websocket, connect, session } = useWebsocket();
-  const { setAuthenticated, username } = useContext(AuthContext)
+  const { Websocket } = useWebsocket();
+  const { setAuthenticated } = useContext(AuthContext)
 
   const [search, setSearch] = useState(false);
   const [users, setUsers] = useState([]);
   const [value, setValue] = useState("");
-  const notificaionType = useNotificationStore((state) => state.type);
   const [showNot, setShowNot] = useState(false);
   const [searchLoading, setSearchLoading] = useState(false);
   const unReadNotSize = useNotificationStore(state => state.size);
-
-  const nav = useNavigate();
 
   useEffect(() => {
     if (!value || value.length < 2) {
@@ -150,21 +145,9 @@ export default function TopRight() {
     }
   }
 
-  function getHtmlUsers() {
-    return users?.map((e) => (
-      <Link key={e} className="block px-4 py-2 text-white text-xs lg:text-sm lg:font-normal hover:bg-gray-700/50 hover:text-bright_golden transition-colors truncate" to={`/players/${e}`}>{e}</Link>
-    ))
-  }
-
-
-
-
-
-
   return (
     <>
       <div className="lg:m-5 m-1 gap-2 flex items-center relative">
-        {/* <Search color='#F5F5F5' className={`w-[10px] md:w-[20px] xl:w-[50px] h-[35px] `} strokeWidth={1} onClick={() => setSearch(true)} onMouseEnter={() => setSearch(true)}/> */}
         <div className={`flex items-center rounded-lg transition-all duration-300 ease-in-out overflow-hidden ${search ? "bg-secondary border border-border_color w-32 md:w-44" :
           "w-8 md:w-10 justify-center cursor-pointer hover:bg-secondary/60"} h-6 md:h-fit`}
         >
@@ -178,15 +161,12 @@ export default function TopRight() {
             className="flex-1 bg-transparent md:text-sm text-text_primary placeholder:text-text_secondary
                 focus:outline-none text-[9px] md:font-normal"
             aria-label="Search users"
-            // role="combobox"
-            // aria-expanded={search}
             aria-controls="search-results"
           />)}
         </div>
         {
           search && (
             <>
-              {/* <div className="inset-0 fixed" onClick={() => setSearch(false)}/> w-64*/}
               <div role="listbox" className={`absolute top-full mt-1 left-0 w-42 md:w-56 max-h-72 overflow-y-auto
               rounded-lg border border-border_color bg-primary shadow-xl shadow-black/40
               z-50 scrollbar-thin scrollbar-thumb-golden scrollbar-track-transparent`}>
@@ -223,20 +203,12 @@ export default function TopRight() {
                       <ChevronRight className="size-4 text-text_secondary flex-none" />
                     </Link>
                   ))}
-                {/* <div className="max-h-64 overflow-y-auto scrollbar-none w-full">
-                  {getHtmlUsers()}
-                </div> */}
               </div>
             </>
           )
         }
 
         <div className=" relative ">
-          {/* <div className="relative flex"> */}
-          {/* <Bell color='#F5F5F5' className='w-[10px] md:w-[20px] xl:w-[30px] h-[35px] cursor-pointer' strokeWidth={1} onClick={() => { setSearch(false); setShowNot((prev) => !prev) }} />
-            {unReadNot > 0 && (<span className="text-sm absolute bg-bright_golden rounded-full right-0">{unReadNot}</span>)} */}
-
-          {/* </div> */}
           <button
             className="relative flex items-center justify-center size-8 md:size-10 rounded-lg
             hover:bg-primary/30 transition-colors"
@@ -273,7 +245,6 @@ export default function TopRight() {
 
 
 function Notification({ unReadNot, setShowNot }) {
-  // const [show, setShow] = useState(false)
   const [statusMsg, setStatusMsg] = useState("");
   const [notificaion, setNotification] = useState([]);
   const [notifLoading, setNotifLoading] = useState(false);
@@ -367,7 +338,6 @@ function Notification({ unReadNot, setShowNot }) {
         className="fixed inset-0 z-50"
         onClick={() => { setShowNot(false); }}
       />
-      {/* className="bg-secondary/50 border-b border-border_color/50 border shadow-2xl rounded-xl p-1.5 flex flex-col gap-1 text-xs sm:text-sm text-gray-200 z-50 backdrop-blur-lg animate-in fade-in zoom-in-95 duration-100" */}
       <div className={`absolute -right-10 md:right-0 top-full mt-1 w-[min(360px,calc(100vw-2rem))]
               max-h-[420px] overflow-y-auto rounded-lg border border-border_color
               bg-primary/90 shadow-xl shadow-black/50 z-50
@@ -408,7 +378,6 @@ function Notification({ unReadNot, setShowNot }) {
         )}
         {getNotification()}
         {statusMsg && (
-          // <p className="text-center text-sm text-gray-400 p-2">{statusMsg}</p>
           <div className="flex items-center justify-center gap-2 px-4 py-3
                 text-sm text-text_secondary">
             {statusMsg === "No more notifications" ? statusMsg : <>

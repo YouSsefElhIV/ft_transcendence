@@ -1,6 +1,4 @@
-import { X } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
-import { usePlayer } from "../../../store/playerStore";
+import { useEffect, useState } from "react";
 import { useGameSettingStore, isTrue, setGameSetting, setSqureStyle } from "../../../store/gameSettingStore";
 import api from "../../AuthComponents/axiosInstance";
 import { Themes } from "../../SettingsComponents/GameSettings";
@@ -37,9 +35,6 @@ export default function SettingsDialog({ settingRef }) {
       setSqureStyle("#4B5A78", "#E8EBF0");
     }
   }, [Theme])
-
-
-  console.log("==> Theme " + Theme + " : theme " + theme);
 
   return (
     <dialog
@@ -174,7 +169,3 @@ export default function SettingsDialog({ settingRef }) {
     </dialog>
   );
 }
-
-
-{/* <Repeat color="#ffffff" /> */ }
-{/* <Maximize2 color="#000000" /> */ }

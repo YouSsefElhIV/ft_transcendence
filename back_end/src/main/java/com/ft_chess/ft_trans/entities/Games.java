@@ -72,7 +72,4 @@ public class Games {
 
     @Column (name = "black_time")
     private Long blackTime;
-
-    // @Column(name="uuid", columnDefinition="UUID", insertable = false, updatable = false)
-    // private UUID uId;
 }

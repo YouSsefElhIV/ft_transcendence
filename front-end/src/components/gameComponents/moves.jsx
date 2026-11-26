@@ -1,24 +1,13 @@
-import { useEffect, useState, useRef } from "react";
-import { useWebsocket } from "../../WebSocket/websocketContext";
+import { useEffect, useRef } from "react";
 
 import ResignDialog from "./dialog/resignDialog";
 import SettingsDialog from "./dialog/settingsDialog";
 import MovesAction from "./Moves/MovesAction";
 
 import { useMovesHook } from "./hooks/useMoves";
-import { useBoard } from "./board/hookes";
-import { setBoard, setGo, useBoardStore } from "../../store/boardStore";
+import { setBoard, useBoardStore } from "../../store/boardStore";
 import { Settings } from "lucide-react";
-import { fenStringToPositionObject } from "react-chessboard";
-import { formToJSON } from "axios";
 import { useGameStore } from "../../store/gameStore";
-
-const movesDto = [
-  {
-    san: "",
-    fan: "",
-  },
-];
 
 export function MoveList() {
   let j = 0;

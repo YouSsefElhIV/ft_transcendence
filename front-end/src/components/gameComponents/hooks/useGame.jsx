@@ -1,39 +1,20 @@
-import axios from "axios";
-import { useEffect, useState, useRef } from "react";
+import { useEffect } from "react";
 import { useWebsocket } from "../../../WebSocket/websocketContext";
 import { toast } from "sonner";
 import { useNavigate } from "react-router-dom";
-import { setWhitePlayer, setBlackPlayer, setUserName, setPlayerMessage, setIsBanned, setBlackElo, setWhiteElo } from "../../../store/playerStore";
-import { setBoard, setTime, useBoardStore } from "../../../store/boardStore";
+import { setWhitePlayer, setBlackPlayer, setUserName, setPlayerMessage, setIsBanned } from "../../../store/playerStore";
+import { setBoard, setTime } from "../../../store/boardStore";
 import drawDialog from "../dialog/drawDialog";
-import { setBaseTime, setGame, setGameMessage, setGameStatus, setSpectators, setWinner, useGameStore } from "../../../store/gameStore";
-import { resetStatus, setStatusMessage, setStatusStore, useStatusStore } from "../../../store/StatusStore";
-import { Chess } from "chess.js";
+import { setBaseTime, setGame, setGameMessage, setGameStatus, setSpectators, setWinner } from "../../../store/gameStore";
+import { resetStatus, setStatusStore } from "../../../store/StatusStore";
 import { isTrue, setBoardPosition, setGameSetting, setSqureStyle, useGameSettingStore } from "../../../store/gameSettingStore";
 import api from "../../AuthComponents/axiosInstance";
 
-
-const stat = {
-  status: "",
-  player: "", // "w" or "b"
-  time: "",
-  winner: "",
-};
-
 export default function useGame(gameId, gameType, endRef) {
-
-
   const { Websocket, connect, session } = useWebsocket();
   const sound_effect = useGameSettingStore(state => state.sound_effect);
 
   const nav = useNavigate();
-  // const status = useStatusStore(state => state.status);
-  // const GameStatus = useGameStore(state => state.status);
-
-
-  // const fen = useBoardStore(state => state.fen);
-  // const whiteTime = useBoardStore(state => state.whiteTime);
-  // const blackTime = useBoardStore(state => state.blackTime);
 
 
   useEffect(() => {
@@ -144,18 +125,14 @@ export default function useGame(gameId, gameType, endRef) {
         } else {
           setSqureStyle("#4B5A78", "#E8EBF0");
         }
-        console.log(Number(data.theme));
       }
       catch (e) {
-        // nav("/zisss");
         toast.error(e.message);
       }
     }
 
     const wait = async () => {
       try {
-        if (localStorage.getItem("status"))
-          setStatusStore("disconnect");
         await login();
         await settings();
       } catch (e) { }
@@ -185,17 +162,13 @@ export default function useGame(gameId, gameType, endRef) {
             play("gameOver");
           }
 
-          localStorage.removeItem("time");
-          localStorage.removeItem("status");
-          localStorage.removeItem("player");
-
           endRef.current?.open
             ? endRef.current.close()
             : endRef.current.show();
         }
         if (body.status == "DRAW") {
 
-          setGameStatus("FINISHED"); // old DRAW
+          setGameStatus("FINISHED");
           setGameMessage(body.message);
           if (isTrue(sound_effect)) {
             play("gameOver");
@@ -212,9 +185,6 @@ export default function useGame(gameId, gameType, endRef) {
             time: body.time,
           };
           setStatusStore(newstat);
-          // localStorage.setItem("status", body.status);
-          // localStorage.setItem("time", Date.now().toString());
-          // localStorage.setItem("player", body.player);
         }
         if (body.status == "connected" || body.status == "connect") {
           let newstat = {
@@ -237,10 +207,6 @@ export default function useGame(gameId, gameType, endRef) {
         }
         if (body.status === "ABORTED") {
           resetStatus();
-          // setStatusStore({
-          //   status: body.status,
-          //   message: body.message,
-          // });
           setGameStatus("ABORTED");
           setGameMessage(body.message);
           
@@ -287,8 +253,4 @@ export default function useGame(gameId, gameType, endRef) {
     };
   }, [connect, gameId, gameType, session]);
 
-
-  // return ({
-  //     timeout
-  // })
 }

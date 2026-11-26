@@ -2,8 +2,7 @@ import { useEffect } from "react";
 import { useWebsocket } from "./websocketContext";
 import { toast } from "sonner";
 import { addSizeOfNotification, setCancelChallenge, setNotificationType } from "../store/notificationStore";
-import { play } from "../utils/audio";
-import { isTrue, useGameSettingStore } from "../store/gameSettingStore";
+import { useGameSettingStore } from "../store/gameSettingStore";
 import api from "../components/AuthComponents/axiosInstance";
 import { setFriendStatus } from "../store/friendsStore";
 import { useNavigate } from "react-router-dom";
@@ -12,7 +11,6 @@ import { useNavigate } from "react-router-dom";
 export function Notification({setAuthenticated}) {
 
     const { Websocket, connect, session } = useWebsocket();
-    const sound_effects = useGameSettingStore(state => state.sound_effects);
     const nav = useNavigate();
 
     function autoCancel(body) {
@@ -40,7 +38,6 @@ export function Notification({setAuthenticated}) {
             return;
 
         const sub = Websocket.subscribe("/private/topic/notification", (msg) => {
-            // console.log(JSON.parse(msg.body));
             const body = JSON.parse(msg.body);
             setNotificationType(body.type);
             if (body.type === "match") {

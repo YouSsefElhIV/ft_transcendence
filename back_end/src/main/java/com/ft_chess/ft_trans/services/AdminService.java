@@ -38,7 +38,7 @@ public class AdminService {
     private UserRepo userRepo;
     private AccountStatusRepo accountStatusRepo;
     private EloRepo eloRepo;
-    // For Websocket
+   
     private final SimpMessagingTemplate message;
 
     public ResponseEntity<?> getUsers(int pageNo, int pageSize, String sortBy, String searchFor, String sortDirection){
@@ -80,8 +80,6 @@ public class AdminService {
 
         userAccount.setBanned(true);
         accountStatusRepo.save(userAccount);
-
-        // 
         Map<String, String> res = new HashMap<>();
 
         res.put("status", "band");
@@ -119,8 +117,6 @@ public class AdminService {
 
         userRepo.deleteById(user.getUserId());
 
-
-// 
 
         Map<String, String> res = new HashMap<>();
 
@@ -174,7 +170,7 @@ public class AdminService {
         userAccount.setSuspendTime(req.suspendTime());
         accountStatusRepo.save(userAccount);
 
-        // 
+       
 
         Map<String, String> res = new HashMap<>();
 
@@ -202,11 +198,11 @@ public class AdminService {
     }
 
     @Transactional 
-    public ResponseEntity<?> updateRating(UpdateRatingRecord req)  { // bug was here, i dont knwo if it was fixed
+    public ResponseEntity<?> updateRating(UpdateRatingRecord req)  {
 
         Users user = userRepo.getUsersByUsername(req.username()).orElseThrow(() -> new UsernameNotFoundException("User not found"));
 
-        // i dont know why i was using orELse here instead of orElseThrow...
+       
         Elo rapid = eloRepo.findByKeyPlayerIdAndKeyRatingType(user.getUserId(), "rapid").orElseThrow( () -> new MissingEloException());
         rapid.setRatingValue(req.rapid());
 

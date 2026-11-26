@@ -2,7 +2,7 @@ import { create } from "zustand";
 import { isTrue } from "./gameSettingStore";
 
 
-export const useNotificationStore = create((set) => ({
+export const useNotificationStore = create(() => ({
     type: "",
     user: "",
     message: "",

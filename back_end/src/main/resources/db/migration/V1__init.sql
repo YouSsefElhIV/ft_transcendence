@@ -27,19 +27,13 @@ CREATE TABLE friends
 
     status VARCHAR(20) DEFAULT 'pending' CHECK (status IN ('friends', 'pending', 'block')),
 
-    -- created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     update_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     who_block BIGINT REFERENCES "users"(user_id) ON DELETE SET NULL,
 
-    -- CHECKERS
-    CONSTRAINT is_self_friends CHECK (sender_id != reciever_id), -- this check every sender is deffernte then reciever
-    CONSTRAINT uniq_friends UNIQUE (sender_id, reciever_id), -- this check every column have uniq sender and reciever
-    CONSTRAINT uniq_block CHECK (who_block IS NULL OR who_block = sender_id OR who_block = reciever_id) -- this check if the blocker is in freineds
+    CONSTRAINT is_self_friends CHECK (sender_id != reciever_id),
+    CONSTRAINT uniq_friends UNIQUE (sender_id, reciever_id), 
+    CONSTRAINT uniq_block CHECK (who_block IS NULL OR who_block = sender_id OR who_block = reciever_id)
 );
-
-
--- I need to generate some fake data for testing blocking friends !!!!!!!!!!!!!
-
 
 CREATE TABLE tokens
 (
@@ -71,13 +65,13 @@ CREATE TABLE games
     status varchar(20) CHECK(status IN ('WAITING','PLAYING','FINISHED')),
     reason varchar(20) CHECK(reason IN ('checkmate', 'time', 'resign', 'stalemate')),
     message varchar(256) NOT NULL,
-    whiteEx DOUBLE PRECISION NOT NULL, -- for calculat white elo when win los and draw
-    blackEx DOUBLE PRECISION NOT NULL, -- for calculat black elo when win los and draw
+    whiteEx DOUBLE PRECISION NOT NULL,
+    blackEx DOUBLE PRECISION NOT NULL,
     KFact INT NOT NULL DEFAULT 20,
-    initial_time BIGINT NOT NULL, -- the initial time for each player
-    increment   BIGINT NOT NULL, -- additional time for each move
-    white_time  BIGINT, -- remaind time for white player when game is end
-    black_time  BIGINT -- remaind time for black player when game is end
+    initial_time BIGINT NOT NULL,
+    increment   BIGINT NOT NULL,
+    white_time  BIGINT,
+    black_time  BIGINT
 );
 
 CREATE TABLE moves
@@ -122,10 +116,9 @@ CREATE TABLE chat
 (
     id          BIGSERIAL PRIMARY KEY,
     type        VARCHAR(20) CHECK (type IN ('game',  'friends', 'spectators')),
-    room_id     BIGINT, -- it field by the id of type for example game id in game type and sepctitors type or friends id by friends type
-    sender_id   BIGINT REFERENCES "player"(player_id) ON DELETE SET NULL, -- I need to see if is good to delete the houle chat if the user
-    -- delete his acount
-    receiver_id  BIGINT REFERENCES "player"(player_id) ON DELETE SET NULL, -- the same thing here !!!!
+    room_id     BIGINT,
+    sender_id   BIGINT REFERENCES "player"(player_id) ON DELETE SET NULL,
+    receiver_id  BIGINT REFERENCES "player"(player_id) ON DELETE SET NULL,
     time        TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     message     VARCHAR(512)
 );

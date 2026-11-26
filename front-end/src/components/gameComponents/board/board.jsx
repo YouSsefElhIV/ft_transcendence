@@ -1,29 +1,22 @@
 
 import { Chessboard } from "react-chessboard";
-import { BLACK, Chess, KING, WHITE } from 'chess.js';
+import { Chess } from 'chess.js';
 import { useEffect, useRef, useState } from "react";
 import { useWebsocket } from "../../../WebSocket/websocketContext";
 import { onPieceDrop, onPieceClick, OnSquareClick } from "./boardActions";
-import { useWebsocketHook, useBoard } from "./hookes";
+import { useWebsocketHook } from "./hookes";
 import { boardOptions } from "./boardOptions";
 
-import { useBoardStore, setBoard, addPremove, setTime } from "../../../store/boardStore";
+import { useBoardStore, setBoard, addPremove } from "../../../store/boardStore";
 import { useGameStore } from "../../../store/gameStore";
-import { X, CircleX } from "lucide-react";
+import { X } from "lucide-react";
 import { usePlayer } from "../../../store/playerStore";
-{/* <CircleX /> */ }
-
-
-// --------------------------------[ sounds ]---------------------------------
 
 import { isTrue, setSqureStyle, useGameSettingStore } from "../../../store/gameSettingStore";
 import { play } from "../../../utils/audio";
 import { RandomUpdateStyle } from "./style";
 import api from "../../AuthComponents/axiosInstance";
 import { toast } from "sonner";
-
-// --------------------------------[ endSounds ]------------------------------
-
 
 function PromotionMenu({ onSelect }) {
 
@@ -41,23 +34,13 @@ function PromotionMenu({ onSelect }) {
         { value: "n", name: "Knight", symbol: "♘" }
     ];
 
-    // return (
-    //     <div className=" bg-red-600 fixed h-3 w-3 z-50 flex items-center justify-center left-[20%]">
-    //         <div className="w-fit rounded-xl bg-red-600 p-5 shadow-lg">
-
-    //         </div>
-    //     </div>
-    // );
     return (
         <div className=" fixed inset-0 z-50 grid items-center justify-center bg-black/50">
-            {/* <button className=" bg-red-600 h-fit w-fit rounded-md bottom-8" onClick={() => onSelect()}><X/></button> */}
             <div className="rounded-xl bg-[#10182B] text-white border-[3px] border-[#997E25] w-32 md:w-fit">
-                {/* <div className="p-2"> */}
                 <button className="h-fit w-fit rounded-md bottom-8 mt-3 ml-3 hover:bg-red-500" onClick={() => onSelect()}><X /></button>
                 <h3 className=" text-center text-lg font-semibold hidden">
                     Promote pawn
                 </h3>
-                {/* </div> */}
 
                 <div className="grid gap-3 p-5 md:flex">
                     {pieces.map(piece => (
@@ -96,8 +79,6 @@ function PromotionMenu({ onSelect }) {
     );
 }
 
-
-
 export default function Board() {
     const [squareStyle, setSquareStyle] = useState({})
     const { Websocket } = useWebsocket();
@@ -110,25 +91,14 @@ export default function Board() {
     const id = useGameStore(state => state.id);
     const ghost = useBoardStore(state => state.isGhost);
     const isPremove = useBoardStore(state => state.isPremove);
-    const turn = useBoardStore(state => state.turn);
     const isWhite = usePlayer(state => state.whitePlayer.isYou);
     const gameType = useGameStore(state => state.gameType);
-    const GameStatus = useGameStore(state => state.status);
-    const auto_Queen = useGameSettingStore(state => state.auto_Queen);
     const sound_effects = useGameSettingStore(state => state.sound_effects);
-
-
-    // useBoard({ setSquareStyle });
 
     useWebsocketHook({ setSquareStyle });
 
-
-
-
     function onDrop(args) {
         const promotion = onPieceDrop({ ...args, Websocket });
-
-        console.log(promotion);
 
         if (promotion) {
             setPromotionPiece(promotion);
@@ -136,8 +106,6 @@ export default function Board() {
         return true;
     }
     function onClick(args) {
-        // const from = useBoardStore.getState().from;
-        // const to = useBoardStore.getState().to;
         return onPieceClick({ ...args, setSquareStyle, setPiece, piece });
     }
 
@@ -167,10 +135,8 @@ export default function Board() {
 
         if (isPremove) {
             try {
-                console.log(turn);
                 chess.remove(from);
                 chess.put({ type: piece, color: isWhite ? 'w' : 'b' }, to);
-                console.log(chess.ascii());
 
                 if (isTrue(sound_effects))
                     play("promotion");
@@ -181,7 +147,8 @@ export default function Board() {
                     isPremove: true
                 })
             } catch (e) {
-                console.log("ERROR => " + e);
+                if (isTrue(sound_effects))
+                    play("error");
             }
             const premove = {
                 from: from,
@@ -199,7 +166,6 @@ export default function Board() {
                 to,
                 promotion: piece
             });
-            // setSound("promotion");
             if (isTrue(sound_effects))
                 play("promotion");
             if (ghost) {
@@ -228,7 +194,8 @@ export default function Board() {
             setPromotionPiece(null);
         }
         catch (e) {
-            console.log(e);
+            if (isTrue(sound_effects))
+                play("error");
         }
     }
 
@@ -243,10 +210,6 @@ export default function Board() {
         </>
     )
 }
-
-
-
-
 
 export function RandomBoard({ id, type }) {
     const [squareStyle, setSquareStyle] = useState({})
@@ -279,7 +242,6 @@ export function RandomBoard({ id, type }) {
             const res = await api.get("/v1/game/setting");
             const data = res.data;
             const theme = Number(data?.theme);
-            console.log(theme);
             if (theme === 1) {
                 setSqureStyle("#4B5A78", "#E8EBF0");
             } else if (theme === 2) {
@@ -327,8 +289,7 @@ export function RandomBoard({ id, type }) {
                 return;
             }
             const allValidMoves = board.moves();
-            const allGoodMoves = allValidMoves.filter((move, i) => {
-                // console.log(move);
+            const allGoodMoves = allValidMoves.filter((move) => {
                 const newBoard = new Chess(board.fen());
                 const doMove = newBoard.move(move);
                 if (newBoard.isCheck())
@@ -388,16 +349,6 @@ export function RandomBoard({ id, type }) {
         squareStyles: squareStyle,
 
     }
-
-
-    // return (
-    //     <>
-    //         <div className="w-full aspect-square relative">
-
-    //             <Chessboard options={chessboardOptions} />
-    //         </div>
-    //     </>
-    // )
     return (
         <div
             ref={boardContainerRef}

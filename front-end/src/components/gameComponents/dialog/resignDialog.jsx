@@ -1,12 +1,10 @@
 import { useWebsocket } from "../../../WebSocket/websocketContext";
 import { useEffect, useState } from "react";
 import { useBoardStore } from "../../../store/boardStore";
-
-import resign from "../../../assets/images/resign.png"
 import { useGameStore } from "../../../store/gameStore";
 
 export default function ResignDialog({ resignRef }) {
-  const { Websocket, connect, session } = useWebsocket();
+  const { Websocket, connect } = useWebsocket();
   const moves = useBoardStore(state => state.moves);
   const [canResign, setCanResign] = useState(moves.length > 1);
   const id = useGameStore(state => state.id);

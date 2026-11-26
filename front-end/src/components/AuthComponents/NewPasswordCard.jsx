@@ -46,7 +46,6 @@ function NewPasswordCard(){
                 nav("/login")
     
             }catch(e){
-                console.log(e);
                 if (e?.response?.status === 401){
                     errorFunc("Invalid or expired token", "Your password reset session is invalid or has expired. Please request a new reset link.")
                     setReseting(false)

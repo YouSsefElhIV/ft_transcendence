@@ -32,9 +32,7 @@ import java.util.Map;
 import java.util.Optional;
 
 import org.apache.commons.lang3.ObjectUtils.Null;
-// import org.springframework.boot.autoconfigure.data.web.SpringDataWebProperties.Pageable;
 import org.springframework.data.domain.Pageable;
-// import org.springframework.data.domain.PageRequest;
 import org.springframework.boot.autoconfigure.security.SecurityProperties.User;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -162,8 +160,6 @@ public class ApiControler {
                 }
             }
 
-            // Start fitching some random games to watch it !!!!!!!
-
             List<Games> allPlayingGames = gameRepo.findAllByStatus("PLAYING");
             Long OnlinePlayers = redis.opsForZSet().size(OnlineKey);
             List<Map<String, Object>> randomGames = new ArrayList<>();
@@ -175,7 +171,7 @@ public class ApiControler {
                     Map<String, Object> game = new HashMap<>();
                     game.put("id", playedGame.getGameId());
                     game.put("type", playedGame.getGameType());
-                    // game.put("fen", )
+                    
                     randomGames.add(game);
                     i++;
                 }
@@ -220,7 +216,7 @@ public class ApiControler {
                     Long id = chat.getId();
                     Optional<Chat> chatOrders = chatRepo.findFirstByRoomIdAndTypeOrderByTimeDesc(id, "friends");
                     String lastMessage = "No Messages";
-                    String time = null;
+                    String time = chat.getUpdateAt().toString();
                     Long friendId = chat.getSenderId().equals(userId) ? chat.getRecieverId() : chat.getSenderId();
                     boolean block = chat.getStatus().equals("block");
                     if (chatOrders != null && !chatOrders.isEmpty() && chatOrders.isPresent()) {
@@ -229,7 +225,7 @@ public class ApiControler {
                         time = lastChat.getTime().toString();
                     }
 
-                    // now I need to test this in front end and see the result ??????
+                    
 
                     object.put("id", id);
                     object.put("message", lastMessage);
@@ -251,7 +247,7 @@ public class ApiControler {
 
             return ResponseEntity.noContent().build();
         } catch (Exception e) {
-
+            e.printStackTrace();
             return ResponseEntity.status(400).body("Something is Wrong in your Request");
 
         }

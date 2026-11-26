@@ -33,17 +33,17 @@ public class webSocketGard implements ChannelInterceptor {
         if (accessor != null) {
             if (StompCommand.CONNECT.equals(accessor.getCommand())) {
 
-                // List<String> authHeader = accessor.getNativeHeader("Cookie");
+              
 
                 String token = (String) accessor.getSessionAttributes().get("accessToken");
                 if (token != null && !token.isEmpty()) {
 
-                    // System.out.println(token);
+                  
                     if (token.startsWith("Bearer "))
                         token = token.substring(7);
                     if (jwt.validatToken(token)) {
-                        // System.out.println("Token Has been vlidati !!!!!@@@@@#####");
-                        // System.out.println(jwt.extractUsername(token));
+                      
+                      
                         Long username = jwt.extractUserId(token);
                         UserDetails user = userDetailsService.loadUserByUserId(username);
                         Authentication  auth = new UsernamePasswordAuthenticationToken(user,

@@ -1,7 +1,7 @@
 import { create } from "zustand";
 
 
-export const useStatusStore = create((state) => ({
+export const useStatusStore = create(() => ({
     status: "",
     player: "",
     time: "",

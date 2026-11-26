@@ -1,7 +1,5 @@
 import { create } from "zustand";
 
-
-
 export const useUserStore = create(() => ({
 
     username: "",
@@ -11,7 +9,7 @@ export const useUserStore = create(() => ({
     bulletElo: 0,
     totalFriends: 0,
     totalGames: 0,
-    subscribe: "", // with matchmaking he subscribe to
+    subscribe: "",
     playedGames: [],
     online: 1,
 

@@ -1,22 +1,15 @@
-import React, { useState, useEffect, useRef, useContext } from "react";
-import axios from "axios";
-import { useNavigate, Navigate, Link } from "react-router-dom";
-import GoldenButton from "./GoldenButton";
+import React, { useState, useEffect, useContext } from "react";
+import { Link } from "react-router-dom";
 import api from '../AuthComponents/axiosInstance'
 import { AuthContext } from '../../contexts/AuthContext'
-import Footer from "../FooterComponents/Footer";
-import { Client } from "@stomp/stompjs";
 import { useWebsocket } from "../../WebSocket/websocketContext";
-import matchMicking, { cancelMatchmaking, joinMatchmaking } from "../../WebSocket/matchMaking";
+import { cancelMatchmaking, joinMatchmaking } from "../../WebSocket/matchMaking";
 import { toast } from "sonner";
-import { ArrowBigUp, ArrowBigUpDash, Award, ChevronRight, Flame, Gamepad2, Handshake, LandPlot, Medal, Play, Settings, SquareChevronUp, Timer, TrendingUp, Trophy, User, UserRoundPlus, X, Zap } from "lucide-react";
-import Board, { RandomBoard } from "../gameComponents/board/board";
-import { Chessboard } from "react-chessboard";
-import { boardOptions } from "../gameComponents/board/boardOptions";
-import Players from "../gameComponents/players";
+import { Award, ChevronRight, Flame, Gamepad2, Medal, Play, Settings, Timer, TrendingUp, Trophy, User, X, Zap } from "lucide-react";
+import { RandomBoard } from "../gameComponents/board/board";
 import { isTrue } from "../../store/gameSettingStore";
 import logo from '../../assets/images/logo.png';
-import { addPlayedGames, setOnlineUsers, setUserStore, useUserStore } from "../../store/userStore";
+import { setOnlineUsers, setUserStore, useUserStore } from "../../store/userStore";
 
 
 function OnlineUsers() {
@@ -38,7 +31,6 @@ function OnlineUsers() {
     <>
       <div className="hidden md:flex items-center gap-5 bg-[#FFC300] hover:bg-[#FFD640] text-black font-bold py-3 px-5 rounded-full
         transition-transform hover:scale-105 active:scale-95 shadow-[0_0_15px_rgba(255,195,0,0.4)] w-full md:w-auto justify-between">
-        {/* <div className="flex"> */}
         <User className="w-5 h-5" />
         {online > 999 ? online + "k" : online}
       </div>
@@ -47,8 +39,6 @@ function OnlineUsers() {
 }
 
 export default function HomePage() {
-  const [data, setData] = useState(null)
-  const { setAuthenticated } = useContext(AuthContext)
   const { Websocket, connect } = useWebsocket();
   const [bullet, setBullet] = useState(false);
   const [blitz, setBlitz] = useState(false);
@@ -59,14 +49,13 @@ export default function HomePage() {
   const bulletElo = useUserStore((s) => s.bulletElo);
   const totalGames = useUserStore((s) => s.totalGames);
   const randomGames = useUserStore((s) => s.playedGames);
-  const online = useUserStore((s) => s.online);
   const [type, setType] = useState("Top 5 Leaderboard");
   const [topRated, setTopRated] = useState([]);
 
 
   const [gametype, setGameType] = useState("bullet");
-  const [minutes, setMinutes] = useState(60); // base time in secounds
-  const [secound, setSecound] = useState(0); // addition time
+  const [minutes, setMinutes] = useState(60);
+  const [secound, setSecound] = useState(0);
 
 
   function startGame(type, baseTime, addTime) {
@@ -131,7 +120,6 @@ export default function HomePage() {
       try {
         const response = await api.get("/v1/user");
 
-        // setData(response?.data);
         const data = response?.data;
         const userData = {
           username: data?.username,
@@ -150,17 +138,14 @@ export default function HomePage() {
           setBlitz(true);
 
         setUserStore(userData);
-        // addPlayedGames(data?.playedGames);
         setUserStore({
           ...userData,
           playedGames: data?.playedGames ?? []
         })
         const add = [];
 
-        const d = data?.leader?.content.map((value, i) => {
-          // { rank: 1, name: "Magnus Carlsen", title: "GM", rating: 2882 },
+        data?.leader?.content.map((value) => {
           const res = {
-            // rank: i + 1,
             name: value.username,
             rating: Math.trunc((value.rapidElo + value.blitzElo + value.bulletElo) / 3)
           }
@@ -168,7 +153,6 @@ export default function HomePage() {
         })
 
         add.sort((a, b) => b.rating - a.rating);
-
 
         setTopRated(add)
 
@@ -198,20 +182,6 @@ export default function HomePage() {
                 </h1>
                 <p className="text-gray-400 text-sm md:text-base">Ready for your next match?</p>
               </div>
-              {/* <button
-                className="flex items-center gap-2 bg-[#FFC300] hover:bg-[#FFD640] text-black font-bold py-3 px-8 rounded-full transition-transform hover:scale-105 active:scale-95 shadow-[0_0_15px_rgba(255,195,0,0.4)] w-full md:w-auto justify-center"
-                onClick={() => startGame("rapid")}
-              >
-                {
-                  rapid ? <>
-                    <X className="w-5 h-5" />
-                    Cancel
-                  </> : <>
-                    <Play className="w-5 h-5 fill-black" />
-                    Play Now
-                  </>
-                }
-              </button> */}
               <OnlineUsers />
             </div>
 
@@ -274,7 +244,6 @@ export default function HomePage() {
                       setType("Custom Game");
                       cancelMatchmaking(Websocket, connect, gametype, minutes, secound)
                     } else if (type === "Custom Game") {
-                      console.log(type);
 
                       joinMatchmaking(Websocket, connect, gametype, minutes, secound, type);
                       setType("search");
@@ -286,16 +255,11 @@ export default function HomePage() {
               }
             </div>
           </div>
-
-          {/* Custom Games */}
           {
             <CostumGames mainType={type} setMainType={setType} topRated={topRated} setGameType={setGameType} setMinutes={setMinutes} setSecound={setSecound} gameType={gametype}
               minutes={minutes} secound={secound} />
           }
 
-
-
-          {/* Live Games */}
           <div className="w-full hidden lg:flex flex-col gap-4 rounded-lg">
             <div className="flex justify-between items-center px-2">
               <h2 className="text-2xl font-bold text-white">Live Games</h2>
@@ -307,7 +271,7 @@ export default function HomePage() {
                 })
               }
               {
-                Array.from({ length: skeletonCount }, (v, i) => {
+                Array.from({ length: skeletonCount }, ( i) => {
                   return <LastThreeGames key={`skeleton-${i}`} />
                 })
               }
@@ -386,10 +350,6 @@ function GameModeCard({ title, time, icon, onClick, hoverColor, iconColor }) {
 
 function CostumGames({ mainType, setMainType, topRated, gameType, setGameType, setMinutes, setSecound, minutes, secound }) {
 
-  const { Websocket, connect } = useWebsocket();
-
-  console.log("main type is => " + mainType);
-
   return (
     <div className={`w-full h-full bg-gray-950/80 border border-gray-800 rounded-xl
           md:rounded-2xl p-4 md:p-6 flex flex-col items-center xl:items-start text-center xl:text-left gap-4
@@ -456,7 +416,6 @@ function CostumGames({ mainType, setMainType, topRated, gameType, setGameType, s
                     </div>
                   </div>
 
-                  {/* Rating */}
                   <span className="text-xs font-mono font-bold text-gray-400">
                     {player.rating}
                   </span>
@@ -531,17 +490,6 @@ function GetTime({ type, setMin, setSec, min, sec }) {
   const [blitzMax, setBlitzMax] = useState(() => 10 - 3);
   const [rapidMax, setRapidMax] = useState(() => 25 - 10);
 
-  const [bulletMinut, setBulletMinut] = useState(0.5);
-  const [blitzMinut, setBlitzMinut] = useState(3);
-  const [rapidMinut, setRapidMinut] = useState(10);
-
-  const [bulletSec, setBulletSec] = useState(0);
-  const [blitzSec, setBlitzSec] = useState(0);
-  const [rapidSec, setRapidSec] = useState(0);
-
-  const [stepsSec, setStepsSec] = useState(1);
-  const [stepMin, setStepMin] = useState(1);
-
   function Stepts() {
     if (type === "bullet")
       return (
@@ -592,7 +540,6 @@ function GetTime({ type, setMin, setSec, min, sec }) {
   if (type === "rapid")
     return (
       <div className="w-full flex flex-col sm:flex-row justify-center items-center gap-4 md:gap-6">
-        {/* range in Minutes */}
         <div className="w-full flex flex-col justify-center items-center bg-gray-900/60 border border-gray-800 p-4 md:p-5 rounded-xl hover:border-gray-700 transition-all">
           <Stepts />
           <input type="range" min="10" max="25" step="1"
@@ -610,7 +557,6 @@ function GetTime({ type, setMin, setSec, min, sec }) {
           <p className="mt-3 text-xs md:text-sm font-semibold text-gray-400 tracking-wider uppercase">Minutes</p>
         </div>
 
-        {/* Range in Seconds */}
         {rapidMax > 0 ?
           <div className="w-full flex flex-col justify-center items-center bg-gray-900/60 border border-gray-800 p-4 md:p-5 rounded-xl hover:border-gray-700 transition-all">
             <div className="w-full flex justify-between text-[10px] md:text-xs font-mono text-gray-500 px-1 mb-2">
@@ -642,7 +588,6 @@ function GetTime({ type, setMin, setSec, min, sec }) {
   else if (type === "blitz")
     return (
       <div className="w-full flex flex-col sm:flex-row justify-center items-center gap-4 md:gap-6">
-        {/* range in Minutes */}
         <div className="w-full flex flex-col justify-center items-center bg-gray-900/60 border border-gray-800 p-4 md:p-5 rounded-xl hover:border-gray-700 transition-all">
           <Stepts />
           <input type="range" min="3" max="9" step="1"
@@ -658,13 +603,12 @@ function GetTime({ type, setMin, setSec, min, sec }) {
           <p className="mt-3 text-xs md:text-sm font-semibold text-gray-400 tracking-wider uppercase">Minutes</p>
         </div>
 
-        {/* Range in Seconds */}
         <div className="w-full flex flex-col justify-center items-center bg-gray-900/60 border border-gray-800 p-4 md:p-5 rounded-xl hover:border-gray-700 transition-all">
           <div className="w-full flex justify-between text-[10px] md:text-xs font-mono text-gray-500 px-1 mb-2">
             <span>0</span>
             <span>{blitzMax}</span>
           </div>
-          <input type="range" min="0" max={blitzMax} step={stepsSec}
+          <input type="range" min="0" max={blitzMax} step={1}
             className="w-full h-1.5 bg-gray-800 rounded-lg appearance-none cursor-pointer accent-yellow-500"
             onChange={(e) => setSec(Number(e.target.value))}
             value={Number(sec)}
@@ -676,7 +620,6 @@ function GetTime({ type, setMin, setSec, min, sec }) {
   else if (type === "bullet") {
     return (
       <div className="w-full flex flex-col sm:flex-row justify-center items-center gap-4 md:gap-6">
-        {/* range in Minutes */}
         <div className="w-full flex flex-col justify-center items-center bg-gray-900/60 border border-gray-800 p-4 md:p-5 rounded-xl hover:border-gray-700 transition-all">
           <Stepts />
           <input type="range" min="0.5" max="2.5" step="0.5"
@@ -694,14 +637,13 @@ function GetTime({ type, setMin, setSec, min, sec }) {
           <p className="mt-3 text-xs md:text-sm font-semibold text-gray-400 tracking-wider uppercase">Minutes</p>
         </div>
 
-        {/* Range in Seconds */}
         {bulletMax > 0 ?
           <div className="w-full flex flex-col justify-center items-center bg-gray-900/60 border border-gray-800 p-4 md:p-5 rounded-xl hover:border-gray-700 transition-all">
             <div className="w-full flex justify-between text-[10px] md:text-xs font-mono text-gray-500 px-1 mb-2">
               <span>0</span>
               <span>{bulletMax}</span>
             </div>
-            <input type="range" min="0" max={bulletMax} step={stepsSec}
+            <input type="range" min="0" max={bulletMax} step={1}
               className="w-full h-1.5 bg-gray-800 rounded-lg appearance-none cursor-pointer accent-red-500"
               onChange={(e) => setSec(Number(e.target.value))}
               value={Number(sec)}
@@ -714,7 +656,7 @@ function GetTime({ type, setMin, setSec, min, sec }) {
               <span>0</span>
               <span>{bulletMax}</span>
             </div>
-            <input type="range" min="0" max={bulletMax} step={stepsSec}
+            <input type="range" min="0" max={bulletMax} step={1}
               className="hover:cursor-not-allowed w-full h-1.5 bg-gray-800 rounded-lg appearance-none cursor-pointer accent-red-500"
               onChange={(e) => setSec(e.target.value)}
               value={Number(sec)}

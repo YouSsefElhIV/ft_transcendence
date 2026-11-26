@@ -1,13 +1,10 @@
-import { useNavigate } from "react-router-dom";
 import { isTrue } from "../../store/gameSettingStore";
 import api from "../AuthComponents/axiosInstance"
 import { useWebsocket } from "../../WebSocket/websocketContext";
 import { useEffect, useState } from "react";
 import { setFriendStatus, useFriendsStore } from "../../store/friendsStore";
-import { Clock, Flame, Loader2, Swords, Timer, UserCheck, UserMinus, UserPlus, UserX, Zap } from "lucide-react";
-import { setUserStore } from "../../store/userStore";
-import { setCancelChallenge, useNotificationStore } from "../../store/notificationStore";
-import { isCancel } from "axios";
+import { Flame, Loader2, Swords, Timer, UserCheck, UserMinus, UserPlus, UserX, Zap } from "lucide-react";
+import { useNotificationStore } from "../../store/notificationStore";
 import { toast } from "sonner";
 
 
@@ -19,8 +16,6 @@ function addFriend(username, Websocket, connect) {
     });
     return;
 }
-
-
 
 export function GetButtons({ username }) {
     const { Websocket, connect, session } = useWebsocket();
@@ -260,7 +255,6 @@ function Challenge({ challenge, username, selectedType, setSelectedType }) {
     const [baseTime, setBaseTime] = useState(0);
     const [autoCancel, setAutoCancel] = useState(false);
     const { Websocket, connect, session } = useWebsocket();
-    const cancel = useNotificationStore(state => state.cancel);
 
     useEffect(() => {
         if (!connect || !Websocket || !selectedType) return;

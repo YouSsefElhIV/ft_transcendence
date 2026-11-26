@@ -133,21 +133,21 @@ public class GameService {
         }
 
         game.setGameType(gameType);
-        // game.setStatus("PLAYING");
+       
         game.setStatus("WAITING");
         game.setTimeStamp(LocalDateTime.now());
         game.setMessage("This Game still playing");
-        // game.setUId(null);
+       
 
-        double div = 1.0 + Math.pow(10, (BlackElo - WhiteElo) / 400.0); // (1 + 10 ^ (R2 - R1) / 400)
+        double div = 1.0 + Math.pow(10, (BlackElo - WhiteElo) / 400.0);
         double ExSc = 1.0 / div;
         int K = 20;
 
         game.setWhiteEx(ExSc);
         game.setBlackEx(1 - ExSc);
-        // if (gameRepo.findByBlackIdAndStatus(playerId, "FINISHED").size() +
-        // gameRepo.findByWhiteIdAndStatus(playerId, "FINISHED").size() <= 5)
-        // K = 36;
+       
+       
+       
 
         game.setKfact(K);
 
@@ -176,11 +176,11 @@ public class GameService {
         values.put("Bdraw", String.valueOf(Bdraw));
         values.put("Blos", String.valueOf(Blos));
 
-        // values.put("move", null);
+       
 
-        if ("rapid".equals(gameType)) { // time = 10 - 60 min
+        if ("rapid".equals(gameType)) {
 
-            // if (customTime != null) {
+           
             String[] config = customTime.split(":");
             String baseTime = config[0];
             String additionTime = config[1];
@@ -189,13 +189,13 @@ public class GameService {
             values.put("addTime", additionTime);
             game.setInitialTime(Long.valueOf(baseTime));
             game.setIncrement(Long.parseLong(additionTime));
-            // } else {
-            // values.put("blackTime", "600000");
-            // values.put("whiteTime", "600000");
-            // }
+           
+           
+           
+           
 
-        } else if ("blitz".equals(gameType)) { // time = 3 - 10 min
-            // if (customTime != null) {
+        } else if ("blitz".equals(gameType)) {
+           
             String[] config = customTime.split(":");
             String baseTime = config[0];
             String additionTime = config[1];
@@ -204,12 +204,12 @@ public class GameService {
             values.put("addTime", additionTime);
             game.setInitialTime(Long.valueOf(baseTime));
             game.setIncrement(Long.parseLong(additionTime));
-            // } else {
-            // values.put("blackTime", "180000");
-            // values.put("whiteTime", "180000");
-            // }
-        } else if ("bullet".equals(gameType)) { // time = 1 - 3 min
-            // if (customTime != null) {
+           
+           
+           
+           
+        } else if ("bullet".equals(gameType)) {
+           
             String[] config = customTime.split(":");
             String baseTime = config[0];
             String additionTime = config[1];
@@ -218,10 +218,10 @@ public class GameService {
             values.put("addTime", additionTime);
             game.setInitialTime(Long.valueOf(baseTime));
             game.setIncrement(Long.parseLong(additionTime));
-            // } else {
-            // values.put("blackTime", "60000");
-            // values.put("whiteTime", "60000");
-            // }
+           
+           
+           
+           
         }
 
         Games save = gameRepo.save(game);
@@ -298,13 +298,13 @@ public class GameService {
                 game.setResult("white win");
                 game.setMessage("Checkmate. White wins. Flawless victory.");
 
-                // -------[ Add new Reating for white if win and else for black ]----------
+               
 
                 ratingService.WinnerRating(game.getWhiteId(), game.getBlackId(),
                         game.getGameId(), "white",
                         game.getGameType(), gameRedis);
 
-                // -------[ Add new Reating for white if win and else for black]-----------
+               
 
                 colore = "white";
                 wtime = Math.max(0, prevWTime - timenow);
@@ -314,12 +314,12 @@ public class GameService {
                 game.setResult("black win");
                 game.setMessage("Checkmate. Black wins. The King has fallen.");
 
-                // ------[ Add new Reating for Black if win and else for white ]-----------
+               
 
                 ratingService.WinnerRating(game.getBlackId(), game.getWhiteId(),
                         game.getGameId(), "black", game.getGameType(), gameRedis);
 
-                // ------[ Add new Reating for Black if win and else for white ]------------
+               
 
                 colore = "black";
                 btime = Math.max(0, prevBTime - timenow);
@@ -332,8 +332,8 @@ public class GameService {
 
             Map<String, String> resOne = new HashMap<>();
             resOne.put("status", "FINISHED");
-            // resOne.put("Btime", String.valueOf(btime));
-            // resOne.put("Wtime", String.valueOf(wtime));
+           
+           
             resOne.put("effect", "check");
             resOne.put("gameOver", "true");
 
@@ -345,8 +345,8 @@ public class GameService {
                 resOne.put("message", "Checkmate. Black wins. The King has fallen.");
             }
 
-            // resOne.put("Welo", String.valueOf(Welo));
-            // resOne.put("Belo", String.valueOf(Belo));
+           
+           
 
             resOne.put("btime", String.valueOf(btime));
             resOne.put("wtime", String.valueOf(wtime));
@@ -399,8 +399,8 @@ public class GameService {
             redis.unlink("Games:" + gameType + ":" + gameId + ":moveCount");
         } else if (chess.isDraw(fen, MoveHistory, san)) {
 
-            // ratingService.DrawRating(game.getWhiteId(), game.getBlackId(),
-            // game.getGameId(), game.getGameType(), gameRedis);
+           
+           
             Map<String, String> resThree = new HashMap<>();
 
             Long prevBTime = moveRedis.containsKey("blackTime")
@@ -466,7 +466,7 @@ public class GameService {
             if (b != null)
                 dataMove.setPlayerId(Long.valueOf(b.toString()));
         }
-        // if (MovesSize != null && MovesSize > 0) {
+       
 
         Long btime = moveRedis.containsKey("blackTime") ? Long.parseLong(moveRedis.get("blackTime").toString())
                 : 600000;
@@ -488,18 +488,18 @@ public class GameService {
             dataMove.setBlackCapture(Bpiece.split(":"));
         }
 
-        // }
-        dataMove.setFen(moveData.get("fen")); // cheange it to use CHess lib
+       
+        dataMove.setFen(moveData.get("fen"));
         dataMove.setGameId(gameId);
         dataMove.setMoveFrom(moveData.get("from"));
-        // dataMove.setPlayerId((long) 1);
+       
         dataMove.setMoveNumber(moveNumber);
         dataMove.setMoveTo(moveData.get("to"));
-        dataMove.setMoveValue(moveData.get("from") + moveData.get("to")); // change it to use chess lib
-        // dataMove.setPlayerId((long) 1);
-        dataMove.setSan(moveData.get("san")); // change it to use chess lib
+        dataMove.setMoveValue(moveData.get("from") + moveData.get("to"));
+       
+        dataMove.setSan(moveData.get("san"));
         dataMove.setTimeStamp(LocalDateTime.now());
-        dataMove.setUci(moveData.get("uci")); // change it to use chess lib
+        dataMove.setUci(moveData.get("uci"));
         moveRepo.save(dataMove);
 
         try {
