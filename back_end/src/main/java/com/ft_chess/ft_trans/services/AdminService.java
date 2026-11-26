@@ -57,9 +57,7 @@ public class AdminService {
 
         Pageable userPage = PageRequest.of(pageNo, pageSize, sort);
         if (searchFor != null){
-            System.out.println("old seachFor == " + searchFor);
             searchFor = searchFor.replaceAll("%", "!%").replaceAll("_", "!_");
-            System.out.println("new seachFor == " + searchFor);
             Page<UserRecord> users = userRepo.findUser(searchFor, userPage);
 
             return ResponseEntity.status(200).body(users);
