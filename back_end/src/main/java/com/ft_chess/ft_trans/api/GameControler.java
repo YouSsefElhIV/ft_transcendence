@@ -63,23 +63,6 @@ public class GameControler {
     private final GameSettingsRepo gameSettingRepo;
     private final ChatRepo chatRepo;
 
-    // GameControler(GameSettingsRepo gameSettingsRepo) {
-    // this.gameSettingsRepo = gameSettingsRepo;
-    // }
-
-    // public GameControler(GameRepo gameRepo, UserRepo userRepo, PlayerRepo
-    // playerRepo, JwtUtils jwt, EloRepo elo,
-    // MoveRepository move, chessRules chess, StringRedisTemplate redis) {
-    // this.gameRepo = gameRepo;
-    // this.userRepo = userRepo;
-    // this.playerRepo = playerRepo;
-    // this.jwt = jwt;
-    // this.eloRepo = elo;
-    // this.moveRepo = move;
-    // this.chessRul = chess;
-    // this.redis = redis;
-    // }
-
     @PostMapping("/start")
     public Object GetStartedGame(@RequestBody GameDto entity, @CookieValue("accessToken") String cookie) {
 
@@ -110,9 +93,6 @@ public class GameControler {
                     Map<String, String> response = new HashMap<>();
                     response.put("status", "NOT EXIST");
                     response.put("message", "No game found");
-                    // message.convertAndSendToUser(user, "/topic/game/" + entity.getId() +
-                    // "/status", response);
-                    // return res;
                     return (ResponseEntity.status(HttpStatus.NOT_FOUND).body(response));
 
                 } else {

@@ -158,7 +158,7 @@ public class MyAuthenticationService {
 
         // now i need to store it in redis so i can later compair it.
 
-        template.opsForValue().set(redisKey, String.valueOf(otpCode), Duration.ofMinutes(3));
+        template.opsForValue().set(redisKey, passwordEncoder.encode(String.valueOf(otpCode)), Duration.ofMinutes(3));
         template.opsForValue().set("attempts:" + redisKey, String.valueOf(0), Duration.ofMinutes(3));
         template.opsForValue().set("resend:" + redisKey, String.valueOf(0), Duration.ofMinutes(3));
 
@@ -200,9 +200,10 @@ public class MyAuthenticationService {
         
         String redisKey = "register:" + req.email(); 
         template.opsForHash().put(redisKey, "username", req.username());
-        // hash this shit
-        template.opsForHash().put(redisKey, "password", req.password());
-
+        template.opsForHash().put(redisKey, "password", passwordEncoder.encode(req.password()));
+        
+        System.out.println("the password before encoding is: " + req.password());
+        System.out.println("the password after encoding is: " + template.opsForHash().get(redisKey, "password"));
         template.expire(redisKey, Duration.ofHours(12));
 
         return ResponseEntity.status(HttpStatus.OK).body(Map.of("otpExpiration", template.getExpire("register-verification" + req.email(), TimeUnit.SECONDS)));
@@ -215,9 +216,10 @@ public class MyAuthenticationService {
         String otp = template.opsForValue().get(redisKey);
 
         
+        System.out.println("I am checking the otp, this: " + String.valueOf(req.code()) + " and: " + otp);
         if (otp == null)
             return ResponseEntity.badRequest().body("otp expired");
-        else if (otp.equals(String.valueOf(req.code()))){
+        else if (passwordEncoder.matches(String.valueOf(req.code()), otp)){
             template.opsForValue().getAndDelete(redisKey);
             template.opsForValue().getAndDelete("attempts:" + redisKey);
             if (type.equals("register-verification:"))
@@ -246,7 +248,7 @@ public class MyAuthenticationService {
                 .body(Map.of("message", "token generated successfully"));
             }
         }
-        else if (!otp.equals(String.valueOf(req.code()))){
+        else if (!passwordEncoder.matches(String.valueOf(req.code()), otp)){
             int attempts = Integer.parseInt(template.opsForValue().get("attempts:" + redisKey));
             attempts++;
             if (attempts > 3){
@@ -303,7 +305,7 @@ public class MyAuthenticationService {
 
         user.setEmail(req.email());
         user.setUsername(username);
-        user.setPassword(passwordEncoder.encode(password));
+        user.setPassword(password);
         user.setOauthProvider("2CHESS");
         user.setImage("defaultImage.png");
         user.setTwoFa(false);
@@ -613,7 +615,7 @@ public class MyAuthenticationService {
         template.opsForValue().getAndDelete(redisKey);
         template.opsForValue().getAndDelete("attempts:" + redisKey);
 
-        template.opsForValue().set(redisKey, String.valueOf(otpCode), Duration.ofMinutes(3));
+        template.opsForValue().set(redisKey, passwordEncoder.encode(String.valueOf(otpCode)), Duration.ofMinutes(3));
         
         template.opsForValue().set("attempts:" + redisKey, String.valueOf(0), Duration.ofMinutes(3));
         template.opsForValue().set("resend:" + redisKey, String.valueOf(0), Duration.ofMinutes(3));
@@ -839,7 +841,7 @@ public class MyAuthenticationService {
 
         // now i need to store it in redis so i can later compair it.
 
-        template.opsForValue().set(redisKey, String.valueOf(otpCode), Duration.ofMinutes(3));
+        template.opsForValue().set(redisKey, passwordEncoder.encode(String.valueOf(otpCode)), Duration.ofMinutes(3));
         template.opsForValue().set("attempts:" + redisKey, String.valueOf(0), Duration.ofMinutes(3));
         template.opsForValue().set("resend:" + redisKey, String.valueOf(0), Duration.ofMinutes(3));
 
@@ -921,7 +923,7 @@ public class MyAuthenticationService {
                     
                     if (otp == null)
                         return ResponseEntity.badRequest().body("otp expired");
-                    else if (otp.equals(String.valueOf(req.code()))){
+                    else if (passwordEncoder.matches(String.valueOf(req.code()), otp)){
                         template.opsForValue().getAndDelete(redisKey);
                         template.opsForValue().getAndDelete("attempts:" + redisKey);
                         // get the user id from the email to give to to the gen token method.
@@ -972,7 +974,7 @@ public class MyAuthenticationService {
                         .header(HttpHeaders.SET_COOKIE, twoFaCookie.toString())
                         .body(Map.of("setup", isSetUp, "twoFa", twoFa));
                     }
-                    else if (!otp.equals(String.valueOf(req.code()))){
+                    else if (!passwordEncoder.matches(String.valueOf(req.code()), otp)){
                         int attempts = Integer.parseInt(template.opsForValue().get("attempts:" + redisKey));
                         attempts++;
                         if (attempts > 3){
@@ -981,6 +983,7 @@ public class MyAuthenticationService {
                             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Too many attempt");
                         }else{
                             template.opsForValue().increment("attempts:" + redisKey);
+                            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("wrong otp code");
                         }
                     }
             }

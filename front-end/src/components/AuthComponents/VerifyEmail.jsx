@@ -119,6 +119,11 @@ function VerifyEmail(props){
                         setWrongOtp(true);
                         errorFunc("Too many attempt", "Too many incorrect attempts. Please request a new verification code.", setErrorTitle, setErrorMessage, refTimer, setRefTimer)
                     }
+                    else if (e.response?.status === 401){
+                        setOtpTimer(0);
+                        setWrongOtp(true);
+                        errorFunc("Session expired", "Please start over", setErrorTitle, setErrorMessage, refTimer, setRefTimer)
+                    }
                     else{
                         errorFunc("Server unavailable", "Something went wrong Please try again later.", setErrorTitle, setErrorMessage, refTimer, setRefTimer)
                     }
