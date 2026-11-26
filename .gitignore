@@ -61,6 +61,8 @@ back_end/target
 front-end/node_modules/
 front-end/package-lock.json
 front-end/tsconfig.json
+front-end/dist/
 .m2
 
 .env
+
