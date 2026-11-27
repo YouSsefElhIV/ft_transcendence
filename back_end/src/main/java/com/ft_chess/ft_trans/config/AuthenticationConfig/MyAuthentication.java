@@ -27,21 +27,6 @@ import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import lombok.AllArgsConstructor;
 
-
-// * 100% open.
-// ** 50% semi open jwt + setUp==true.
-// *** 0% open jwt + setUp=true.
-
-
-
-// in redis there are:....
-//      register:email&&username        for the data.
-//      resend:time                     time ofr the resend code.
-//      attempts:count                  num of attempts on that otp code.
-//      reseting:RESET_TOKEN            to make the reset token one time use, store it in redis and delete on first use OR expire.
-//      register-verefication:email     store the email for registering otp.
-//      forgot-verefication:email       store the email for forgot password otp verification.
-
 @AllArgsConstructor
 @RestController
 @Validated 

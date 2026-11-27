@@ -29,9 +29,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
-import org.apache.commons.lang3.ObjectUtils.Null;
 import org.springframework.data.domain.Pageable;
-import org.springframework.boot.autoconfigure.security.SecurityProperties.User;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.redis.core.StringRedisTemplate;
@@ -56,7 +54,6 @@ public class ApiControler {
     private final UserRepo userRepo;
     private final JwtUtils jwt;
     private final StringRedisTemplate redis;
-    // private final AdminService adminService;
     MyAuthenticationService myAuthenticationService;
 
     @PostMapping("/search")
@@ -146,11 +143,9 @@ public class ApiControler {
             List<Games> allWhiteGames = gameRepo.findByWhiteId(userId);
             String matchMaking = null;
 
-            // Page<PlayerRecord> users = userRepo.findAllPlayers("rapid", 5);
             Pageable userPage = PageRequest.of(0, 5);
             Page<PlayerRecord> users = userRepo.findAllPlayers("rapid", userPage);
 
-            // ResponseEntity<?> leaderBoard = adminService.getUsers(0, 5, "username", null, "DESC");
 
 
             for (String mode : List.of("rapid", "bullet", "blitz")) {
