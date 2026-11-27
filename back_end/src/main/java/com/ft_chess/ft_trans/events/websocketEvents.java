@@ -45,7 +45,6 @@ public class websocketEvents {
     @EventListener(ApplicationReadyEvent.class)
     public void startup() {
 
-        String OnlineKey = "Online:Players";
 
         try {
             List<Games> games = gameRepo.findAllByStatus("PLAYING");

@@ -311,8 +311,6 @@ public class GameControler {
 
             
 
-            double whiteEx = Double.parseDouble(GameRedis.get("whiteExSc").toString());
-            double BlackEx = Double.parseDouble(GameRedis.get("blackExSc").toString());
 
             
             game.setBdraw(String.valueOf(Math.round(Double.parseDouble(GameRedis.get("Bdraw").toString()))));
@@ -414,9 +412,7 @@ public class GameControler {
             @RequestParam(defaultValue = "0") Integer page) {
 
 
-        try {
-            Long userId = (long) 0;
-            
+        try {            
 
             if (!jwt.validatToken(cookie)) {
                 return ResponseEntity.status(403).body("Unauthorized!");

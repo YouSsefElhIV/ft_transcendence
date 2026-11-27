@@ -912,7 +912,6 @@ public class WebSocketController {
                         res.put("wtime", Long.toString(wtime));
                         res.put("btime", Long.toString(btime));
                         message.convertAndSend("/topic/game/" + gameType + "/" + gameId + "/status", res);
-                        int row = gameRepo.deleteByGameId(Long.valueOf(gameId));
                         redis.unlink("Games:" + gameType + ":" + gameId);
                         redis.unlink("Moves:" + gameType + ":" + gameId);
                         redis.unlink("Moves:" + gameType + ":" + gameId + ":SAN");
