@@ -1097,9 +1097,6 @@ public class WebSocketController {
             }
         }
 
-       
-       
-
         if ("match".equals(type)) {
             String gameType = msg.get("gameType");
             String hashKey = "Match:" + gameType;
@@ -1150,7 +1147,7 @@ public class WebSocketController {
 
             redis.opsForHash().put(hashKey, username, desUser);
 
-            redis.expire("Match:" + gameType, Duration.ofMinutes(1));
+            redis.expire("Match:" + gameType, Duration.ofSeconds(30));
 
             Notification newNot = new Notification();
             newNot.setIsRead(false);
@@ -1209,15 +1206,7 @@ public class WebSocketController {
                 message.convertAndSendToUser(username, "/topic/notification", err);
                 return;
             }
-           
-           
-           
-           
-           
-           
-
-           
-           
+        
             redis.opsForHash().delete(hashKey, desUser);
             Map<String, String> response = new HashMap<>();
             response.put("status", "CANCEL");

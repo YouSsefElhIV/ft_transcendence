@@ -591,10 +591,8 @@ public class MyAuthenticationService {
         res.put("twoFa", twoFa);
         res.put("role", userRole);
         res.put("username", username);
-        res.put("image", user.getImage());
 
         return ResponseEntity.status(200).body(res);
-        // return ResponseEntity.status(200).body(Map.of("authenticed", true, "setup", isSetUp, "reseting", reseting, "twoFa", twoFa, "role", userRole, "username", username));
     }
 
     public ResponseEntity<?> otpStatus( String email, String type ) {

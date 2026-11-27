@@ -2,7 +2,6 @@ import { useEffect } from "react";
 import { useWebsocket } from "./websocketContext";
 import { toast } from "sonner";
 import { addSizeOfNotification, setCancelChallenge, setNotificationType } from "../store/notificationStore";
-import { useGameSettingStore } from "../store/gameSettingStore";
 import api from "../components/AuthComponents/axiosInstance";
 import { setFriendStatus } from "../store/friendsStore";
 import { useNavigate } from "react-router-dom";
@@ -51,7 +50,7 @@ export function Notification({setAuthenticated}) {
                         label: "Cancel",
                         onClick: () => autoCancel(body)
                     },
-                    duration: 50000,
+                    duration: 5000,
                     onAutoClose: () => {
                         Websocket.publish("/app/notification", {
                             type: "reject",

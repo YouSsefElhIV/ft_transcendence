@@ -129,6 +129,17 @@ public class websocketEvents {
                 }
             }
             redisClient.opsForHash().delete("Matchmaking", userId.toString());
+
+            Object destuser = redisClient.opsForHash().get("Match:" + type, hashKey);
+            if (destuser != null) {
+                String challengUser = destuser.toString();
+
+                Map<String, Object> ret = new HashMap<>();
+                ret.put("status", "Error");
+                ret.put("message", "Challenge is Canceled !!!!");
+                message.convertAndSendToUser(challengUser, "/topic/notification", ret);
+            }
+
         }
 
         List<Games> blackPlayerGames = gameRepo.findByBlackIdAndStatus(userId, "PLAYING");

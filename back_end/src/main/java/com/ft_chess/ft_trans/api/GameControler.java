@@ -130,7 +130,6 @@ public class GameControler {
                                 String.valueOf((int) eloRepo.findByKeyPlayerIdAndKeyRatingType(theGame.getBlackId(),
                                         theGame.getGameType()).get().getRatingValue()));
 
-                        game.setBimage(userRepo.findFirstByUserId(theGame.getBlackId()).getImage());
                         game.setBlackCapture(lastMove.getBlackCapture());
                         game.setBlack_id(String.valueOf(theGame.getBlackId()));
                         if (theGame.getBlackTime() != null) {
@@ -173,7 +172,6 @@ public class GameControler {
                                         theGame.getGameType()).get().getRatingValue()));
                         game.setWhiteCapture(lastMove.getWhiteCapture());
                         game.setWhite_id(String.valueOf(theGame.getWhiteId()));
-                        game.setWimage(userRepo.findFirstByUserId(theGame.getWhiteId()).getImage());
                         game.setWusername(userRepo.findFirstByUserId(theGame.getWhiteId()).getUsername());
 
                         if (theGame.getResult().split(" ").length == 2) {

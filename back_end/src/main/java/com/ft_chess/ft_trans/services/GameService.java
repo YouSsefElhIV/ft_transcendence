@@ -229,8 +229,6 @@ public class GameService {
         values.put("turn", "white");
         values.put("blackCapture", "");
         values.put("whiteCapture", "");
-        values.put("blackImage", userRepo.findFirstByUserId(save.getBlackId()).getImage());
-        values.put("whiteImage", userRepo.findFirstByUserId(save.getWhiteId()).getImage());
         values.put("whiteExSc", String.valueOf(ExSc));
         values.put("blackExSc", String.valueOf(1 - ExSc));
         values.put("kfact", String.valueOf(save.getKfact()));

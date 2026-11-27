@@ -17,7 +17,6 @@ export default function ChatPage() {
     const [isFetch, setIsFetch] = useState(true);
     const [isLast, setIsLast] = useState(false);
     const [id, setId] = useState(0);
-    const { Websocket, connect, session } = useWebsocket();
     const [page, setPage] = useState(0);
 
 
@@ -86,7 +85,7 @@ export default function ChatPage() {
 
                     </div>
 
-                    <div className="overflow-y-auto flex-1 p-2 space-y-1.5 custom-scrollbar flex gap-2 flex-col scrollbar-thin scrollbar-thumb-golden scrollbar-track-transparent"
+                    <div className="overflow-y-auto flex-1 p-2 space-y-1.5 custom-scrollbar flex gap-2 flex-col scrollbar-thin scrollbar-thumb-golden scrollbar-track-transparent max-h-full"
 
                         onScroll={getFriends}
                     >
@@ -219,6 +218,7 @@ function PrivetMessages({ id, username, reciever }) {
     const chatEndRef = useRef(null);
     const chatContainerRef = useRef(null);
     const prevScrollHeight = useRef(0);
+    const preserveScroll = useRef(false);
 
     useEffect(() => {
         setPage(0);
@@ -244,10 +244,15 @@ function PrivetMessages({ id, username, reciever }) {
                 if (page === 0) {
                     setMessage(reversedMessages);
                 } else {
+                    preserveScroll.current = true;
                     setMessage(prev => [...reversedMessages, ...prev]);
                 }
 
                 setIsLast(isTrue(data.data.isLast));
+                chatContainerRef.current?.scrollTo({
+                    top: chatContainerRef.current.scrollHeight,
+                    behavior: "smooth"
+                });
             } catch (error) {
                 toast.error(error.message);
             } finally {
@@ -273,7 +278,7 @@ function PrivetMessages({ id, username, reciever }) {
                             return [...prev, body];
                         });
                     }
-                } catch (e) {}
+                } catch (e) { }
             });
         }
 
@@ -286,15 +291,24 @@ function PrivetMessages({ id, username, reciever }) {
     }, [id, connect, page, session]);
 
     useEffect(() => {
-        if (!chatContainerRef.current) return;
+        if (!chatContainerRef.current || initialLoading)
+            return;
 
-        if (page > 0) {
+        if (preserveScroll.current) {
             const newScrollHeight = chatContainerRef.current.scrollHeight;
-            chatContainerRef.current.scrollTop = newScrollHeight - prevScrollHeight.current;
-        } else if (page === 0 && !initialLoading && chatEndRef.current) {
-            chatEndRef.current.scrollIntoView({ behavior: "smooth" });
+
+            chatContainerRef.current.scrollTop =
+                newScrollHeight - prevScrollHeight.current;
+
+            preserveScroll.current = false;
+        } else {
+            chatContainerRef.current.scrollTo({
+                top: chatContainerRef.current.scrollHeight,
+                behavior: "smooth"
+            });
         }
-    }, [messages, page, initialLoading]);
+    }, [messages, initialLoading]);
+
     const handleScroll = (e) => {
         const { scrollTop } = e.target;
         if (scrollTop < 100 && !isLast && !isFetchingOlder) {
@@ -306,10 +320,10 @@ function PrivetMessages({ id, username, reciever }) {
     };
 
     return (
-        <div className="flex-1 flex flex-col h-full min-h-0 overflow-hidden">
+        <div className="flex-1 flex flex-col h-full min-h-0">
             <div
                 ref={chatContainerRef}
-                className="flex-1 p-3 sm:p-4 overflow-y-visible space-y-3.5 custom-scrollbar scrollbar-thin scrollbar-thumb-golden scrollbar-track-transparent"
+                className="flex-1 p-3 sm:p-4 overflow-y-scroll space-y-3.5 custom-scrollbar scrollbar-thin scrollbar-thumb-golden scrollbar-track-transparent"
                 onScroll={handleScroll}
             >
                 {initialLoading ? (

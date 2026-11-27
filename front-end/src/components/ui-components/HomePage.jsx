@@ -144,15 +144,13 @@ export default function HomePage() {
         })
         const add = [];
 
-        data?.leader?.content.map((value) => {
+        data?.leader?.map((value) => {
           const res = {
             name: value.username,
-            rating: Math.trunc((value.rapidElo + value.blitzElo + value.bulletElo) / 3)
+            rating: value.elo
           }
           add.push(res);
         })
-
-        add.sort((a, b) => b.rating - a.rating);
 
         setTopRated(add)
 
@@ -278,7 +276,7 @@ export default function HomePage() {
             </div>
           </div>
 
-          <div className="w-full border border-[#24335c] bg-gray-900/40 p-4 md:p-6 rounded-2xl">
+          {/* <div className="w-full border border-[#24335c] bg-gray-900/40 p-4 md:p-6 rounded-2xl">
             <div className="flex justify-between items-center mb-3 md:mb-4">
               <h2 className="text-xl md:text-2xl font-bold text-white">Tandem 2v2 Battle Arena</h2>
             </div>
@@ -287,7 +285,7 @@ export default function HomePage() {
               into your teammate's reserve pool ready for reserve drop deployment.
               Coordinate defenses, trigger drop attacks, and checkmate simultaneously.
             </p>
-          </div>
+          </div> */}
         </div>
       </div>
     </div>

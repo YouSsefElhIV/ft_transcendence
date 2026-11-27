@@ -41,7 +41,7 @@ public class SecurityConfig {
         .authorizeHttpRequests(auth -> auth.requestMatchers("/api/login", "/api/refresh", 
                                                         "/api/register/generate-otp", "/api/register/verify-otp",
                                                         "/api/register/otp-status", "/api/forgot/otp-status", "/api/forgot", 
-                                                        "/api/forgot/verify-otp", "/api/register/resend-otp", "/api/forgot/resend-otp", "/api/error", "/api/oauth/register").permitAll()
+                                                        "/api/forgot/verify-otp", "/api/register/resend-otp", "/api/forgot/resend-otp", "/error", "/api/oauth/register").permitAll()
                                             .requestMatchers("/api/verify").authenticated()
                                             .requestMatchers("/api/admin/*").hasRole("ADMIN")
                                             .requestMatchers("/api/reset", "/api/verify-reset").hasAuthority("RESET_AUTHORITY")

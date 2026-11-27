@@ -25,7 +25,6 @@ export function GetButtons({ username }) {
     const [challenge, setChalleng] = useState(false);
     const [selectedType, setSelectedType] = useState(null);
 
-
     useEffect(() => {
         let isMounted = true;
         const getStatus = async () => {
@@ -144,10 +143,10 @@ export function GetButtons({ username }) {
             <div className="flex flex-col items-center gap-3 w-full max-w-md mx-auto">
                 <Challenge challenge={challenge} username={username} selectedType={selectedType} setSelectedType={setSelectedType} />
                 <div className="flex items-center justify-center gap-2 sm:gap-3 w-full sm:w-auto">
-                    <button 
+                    <button
                         className="inline-flex items-center justify-center gap-2 text-xs sm:text-sm font-semibold text-slate-950 bg-amber-400
                         hover:bg-amber-300 active:scale-95 disabled:opacity-50 disabled:pointer-events-none rounded-xl shadow-md hover:shadow-amber-400/20
-                        transition-all duration-200 cursor-pointer h-10 px-4 min-w-[2.5rem] flex-1 sm:flex-initial"
+                        transition-all duration-200 h-6 md:h-10 cursor-pointer px-4 md:min-w-[2.5rem] w-6 flex-1 sm:flex-initial"
                         onClick={() => {
                             setChalleng(!challenge);
                         }}
@@ -159,7 +158,7 @@ export function GetButtons({ username }) {
                         className="inline-flex items-center justify-center gap-2 text-xs sm:text-sm font-semibold 
                         text-slate-950 bg-amber-400 hover:bg-amber-300 active:scale-95 disabled:opacity-50
                         disabled:pointer-events-none rounded-xl shadow-md hover:shadow-amber-400/20 transition-all
-                        duration-200 cursor-pointer h-10 px-4 min-w-[2.5rem] flex-1 sm:flex-initial"
+                        duration-200 cursor-pointer h-6 md:h-10 px-4 md:min-w-[2.5rem] flex-1 sm:flex-initial"
                     >
                         <UserPlus className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" />
                     </button>
@@ -255,6 +254,15 @@ function Challenge({ challenge, username, selectedType, setSelectedType }) {
     const [baseTime, setBaseTime] = useState(0);
     const [autoCancel, setAutoCancel] = useState(false);
     const { Websocket, connect, session } = useWebsocket();
+    const cancel = useNotificationStore((state) => state.cancel);
+
+    useEffect(() => {
+        if (cancel) {
+            setAutoCancel(!autoCancel);
+            setInMatch(!inMatch);
+            setSelectedType(null);
+        }
+    }, [cancel])
 
     useEffect(() => {
         if (!connect || !Websocket || !selectedType) return;
@@ -337,7 +345,7 @@ function Challenge({ challenge, username, selectedType, setSelectedType }) {
                         ) : (
                             <IconComponent className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-amber-400 shrink-0" />
                         )}
-                        <span className="truncate">
+                        <span className="truncate sm:block hidden">
                             {mode.label} <span className={isSearching ? "text-slate-800 text-[10px] sm:text-xs" : "text-amber-400/70 text-[10px] sm:text-xs"}>{mode.timeText}</span>
                         </span>
                     </button>
