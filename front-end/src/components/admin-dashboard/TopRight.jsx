@@ -1,5 +1,4 @@
 import { User, Settings, LogOut, Search, Bell, Flag, Sword, UserRoundPlus, UserRoundCheck, UserRoundMinus, UserRoundX, X, Loader2, ChevronRight, MessageSquareText } from "lucide-react";
-import ProfileImage from "../../assets/images/winner.png"
 import { AuthContext } from '../../contexts/AuthContext';
 import { useWebsocket } from "../../WebSocket/websocketContext";
 import { useContext, useEffect, useState, useRef } from "react";
@@ -237,7 +236,7 @@ export default function TopRight() {
           }
         </div>
 
-        <UserMenu ProfileImage={ProfileImage} logout={logout} />
+        <UserMenu logout={logout} />
       </div>
     </>
   )
@@ -442,6 +441,9 @@ export function UserMenu({ logout }) {
           className="w-8 h-8 md:w-9 md:h-9 lg:w-10 lg:h-10 rounded-full object-cover ring-2 ring-gray-700 hover:ring-amber-500 transition-all shadow-md"
           src={image}
           alt="User Profile"
+          onError={(e) => {
+            e.target.src = "https://previews.123rf.com/images/rms164/rms1641504/rms164150400011/38672644-vector-error-icon.jpg"
+          }}
         />
       </button>
 
