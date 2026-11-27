@@ -202,8 +202,6 @@ public class MyAuthenticationService {
         template.opsForHash().put(redisKey, "username", req.username());
         template.opsForHash().put(redisKey, "password", passwordEncoder.encode(req.password()));
         
-        System.out.println("the password before encoding is: " + req.password());
-        System.out.println("the password after encoding is: " + template.opsForHash().get(redisKey, "password"));
         template.expire(redisKey, Duration.ofHours(12));
 
         return ResponseEntity.status(HttpStatus.OK).body(Map.of("otpExpiration", template.getExpire("register-verification" + req.email(), TimeUnit.SECONDS)));
@@ -216,7 +214,6 @@ public class MyAuthenticationService {
         String otp = template.opsForValue().get(redisKey);
 
         
-        System.out.println("I am checking the otp, this: " + String.valueOf(req.code()) + " and: " + otp);
         if (otp == null)
             return ResponseEntity.badRequest().body("otp expired");
         else if (passwordEncoder.matches(String.valueOf(req.code()), otp)){
@@ -1048,9 +1045,7 @@ public class MyAuthenticationService {
 
         Pageable userPage = PageRequest.of(pageNo, pageSize);
         if (searchFor != null && searchFor.length() > 0){
-            System.out.println("old seachFor == " + searchFor);
             searchFor = searchFor.replaceAll("%", "!%").replaceAll("_", "!_");
-            System.out.println("new seachFor == " + searchFor);
             Page<PlayerRecord> users = userRepo.findPlayer(searchFor, sortBy, userPage);
 
             return ResponseEntity.status(200).body(users);

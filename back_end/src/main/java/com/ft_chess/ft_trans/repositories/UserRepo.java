@@ -121,7 +121,7 @@ public interface UserRepo extends JpaRepository<Users, Long>{
             CASE WHEN white_id=:userId THEN white_elo ELSE black_elo END AS playerElo,
             CASE WHEN white_id=:userId THEN black_elo ELSE white_elo END AS opponentElo
             from games g
-            JOIN users u ON (g.white_id=u.user_id OR black_id=u.user_id)
+            JOIN users u ON (g.white_id=:userId OR g.black_id=:userId)
             WHERE ((:gameResult='all' OR 
                 ((g.white_id=:userId AND :gameResult='win' AND g.result='white win') OR (g.black_id=:userId AND :gameResult='win' AND g.result='black win')
                 OR (g.white_id=:userId AND :gameResult='lost' AND g.result='black win') OR (g.black_id=:userId AND :gameResult='lost' AND g.result='white win')

@@ -11,7 +11,6 @@ COPY images/defaultImage.png ./
 WORKDIR /app
 
 COPY pom.xml ./
-COPY lombok.config ./
 
 RUN mvn dependency:go-offline
 
