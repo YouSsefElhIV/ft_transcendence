@@ -63,6 +63,23 @@ public class GameControler {
     private final GameSettingsRepo gameSettingRepo;
     private final ChatRepo chatRepo;
 
+    
+    
+    
+
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+
     @PostMapping("/start")
     public Object GetStartedGame(@RequestBody GameDto entity, @CookieValue("accessToken") String cookie) {
 
@@ -71,13 +88,13 @@ public class GameControler {
         try {
             Long gameId = Long.parseLong(entity.getId());
 
-            // Change GameDto to accept game type
+            
 
             String GameKey = "Games:" + entity.getType() + ":" + gameId;
             String MoveKey = "Moves:" + entity.getType() + ":" + gameId;
 
             if (jwt.validatToken(cookie)) {
-                // user = jwt.extractUsername(cookie);
+                
                 Long userId = jwt.extractUserId(cookie);
                 Users x = userRepo.getUsersByUserId(userId)
                         .orElseThrow(() -> new UsernameNotFoundException("User not found!"));
@@ -93,16 +110,19 @@ public class GameControler {
                     Map<String, String> response = new HashMap<>();
                     response.put("status", "NOT EXIST");
                     response.put("message", "No game found");
+                    
+                    
+                    
                     return (ResponseEntity.status(HttpStatus.NOT_FOUND).body(response));
 
                 } else {
                     startGame game = new startGame();
                     Games theGame = games.get();
-                    // List<Moves> allMoves = moveRepo.findByGameId(gameId);
+                    
 
                     List<Moves> allMoves = moveRepo.findByGameIdOrderByMoveId(gameId);
 
-                    // .orElseThrow(() -> new IllegalStateException("No moves are found in DB!!!"));
+                    
 
                     if (allMoves != null && !allMoves.isEmpty()) {
                         Moves lastMove = allMoves.get(allMoves.size() - 1);
@@ -164,11 +184,11 @@ public class GameControler {
 
                         }
 
-                        // double ExSc = 1.0 / div;
+                        
                         double ExSc = theGame.getWhiteEx();
 
                         int K = theGame.getKfact();
-                        // int K = 20;
+                        
 
                         double Wwin = K * (1 - ExSc);
                         double Wdraw = K * (0.5 - ExSc);
@@ -194,7 +214,7 @@ public class GameControler {
                         else if (user.equals(game.getWusername()))
                             game.setYou("white");
 
-                        // I need to add sepctator , MayBe ?!
+                        
 
                         return game;
                     } else {
@@ -222,7 +242,7 @@ public class GameControler {
                     }
                     game.setMoves(movesHistory);
                 } catch (Exception e) {
-                    System.err.println(e.getMessage());
+                    e.printStackTrace();
                 }
 
                 game.setFen(MoveRedis.get("FEN").toString());
@@ -235,17 +255,16 @@ public class GameControler {
                         Long remind = wtime
                                 - (System.currentTimeMillis() - Long.parseLong(MoveRedis.get("whiteTime").toString()));
                         game.setWtime(remind.toString());
-                        System.out.println("=====> Game Time W" + remind);
 
                         Long opponetTime = Long.parseLong(MoveRedis.get("blackTime").toString());
                         game.setBtime(opponetTime.toString());
                     }
 
                     else {
-                        // Long btime = Duration
-                        // .between(LocalDateTime.parse(MoveRedis.get("time").toString()),
-                        // LocalDateTime.now())
-                        // .toMillis();
+                        
+                        
+                        
+                        
                         Long btime = Long.parseLong(MoveRedis.get("time").toString());
                         Long remind = btime
                                 - (System.currentTimeMillis() - Long.parseLong(MoveRedis.get("blackTime").toString()));
@@ -292,10 +311,21 @@ public class GameControler {
 
             String player = (String) GameRedis.get("white");
 
+            
 
+            double whiteEx = Double.parseDouble(GameRedis.get("whiteExSc").toString());
+            double BlackEx = Double.parseDouble(GameRedis.get("blackExSc").toString());
+
+            
             game.setBdraw(String.valueOf(Math.round(Double.parseDouble(GameRedis.get("Bdraw").toString()))));
             game.setBlose(String.valueOf(Math.round(Double.parseDouble(GameRedis.get("Blos").toString()))));
             game.setBwin(String.valueOf(Math.round(Double.parseDouble(GameRedis.get("Bwin").toString()))));
+            
+            
+
+            
+            
+            
 
             game.setWdraw(String.valueOf(Math.round(Double.parseDouble(GameRedis.get("Wdraw").toString()))));
             game.setWlose(String.valueOf(Math.round(Double.parseDouble(GameRedis.get("Wlos").toString()))));
@@ -312,8 +342,7 @@ public class GameControler {
             game.setBimage((String) GameRedis.get("blackImage"));
             game.setBusername((String) GameRedis.get("black"));
             elo = String.valueOf((int) Double.parseDouble((String) GameRedis.get("blackElo")));
-            game.setBelo(elo);
-
+            game.setBelo(elo);            
             return game;
         } catch (Exception e) {
             e.printStackTrace();
@@ -327,6 +356,11 @@ public class GameControler {
 
         Map<String, String> res = new HashMap<>();
         Long userId = jwt.extractUserId(cookie);
+
+        
+        
+        
+        
 
         GameSettings gameSettings = gameSettingRepo.findByPlayerId(userId).orElseGet(() -> {
             GameSettings setting = new GameSettings();
@@ -347,6 +381,7 @@ public class GameControler {
         res.put("animation", String.valueOf(gameSettings.isAnimation()));
         res.put("theme", String.valueOf(gameSettings.getTheme()));
 
+        
 
         return res;
     }
@@ -355,6 +390,7 @@ public class GameControler {
     public Object saveSetting(@RequestBody GameSettingDTO entity, @CookieValue("accessToken") String cookie) {
         Long userId = jwt.extractUserId(cookie);
 
+        
         GameSettings setting = gameSettingRepo.findByPlayerId(userId).orElse(null);
         if (setting == null) {
             return ResponseEntity.status(404).body("No setting found !");
@@ -381,6 +417,8 @@ public class GameControler {
 
 
         try {
+            Long userId = (long) 0;
+            
 
             if (!jwt.validatToken(cookie)) {
                 return ResponseEntity.status(403).body("Unauthorized!");
@@ -394,16 +432,28 @@ public class GameControler {
             Integer pageN = page >= 0 ? page : 0;
             PageRequest pagination = PageRequest.of(pageN, 20);
 
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
             Page<Chat> gameChat =  chatRepo.findByRoomIdAndType(gameId, "game", pagination);
 
             if (gameChat.isEmpty())
                 return ResponseEntity.noContent().build();
 
-            // List<ChatDto> res = new ArrayList<>();
+            
             List<Map<String, Object>> game = new ArrayList<>();
 
             for (Chat chat : gameChat) {
-                // ChatDto newChat = new ChatDto();
+                
 
                 Map<String, Object> newChat = new HashMap<>();
 
@@ -465,11 +515,11 @@ public class GameControler {
             if (gameChat.isEmpty())
                 return ResponseEntity.noContent().build();
 
-            // List<ChatDto> res = new ArrayList<>();
+            
             List<Map<String, Object>> game = new ArrayList<>();
 
             for (Chat chat : gameChat) {
-                // ChatDto newChat = new ChatDto();
+                
 
                 Map<String, Object> newChat = new HashMap<>();
 

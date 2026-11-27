@@ -1,5 +1,6 @@
 package com.ft_chess.ft_trans.repositories;
 
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.repository.query.Param;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;

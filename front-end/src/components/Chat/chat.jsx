@@ -12,8 +12,7 @@ import { toast } from "sonner";
 
 export default function ChatPage() {
     const username = useUserStore(state => state.username === "" ? "admin" : state.username);
-    const image = useUserStore(state => state.image);
-    const [messages, setMessages] = useState([]); // [{"friends": "client19", message: "hi", isSender: true, time: timestemp}]
+    const [messages, setMessages] = useState([]);
     const [freind, setFreind] = useState([]);
     const [isFetch, setIsFetch] = useState(true);
     const [isLast, setIsLast] = useState(false);
@@ -25,7 +24,6 @@ export default function ChatPage() {
     useEffect(() => {
         const getInfo = async () => {
             const res = await api.get(`/v1/messages?page=${page}`);
-            console.log(res.data);
 
             if (page === 0)
                 setMessages(res.data.data ?? []);
@@ -55,46 +53,11 @@ export default function ChatPage() {
         }
     }, [page])
 
-    useEffect(() => {
-        if (!connect)
-            return;
-        const sub = Websocket.subscribe("/private/topic/chat", (msg) => {
-            const body = JSON.parse(msg.body);
-
-            setMessages(prevMessages => {
-                const existingIndex = prevMessages.findIndex(m => m.id === body.id);
-
-                if (existingIndex !== -1) {
-                    const updatedMessages = [...prevMessages];
-                    const [movedFriend] = updatedMessages.splice(existingIndex, 1);
-
-                    movedFriend.message = body.message;
-                    movedFriend.time = body.time;
-                    // movedFriend.username = body.reciever;
-                    updatedMessages.unshift(movedFriend);
-
-                    return updatedMessages;
-                } else {
-                    return [body, ...prevMessages];
-                }
-            });
-
-        })
-        return () => sub.unsubscribe();
-    }, [connect, session, Websocket])
-
 
     function getFriends(e) {
-        // console.log(e.target);
-
         const { scrollTop, scrollHeight, clientHeight } = e.target;
 
-        console.log("scrollTop => " + scrollTop);
-        console.log("scrollHeight => " + scrollHeight);
-        console.log("clientHeight => " + clientHeight);
-
         if (scrollHeight <= scrollTop + clientHeight) {
-            console.log("Fetch now!!!!!!!!!!!!!!");
             if (!isFetch && !isLast) {
                 setPage(prev => prev + 1);
                 setIsFetch(true);
@@ -310,9 +273,7 @@ function PrivetMessages({ id, username, reciever }) {
                             return [...prev, body];
                         });
                     }
-                } catch (e) {
-                    console.error("Failed to parse WebSocket message:", e);
-                }
+                } catch (e) {}
             });
         }
 

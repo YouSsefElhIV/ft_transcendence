@@ -38,7 +38,7 @@ public class friendsControler {
     private final SimpMessagingTemplate message;
     private final NotificationRepo notificationRepo;
     private final StringRedisTemplate redis;
-    // private fina
+    
 
     @GetMapping("/{user}")
     @Transactional
@@ -190,7 +190,7 @@ public class friendsControler {
 
                     Map<String, String> res = new HashMap<>();
                     res.put("type", "Error");
-                    // res.put("user", userOne.getUsername());
+                    
                     res.put("message", "You need to unblocked " + username + " to do any acction with it.");
                     message.convertAndSendToUser(userOne.getUsername(), "/topic/notification", res);
                     return ResponseEntity.badRequest().body("You need to unblocked " + username + " to do any acction with it.");
@@ -357,35 +357,8 @@ public class friendsControler {
                 return ResponseEntity.status(200).body("You blocked " + username);
             } else
                 return ResponseEntity.status(404).body("The user is not in your friends");
-        } 
-        // else if ("unblock".equals(action)) {
-        //     Optional<Friends> friends = friendsRepo.findFriendsBySenderIdAndRecieverId(userTwo.getUserId(), userId,
-        //             "block");
-        //     if (friends.isPresent()) {
-        //         Friends f = friends.get();
-        //         if (f.getStatus().equals("block")) {
-        //             if (f.getWhoBlock().equals(userId))
-        //                 f.setStatus("friends");
-        //             else
-        //                 return ResponseEntity.status(401).body("Your not blocked this friends !");
-        //         } else {
-        //             return ResponseEntity.badRequest().body("This friend is not blocked !");
-        //         }
-
-        //         friendsRepo.save(f);
-        //         Map<String, String> res = new HashMap<>();
-        //         res.put("type", "unblock");
-        //         res.put("user", userOne.getUsername());
-        //         message.convertAndSendToUser(username, "/topic/notification", res);
-        //         return ResponseEntity.status(200).body("You unblocked " + username);
-        //     } else
-        //         return ResponseEntity.status(404).body("The user is not in your friends");
-        // }
+        }
         return ResponseEntity.status(404).body("No action Found");
-        // } catch (Exception e) {
-        // return ResponseEntity.status(401).body("You're not authorized to do any
-        // actions in this friends");
-        // }
     }
 
 }

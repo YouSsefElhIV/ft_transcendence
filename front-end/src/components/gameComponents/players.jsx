@@ -2,16 +2,11 @@ import { useEffect, useState } from "react";
 import { usePlayer } from "../../store/playerStore";
 import { useBoardStore } from "../../store/boardStore";
 import { useGameStore } from "../../store/gameStore";
-
-import { Chess } from "chess.js";
-import { setStatusStore, useStatusStore } from "../../store/StatusStore";
+import { useStatusStore } from "../../store/StatusStore";
 
 import Skeleton from 'react-loading-skeleton'
 import PlayerImage from "../PlayerComponents/PlayerImage";
 import PlayerClock from "../PlayerComponents/PlayerClock";
-import { useSignal } from "@preact/signals-react";
-
-let time = 10;
 
 function getPieces(pieces) {
   if (!pieces || !Array.isArray(pieces)) {
@@ -182,7 +177,6 @@ export default function Players({ color }) {
     gameOver = true;
   }
 
-  // if (GameStatus === "DRAW") {
   if (GameStatus === "DRAW") {
     gameOver = true;
     winner = true;

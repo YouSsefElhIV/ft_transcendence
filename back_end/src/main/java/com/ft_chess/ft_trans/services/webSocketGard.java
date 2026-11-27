@@ -30,14 +30,17 @@ public class webSocketGard implements ChannelInterceptor {
         if (accessor != null) {
             if (StompCommand.CONNECT.equals(accessor.getCommand())) {
 
+              
 
                 String token = (String) accessor.getSessionAttributes().get("accessToken");
                 if (token != null && !token.isEmpty()) {
 
+                  
                     if (token.startsWith("Bearer "))
                         token = token.substring(7);
                     if (jwt.validatToken(token)) {
-                        
+                      
+                      
                         Long username = jwt.extractUserId(token);
                         UserDetails user = userDetailsService.loadUserByUserId(username);
                         Authentication  auth = new UsernamePasswordAuthenticationToken(user,

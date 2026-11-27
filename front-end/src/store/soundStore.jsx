@@ -1,7 +1,7 @@
 import { create } from "zustand";
 
 
-export const useSoundStore = create((state) => ({
+export const useSoundStore = create(() => ({
     sound: null,
 }))
 

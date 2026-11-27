@@ -13,8 +13,6 @@ import com.ft_chess.ft_trans.entities.Notification;
 public interface NotificationRepo extends JpaRepository<Notification, Long> {
     Page<Notification> findByPlayerIdOrderByTimeDesc(Long playerId, PageRequest page);
 
-
-
     @Query("""
         SELECT n FROM Notification n
         WHERE n.playerId = :playerId AND n.isRead = FALSE

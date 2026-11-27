@@ -1,39 +1,20 @@
 import { useEffect, useState } from "react";
 import { useWebsocket } from "../../../WebSocket/websocketContext";
 import { useNavigate } from "react-router-dom";
-import { resetBoard, setBoard, useBoardStore } from "../../../store/boardStore";
+import { resetBoard, useBoardStore } from "../../../store/boardStore";
 import { useGameStore } from "../../../store/gameStore";
-import { ChessKing, ChessQueen, Download, Medal, ScanSearch, Shuffle, Clipboard, Swords, X, Eye, RotateCcw, Ban, Plus } from "lucide-react";
+import { ChessKing, ScanSearch, Swords, X, Eye, Ban, Plus } from "lucide-react";
 import { useGetOnline } from "../../PlayerComponents/PlayerImage";
 import { usePlayer } from "../../../store/playerStore";
 import { resetNotification, useNotificationStore } from "../../../store/notificationStore";
 import PlayerCard from "../../PlayerComponents/PlayerCard";
 import { CopyPGN, NewOpenent } from "./endComponent";
-import MatchmakingListener, { cancelMatchmaking, joinMatchmaking } from "../../../WebSocket/matchMaking";
-import { toast } from "sonner";
-
-
-function renderRatingChange(player, winner) {
-  if (!winner) {
-    if (Number(player.draw) > 0)
-      return <p className="text-bright_golden text-sm font-mono pl-1">▲ +{player.draw}</p>
-    else if (Number(player.draw) < 0)
-      return <p className="text-error_text text-sm font-mono pl-1">▼ {player.draw}</p>;
-    return <p className="text-bright_golden text-sm font-mono pl-1">+0</p>;
-  }
-
-  if (player.username === winner) {
-    return <p className="text-bright_golden text-sm font-mono pl-1">▲ +{player.win}</p>;
-  }
-
-
-  return <p className="text-error_text text-sm font-mono pl-1">▼ {player.los}</p>;
-};
+import { cancelMatchmaking, joinMatchmaking } from "../../../WebSocket/matchMaking";
 
 
 export default function EndDialog({ endRef }) {
 
-  const { Websocket, connect, session } = useWebsocket();
+  const { Websocket, connect } = useWebsocket();
   const nav = useNavigate();
   const GameStatus = useGameStore.getState().status;
   const GameMessage = useGameStore.getState().message;
@@ -42,7 +23,6 @@ export default function EndDialog({ endRef }) {
   const whiteTime = useBoardStore.getState().whiteTime;
   const blackTime = useBoardStore.getState().blackTime;
 
-  const fen = useBoardStore.getState().fen;
   const gameType = useGameStore.getState().gameType;
   const [search, setSearch] = useState(false);
   const type = useNotificationStore.getState().type;
@@ -55,8 +35,6 @@ export default function EndDialog({ endRef }) {
   const baseTime = useGameStore(state => state.baseTime);
   const additionTime = useGameStore(state => state.additionTime);
   const isPlayer = whitePlayer.isYou || blackPlayer.isYou;
-
-  console.log(GameStatus);
 
   function review() {
     endRef.current?.close();
@@ -108,7 +86,7 @@ export default function EndDialog({ endRef }) {
         backdrop:backdrop-blur-md p-0 focus:outline-none max-h-screen overflow-auto"
     >
       <div className="flex flex-col bg-gray-950/90 backdrop-blur-md">
-        {/* Header */}
+
         <div className="top-0 z-10 flex justify-between items-center gap-3 px-5 py-4 bg-gray-900/80 border-b border-gray-800/80">
           <div className="flex items-center gap-3.5 min-w-0">
             <div className="shrink-0 p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center">
@@ -153,7 +131,6 @@ export default function EndDialog({ endRef }) {
           </div>
         </div>
 
-        {/* Footer actions */}
         <div className="p-4 sm:p-5 pt-0 bg-gray-950/60">
           {GameStatus === "ABORTED" ? (
             <div

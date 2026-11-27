@@ -1,7 +1,6 @@
-import { use } from "react";
 import { create } from "zustand";
 
-export const useBoardStore = create((set) => ({
+export const useBoardStore = create(() => ({
     fen: "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
     from: "",
     to: "",
@@ -13,7 +12,6 @@ export const useBoardStore = create((set) => ({
     blackTime: 600000,
     whiteTime: 600000,
     turn: "w",
-    // -------- for style --------
     isGhost: false,
     isPremove: false,
     premoves: []
@@ -39,7 +37,6 @@ export function resetBoard() {
         whiteTime: 600000,
         turn: "w",
         isGhost: false,
-        // moves: [],
         go: -1,
     })
 }
@@ -66,8 +63,6 @@ export function addBlackCapture(value) {
         blackCapture: [...(state.blackCapture ?? []), value]
     }))
 }
-
-
 
 export function addPremove(value) {
     if (value)

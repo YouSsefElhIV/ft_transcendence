@@ -1,15 +1,8 @@
-import { Chess } from "chess.js";
-import { setTime, useBoardStore } from "../../store/boardStore";
+import { useBoardStore } from "../../store/boardStore";
 import { format } from "../gameComponents/players";
-import { Clock1, Clock2, Clock3, Clock4, Clock5, Clock6, Clock7, Clock8, Clock9, Clock10, Clock11, Clock12 } from "lucide-react";
+import { Clock3 } from "lucide-react";
 import { useEffect, useState } from "react";
-import useGame from "../gameComponents/hooks/useGame";
 import { useGameStore } from "../../store/gameStore";
-
-import { signal, useComputed, useSignal } from "@preact/signals-react";
-
-
-// const Timer = (c) => signal(c);
 
 
 export default function PlayerClock({ color }) {
@@ -17,8 +10,6 @@ export default function PlayerClock({ color }) {
     const isGhost = useBoardStore(state => state.isGhost);
 
     const Time = useBoardStore(state => color === "white" ? state.whiteTime : state.blackTime);
-
-    // const Timer = useSignal(Time);
 
     const [Timer, setTimer] = useState(Time);
 

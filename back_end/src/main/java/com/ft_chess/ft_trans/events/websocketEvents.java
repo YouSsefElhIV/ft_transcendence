@@ -45,9 +45,7 @@ public class websocketEvents {
     @EventListener(ApplicationReadyEvent.class)
     public void startup() {
 
-        System.out.println("#--------------------------------------------#");
-        System.out.println("#---------[ The Server Is Running ]----------#");
-        System.out.println("#--------------------------------------------#");
+        String OnlineKey = "Online:Players";
 
         try {
             List<Games> games = gameRepo.findAllByStatus("PLAYING");
@@ -59,9 +57,12 @@ public class websocketEvents {
                 gameRepo.delete(game);
             }
         } catch (Exception e) {
-
+            e.printStackTrace();
         }
-
+        System.out.println("#--------------------------------------------#");
+        System.out.println("#---------[ The Server Is Running ]----------#");
+        System.out.println("#--------------------------------------------#");
+       
         redisClient.execute((RedisCallback<Object>) connection -> {
             connection.serverCommands().flushAll();
             return null;
@@ -100,19 +101,21 @@ public class websocketEvents {
 
         redisClient.opsForZSet().remove(OnlineKey, hashKey);
 
-        // Counting online players and send it to online players
+       
         Long OnlinePlayers = redisClient.opsForZSet().size(OnlineKey);
         Map<String, Object> count = new HashMap<>();
         count.put("count", OnlinePlayers);
         message.convertAndSend("/topic/online", count);
 
-        // send to spicifec player the user (hashKey) is offline now !
+       
         Map<String, String> res = new HashMap<>();
 
         res.put("status", "offline");
         message.convertAndSend("/topic/online/" + hashKey, res);
 
         Users offlineUser = userRepo.findFirstByUsername(hashKey);
+        if (offlineUser == null)
+            return ;
         Long userId = offlineUser.getUserId();
         for (String type : List.of("rapid", "blitz", "bullet")) {
             Set<String> members = redisClient.opsForZSet().range("Matchmaking:" + type, 0, -1);
@@ -173,7 +176,7 @@ public class websocketEvents {
 
         String OfflineKey = "Offline:Players";
 
-        // redisClient.opsForZSet().remove(OfflineKey, )
+       
 
         Users user = userRepo.findFirstByUsername(username.getName());
 
@@ -235,12 +238,9 @@ public class websocketEvents {
         String prefix = "/topic/online";
         String OnlineKey = "Online:Players";
 
-        System.out.println("====>[" + destination + "]");
-
         if (destination.contains(prefix)) {
             int start = destination.lastIndexOf("/") + 1;
             String hashKey = destination.substring(start, destination.length());
-            System.out.println("====>" + hashKey);
             if (hashKey.equals("online")) {
                 Long OnlinePlayers = redisClient.opsForZSet().size(OnlineKey);
                 Map<String, Object> count = new HashMap<>();
@@ -258,18 +258,13 @@ public class websocketEvents {
                 }
                 message.convertAndSend(destination, res);
             }
-        } else if (destination.contains(specPrefix)) { // destination => [/topic/game/{gameType}/{gameId}/move]
+        } else if (destination.contains(specPrefix)) {
             String[] paths = destination.split("/");
             if (paths.length < 6)
                 return;
             String gameType = paths[3];
             String gameId = paths[4];
 
-            // I need to check if the destination is playing game to let user to subscribe
-            // if not reject it. "for performece !!!!!"
-
-            // I need to check if the destination is playing game to let user to subscribe
-            // if not reject it. "for performece !!!!!"
             Map<Object, Object> gameRedis = redisClient.opsForHash().entries("Games:" + gameType + ":" + gameId);
             if (!gameRedis.containsKey("white"))
                 return;
@@ -310,8 +305,6 @@ public class websocketEvents {
         String newDist = accessor.getDestination();
         String username = accessor.getUser().getName();
 
-        System.out.println("===> [" + destination + ":" + newDist + ":" + username + "]");
-
         if (destination != null && newDist != null) {
             if (newDist.contains(specPrefix)) {
                 String[] paths = destination.split("/");
@@ -329,24 +322,19 @@ public class websocketEvents {
                     if (username.equals(Wuser) || username.equals(Buser))
                         return;
                     String SpctitorKey = "spctatore:" + gameType + ":" + gameId;
-                    // redisClient.opsForSet().add(SpctitorKey, username);
+                   
                     Long count = redisClient.opsForSet().remove(SpctitorKey, username);
                     Map<String, String> res = new HashMap<>();
 
                     res.put("status", "spectators");
                     res.put("count", count.toString());
                     message.convertAndSend("/topic/game/" + gameType + "/" + gameId + "/status", res);
-
-                    // String sessionKey = "session:" + username;
-                    // redisClient.opsForValue().set(sessionKey, gameType + ":" + gameId,
-                    // Duration.ofMinutes(130));
-
                 }
 
             }
 
         }
-        // count.merge(destination, 1, (oldValue, newValue) -> oldValue - 1);
+       
 
     }
 }

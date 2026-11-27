@@ -1,24 +1,12 @@
-import { Chess } from "chess.js";
 import { useEffect } from "react";
 import { updateStyle } from "./style";
 import { addBlackCapture, addMove, addWhiteCapture, setBoard, useBoardStore } from "../../../store/boardStore";
-import { setWinner, useGameStore } from "../../../store/gameStore";
+import { useGameStore } from "../../../store/gameStore";
 import { useWebsocket } from "../../../WebSocket/websocketContext";
 import { sendPremove } from "./piecePromotion";
 import { usePlayer } from "../../../store/playerStore";
-
-import { setSound } from "../../../store/soundStore";
-
-
-// ------------------------------------------[ sounds ]------------------------------------
-
-import endGame from '../../../assets/sounds/game_over.mp3'
-import moveSound from "../../../assets/sounds/move.mp3"
 import { isTrue, useGameSettingStore } from "../../../store/gameSettingStore";
-import { setStatus } from "../../../store/StatusStore";
 import { play } from "../../../utils/audio";
-
-// ------------------------------------------[ endSound ]----------------------------------
 
 
 export function useBoard({ setSquareStyle }) {
@@ -32,10 +20,9 @@ export function useBoard({ setSquareStyle }) {
 }
 
 
-export function useWebsocketHook({ setSquareStyle }) {
+export function useWebsocketHook() {
     const id = useGameStore(state => state.id);
     const { Websocket, connect, session } = useWebsocket();
-    // const prmoves = useBoardStore(state => state.prmoves);
     const isBlack = usePlayer(state => state.blackPlayer.isYou);
     const sound_effect = useGameSettingStore(state => state.sound_effects);
     const gameType = useGameStore(state => state.gameType);
@@ -49,9 +36,6 @@ export function useWebsocketHook({ setSquareStyle }) {
             `/topic/game/${gameType}/${id}/move`,
             (msg) => {
                 const body = JSON.parse(msg.body);
-
-
-                // addMove(body.moves);
                 const newBoard = {
                     fen: body.newfen,
                     from: body.moveFrom,
@@ -62,7 +46,6 @@ export function useWebsocketHook({ setSquareStyle }) {
                     turn: body.turn,
                     isGhost: false,
                 }
-                console.log(body);
                 setBoard(newBoard);
                 if (body.whiteCapture)
                     addWhiteCapture(body.whiteCapture);
@@ -79,13 +62,9 @@ export function useWebsocketHook({ setSquareStyle }) {
                     whiteCapture: useBoardStore.getState().whiteCapture,
                 }
                 addMove(move);
-                console.log(isTrue(sound_effect));
                 if (isTrue(sound_effect)) {
-                    // setSound(body.effect ? body.effect : "move");
                     play(body.effect ? body.effect : "move");
                 }
-                // ------ send premoves ----------
-
                 if (isBlack && body.turn == "w" || !isBlack && body.turn == "b")
                     sendPremove(Websocket, body.newfen);
             }

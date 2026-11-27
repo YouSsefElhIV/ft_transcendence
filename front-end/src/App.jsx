@@ -1,4 +1,4 @@
-import { useState, createContext } from 'react'
+import { useState } from 'react'
 import './App.css'
 import LoginCard from './components/AuthComponents/LoginCard'
 import RegisterCard from './components/AuthComponents/RegisterCard'
@@ -30,9 +30,6 @@ import Privacy from './components/FooterComponents/Privacy'
 import { AuthContext } from './contexts/AuthContext'
 import { ErrorContext } from './contexts/ErrorContext'
 
-
-// --------------------------[ Loding skeleton ]---------------------------------
-
 import 'react-loading-skeleton/dist/skeleton.css'
 import { Notification } from './WebSocket/notification'
 import { Toaster } from 'sonner'
@@ -44,11 +41,6 @@ import ChatPage from './components/Chat/chat'
 import FooterWrapper from './components/FooterComponents/FooterWrapper'
 import { WebsocketProvider } from './WebSocket/websocketContext'
 
-
-// --------------------------[ End loding skeleton ]-----------------------------
-
-
-
 function App() {
 
   const [errorTitle, setErrorTitle] = useState()
@@ -57,7 +49,7 @@ function App() {
   const [email, setEmail] = useState("")
   const [setup, setSetup] = useState()
   const [authenticated, setAuthenticated] = useState()
-  const [loading, setLoading] = useState(false) // for now.
+  const [loading, setLoading] = useState(false)
   const [otpTimer, setOtpTimer] = useState(0)
   const [reseting, setReseting] = useState()
   const [twoFa, setTwoFa] = useState()
@@ -81,8 +73,6 @@ function App() {
 
                 <Route element={<GlobalRoute />}>
                   <Route element={<Layout />}  >
-
-                    {/* this would check if the user is not authenticated   */}
 
                     <Route element={<PublicRoute />}>
                       <Route path="/login" element={<LoginCard />} />

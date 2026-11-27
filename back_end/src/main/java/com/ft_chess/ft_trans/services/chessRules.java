@@ -110,20 +110,16 @@ public class chessRules {
         try {
             while (i < moveHistory.size()) {
                 MovesHistory extractMove = mapper.readValue(moveHistory.get(i), MovesHistory.class);
-                // Move move = null;
-                // board.doMove(extractMove.getSan());
-                // move.setSan();
                 board.doMove(extractMove.getSan());
-                System.out.println(board.toString());
                 i++;
             }
             if (san != null) {
-                // Move move = null;
-                // move.setSan(san);
+               
+               
                 board.doMove(san);
             }
         } catch (Exception e) {
-            System.err.println(e);
+            e.printStackTrace();
         }
         return board.isDraw();
     }
@@ -183,7 +179,7 @@ public class chessRules {
         return (allMove.toSanArray()[0]);
     }
 
-    // This method return Map of String and String for "fen", "san" and "uci"
+   
 
     public Map<String, String> getData(String to, String from, String promotion, String fen) {
         Map<String, String> res = new HashMap<>();

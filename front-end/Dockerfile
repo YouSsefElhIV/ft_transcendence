@@ -23,6 +23,4 @@ RUN npm install -g serve
 
 EXPOSE 5173
 
-# ENTRYPOINT ["npx", "vite", "--host", "0.0.0.0", "--port", "5173"]
-
 ENTRYPOINT ["serve", "-s", "dist", "-l", "5173"]

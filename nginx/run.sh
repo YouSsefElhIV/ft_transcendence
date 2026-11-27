@@ -19,7 +19,6 @@ map \$http_x_forwarded_host \$forwarded_port {
 
 server {
     listen 443 ssl;
-    # listen 80;
     server_name www.$DOMAIN_NAME $DOMAIN_NAME localhost;
 
     client_max_body_size 6M;

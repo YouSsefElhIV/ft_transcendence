@@ -60,19 +60,19 @@ public class WebSocketController {
     private final FriendsRepo friendsRepo;
     private final NotificationRepo notiRepo;
     private final RedissonClient redissonClient;
-    // private final
+   
 
-    // WebSocketController(MoveRepository moveRepository) {
-    // this.moveRepository = moveRepository;
-    // }
+   
+   
+   
 
     @MessageMapping("/game/{gameType}/{gameId}/move")
-    // @Transactional
+   
     public void handlerGame(MovesData msg, Principal principal, @DestinationVariable String gameId,
             @DestinationVariable String gameType) {
 
-        // I need to check time because it reset to 10 min in front end before the furst
-        // move
+       
+       
 
         String GameKey = "Games:" + gameType + ":" + gameId;
         String MoveKey = "Moves:" + gameType + ":" + gameId;
@@ -161,7 +161,7 @@ public class WebSocketController {
                         wtime = Math.max(0, prevWTime - timenow);
                         btime = prevBTime;
 
-                        // adding time if the player have addition time
+                       
                         if (wtime <= 0) {
 
                             Map<String, Object> res = new HashMap<>();
@@ -206,7 +206,7 @@ public class WebSocketController {
                             String newPiece = moveRedis.containsKey("whiteCapture")
                                     ? moveRedis.get("whiteCapture") + ":" + symbole
                                     : symbole;
-                            // redis.opsForHash().put(MoveKey, "whiteCapture", newPiece);
+                           
                             moveRedis.put("whiteCapture", newPiece);
                             msg.setWhiteCapture(symbole);
                         }
@@ -256,7 +256,7 @@ public class WebSocketController {
                             return;
                         }
 
-                        // adding time if the player have addition time
+                       
 
                         if (gameRedis.get("addTime") != null) {
                             btime = btime + Long.parseLong(gameRedis.get("addTime").toString());
@@ -306,9 +306,13 @@ public class WebSocketController {
                     return;
 
                 }
-            } finally {
-                // if (lockId.equals(redis.opsForValue().get("Lock:" + gameId)))
-                // redis.unlink("Lock:" + gameId);
+            } catch (Exception e) {
+                e.printStackTrace();
+                Map<String, String> response = new HashMap<>();
+                response.put("status", "Error");
+                response.put("massage", "Something is worng !");
+                message.convertAndSendToUser(principal.getName(), "/topic/notification", response);
+                return ;
             }
             Map<String, String> response = new HashMap<>();
             response.put("status", "Not acceptable");
@@ -316,7 +320,7 @@ public class WebSocketController {
             message.convertAndSendToUser(principal.getName(), "/topic/notification", response);
             return;
         } catch (Exception e) {
-            // I need to filt this with spicifec message then send it to user !
+            e.printStackTrace();
             message.convertAndSendToUser(principal.getName(), "/topic/notification",
                     Map.of("status", "Error", "message", "Something is Wrong happend !"));
         } finally {
@@ -332,8 +336,8 @@ public class WebSocketController {
             @DestinationVariable String gameType) {
         String username = principal.getName();
 
-        // List<Games> games = gameRepo.findByGameIdAndStatus(Long.parseLong(gameId),
-        // "PLAYING");
+       
+       
 
         String GameKey = "Games:" + gameType + ":" + gameId;
         Object drawAllow = redis.opsForHash().get(GameKey, "draw");
@@ -360,17 +364,16 @@ public class WebSocketController {
             }
             Games game = gameRepo.findByGameIdAndStatus(Long.parseLong(gameId), "PLAYING").orElse(null);
             if (game == null) {
-                // message.convertAndSendToUser(username, "This game is not playing");
+               
                 return;
             }
             boolean isBlack = game.getBlackId().equals(user.getUserId());
             boolean isWhite = game.getWhiteId().equals(user.getUserId());
             if (!isBlack && !isWhite) {
-                // sendUserError(username, "You're not a player in this game");
+               
                 return;
             }
             if (drawAllow != null) {
-                System.out.println("====> " + drawAllow);
                 if ("yes".equals(drawAllow)) {
                     Map<String, String> res = new HashMap<>();
                     res.put("status", "reject");
@@ -600,7 +603,7 @@ public class WebSocketController {
                 lock.unlock();
         }
 
-        // }
+       
     }
 
     @MessageMapping("/game/{gameType}/{gameId}/chat")
@@ -671,7 +674,7 @@ public class WebSocketController {
 
         data.put("username", username);
         data.put("message", msg.get("message"));
-        // data.put("time", LocalDateTime.now().format(format).toString());
+       
         data.put("time", LocalDateTime.now().toString());
         message.convertAndSend(destination, data);
         return;
@@ -744,7 +747,7 @@ public class WebSocketController {
                 message.convertAndSendToUser(username, "/queue/matchmaking", response);
                 return;
             }
-            if ("rapid".equals(type)) { // abort 600000
+            if ("rapid".equals(type)) {
                 if (baseTime.longValue() > 1200 || baseTime.longValue() < 600) {
                     Map<String, String> response = new HashMap<>();
                     response.put("status", "Error");
@@ -770,8 +773,8 @@ public class WebSocketController {
                 }
             }
 
-            Long baseTimeMills = baseTime.longValue() * 1000; // to convert sec to millsecunds
-            Long additionTimeMills = additionTime.longValue() * 1000; // to convert sec to millsecunds
+            Long baseTimeMills = baseTime.longValue() * 1000;
+            Long additionTimeMills = additionTime.longValue() * 1000;
             String value = userId.toString() + ":" + baseTimeMills.toString() + ":" + additionTimeMills.toString();
             redis.opsForZSet().add("Matchmaking:" + type, value, playerElo);
             redis.opsForHash().put("Matchmaking:" + type + ":Time", value, Instant.now().toString());
@@ -784,13 +787,13 @@ public class WebSocketController {
             return;
         }
 
-        // }
+       
         Map<String, String> response = new HashMap<>();
         response.put("status", "SEARCHING");
         response.put("message", "WAITING FOR PLAYERS.....");
         message.convertAndSendToUser(username, "/queue/matchmaking", response);
 
-        // Games game = matchServ.joinAndMatch(player, "rapid");
+       
     }
 
     @MessageMapping("/matchmaking/cancel")
@@ -801,14 +804,14 @@ public class WebSocketController {
         Object additionTimeObject = msg.get("sec");
 
         if (!"rapid".equals(type) && !"blitz".equals(type) && !"bullet".equals(type))
-            return; // I need to costum message for palyer how doesn't send type correct !!!!!
+            return;
 
         Player player = playerRepo.findByPlayerId(userRepo.findFirstByUsername(username).getUserId()).orElseThrow();
         if (baseTimeObject != null && baseTimeObject instanceof Number baseTime && additionTimeObject != null
                 && additionTimeObject instanceof Number additionTime) {
 
-            Long baseTimeMills = baseTime.longValue() * 1000; // to convert sec to millsecunds
-            Long additionTimeMills = additionTime.longValue() * 1000; // to convert sec to millsecunds
+            Long baseTimeMills = baseTime.longValue() * 1000;
+            Long additionTimeMills = additionTime.longValue() * 1000;
             String value = player.getPlayerId().toString() + ":" + baseTimeMills.toString() + ":"
                     + additionTimeMills.toString();
 
@@ -910,11 +913,10 @@ public class WebSocketController {
                         res.put("btime", Long.toString(btime));
                         message.convertAndSend("/topic/game/" + gameType + "/" + gameId + "/status", res);
                         int row = gameRepo.deleteByGameId(Long.valueOf(gameId));
-                        System.out.println("Deleted rows: " + row);
                         redis.unlink("Games:" + gameType + ":" + gameId);
                         redis.unlink("Moves:" + gameType + ":" + gameId);
                         redis.unlink("Moves:" + gameType + ":" + gameId + ":SAN");
-                        // redis.unlink("Lock:" + gameId);
+                       
                         redis.unlink("Games:" + gameType + ":" + gameId + ":moveCount");
                         return;
                     } else {
@@ -992,7 +994,7 @@ public class WebSocketController {
                     res.put("btime", String.valueOf(btime));
                     res.put("wtime", String.valueOf(wtime));
 
-                    // I need to calculate time for echo player and send it to users
+                   
 
                     redis.unlink(GameKey);
                     redis.unlink(MoveKey);
@@ -1076,15 +1078,13 @@ public class WebSocketController {
 
     /* Send notifications to player for playing or rematch */
     @MessageMapping("/notification")
-    public void match(Principal principal, Map<String, String> msg) { // msg ["type", "user", "gameType"]
+    public void match(Principal principal, Map<String, String> msg) {
         String username = principal.getName();
         String type = msg.get("type");
         String desUser = msg.get("user");
         String baseTime = msg.get("baseTime");
         String addtionTime = msg.get("additionTime");
 
-        System.out.println("Type ===> " + type);
-        System.out.println("desUser ===> " + desUser);
         Users reciever = userRepo.findFirstByUsername(desUser);
         Users sender = userRepo.findFirstByUsername(username);
 
@@ -1092,16 +1092,15 @@ public class WebSocketController {
             Optional<Friends> friends = friendsRepo.findFriendsBySenderIdAndRecieverId(reciever.getUserId(),
                     sender.getUserId(), "block");
             if (friends != null && friends.isPresent() && !friends.isEmpty()) {
-                // Friends f = friends.get();
+               
                 return;
             }
         }
 
-        // if (username == null || desUser == null)
-        // return;
+       
+       
 
-        if ("match".equals(type)) { // msg ["type", user, gameType]
-            System.out.println("*********************************************");
+        if ("match".equals(type)) {
             String gameType = msg.get("gameType");
             String hashKey = "Match:" + gameType;
             Map<String, String> res = new HashMap<>();
@@ -1146,7 +1145,7 @@ public class WebSocketController {
                 return;
             }
 
-            // add player who send challeng to redis !!!!!!
+           
             redis.opsForHash().delete(hashKey, username);
 
             redis.opsForHash().put(hashKey, username, desUser);
@@ -1158,7 +1157,7 @@ public class WebSocketController {
             newNot.setMessage(username + " challenged you to a " + gameType + " game!");
             newNot.setPlayerId(reciever.getUserId());
             newNot.setSender(username);
-            // newNot.setTime();
+           
             newNot.setType("challenge");
             notiRepo.save(newNot);
 
@@ -1168,8 +1167,8 @@ public class WebSocketController {
             res.put("baseTime", baseTime);
             res.put("additionTime", addtionTime);
             message.convertAndSendToUser(desUser, "/topic/notification", res);
-        } else if ("reject".equals(type)) { // msg [type, user, gameType]
-            // send reject response and show it with toast sonnar
+        } else if ("reject".equals(type)) {
+           
             String gameType = msg.get("gameType");
             String hashKey = "Match:" + gameType;
             Users user = userRepo.findFirstByUsername(username);
@@ -1210,15 +1209,15 @@ public class WebSocketController {
                 message.convertAndSendToUser(username, "/topic/notification", err);
                 return;
             }
-            // redis.opsForHash().delete(hashKey, desUser);
-            // Map<String, String> res = new HashMap<>();
-            // res.put("type", type);
-            // res.put("user", username);
-            // // res.put("", hashKey)
-            // message.convertAndSendToUser(desUser, "/topic/notification", res);
+           
+           
+           
+           
+           
+           
 
-            // String gameType = msg.get("gameType");
-            // String hashKey = "Match:" + gameType;
+           
+           
             redis.opsForHash().delete(hashKey, desUser);
             Map<String, String> response = new HashMap<>();
             response.put("status", "CANCEL");
@@ -1453,8 +1452,8 @@ public class WebSocketController {
                         res.put("id", roomId);
                         res.put("time", Timestamp.valueOf(now));
 
-                        // for Notification !
-                        // for Notification !
+                       
+                       
                         Notification newNotification = new Notification();
                         newNotification.setPlayerId(reciverUser.getUserId());
                         newNotification.setIsRead(false);
@@ -1463,14 +1462,12 @@ public class WebSocketController {
                         newNotification.setSender(username);
                         notiRepo.save(newNotification);
 
-                        // For freinds !!!!
+                       
                         Optional<Friends> optionalFriends = friendsRepo.findById(roomId);
                         if (optionalFriends != null && !optionalFriends.isEmpty()) {
                             Friends friends = optionalFriends.get();
                             friends.setUpdateAt(Timestamp.valueOf(now));
                             friendsRepo.save(friends);
-                        } else {
-                            System.out.printf("chat: friends row {} not found, skipping update_at", roomId);
                         }
 
                         Map<String, Object> Notification = new HashMap<>();
@@ -1486,12 +1483,9 @@ public class WebSocketController {
                 }
             }
         } catch (Exception e) {
-            System.err.println("Chat error: " + e.getMessage());
             e.printStackTrace();
         }
 
     }
 
 }
-
-// trace online user to subscribe to /topic/online/{username}

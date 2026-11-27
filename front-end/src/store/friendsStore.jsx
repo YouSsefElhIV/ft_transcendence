@@ -1,7 +1,5 @@
 import { create } from "zustand";
 
-
-
 export const useFriendsStore = create(() => ({
 
     username: "",

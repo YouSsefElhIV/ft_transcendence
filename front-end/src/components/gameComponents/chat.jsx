@@ -6,14 +6,11 @@ import { useMovesHook } from "./hooks/useMoves";
 
 import Input from "./chat/Input";
 import useInput from "./hooks/useInput";
-import { Check, Eye, Satellite } from "lucide-react";
+import { Eye } from "lucide-react";
 import { useGameStore } from "../../store/gameStore";
 import { usePlayer } from "../../store/playerStore";
 import { useStatusStore } from "../../store/StatusStore";
-import { Settings } from "lucide-react";
 import SettingsDialog from "./dialog/settingsDialog";
-import { useBoardStore } from "../../store/boardStore";
-import axios from "axios";
 import dayjs from "dayjs"
 import relativeTime from 'dayjs/plugin/relativeTime';
 import { isTrue } from "../../store/gameSettingStore";
@@ -63,18 +60,11 @@ export default function Chat() {
 
   const [remindToAbort, setRemindToAbort] = useState(30);
 
-
-  console.log(id);
-
-
-
   if (spectators >= 1000) {
     spec = spectators / 1000 + "K";
   }
   else
     spec = Number(spectators);
-
-  const { message, prvMsg } = useInput("/topic/game/" + gameType + "/" + id + "/chat");
 
   if (GameStatus === "FINISHED" || GameStatus === "DRAW") {
     gameOver = true;
@@ -90,34 +80,6 @@ export default function Chat() {
   }
   else if (gameOver)
     showPrivate = true;
-
-
-
-  // function getSpectetorsMsg() {
-  //   if (spectMsg == null || spectMsg.length === 0)
-  //     return;
-  //   const result = spectMsg.map((value, index) => {
-  //     if (value == null)
-  //       return null;
-
-  //     let position = ""
-  //     let round = "rounded-r-xl"
-
-  //     if (value.username == username) {
-  //       position = "items-end"
-  //       round = "rounded-l-xl rounded-br-xl"
-  //     }
-
-  //     return (
-  //       <div key={index} className="flex gap-2 items-start text-sm leading-relaxed py-0.5">
-  //         <p className="font-semibold shrink-0 flex-none text-bright_golden/90">{value.username}:</p>
-  //         <p className="break-words whitespace-pre-wrap flex-auto text-text_primary">{value.message}</p>
-  //       </div>
-  //     )
-  //   })
-  //   return result;
-
-  // }
 
 
 
@@ -156,7 +118,6 @@ export default function Chat() {
     <div className="flex flex-col border-2 border-gray-700/70 rounded-xl text-white xl:h-full h-full
       bg-black/25 min-h-0 overflow-hidden">
 
-      {/* Tabs */}
       <div className="w-full flex items-center justify-between gap-2 px-2 py-1.5
         border-b border-gray-700/70 bg-secondary/30 flex-shrink-0">
         <div className="flex flex-1 items-center gap-1">
@@ -187,7 +148,6 @@ export default function Chat() {
         </div>
       </div>
 
-      {/* Messages */}
       <div
         className="w-full min-h-0 flex-1 px-3 py-2 flex flex-col gap-2
           overflow-y-auto scrollbar-thin scrollbar-thumb-golden/50 scrollbar-track-transparent"
@@ -303,7 +263,7 @@ function PlayersChat({ msg, setMsg, id, gameType }) {
         <p className="text-[11px] font-semibold tracking-widest text-bright_golden/80 uppercase">Chat</p>
         <div className="h-px flex-1 bg-gradient-to-l from-transparent to-bright_golden/60"></div>
       </div>
-      <div className="flex-1 overflow-y-auto scrollbar-none flex flex-col"
+      <div className="flex-1 overflow-y-auto scrollbar-none flex flex-col overflow-x-scroll"
         ref={chatRef}
         onScroll={(e) => {
           const { scrollHeight, scrollTop, clientHeight } = e.target;
@@ -321,7 +281,6 @@ function PlayersChat({ msg, setMsg, id, gameType }) {
             }
           }
         }}>
-        {/* {getMsgs()} */}
         <GetMsgs msg={msg} />
       </div>
     </>
@@ -332,7 +291,6 @@ function PlayersChat({ msg, setMsg, id, gameType }) {
 function SpectatorsChat({ spectMsg, setSpectMsg, id, gameType }) {
   const [chatNumber, setChatNumber] = useState(0);
   const [isLast, setIsLast] = useState(false);
-  const [loding, setLoding] = useState(true);
   const spectRef = useRef(null);
 
   const { prvMsg } = useInput("/topic/game/" + gameType + "/" + id + "/chat");
@@ -341,7 +299,6 @@ function SpectatorsChat({ spectMsg, setSpectMsg, id, gameType }) {
     if (!id)
       return;
     const chat = async (chatNumber) => {
-      setLoding(true);
       try {
         const res = await api.get(`/v1/game/${gameType}/${id}/spectator/chat?page=${chatNumber}`);
         if (res.status === 204)
@@ -353,7 +310,6 @@ function SpectatorsChat({ spectMsg, setSpectMsg, id, gameType }) {
           }
         }
         setIsLast(isTrue(res.data.isLast));
-        setLoding(false);
       }
       catch (e) {
       }
@@ -381,7 +337,7 @@ function SpectatorsChat({ spectMsg, setSpectMsg, id, gameType }) {
         <p className="text-[11px] font-semibold tracking-widest text-bright_golden/80 uppercase">Spectators</p>
         <div className="h-px flex-1 bg-gradient-to-l from-transparent to-bright_golden/60"></div>
       </div>
-      <div className="flex-1 overflow-y-auto scrollbar-none flex flex-col"
+      <div className="flex-1 overflow-y-auto scrollbar-none flex flex-col overflow-x-scroll"
         ref={spectRef}
         onScroll={(e) => {
           const { scrollHeight, scrollTop, clientHeight } = e.target;
@@ -407,20 +363,11 @@ function SpectatorsChat({ spectMsg, setSpectMsg, id, gameType }) {
 
 
 function GetMsgs({ msg }) {
-  const username = usePlayer(state => state.username);
   if (msg == null)
     return null;
   const result = msg.map((value, index) => {
     if (value == null)
       return null;
-
-    let position = ""
-    let round = "rounded-r-xl"
-
-    if (value.username == username) {
-      position = "items-end"
-      round = "rounded-l-xl rounded-br-xl"
-    }
 
     return (
       <div key={index} className="flex gap-2 items-start text-sm leading-relaxed py-0.5">

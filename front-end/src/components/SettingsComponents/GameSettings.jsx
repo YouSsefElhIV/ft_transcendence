@@ -1,9 +1,7 @@
 import { useEffect, useState } from "react";
-import SettingsDialog from "../gameComponents/dialog/settingsDialog";
 import { isTrue, setGameSetting, setSqureStyle, useGameSettingStore } from "../../store/gameSettingStore";
 import api from "../AuthComponents/axiosInstance";
 import { toast } from "sonner";
-
 
 export default function GameSettings() {
     const { premove, auto_Queen, sound_effects, legalMoves, animation } = useGameSettingStore();
@@ -184,7 +182,6 @@ export function Themes() {
 
     const dark = useGameSettingStore(state => state.dark);
     const light = useGameSettingStore(state => state.light);
-
 
     return (
         <>

@@ -1,18 +1,11 @@
 import { create } from "zustand";
 
-
-export const useGameSettingStore = create((state) => ({
+export const useGameSettingStore = create(() => ({
     boardPosition: "white",
     premove: true,
     auto_Queen: false,
     sound_effects: true,
     legalMoves: true,
-    // board_theme: {
-    //     default: true,
-    //     white_black: false,
-    //     yellow_black: false,
-    //     white_green: false
-    // },
     theme: 1,
     animation: false,
     dark: "#4B5A78",
@@ -31,7 +24,6 @@ export function setBoardPosition(value) {
 export function setSqureStyle(dark, light) {
     useGameSettingStore.setState({dark: dark, light: light});
 }
-
 
 
 export const isTrue = (value) => value === 'true' || value === true;

@@ -11,7 +11,6 @@ import org.springframework.data.repository.query.Param;
 import com.ft_chess.ft_trans.entities.Games;
 
 public interface GameRepo extends JpaRepository<Games, Long> {
-    // Long findByWhiteId();
 
     Optional<Games> findByGameId(long gameId);
 
@@ -28,8 +27,6 @@ public interface GameRepo extends JpaRepository<Games, Long> {
     Optional<Games> findByGameIdAndStatus(Long gameId, String status);
 
     List<Games> findAllByStatus(String status);
-
-    // Void deleteByGameId(Long gameId);
 
     @Query("""
                 SELECT g FROM Games g

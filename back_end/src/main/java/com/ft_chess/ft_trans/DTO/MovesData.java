@@ -29,10 +29,11 @@ public class MovesData {
     private MovesHistory moves;
     private String promotion;
 
-    private String effect; // effect for the move effect and sound ['capture', 'castle', 'promotion', 'move']
-    private boolean isGameOver; // true if game is over
+    private String effect;
+    private boolean isGameOver;
     private String turn;
 
    
 
 }
+

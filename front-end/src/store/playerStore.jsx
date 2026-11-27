@@ -1,14 +1,11 @@
 import { create } from "zustand";
-import { persist } from "zustand/middleware";
 
-
-export const usePlayer = create((set) => ({
+export const usePlayer = create(() => ({
     whitePlayer: {
         username: "",
         image: "",
         elo: 0,
         isYou: false,
-        // I think it good idea to add is online here to trace players status in finish
         rapidElo: 0,
         blitzElo: 0,
         bulletElo: 0,
@@ -32,8 +29,6 @@ export const usePlayer = create((set) => ({
     username: "",
     message: "",
     isBanned: false,
-    // notification: [], // ["message", "time"]
-    // setPlayer: (player) => set(player),
 }))
 
 export function setWhitePlayer(player) {
