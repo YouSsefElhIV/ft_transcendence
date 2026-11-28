@@ -10,6 +10,7 @@ import { resetNotification, useNotificationStore } from "../../../store/notifica
 import PlayerCard from "../../PlayerComponents/PlayerCard";
 import { CopyPGN, NewOpenent } from "./endComponent";
 import { cancelMatchmaking, joinMatchmaking } from "../../../WebSocket/matchMaking";
+import { Toaster } from 'sonner';
 
 
 export default function EndDialog({ endRef }) {
@@ -85,6 +86,7 @@ export default function EndDialog({ endRef }) {
         rounded-2xl  border border-amber-500/30 shadow-2xl shadow-black/90 backdrop:bg-black/80
         backdrop:backdrop-blur-md p-0 focus:outline-none max-h-screen overflow-auto"
     >
+      <Toaster />
       <div className="flex flex-col bg-gray-950/90 backdrop-blur-md">
 
         <div className="top-0 z-10 flex justify-between items-center gap-3 px-5 py-4 bg-gray-900/80 border-b border-gray-800/80">

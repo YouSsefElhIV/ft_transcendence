@@ -2,6 +2,7 @@ import { useWebsocket } from "../../../WebSocket/websocketContext";
 import { useEffect, useState } from "react";
 import { useBoardStore } from "../../../store/boardStore";
 import { useGameStore } from "../../../store/gameStore";
+import { Toaster } from 'sonner';
 
 export default function ResignDialog({ resignRef }) {
   const { Websocket, connect } = useWebsocket();
@@ -37,6 +38,7 @@ export default function ResignDialog({ resignRef }) {
       backdrop:bg-black/70 backdrop:backdrop-blur-sm
       p-0 overflow-hidden"
     >
+      <Toaster />
       <div className="flex flex-col">
         <div className="flex justify-center items-center px-4 py-3 border-b border-border_color">
           <h2 className="text-lg md:text-xl font-bold tracking-wide">

@@ -32,7 +32,7 @@ export function useWebsocketHook() {
                     whiteTime: Number(body.whiteTime),
                     blackTime: Number(body.blackTime),
                     san: body.san,
-                    turn: body.turn,
+                    turn: body?.newfen?.split(" ")[1],
                     isGhost: false,
                 }
                 setBoard(newBoard);
@@ -42,12 +42,10 @@ export function useWebsocketHook() {
                     addBlackCapture(body.blackCapture);
                 const move = {
                     blackCapture: useBoardStore.getState().blackCapture,
-                    btime: body.blackTime,
                     fen: body.newfen,
                     from: body.moveFrom,
                     san: body.san,
                     to: body.moveTo,
-                    wtime: body.whiteTime,
                     whiteCapture: useBoardStore.getState().whiteCapture,
                 }
                 addMove(move);

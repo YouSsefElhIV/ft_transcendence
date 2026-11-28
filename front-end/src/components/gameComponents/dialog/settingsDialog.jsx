@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useGameSettingStore, isTrue, setGameSetting, setSqureStyle } from "../../../store/gameSettingStore";
 import api from "../../AuthComponents/axiosInstance";
 import { Themes } from "../../SettingsComponents/GameSettings";
-import { toast } from "sonner";
+import { toast, Toaster } from "sonner";
 
 
 export default function SettingsDialog({ settingRef }) {
@@ -44,6 +44,7 @@ export default function SettingsDialog({ settingRef }) {
       backdrop:bg-black/70 backdrop:backdrop-blur-sm
       p-0 overflow-hidden"
     >
+      <Toaster />
       <div className="flex flex-col">
         <div className="flex justify-center items-center px-4 py-3 border-b border-border_color">
           <h2 className="text-lg md:text-xl font-bold tracking-wide">GAME SETTINGS</h2>

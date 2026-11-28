@@ -174,11 +174,7 @@ public class GameService {
         values.put("Bdraw", String.valueOf(Bdraw));
         values.put("Blos", String.valueOf(Blos));
 
-       
-
         if ("rapid".equals(gameType)) {
-
-           
             String[] config = customTime.split(":");
             String baseTime = config[0];
             String additionTime = config[1];
@@ -187,10 +183,6 @@ public class GameService {
             values.put("addTime", additionTime);
             game.setInitialTime(Long.valueOf(baseTime));
             game.setIncrement(Long.parseLong(additionTime));
-           
-           
-           
-           
 
         } else if ("blitz".equals(gameType)) {
            
@@ -202,10 +194,6 @@ public class GameService {
             values.put("addTime", additionTime);
             game.setInitialTime(Long.valueOf(baseTime));
             game.setIncrement(Long.parseLong(additionTime));
-           
-           
-           
-           
         } else if ("bullet".equals(gameType)) {
            
             String[] config = customTime.split(":");
@@ -216,10 +204,6 @@ public class GameService {
             values.put("addTime", additionTime);
             game.setInitialTime(Long.valueOf(baseTime));
             game.setIncrement(Long.parseLong(additionTime));
-           
-           
-           
-           
         }
 
         Games save = gameRepo.save(game);

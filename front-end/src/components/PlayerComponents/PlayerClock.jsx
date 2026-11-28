@@ -6,7 +6,7 @@ import { useGameStore } from "../../store/gameStore";
 
 
 export default function PlayerClock({ color }) {
-    const turn = useBoardStore(state => state.fen.split(" ")[1]);
+    const turn = useBoardStore(state => state.turn);
     const isGhost = useBoardStore(state => state.isGhost);
 
     const Time = useBoardStore(state => color === "white" ? state.whiteTime : state.blackTime);
@@ -24,8 +24,6 @@ export default function PlayerClock({ color }) {
 
 
     useEffect(() => {
-        if (isGhost)
-            return;
         if (GameStatus === "FINISHED" || GameStatus === "DRAW" || GameStatus === "ABORTED") {
             return;
         }
