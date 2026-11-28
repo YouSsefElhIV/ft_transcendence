@@ -1,26 +1,37 @@
 *This project has been created as part of the 42 curriculum by yel-haya and zaissi.*
+
 ---
+# 2Chess
 
 ## 📖 Table of Contents
 
+- [Description](#-description)
 - [Contributors](#-contributors)
 - [Project management](#project-management)
-- [Description](#-description)
 - [Features](#-features)
-- [Screenshots](#-screenshots)
-- [Technology Stack](#-technology-stack)
-- [Architecture](#-architecture)
-- [Database Design](#-database-design)
+- [Screenshots](#screenshots)
+- [Technology stack](#technology-stack)
+- [Architecture](#architecture)
+- [Database Design](#database-design)
 - [Modules of Choice](#-modules-of-choice)
-- [Getting Started](#-getting-started)
-- [Environment Variables](#-environment-variables)
-- [Running the Project](#-running-the-project)
+- [Instructions](#-instructions)
+- [Environment Variables](#environment-variables)
+- [Running the Project](#running-the-project)
 - [Project Structure](#-project-structure)
 - [Security](#-security)
-- [Resources](#-resources)
+- [Resources](#resources)
 - [License](#-license)
 
----
+
+
+## 🎯 Description
+
+**2Chess** is an online chess platform developed as part of the 42 ft_transcendence curriculum.
+
+The project aims to provide an interactive chess experience where users can create accounts, play chess, compete against other players, track their performance, and interact with the chess community.
+
+The application combines a modern frontend with a robust backend architecture, providing secure authentication, game management, player statistics, and social features.
+
 
 ## 👥 Contributors
 
@@ -69,13 +80,6 @@ We organized the development of **2Chess** through regular coordination, task tr
 
 These tools helped us keep development organized, maintain clear communication, and collaborate throughout the project.
 
-## 🎯 Description
-
-**2Chess** is an online chess platform developed as part of the 42 ft_transcendence curriculum.
-
-The project aims to provide an interactive chess experience where users can create accounts, play chess, compete against other players, track their performance, and interact with the chess community.
-
-The application combines a modern frontend with a robust backend architecture, providing secure authentication, game management, player statistics, and social features.
 
 ### Main Objectives
 
@@ -132,7 +136,7 @@ The application combines a modern frontend with a robust backend architecture, p
 
 ---
 
-## 🖼️ Screenshots
+##  Screenshots
 
 | Page | Preview |
 |---|---|
@@ -146,41 +150,47 @@ The application combines a modern frontend with a robust backend architecture, p
  
 ---
 
-## 🛠️ Technology Stack
+## Technology Stack
 
 ### Frontend
-- React: Chosen for building a component-based, interactive frontend with reusable UI elements.
-- JavaScript (JSX)
-- Tailwind CSS: team preference since it's rich and widely used. 
-- Recharts: personal preference as it has a nice design chart and easy to customize on modify in the code.
-- Lucide React: Great platform for icons and easy to include and use.
-- Axios
-- Zustand: for state managment
-- Chess.js: a javaScript lib for chess validiation rules
-- STOMP
+
+- **React:** Chosen to build a dynamic, component-based user interface. Its reusable components and state-driven rendering make it suitable for managing the different pages and interactive features of the application.
+- **JavaScript (JSX):** Used as the primary frontend programming language, with JSX allowing us to describe UI components using a syntax similar to HTML.
+- **Tailwind CSS:** Chosen for its utility-first approach, allowing us to build consistent, responsive interfaces and customize the application's design without maintaining large amounts of custom CSS.
+- **Recharts:** Used to visualize player statistics and rating progression. It provides customizable chart components that integrate naturally with React.
+- **Lucide React:** Chosen for its lightweight, consistent icon library and straightforward integration with React components.
+- **Axios:** Used to handle HTTP communication between the frontend and backend, including API requests, response handling, and cookie-based authentication.
+- **Zustand:** Chosen for its lightweight and straightforward state management. It allows us to share and manage application state across components without unnecessary complexity.
+- **Chess.js:** Used to handle chess rules and move validation on the frontend, including legal moves, check detection, and game-state analysis.
+- **STOMP:** Used as the messaging protocol over WebSockets to enable real-time communication between the frontend and backend, supporting gameplay, chat, and notifications.
 
 ### Backend
-- Java
-- Spring Boot: Provides a structured Java backend for building REST APIs, managing business logic, and integrating security and database operations.
-- Spring Security
-- Spring Data JPA and Hibernate: Used for object-relational mapping and database access.
-- Flyway: Used to manage version-controlled database schema migrations.
-- Spring Data Redis
-- Spring OAuth2 Client
-- JWT Authentication
-- REST API
-- Message Broker
-- Chesslib: a java lib for chess validiation rules
+
+- **Java:** Chosen as the primary backend programming language because of its object-oriented approach, strong type system, mature ecosystem, and extensive support for building maintainable applications.
+- **Spring Boot:** Chosen to simplify backend development by providing an opinionated framework for building REST APIs, configuring application components, and integrating security, database access, and other services.
+- **Spring Security:** Used to implement authentication and authorization, secure application endpoints, manage user roles, and protect access to restricted resources.
+- **Spring Data JPA and Hibernate:** Used for object-relational mapping (ORM) and database operations. They allow us to work with Java entities and relationships instead of manually handling SQL for every database operation.
+- **Flyway:** Used to manage database schema migrations through version-controlled SQL scripts, ensuring consistent and reproducible database changes across environments.
+- **Spring Data Redis:** Used to integrate Redis with the backend for temporary data storage, token management, OTP verification, and other time-sensitive operations.
+- **Spring OAuth2 Client:** Used to integrate external authentication providers, allowing users to authenticate through Google and 42 Intra.
+- **JWT (JSON Web Tokens):** Used to implement stateless authentication, allowing the backend to validate authenticated requests using signed tokens without maintaining traditional server-side HTTP sessions.
+- **REST API:** Used as the communication interface between the frontend and backend, providing structured endpoints for application operations and data exchange.
+- **Message Broker:** Used with Spring WebSocket and STOMP to manage real-time message delivery between connected users, supporting multiplayer games, chat, and notifications.
+- **Chesslib:** Used on the backend to handle chess rules and validate moves, providing an additional layer of game validation and ensuring that game operations follow the rules of chess.
+- **Redisson:** Used as a Java client for Redis, providing higher-level abstractions and convenient access to Redis features. It simplifies working with Redis data structures and distributed synchronization mechanisms from the backend.
+
 
 ### Database & Infrastructure
-- PostgreSQL: Chosen as the relational database because the application contains interconnected entities such as users, games, moves, friendships, and ratings. Its relational constraints and transaction support help maintain data consistency.
-- Redis: Chosen as a temporary storage for different use during gameplay, authentication...
-- Docker and Docker Compose: Used to containerize and orchestrate the application services.
-- Nginx: Used as a reverse proxy to route incoming requests to the appropriate services.
+
+- **PostgreSQL:** Chosen as the primary relational database because the application contains interconnected entities such as users, players, games, moves, friendships, and ratings. Its relational model, constraints, and transaction support help maintain data integrity and consistency.
+- **Redis:** Chosen as an in-memory data store for temporary and frequently accessed information. It is used for authentication workflows, OTP expiration, token management, and temporary gameplay-related data where fast access and automatic expiration are useful.
+- **Docker:** Used to containerize the application services, providing consistent execution environments and simplifying deployment and development.
+- **Docker Compose:** Used to define and orchestrate the application's multiple services, including the frontend, backend, PostgreSQL, Redis, and Nginx, making it easier to start and manage the complete application.
+- **Nginx:** Used as a reverse proxy and entry point to the application, routing incoming requests to the appropriate services and handling HTTPS traffic.
 
 ---
 
-## 🏗️ Architecture
+## Architecture
 
 2Chess follows a monolithic backend architecture, separating application responsibilities into organized modules.
 
@@ -222,7 +232,7 @@ The application combines a modern frontend with a robust backend architecture, p
 
 ---
 
-## 🗄️ Database Design
+## Database Design
 
 PostgreSQL is used as the primary relational database.
 
@@ -425,7 +435,7 @@ Implement a complete web-based game where users can play against each other.
 
 **Implementation:**
 
-we made a 2D chess website where players can play against each other in different modes (Rapid, blitz, bullet, custom) in live matches from same or different machines.
+we made a 2D chess website where players can play against each other in different modes (Rapid, blitz, bullet) in live matches from same or different machines.
 
 ### Module 14 — [Gaming and user experience, major] bonus
 
@@ -467,7 +477,7 @@ STOMP with a message broker makes this easy: we simply connect spectators to the
 
 ---
 
-## 🚀 Getting Started
+## 🚀 Instructions
 
 ### Prerequisites
 Make sure you have the following installed:
@@ -505,7 +515,7 @@ See [Environment Variables](#-environment-variables) for details.
 
 ---
 
-## ⚙️ Environment Variables
+## Environment Variables
 The application requires environment variables for configuration.
 
 | Variable | Description |
@@ -530,7 +540,7 @@ The application requires environment variables for configuration.
 
 ---
 
-## ▶️ Running the Project
+## Running the Project
 ### Using Docker Compose
 
 Build and start the application:
@@ -584,8 +594,6 @@ The platform implements:
 - Account suspension and ban enforcement.
 - OTP-based email verification and password recovery.
 - Environment-based secret management.
-
----
 
 ## 📁 Project Structure
 
@@ -913,15 +921,12 @@ ft_transcendence/
     └── settings.png
 ```
 
-
-
 ---
 
 ## Resources
 
 The following resources were used during the development of 2Chess:
 
-### Documentation
 - [React Documentation](https://react.dev/)
 - [Spring Boot Documentation](https://docs.spring.io/spring-boot/index.html)
 - [Spring Security Documentation](https://docs.spring.io/spring-security/reference/)
@@ -934,6 +939,9 @@ The following resources were used during the development of 2Chess:
 - [Spring Boot STOMP](https://docs.spring.io/spring-framework/reference/web/websocket/stomp.html)
 - [React Chess Board](https://react-chessboard.vercel.app/?path=/docs/get-started--docs)
 - [Chess.js](https://www.npmjs.com/package/chess.js?activeTab=readme)
+- [Dan vega tutorials for spring boot](https://www.youtube.com/@DanVega)
+- [Telesku tutorials for spring boot](https://www.youtube.com/@Telusko)
+- [laur spilca tutorials for spring security](https://www.youtube.com/@laurspilca)
 
 ### AI Usage
 
