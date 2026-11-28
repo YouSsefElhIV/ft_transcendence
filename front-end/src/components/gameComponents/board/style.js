@@ -1,6 +1,5 @@
 import { BLACK, Chess, KING, WHITE } from "chess.js";
 import { useBoardStore } from "../../../store/boardStore";
-import { useGameSettingStore } from "../../../store/gameSettingStore";
 
 export function updateStyle(setSquareStyle, style) {
     const newstyle = {};

@@ -79,8 +79,8 @@ export function onPieceDrop({ sourceSquare, targetSquare, Websocket }) {
                     const oldPiece = board.get(sourceSquare);
 
                     if (oldPiece.type === 'k') {
-                        const kingCastle = board.getCastlingRights('b').k;
-                        const queenCastle = board.getCastlingRights('b').q;
+                        const kingCastle = board.getCastlingRights('b')?.k;
+                        const queenCastle = board.getCastlingRights('b')?.q;
                         board.clear();
                         board.put(oldPiece, sourceSquare);
                         board.put({ type: 'r', color: 'b' }, 'h8');
@@ -119,7 +119,7 @@ export function onPieceDrop({ sourceSquare, targetSquare, Websocket }) {
                         else if (!sound)
                             play("move");
 
-                        if ((targetSquare[1] === '8' || targetSquare[1] === '1') && (moves.piece === 'p')) {
+                        if ((targetSquare[1] === '8' || targetSquare[1] === '1') && (moves?.piece === 'p')) {
 
                             setPremove(true);
                             return ({
@@ -169,16 +169,16 @@ export function onPieceDrop({ sourceSquare, targetSquare, Websocket }) {
 
                     const oldPiece = board.get(sourceSquare);
 
-                    if (oldPiece.type === 'k') {
-                        const kingCastle = board.getCastlingRights('w').k;
-                        const queenCastle = board.getCastlingRights('w').q;
+                    if (oldPiece?.type === 'k') {
+                        const kingCastle = board?.getCastlingRights('w')?.k;
+                        const queenCastle = board?.getCastlingRights('w')?.q;
                         board.clear();
                         board.put(oldPiece, sourceSquare);
                         board.put({ type: 'r', color: 'w' }, 'h1');
                         board.put({ type: 'r', color: 'w' }, 'a1');
                         board.setCastlingRights('w', { k: kingCastle, q: queenCastle })
                     }
-                    else if (oldPiece.type !== 'p') {
+                    else if (oldPiece?.type !== 'p') {
                         board.clear();
                         board.put(oldPiece, sourceSquare);
                     }
@@ -188,11 +188,11 @@ export function onPieceDrop({ sourceSquare, targetSquare, Websocket }) {
                         board.load(fen, { skipValidation: true });
                         board.remove(sourceSquare);
                         board.put(oldPiece, targetSquare);
-                        if (moves.isCapture() || moves.isEnPassant() && !sound) {
+                        if (moves?.isCapture() || moves?.isEnPassant() && !sound) {
                             play("capture");
                         }
 
-                        if (moves.isKingsideCastle() || moves.isQueensideCastle() && !sound) {
+                        if (moves?.isKingsideCastle() || moves?.isQueensideCastle() && !sound) {
                             play("castle");
                             if (moves.isKingsideCastle()) {
                                 board.remove('h1');
@@ -209,7 +209,7 @@ export function onPieceDrop({ sourceSquare, targetSquare, Websocket }) {
                             play("move");
 
 
-                        if ((targetSquare[1] === '8' || targetSquare[1] === '1') && (moves.piece === 'p')) {
+                        if ((targetSquare[1] === '8' || targetSquare[1] === '1') && (moves?.piece === 'p')) {
                             setPremove(true);
 
                             return ({
@@ -305,10 +305,10 @@ export function OnSquareClick({ square, piece, setSquareStyle, setPiece }) {
     }
 
     const myPiece = board.get(piece);
-    if (board.get(square)?.color === myPiece.color && turn === myPiece.color) {
+    if (board.get(square)?.color === myPiece?.color && turn === myPiece?.color) {
         setPiece(null);
         const newPiece = {
-            pieceType: myPiece.color + (myPiece.color === 'w' ? myPiece.type.toLocaleUpperCase() : myPiece.type.toLocaleLowerCase())
+            pieceType: myPiece.color + (myPiece?.color === 'w' ? myPiece?.type?.toLocaleUpperCase() : myPiece?.type?.toLocaleLowerCase())
         }
         return onPieceClick({ square, setSquareStyle, setPiece, piece: newPiece });
     }

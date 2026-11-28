@@ -9,17 +9,6 @@ import { isTrue, useGameSettingStore } from "../../../store/gameSettingStore";
 import { play } from "../../../utils/audio";
 
 
-export function useBoard({ setSquareStyle }) {
-    const fen = useBoardStore(state => state.fen);
-    useEffect(() => {
-        if (fen) {
-            updateStyle(setSquareStyle, null);
-        }
-
-    }, [fen]);
-}
-
-
 export function useWebsocketHook() {
     const id = useGameStore(state => state.id);
     const { Websocket, connect, session } = useWebsocket();
