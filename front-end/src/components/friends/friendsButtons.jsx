@@ -345,7 +345,7 @@ function Challenge({ challenge, username, selectedType, setSelectedType }) {
                         ) : (
                             <IconComponent className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-amber-400 shrink-0" />
                         )}
-                        <span className="truncate sm:block hidden">
+                        <span className="truncate lg:block hidden">
                             {mode.label} <span className={isSearching ? "text-slate-800 text-[10px] sm:text-xs" : "text-amber-400/70 text-[10px] sm:text-xs"}>{mode.timeText}</span>
                         </span>
                     </button>

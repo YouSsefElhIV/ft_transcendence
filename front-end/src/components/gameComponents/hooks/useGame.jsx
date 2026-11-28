@@ -82,7 +82,7 @@ export default function useGame(gameId, gameType, endRef) {
           los: response.data.blose
         }
         if (Wplayer.isYou || Bplayer.isYou && response.data.status != "FINISHED") {
-          const mess = `win ${Wplayer.isYou ? Wplayer.win : Bplayer.win} / draw ${Wplayer.isYou ? Wplayer.draw : Bplayer.draw} / los ${Wplayer.isYou ? Wplayer.los : Bplayer.los}`
+          const mess = `win ${Wplayer.isYou ? Wplayer.win : Bplayer.win} / draw ${Wplayer.isYou ? Wplayer.draw : Bplayer.draw} / lose ${Wplayer.isYou ? Wplayer.los : Bplayer.los}`
           setPlayerMessage(mess);
         }
 
