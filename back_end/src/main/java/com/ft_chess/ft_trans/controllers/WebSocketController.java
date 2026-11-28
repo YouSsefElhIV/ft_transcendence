@@ -1458,8 +1458,8 @@ public class WebSocketController {
 
     }
 
-    @MessageMapping("/heartbeart")
-    public void heartBeart(Principal principal, Object data) {
+    @MessageMapping("/heartbeat")
+    public void heartBeat(Principal principal, Object data) {
         String OnlinePlayers = "Online:Players";
         String username = principal.getName();
 

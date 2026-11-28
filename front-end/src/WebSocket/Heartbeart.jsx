@@ -9,7 +9,7 @@ export function HeartBeart() {
         const time = setInterval(() => {
             if (!connect)
                 return ;
-            Websocket.publish("/app/heartbeart", {});
+            Websocket.publish("/app/heartbeat", {});
         }, 5000);
 
         return () => {clearInterval(time)};
