@@ -275,17 +275,6 @@ export default function HomePage() {
               }
             </div>
           </div>
-
-          {/* <div className="w-full border border-[#24335c] bg-gray-900/40 p-4 md:p-6 rounded-2xl">
-            <div className="flex justify-between items-center mb-3 md:mb-4">
-              <h2 className="text-xl md:text-2xl font-bold text-white">Tandem 2v2 Battle Arena</h2>
-            </div>
-            <p className="text-gray-300 text-sm md:text-base leading-relaxed">
-              Team up on dual synchronized boards. Captured enemy pieces immediately transfer
-              into your teammate's reserve pool ready for reserve drop deployment.
-              Coordinate defenses, trigger drop attacks, and checkmate simultaneously.
-            </p>
-          </div> */}
         </div>
       </div>
     </div>
@@ -488,6 +477,11 @@ function GetTime({ type, setMin, setSec, min, sec }) {
   const [blitzMax, setBlitzMax] = useState(() => 10 - 3);
   const [rapidMax, setRapidMax] = useState(() => 25 - 10);
 
+
+  useEffect(() => {
+    setSec(0);
+  }, [rapidMax, blitzMax, bulletMax])
+
   function Stepts() {
     if (type === "bullet")
       return (
@@ -566,7 +560,7 @@ function GetTime({ type, setMin, setSec, min, sec }) {
               onChange={(e) => setSec(e.target.value)}
               value={Number(sec)}
             />
-            <p className="mt-3 text-xs md:text-sm font-semibold text-gray-400 tracking-wider uppercase">Seconds</p>
+            <p className="mt-3 text-xs md:text-sm font-semibold text-gray-400 tracking-wider uppercase">{sec > 0 ? "+" + sec : ""} Seconds</p>
           </div> :
           <div className="hover:cursor-not-allowed opacity-45 w-full flex flex-col justify-center items-center bg-gray-900/60 border border-gray-800 p-4 md:p-5 rounded-xl hover:border-gray-700 transition-all">
             <div className="w-full flex justify-between text-[10px] md:text-xs font-mono text-gray-500 px-1 mb-2">
@@ -578,7 +572,7 @@ function GetTime({ type, setMin, setSec, min, sec }) {
               onChange={(e) => setSec(e.target.value)}
               value={Number(sec)}
             />
-            <p className="mt-3 text-xs md:text-sm font-semibold text-gray-400 tracking-wider uppercase">Seconds</p>
+            <p className="mt-3 text-xs md:text-sm font-semibold text-gray-400 tracking-wider uppercase"> {sec > 0 ? "+" + sec : ""} Seconds</p>
           </div>
         }
       </div>
@@ -611,7 +605,7 @@ function GetTime({ type, setMin, setSec, min, sec }) {
             onChange={(e) => setSec(Number(e.target.value))}
             value={Number(sec)}
           />
-          <p className="mt-3 text-xs md:text-sm font-semibold text-gray-400 tracking-wider uppercase">Seconds</p>
+          <p className="mt-3 text-xs md:text-sm font-semibold text-gray-400 tracking-wider uppercase">{sec > 0 ? "+" + sec : ""} Seconds</p>
         </div>
       </div>
     );
@@ -646,7 +640,7 @@ function GetTime({ type, setMin, setSec, min, sec }) {
               onChange={(e) => setSec(Number(e.target.value))}
               value={Number(sec)}
             />
-            <p className="mt-3 text-xs md:text-sm font-semibold text-gray-400 tracking-wider uppercase">Seconds</p>
+            <p className="mt-3 text-xs md:text-sm font-semibold text-gray-400 tracking-wider uppercase">{sec > 0 ? "+" + sec : ""} Seconds</p>
           </div>
           :
           <div className=" hover:cursor-not-allowed opacity-45 w-full flex flex-col justify-center items-center bg-gray-900/60 border border-gray-800 p-4 md:p-5 rounded-xl hover:border-gray-700 transition-all">
@@ -659,7 +653,7 @@ function GetTime({ type, setMin, setSec, min, sec }) {
               onChange={(e) => setSec(e.target.value)}
               value={Number(sec)}
             />
-            <p className="mt-3 text-xs md:text-sm font-semibold text-gray-400 tracking-wider uppercase">Seconds</p>
+            <p className="mt-3 text-xs md:text-sm font-semibold text-gray-400 tracking-wider uppercase">{sec > 0 ? "+" + sec : ""} Seconds</p>
           </div>
         }
       </div>
