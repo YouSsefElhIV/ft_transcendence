@@ -164,7 +164,7 @@ export default function useGame(gameId, gameType, endRef) {
 
           endRef.current?.open
             ? endRef.current.close()
-            : endRef.current.show();
+            : endRef.current.showModal();
         }
         if (body.status == "DRAW") {
 

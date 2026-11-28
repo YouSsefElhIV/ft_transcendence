@@ -42,7 +42,7 @@ export default function Game() {
         if (GameStatus === "FINISHED" || GameStatus === "DRAW" || GameStatus === "ABORTED") {
             endRef.current.open
                 ? endRef.current.close()
-                : endRef.current.show();
+                : endRef.current.showModal();
         }
     }, [GameStatus])
 

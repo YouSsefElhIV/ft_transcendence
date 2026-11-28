@@ -42,7 +42,7 @@ export default function MovesAction({ resignRef, goFirst, goEnd, goLeft, goRghit
   function Resign() {
     if (!resignRef.current)
       return;
-    resignRef.current.open ? resignRef.current.close() : resignRef.current.show();
+    resignRef.current.open ? resignRef.current.close() : resignRef.current.showModal();
   }
 
   function setting() {
@@ -79,12 +79,6 @@ export default function MovesAction({ resignRef, goFirst, goEnd, goLeft, goRghit
         </button>
       </div>
 
-      {settings ? (
-        <button className="grid place-items-center size-9 rounded-md hover:bg-secondary/60 transition-colors" onClick={setting}>
-          <Settings className="size-4" />
-        </button>
-      ) : <></>}
-
       <div className="flex gap-1">
         <button onClick={goFirst} disabled={go === -1} className="disabled:cursor-not-allowed disabled:opacity-40">
           <ChevronsLeft className="size-9 p-1.5 border rounded-md border-gray-600/70 hover:bg-secondary/60 transition-colors" color="#FFC300" />
@@ -98,6 +92,11 @@ export default function MovesAction({ resignRef, goFirst, goEnd, goLeft, goRghit
         <button onClick={goEnd} disabled={go === moves.length - 1} className="disabled:cursor-not-allowed disabled:opacity-40">
           <ChevronsRight className="size-9 p-1.5 border rounded-md border-gray-600/70 hover:bg-secondary/60 transition-colors" color="#FFC300" />
         </button>
+        {settings ? (
+        <button className="grid place-items-center size-9 rounded-md hover:bg-secondary/60 transition-colors" onClick={setting}>
+          <Settings className="size-4" />
+        </button>
+      ) : <></>}
 
       </div>
     </div>

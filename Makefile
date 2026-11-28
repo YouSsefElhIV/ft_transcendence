@@ -15,7 +15,7 @@ clean:
 	docker compose -f ./docker-compose.yml down --rmi all
 
 delete: down
-	docker run --rm -v $(HOME)/data:/data alpine rm -rf /data
+	docker run --rm -v $(HOME)/data:/data alpine rm -rf /data/db
 
 restart: clean delete all
 

@@ -22,7 +22,7 @@ public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
 
     @Override
     public void registerStompEndpoints(StompEndpointRegistry registry) {
-        registry.addEndpoint("/ws").setAllowedOriginPatterns("https://localhost:*", "https://10.13.11.8:*",
+        registry.addEndpoint("/ws").setAllowedOriginPatterns("https://localhost:*",
             "https://2Chess.ma",
             "https://www.2Chess.ma").addInterceptors(new socketHandsheckInterceptor());
     }
