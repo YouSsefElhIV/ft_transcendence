@@ -107,7 +107,7 @@ export function Moves({ endRef }) {
     if (!settingRef.current) return;
     settingRef.current.open
       ? settingRef.current.close()
-      : settingRef.current.show();
+      : settingRef.current.showModal();
   }
 
   useEffect(() => {

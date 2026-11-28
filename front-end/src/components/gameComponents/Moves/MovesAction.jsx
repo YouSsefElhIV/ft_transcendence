@@ -2,27 +2,27 @@ import { useWebsocket } from "../../../WebSocket/websocketContext";
 
 import { useState, useEffect } from "react";
 
-import {Flag, X, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight} from "lucide-react";
+import { Flag, X, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from "lucide-react";
 
 import { useBoardStore } from "../../../store/boardStore";
 import { useGameStore } from "../../../store/gameStore";
 import { Settings } from "lucide-react";
 import { usePlayer } from "../../../store/playerStore";
 
-export default function MovesAction({resignRef, goFirst, goEnd, goLeft, goRghit, endRef, settings}) {
+export default function MovesAction({ resignRef, goFirst, goEnd, goLeft, goRghit, endRef, settings }) {
 
   const fen = useBoardStore.getState().fen;
   const id = useGameStore.getState().id;
   const [canResign, setCanResign] = useState(false);
   const moves = useBoardStore(state => state.moves);
   const go = useBoardStore(state => state.go);
-  const {whitePlayer, blackPlayer} = usePlayer();
+  const { whitePlayer, blackPlayer } = usePlayer();
   const gameStatus = useGameStore(state => state.status);
   const gameType = useGameStore(state => state.gameType);
 
   const isPlayer = whitePlayer.isYou || blackPlayer.isYou;
 
-  const {Websocket, connect} = useWebsocket();
+  const { Websocket, connect } = useWebsocket();
 
   useEffect(() => {
     setCanResign(moves.length > 1);
@@ -49,7 +49,7 @@ export default function MovesAction({resignRef, goFirst, goEnd, goLeft, goRghit,
     if (!settings.current) return;
     settings.current.open
       ? settings.current.close()
-      : settings.current.show();
+      : settings.current.showModal();
   }
 
 
@@ -65,7 +65,7 @@ export default function MovesAction({resignRef, goFirst, goEnd, goLeft, goRghit,
           hidden={!isPlayer || gameStatus !== "PLAYING"}
           aria-label={canResign ? "Resign" : "Abort"}
         >
-          { canResign ? <Flag className="size-4" /> : <X className="size-4" /> }
+          {canResign ? <Flag className="size-4" /> : <X className="size-4" />}
         </button>
 
         <button
@@ -77,13 +77,13 @@ export default function MovesAction({resignRef, goFirst, goEnd, goLeft, goRghit,
         >
           <span className="text-lg leading-none">½</span>
         </button>
-
-        {settings ? (
-          <button className="grid place-items-center size-9 rounded-md hover:bg-secondary/60 transition-colors" onClick={setting}>
-            <Settings className="size-4" />
-          </button>
-        ) : <></>}
       </div>
+
+      {settings ? (
+        <button className="grid place-items-center size-9 rounded-md hover:bg-secondary/60 transition-colors" onClick={setting}>
+          <Settings className="size-4" />
+        </button>
+      ) : <></>}
 
       <div className="flex gap-1">
         <button onClick={goFirst} disabled={go === -1} className="disabled:cursor-not-allowed disabled:opacity-40">

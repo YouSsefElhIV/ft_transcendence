@@ -126,7 +126,15 @@ export default function SettingsDialog({ settingRef }) {
             className="flex-1 rounded-lg py-2.5 font-semibold text-sm md:text-base
             text-text_primary bg-secondary/60 border border-border_color
             hover:bg-secondary hover:border-hover_border transition-colors"
-            onClick={() => { setTheme(theme); settingRef.current.close(); }}
+            onClick={() => {
+              setAnimat(isTrue(animation));
+              setLegal(isTrue(legalMoves));
+              setSounds(isTrue(sound_effects));
+              setMyAuto(isTrue(auto_Queen));
+              setMyPremove(isTrue(premove));
+              setTheme(theme);
+              setIsChange(false);
+              settingRef.current.close(); }}
           >
             Cancel
           </button>
