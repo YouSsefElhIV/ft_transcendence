@@ -40,6 +40,7 @@ import Setting from './components/SettingsComponents/Setting'
 import ChatPage from './components/Chat/chat'
 import FooterWrapper from './components/FooterComponents/FooterWrapper'
 import { WebsocketProvider } from './WebSocket/websocketContext'
+import { HeartBeart } from './WebSocket/Heartbeart'
 
 function App() {
 
@@ -67,6 +68,7 @@ function App() {
 
 
             <WebsocketProvider enabled={authenticated === true && setup === true}>
+              <HeartBeart />
               <Notification setAuthenticated={setAuthenticated}/>
               <MatchmakingListener/>
               <Routes>

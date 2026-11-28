@@ -5,11 +5,13 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.ft_chess.ft_trans.entities.Games;
 import com.ft_chess.ft_trans.entities.Moves;
+import com.ft_chess.ft_trans.entities.Users;
 import com.ft_chess.ft_trans.repositories.GameRepo;
 import com.ft_chess.ft_trans.repositories.MoveRepository;
 
 import lombok.AllArgsConstructor;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -22,9 +24,12 @@ import java.time.Duration;
 import org.redisson.api.RLock;
 import org.redisson.api.RedissonClient;
 import org.springframework.data.redis.core.StringRedisTemplate;
+import org.springframework.data.redis.core.ZSetOperations.TypedTuple;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.scheduling.annotation.EnableScheduling;
 import org.springframework.scheduling.annotation.Scheduled;
+import com.ft_chess.ft_trans.repositories.GameRepo;
+import com.ft_chess.ft_trans.repositories.UserRepo;
 
 @Service
 @EnableScheduling
@@ -37,6 +42,7 @@ public class traceGame {
     private final MoveRepository moveRepo;
     private final RatingService ratingService;
     private final RedissonClient redissonClient;
+    private final UserRepo userRepo;
 
     @Scheduled(fixedDelay = 1000)
     @Transactional
@@ -352,6 +358,120 @@ public class traceGame {
                 } finally {
                     if (acquired && lock.isHeldByCurrentThread())
                         lock.unlock();
+                }
+            }
+        }
+    }
+
+    @Scheduled(fixedDelay = 5000)
+    public void traceOnlineUsers() {
+        String OnlinePlayers = "Online:Players";
+        String OfflineKey = "Offline:Players";
+        Set<TypedTuple<String>> queue = redis.opsForZSet().rangeWithScores(OnlinePlayers, 0, -1);
+
+        List<TypedTuple<String>> list = new ArrayList<>(queue);
+
+        for (TypedTuple<String> player : list) {
+            String username = player.getValue();
+            long time = player.getScore().longValue();
+            long now = System.currentTimeMillis();
+            String sessionKey = "session:" + username;
+
+            Users user = userRepo.findFirstByUsername(username);
+            if (user == null)
+                continue ;
+
+            long timeout = now - time;
+
+            if (timeout >= 30000) {
+                redis.opsForZSet().remove(OnlinePlayers, username);
+                String value = redis.opsForValue().get(sessionKey);
+                Map<String, String> res = new HashMap<>();
+
+                res.put("status", "offline");
+                message.convertAndSend("/topic/online/" + username, res);
+
+
+                Map<String, Object> count = new HashMap<>();
+                count.put("count", list.size() - 1);
+                message.convertAndSend("/topic/online", count);
+
+                if (value != null) {
+                    String[] gameInfo = value.split(":");
+                    String SpctitorKey = "spctatore:" + gameInfo[0] + ":" + gameInfo[1];
+
+                    Long size = redis.opsForSet().remove(SpctitorKey, username);
+
+                    Map<String, String> ret = new HashMap<>();
+
+                    ret.put("status", "spectators");
+                    ret.put("count", size.toString());
+                    message.convertAndSend("/topic/game/" + gameInfo[0] + "/" + gameInfo[1] + "/status", ret);
+
+                    redis.unlink(sessionKey);
+
+                }
+            
+
+                Users offlineUser = userRepo.findFirstByUsername(username);
+                if (offlineUser == null)
+                    return ;
+                Long userId = offlineUser.getUserId();
+                for (String type : List.of("rapid", "blitz", "bullet")) {
+                    Set<String> members = redis.opsForZSet().range("Matchmaking:" + type, 0, -1);
+                    if (members != null) {
+                        String uidPrefix = userId.toString() + ":";
+                        for (String m : members) {
+                            if (m.startsWith(uidPrefix)) {
+                                redis.opsForZSet().remove("Matchmaking:" + type, m);
+                                redis.opsForHash().delete("Matchmaking:" + type + ":Time", m);
+                            }
+                        }
+                    }
+                    redis.opsForHash().delete("Matchmaking", userId.toString());
+
+                    Object destuser = redis.opsForHash().get("Match:" + type, username);
+                    if (destuser != null) {
+                        String challengUser = destuser.toString();
+
+                        Map<String, Object> ret = new HashMap<>();
+                        ret.put("status", "Error");
+                        ret.put("message", "Challenge is Canceled !!!!");
+                        message.convertAndSendToUser(challengUser, "/topic/notification", ret);
+                    }
+
+                }
+
+                List<Games> blackPlayerGames = gameRepo.findByBlackIdAndStatus(userId, "PLAYING");
+                List<Games> whitePlayerGames = gameRepo.findByWhiteIdAndStatus(userId, "PLAYING");
+                if (blackPlayerGames != null && !blackPlayerGames.isEmpty()) {
+                    Games blackGame = blackPlayerGames.get(0);
+
+                    String offlineHashKey = "black:" + blackGame.getGameId() + ":" + blackGame.getGameType();
+
+                    redis.opsForZSet().addIfAbsent(OfflineKey, offlineHashKey, System.currentTimeMillis());
+                    res.clear();
+                    res.put("status", "disconnect");
+                    res.put("status", "disconnect");
+                    res.put("username", username);
+                    res.put("player", "black");
+                    message.convertAndSend("/topic/game/" + blackGame.getGameType() + "/" + blackGame.getGameId() + "/status",
+                            res);
+                    message.convertAndSend("/topic/game/" + blackGame.getGameType() + "/" + blackGame.getGameId() + "/status",
+                            res);
+                } else if (whitePlayerGames != null && !whitePlayerGames.isEmpty()) {
+                    Games whiteGame = whitePlayerGames.get(0);
+                    String offlineHashKey = "white:" + whiteGame.getGameId() + ":" + whiteGame.getGameType();
+                    redis.opsForZSet().addIfAbsent(OfflineKey, offlineHashKey, System.currentTimeMillis());
+                    res.clear();
+                    res.put("status", "disconnect");
+                    res.put("status", "disconnect");
+                    res.put("username", username);
+                    res.put("player", "white");
+                    message.convertAndSend("/topic/game/" + whiteGame.getGameType() + "/" + whiteGame.getGameId() + "/status",
+                            res);
+                    message.convertAndSend("/topic/game/" + whiteGame.getGameType() + "/" + whiteGame.getGameId() + "/status",
+                            res);
                 }
             }
         }
