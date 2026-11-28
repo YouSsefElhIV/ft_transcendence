@@ -88,6 +88,11 @@ export function Notification({setAuthenticated}) {
                 addSizeOfNotification();
                 toast.info(body.message || "You have unblocked some user.");
                 return;
+            } else if (body.type === "message") {
+                addSizeOfNotification();
+                toast.info(body.message || "You have new message !");
+                return ;
+
             } else if (body.type === "Block") {
                 addSizeOfNotification();
                 toast.info(body.message || "Some Error happend!");

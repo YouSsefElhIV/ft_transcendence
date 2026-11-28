@@ -348,9 +348,19 @@ public class WebSocketController {
                 message.convertAndSendToUser(user.getUsername(), "/topic/notification", res);
                 return;
             }
-            Games game = gameRepo.findByGameIdAndStatus(Long.parseLong(gameId), "PLAYING").orElse(null);
+            Games game = gameRepo.findByGameId(Long.parseLong(gameId)).orElse(null);
             if (game == null) {
-
+                Map<String, String> res = new HashMap<>();
+                res.put("status", "Error");
+                res.put("message", "This game doesn't exist !");
+                message.convertAndSendToUser(user.getUsername(), "/topic/notification", res);
+                return;
+            }
+            if (Boolean.FALSE.equals("PLAYING".equals(game.getStatus()))) {
+                Map<String, String> res = new HashMap<>();
+                res.put("status", "Error");
+                res.put("message", "This game not playing yet!");
+                message.convertAndSendToUser(user.getUsername(), "/topic/notification", res);
                 return;
             }
             boolean isBlack = game.getBlackId().equals(user.getUserId());
@@ -374,8 +384,13 @@ public class WebSocketController {
                     Object userRaw = redis.opsForHash().get(GameKey + ":draw", "username");
                     if (userRaw != null) {
                         String redisUser = userRaw.toString();
-                        if (redisUser.equals(username))
-                            return;
+                        if (redisUser.equals(username)) {
+                            Map<String, String> res = new HashMap<>();
+                            res.put("status", "Error");
+                            res.put("message", "You have been banned from offering a draw in this game for 1 minute.");
+                            message.convertAndSendToUser(user.getUsername(), "/topic/notification", res);
+                            return ;
+                        }
                     }
                     redis.unlink(GameKey + ":draw");
                 }
@@ -384,8 +399,14 @@ public class WebSocketController {
                 redis.expire(GameKey + ":draw", Duration.ofSeconds(60));
             }
 
-            if (!redis.hasKey(GameKey) || !redis.hasKey(MoveKey) || !redis.hasKey(MoveHistoryKey))
-                return;
+            if (!redis.hasKey(GameKey) || !redis.hasKey(MoveKey) || !redis.hasKey(MoveHistoryKey)) {
+
+                Map<String, String> res = new HashMap<>();
+                res.put("status", "Error");
+                res.put("message", "This game doesn't exist !");
+                message.convertAndSendToUser(user.getUsername(), "/topic/notification", res);
+                return ;
+            }
             Map<Object, Object> gameRedis = redis.opsForHash().entries(GameKey);
 
             String status = msg.get("status");
@@ -432,8 +453,14 @@ public class WebSocketController {
                     game.setWhiteTime(wtime);
 
                     String sender = redis.opsForHash().get(GameKey + ":draw", "username").toString();
-                    if (username.equals(sender))
-                        return;
+                    if (username.equals(sender)) {
+
+                        Map<String, String> res = new HashMap<>();
+                        res.put("status", "Error");
+                        res.put("message", "You can't send a draw to you'r self!");
+                        message.convertAndSendToUser(user.getUsername(), "/topic/notification", res);
+                        return ;
+                    }
                     Long whiteId = Long.parseLong(gameRedis.get("whiteId").toString());
                     Long blackId = Long.parseLong(gameRedis.get("blackId").toString());
 
