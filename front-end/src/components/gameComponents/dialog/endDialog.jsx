@@ -82,7 +82,7 @@ export default function EndDialog({ endRef }) {
   return (
     <dialog
       ref={endRef}
-      className="w-[95%] xl:inset-0 2xl:w-1/2 m-auto bg-gray-950 text-gray-100
+      className="w-[95%] xl:inset-0 2xl:w-[60%] m-auto bg-gray-950 text-gray-100
         rounded-2xl  border border-amber-500/30 shadow-2xl shadow-black/90 backdrop:bg-black/80
         backdrop:backdrop-blur-md p-0 focus:outline-none max-h-screen overflow-auto"
     >

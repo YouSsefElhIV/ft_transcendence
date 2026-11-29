@@ -424,7 +424,6 @@ public class GameService {
     }
 
     @Transactional
-    @Async
     public void saveGameMove(Long gameId, String gameType, String symbole, Map<String, String> moveData,
             Map<Object, Object> moveRedis, Map<Object, Object> GameRedis) {
         String MoveKey = "Moves:" + gameType + ":" + gameId;

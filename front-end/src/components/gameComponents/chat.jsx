@@ -180,6 +180,7 @@ export default function Chat() {
             setSpectMsg={setSpectMsg}
             id={id}
             gameType={gameType}
+            show={showPrivate}
           />
         </div>
 
@@ -238,7 +239,11 @@ function PlayersChat({ msg, setMsg, id, gameType }) {
   );
 }
 
-function SpectatorsChat({ spectMsg, setSpectMsg, id, gameType }) {
+function SpectatorsChat({ spectMsg, setSpectMsg, id, gameType, show}) {
+
+  if (!show)
+    return ;
+
   const { prvMsg } = useInput(
     `/topic/game/${gameType}/${id}/chat`
   );
@@ -501,7 +506,7 @@ function GameMessages({
 
   return (
     <>
-      <div className="flex justify-center items-center gap-3 my-1">
+      <div className="flex justify-center items-center gap-3">
         <div className="h-px flex-1 bg-gradient-to-r from-transparent to-bright_golden/60" />
 
         <p className="text-[11px] font-semibold tracking-widest text-bright_golden/80 uppercase">
@@ -514,7 +519,7 @@ function GameMessages({
       <div
         ref={chatRef}
         onScroll={handleScroll}
-        className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden flex flex-col p-2 scrollbar-none"
+        className="flex-1 min-h-0 overflow-y-auto overflow-x-auto flex flex-col p-2 scrollbar-none"
       >
         {!isLast && !initialLoading && (
           <button
@@ -554,7 +559,7 @@ function GameMessages({
                   {value.username}:
                 </p>
 
-                <p className="break-words whitespace-pre-wrap flex-auto text-text_primary">
+                <p className="break-words whitespace-pre-wrap flex-auto text-text_primary break-all">
                   {value.message}
                 </p>
               </div>
