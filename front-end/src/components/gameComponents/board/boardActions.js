@@ -23,7 +23,6 @@ export function onPieceDrop({ sourceSquare, targetSquare, Websocket }) {
 
     const id = useGameStore.getState().id;
     const fen = useBoardStore.getState().fen;
-    const turn = new Chess(useBoardStore.getState().fen, { skipValidation: true }).turn();
     let isGhost = useBoardStore.getState().isGhost;
     const premove = useGameSettingStore.getState().premove;
     const sound = useSoundStore.getState().sound;
@@ -31,9 +30,14 @@ export function onPieceDrop({ sourceSquare, targetSquare, Websocket }) {
     const GameStatus = useGameStore.getState().status;
 
     const gameType = useGameStore.getState().gameType;
-    const isPlayer = whitePlayer.isYou || blackPlayer.isYou;
-    if (!isPlayer)
+    if (!whitePlayer || !blackPlayer)
         return;
+
+    const isPlayer = whitePlayer.isYou || blackPlayer.isYou;
+    if (!isPlayer || !fen)
+        return;
+
+    const turn = new Chess(useBoardStore.getState().fen, { skipValidation: true }).turn();
 
     const chess = new Chess(fen, { skipValidation: true });
     const moves = chess.moves({
@@ -64,6 +68,8 @@ export function onPieceDrop({ sourceSquare, targetSquare, Websocket }) {
                 try {
 
                     const kingSquare = board.findPiece({ type: 'k', color: 'w' })[0];
+                    if (!kingSquare)
+                        return;
                     board.remove(kingSquare);
                     board.setTurn('b');
                     board.put({ type: 'k', color: 'w' }, kingSquare);
@@ -77,6 +83,8 @@ export function onPieceDrop({ sourceSquare, targetSquare, Websocket }) {
                             board.put({ type: 'b', color: 'w' }, targetSquare);
                     }
                     const oldPiece = board.get(sourceSquare);
+                    if (!oldPiece)
+                        return;
 
                     if (oldPiece.type === 'k') {
                         const kingCastle = board.getCastlingRights('b')?.k;
@@ -155,6 +163,8 @@ export function onPieceDrop({ sourceSquare, targetSquare, Websocket }) {
                 try {
 
                     const kingSquare = board.findPiece({ type: 'k', color: 'b' })[0];
+                    if (!kingSquare)
+                        return;
                     board.remove(kingSquare);
                     board.setTurn('w');
                     board.put({ type: 'k', color: 'b' }, kingSquare);
@@ -281,7 +291,10 @@ export function OnSquareClick({ square, piece, setSquareStyle, setPiece }) {
 
 
     const fen = useBoardStore.getState().fen;
+    if (!fen)
+        return;
     const turn = fen.split(" ")[1];
+
 
 
 
@@ -292,12 +305,16 @@ export function OnSquareClick({ square, piece, setSquareStyle, setPiece }) {
         if (isPremove) {
             setPremove(false);
             addPremove(null);
-            setBoard({
-                fen: moves[moves.length - 1].fen,
-                to: moves[moves.length - 1].to,
-                from: moves[moves.length - 1].from,
-                go: moves.length - 1
-            })
+            if (moves.length > 0) {
+                const lastMove = moves[moves.length - 1];
+
+                setBoard({
+                    fen: lastMove.fen,
+                    to: lastMove.to,
+                    from: lastMove.from,
+                    go: moves.length - 1
+                });
+            }
         }
     }
     if (piece == null) {
@@ -314,13 +331,17 @@ export function OnSquareClick({ square, piece, setSquareStyle, setPiece }) {
     }
 
     if (board.get(piece) && board.get(piece)?.color === 'w') {
-        const kingSquare = board.findPiece({ type: 'k', color: 'b' });
+        const kingSquare = board.findPiece({ type: 'k', color: 'b' })[0];
+        if (!kingSquare)
+            return;
         board.remove(kingSquare);
         board.setTurn('w');
         board.put({ type: 'k', color: 'b' }, kingSquare);
     }
     else if (board.get(piece) && board.get(piece)?.color === 'b') {
-        const kingSquare = board.findPiece({ type: 'k', color: 'w' });
+        const kingSquare = board.findPiece({ type: 'k', color: 'w' })[0];
+        if (!kingSquare)
+            return;
         board.remove(kingSquare);
         board.setTurn('b');
         board.put({ type: 'k', color: 'w' }, kingSquare);
@@ -352,8 +373,11 @@ export function onPieceClick({ square, setSquareStyle, setPiece, piece }) {
     const sound_effects = useGameSettingStore.getState().sound_effects;
     const style = {};
 
+    if (!fen)
+        return;
 
-    if (!piece || !piece.pieceType) {
+
+    if (!piece || typeof piece.pieceType !== "string" || piece.pieceType.length < 2) {
         updateStyle(setSquareStyle, null);
         return;
     }
@@ -367,7 +391,7 @@ export function onPieceClick({ square, setSquareStyle, setPiece, piece }) {
         return;
     }
 
-    const isWhite = usePlayer.getState().whitePlayer.isYou;
+    const isWhite = usePlayer.getState().whitePlayer?.isYou;
 
     const board = new Chess(fen, { skipValidation: true });
     const turn = board.turn();
@@ -390,7 +414,9 @@ export function onPieceClick({ square, setSquareStyle, setPiece, piece }) {
     let validMoves = board.moves({ square: square, verbose: true });
     if (validMoves.length <= 0) {
         if (board.turn() === 'b' && gameStatus === "PLAYING") {
-            const kingSquare = board.findPiece({ type: 'k', color: 'b' });
+            const kingSquare = board.findPiece({ type: 'k', color: 'b' })[0];
+            if (!kingSquare)
+                return;
             board.remove(kingSquare);
             board.setTurn('w');
             board.put({ type: 'k', color: 'b' }, kingSquare);
@@ -418,8 +444,10 @@ export function onPieceClick({ square, setSquareStyle, setPiece, piece }) {
             }
             else {
                 const oldPiece = board.get(square);
-                const kingCastle = board.getCastlingRights('w').k;
-                const queenCastle = board.getCastlingRights('w').q;
+                if (!oldPiece)
+                    return;
+                const kingCastle = board.getCastlingRights('w')?.k;
+                const queenCastle = board.getCastlingRights('w')?.q;
                 board.clear();
                 board.put(oldPiece, square);
                 board.put({ type: 'r', color: 'w' }, 'a1');
@@ -428,7 +456,9 @@ export function onPieceClick({ square, setSquareStyle, setPiece, piece }) {
             }
         }
         else if (board.turn() === 'w' && gameStatus === "PLAYING") {
-            const kingSquare = board.findPiece({ type: 'k', color: 'w' });
+            const kingSquare = board.findPiece({ type: 'k', color: 'w' })[0];
+            if (!kingSquare)
+                return;
             board.remove(kingSquare);
             board.setTurn('b');
             board.put({ type: 'k', color: 'w' }, kingSquare);
@@ -457,8 +487,8 @@ export function onPieceClick({ square, setSquareStyle, setPiece, piece }) {
             }
             else {
                 const oldPiece = board.get(square);
-                const kingCastle = board.getCastlingRights('b').k;
-                const queenCastle = board.getCastlingRights('b').q;
+                const kingCastle = board.getCastlingRights('b')?.k;
+                const queenCastle = board.getCastlingRights('b')?.q;
                 board.clear();
                 board.put(oldPiece, square);
                 board.put({ type: 'r', color: 'b' }, 'a8');

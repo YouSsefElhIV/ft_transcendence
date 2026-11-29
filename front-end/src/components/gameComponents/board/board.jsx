@@ -141,7 +141,7 @@ export default function Board() {
                 if (isTrue(sound_effects))
                     play("promotion");
                 setBoard({
-                    fen: chess.fen(),
+                    fen: chess?.fen(),
                     from: from,
                     to: to,
                     isPremove: true
@@ -170,7 +170,7 @@ export default function Board() {
                 play("promotion");
             if (ghost) {
                 setBoard({
-                    fen: chess.fen(),
+                    fen: chess?.fen(),
                     from: from,
                     to: to,
                     isGhost: true
@@ -179,7 +179,7 @@ export default function Board() {
             else {
                 const moves = {
                     oldfen: fen,
-                    newfen: chess.fen(),
+                    newfen: chess?.fen(),
                     gameId: id,
                     moveFrom: from,
                     moveTo: to,
@@ -270,7 +270,7 @@ export function RandomBoard({ id, type }) {
         const sub = Websocket.subscribe(`/topic/game/${type}/${id}/move`,
             (msg) => {
                 const body = JSON.parse(msg.body);
-                setFen(body.newfen);
+                setFen(body?.newfen);
                 RandomUpdateStyle(setSquareStyle, squareStyle, body.newfen, body.moveFrom, body.moveTo);
             }
         );

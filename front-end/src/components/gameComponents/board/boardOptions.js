@@ -24,7 +24,7 @@ function onSquareRightClick() {
 }
 
 
-export function boardOptions({ onDrop, onClick, squareStyle, setSquareStyle, squarClick }= {}) {
+export function boardOptions({ onDrop, onClick, squareStyle, setSquareStyle, squarClick } = {}) {
     const fen = useBoardStore(state => state.fen);
     const isGhost = useBoardStore(state => (state.isGhost));
     const p = useGameSettingStore(state => state.boardPosition);
@@ -33,8 +33,11 @@ export function boardOptions({ onDrop, onClick, squareStyle, setSquareStyle, squ
     const dark = useGameSettingStore(state => state.dark);
     const light = useGameSettingStore(state => state.light);
 
-const GohstStyleD = isGhost ? "rgba(100, 120, 150, 0.50)" : dark;
-const GohstStyleW = isGhost ? "rgba(240, 240, 245, 0.55)" : light;
+    const GohstStyleD = isGhost ? "rgba(100, 120, 150, 0.50)" : dark;
+    const GohstStyleW = isGhost ? "rgba(240, 240, 245, 0.55)" : light;
+
+    if (!fen)
+        return;
 
     if (chess.isCheckmate()) {
         if (chess.turn() == 'b') {
