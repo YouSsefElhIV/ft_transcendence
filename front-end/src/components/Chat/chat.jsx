@@ -218,6 +218,7 @@ function PrivetMessages({ id, username, reciever }) {
     const chatContainerRef = useRef(null);
     const prevScrollHeight = useRef(0);
     const preserveScroll = useRef(false);
+    const [isScroll, setIsScroll] = useState(false);
 
     useEffect(() => {
         setPage(0);
@@ -290,6 +291,12 @@ function PrivetMessages({ id, username, reciever }) {
     }, [id, connect, page, session]);
 
     useEffect(() => {
+        window.addEventListener("scroll", () => {
+            setIsScroll(true);
+        })
+    }, [messages])
+
+    useEffect(() => {
         if (!chatContainerRef.current || initialLoading)
             return;
 
@@ -325,6 +332,15 @@ function PrivetMessages({ id, username, reciever }) {
                 className="flex-1 p-3 sm:p-4 overflow-y-scroll space-y-3.5 custom-scrollbar scrollbar-thin scrollbar-thumb-golden scrollbar-track-transparent"
                 onScroll={handleScroll}
             >
+                {
+                    !isScroll && !isLast && !isFetchingOlder ? (<div className={` w-full  p-2 justify-center items-center ${isLast ? "hidden" : "flex"}`}>
+                        <button
+                            onClick={() => {
+                                setPage((prev) => prev + 1);
+                            }}
+                        >Fetch more</button>
+                    </div>) : (<></>)
+                }
                 {initialLoading ? (
                     <div className="flex items-center justify-center h-full">
                         <p className="font-bold text-amber-500 animate-pulse">Loading messages...</p>
