@@ -837,22 +837,6 @@ public class WebSocketController {
 
     }
 
-    /*
-     * 3. Resignation
-     * 
-     * Standard UI:
-     * 
-     * "White wins by resignation."
-     * 
-     * "Black wins by resignation."
-     * 
-     * Announcer Style:
-     * 
-     * "Black surrenders. White wins."
-     * 
-     * "White concedes. Black claims victory."
-     */
-
     @MessageMapping("/game/{gameType}/{gameId}/resign")
     @Transactional
     public void resign(Principal principal, Map<String, String> msg, @DestinationVariable String gameId,
@@ -915,6 +899,9 @@ public class WebSocketController {
                             wtime = prevWTime;
                             btime = Math.max(0, prevBTime - timenow);
                         }
+
+                        game.setStatus("ABORTED");
+                        gameRepo.deleteById(Long.parseLong(gameId));
 
                         res.put("message", "The game before start!");
                         res.put("status", "ABORTED");
