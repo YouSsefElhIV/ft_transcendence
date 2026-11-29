@@ -241,14 +241,11 @@ function PlayersChat({ msg, setMsg, id, gameType }) {
 
 function SpectatorsChat({ spectMsg, setSpectMsg, id, gameType, show}) {
 
-  if (!show)
-    return ;
-
   const { prvMsg } = useInput(
     `/topic/game/${gameType}/${id}/chat`
   );
 
-  return (
+  return show ? (
     <GameMessages
       id={id}
       gameType={gameType}
@@ -258,7 +255,7 @@ function SpectatorsChat({ spectMsg, setSpectMsg, id, gameType, show}) {
       endpoint={`/v1/game/${gameType}/${id}/spectator/chat`}
       spectatorOnly
     />
-  );
+  ) : null;
 }
 
 function GameMessages({
