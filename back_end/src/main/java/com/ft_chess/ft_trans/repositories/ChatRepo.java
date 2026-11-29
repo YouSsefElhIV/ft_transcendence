@@ -16,7 +16,7 @@ public interface ChatRepo extends JpaRepository<Chat, Long> {
       SELECT c FROM Chat c
        WHERE c.roomId = :roomId
        AND c.type = :type
-       ORDER BY c.time
+       ORDER BY c.time DESC
       """)
   Page<Chat> findByRoomIdAndType(@Param("roomId") Long roomId, @Param("type") String type, PageRequest pagination);
 
