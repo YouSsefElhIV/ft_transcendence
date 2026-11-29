@@ -1,4 +1,4 @@
-all: build up
+all: clean build up
 
 build:
 	mkdir -p $(HOME)/data/db

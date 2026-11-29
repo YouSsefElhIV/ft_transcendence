@@ -231,8 +231,10 @@ function PrivetMessages({ id, username, reciever }) {
         if (id == null || id == undefined) return;
 
         let isCancelled = false;
-        if (page === 0) setInitialLoading(true);
-        else setIsFetchingOlder(true);
+        if (page === 0)
+            setInitialLoading(true);
+        else
+            setIsFetchingOlder(true);
 
         const fetchMessages = async () => {
             try {
@@ -294,7 +296,7 @@ function PrivetMessages({ id, username, reciever }) {
         window.addEventListener("scroll", () => {
             setIsScroll(true);
         })
-    }, [messages])
+    }, [messages, initialLoading, isFetchingOlder])
 
     useEffect(() => {
         if (!chatContainerRef.current || initialLoading)
@@ -317,6 +319,9 @@ function PrivetMessages({ id, username, reciever }) {
 
     const handleScroll = (e) => {
         const { scrollTop } = e.target;
+        if ( initialLoading || isFetchingOlder || isLast || page === 0 ) {
+            return;
+        }
         if (scrollTop < 100 && !isLast && !isFetchingOlder) {
             prevScrollHeight.current = e.target.scrollHeight;
 
@@ -333,7 +338,7 @@ function PrivetMessages({ id, username, reciever }) {
                 onScroll={handleScroll}
             >
                 {
-                    !isScroll && !isLast && !isFetchingOlder ? (<div className={` w-full  p-2 justify-center items-center ${isLast ? "hidden" : "flex"}`}>
+                    !isScroll && !isFetchingOlder ? (<div className={` w-full  p-2 justify-center items-center ${isLast ? "hidden" : "flex"}`}>
                         <button
                             onClick={() => {
                                 setPage((prev) => prev + 1);
