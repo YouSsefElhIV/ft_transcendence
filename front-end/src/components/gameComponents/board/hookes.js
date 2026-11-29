@@ -66,5 +66,5 @@ export function useWebsocketHook() {
             subMove.unsubscribe();
         };
 
-    }, [connect, id, gameType, session, Websocket, isBlack, sound_effect]);
+    }, [connect, id, gameType, session]);
 }
