@@ -4,7 +4,6 @@ import PlayerImage from "../PlayerComponents/PlayerImage";
 import api from '../AuthComponents/axiosInstance';
 import { GetTimeByDayjs, GetTimeForChat } from "../gameComponents/chat";
 import { Send, ArrowLeft, LoaderCircle, MessageCircleMore } from "lucide-react";
-import Input from "../gameComponents/chat/Input";
 import { useWebsocket } from "../../WebSocket/websocketContext";
 import { isTrue } from "../../store/gameSettingStore";
 import { Link } from "react-router-dom";
@@ -22,34 +21,34 @@ export default function ChatPage() {
 
     useEffect(() => {
         const getInfo = async () => {
-            const res = await api.get(`/v1/messages?page=${page}`);
+            try {
+                const res = await api.get(`/v1/messages?page=${page}`);
 
-            if (page === 0)
-                setMessages(res.data.data ?? []);
-            else {
-                setMessages((prev) => [...prev, ...res.data.data]);
-            }
-
-            setIsFetch(false);
-
-            if (res.data.data && res.data.data.length > 0) {
-                const Firstfriend = {
-                    username: res.data.data[0].username,
-                    image: res.data.data[0].image,
-                    id: res.data.data[0].id
+                if (page === 0)
+                    setMessages(res.data.data ?? []);
+                else {
+                    setMessages((prev) => [...prev, ...res.data.data]);
                 }
-                if (page === 0) {
-                    setFreind(Firstfriend);
-                    setId(Firstfriend.id);
+
+                setIsFetch(false);
+
+                if (res.data.data && res.data.data.length > 0) {
+                    const Firstfriend = {
+                        username: res.data.data[0].username,
+                        image: res.data.data[0].image,
+                        id: res.data.data[0].id
+                    }
+                    if (page === 0) {
+                        setFreind(Firstfriend);
+                        setId(Firstfriend.id);
+                    }
+                    setIsLast(isTrue(res.data.isLast));
                 }
-                setIsLast(isTrue(res.data.isLast));
+            } catch (e) {
+                toast.error(e.message);
             }
         }
-        try {
-            getInfo();
-        } catch (e) {
-            toast.error(e.message);
-        }
+        getInfo();
     }, [page])
 
 

@@ -30,16 +30,18 @@ export default function PlayerImage({ playerdata, size }) {
 
     useEffect(() => {
         if (!playerdata.username)
-            return ;
+            return;
         const image = async () => {
-            const imageResponse = await api.get(`/images/${playerdata.username}`,
-                {
-                    responseType: "blob"
-                })
-            setImage(URL.createObjectURL(imageResponse?.data));
+            try {
+                const imageResponse = await api.get(`/images/${playerdata.username}`,
+                    {
+                        responseType: "blob"
+                    })
+                setImage(URL.createObjectURL(imageResponse?.data));
+            } catch (e) {
+                toast.error(e.message);
+            }
         }
-    
-
         image();
     }, [playerdata.username])
 

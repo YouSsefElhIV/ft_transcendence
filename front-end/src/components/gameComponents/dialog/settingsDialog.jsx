@@ -135,7 +135,8 @@ export default function SettingsDialog({ settingRef }) {
               setMyPremove(isTrue(premove));
               setTheme(theme);
               setIsChange(false);
-              settingRef.current.close(); }}
+              settingRef.current.close();
+            }}
           >
             Cancel
           </button>
@@ -154,20 +155,20 @@ export default function SettingsDialog({ settingRef }) {
                 theme: Number(Theme)
               });
               const res = async () => {
-                const res = await api.post("/v1/game/save/setting", {
-                  autoQueen: myauto, preMove: myPremove,
-                  soundEffect: sounds, legalMoves: legal, animation: animat,
-                  theme: Number(Theme)
-                });
-                toast.success(res.data ? res.data : "Settings update successfully");
-                setIsChange(false);
+                try {
+                  const res = await api.post("/v1/game/save/setting", {
+                    autoQueen: myauto, preMove: myPremove,
+                    soundEffect: sounds, legalMoves: legal, animation: animat,
+                    theme: Number(Theme)
+                  });
+                  toast.success(res.data ? res.data : "Settings update successfully");
+                  setIsChange(false);
+                } catch (e) {
+                  toast.error(e.message);
+                }
               }
-              try {
-                res();
-                settingRef.current.close();
-              } catch (e) {
-                toast.error(e.message);
-              }
+              res();
+              settingRef.current.close();
             }}
             disabled={!isChange}
           >

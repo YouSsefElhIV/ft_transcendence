@@ -23,7 +23,6 @@ export default function OneGameHistory( { opponentColor, username, result, date,
 
             }catch(e){
                 toast.error(e.message);
-                // nav("/home")
             }
         }
         getImage()

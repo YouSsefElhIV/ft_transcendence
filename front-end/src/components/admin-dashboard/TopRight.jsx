@@ -403,11 +403,15 @@ export function UserMenu({ logout }) {
     if (!username)
       return;
     const image = async () => {
-      const imageResponse = await api.get(`/images/${username}`,
-        {
-          responseType: "blob"
-        })
-      setImage(URL.createObjectURL(imageResponse?.data));
+      try {
+        const imageResponse = await api.get(`/images/${username}`,
+          {
+            responseType: "blob"
+          })
+        setImage(URL.createObjectURL(imageResponse?.data));
+      } catch (err) {
+        toast.error(err?.message ?? "Something went wrong");
+      }
     }
 
     image();

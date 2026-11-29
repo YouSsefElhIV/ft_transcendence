@@ -93,7 +93,6 @@ function VerifyEmail(props){
                 setLoading(false)
             }
         }else if (type == "login"){
-            // 2fa flow
             setLoading(true)
             try{
                 const response = await api.post("/login/verify-otp",

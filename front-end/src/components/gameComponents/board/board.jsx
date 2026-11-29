@@ -239,28 +239,28 @@ export function RandomBoard({ id, type }) {
 
     useEffect(() => {
         const settings = async () => {
-            const res = await api.get("/v1/game/setting");
-            const data = res.data;
-            const theme = Number(data?.theme);
-            if (theme === 1) {
-                setSqureStyle("#4B5A78", "#E8EBF0");
-            } else if (theme === 2) {
-                setSqureStyle("#769656", "#EEEED2");
-            } else if (theme === 3) {
-                setSqureStyle("#B7C0D8", "#E8EDF9");
-            } else if (theme === 4) {
-                setSqureStyle("#B8734C", "#EAD5B7");
-            } else if (theme === 5) {
-                setSqureStyle("#583E26", "#DDB88C")
-            } else {
-                setSqureStyle("#4B5A78", "#E8EBF0");
+            try {
+                const res = await api.get("/v1/game/setting");
+                const data = res.data;
+                const theme = Number(data?.theme);
+                if (theme === 1) {
+                    setSqureStyle("#4B5A78", "#E8EBF0");
+                } else if (theme === 2) {
+                    setSqureStyle("#769656", "#EEEED2");
+                } else if (theme === 3) {
+                    setSqureStyle("#B7C0D8", "#E8EDF9");
+                } else if (theme === 4) {
+                    setSqureStyle("#B8734C", "#EAD5B7");
+                } else if (theme === 5) {
+                    setSqureStyle("#583E26", "#DDB88C")
+                } else {
+                    setSqureStyle("#4B5A78", "#E8EBF0");
+                }
+            } catch (e) {
+                toast.error(e.message);
             }
         }
-        try {
-            settings();
-        } catch (e) {
-            toast.error(e.message);
-        }
+        settings();
     }, [])
 
 

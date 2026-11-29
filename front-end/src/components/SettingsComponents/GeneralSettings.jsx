@@ -94,7 +94,6 @@ export default function GeneralSettings( { isOauth2Account }){
     const update2Fa = async (value) => {
 
         const dialoge = document.getElementById("twoFaDialoge");
-        const Input = document.getElementById("twoPasswordInput");
         twoPasswordInput.value = ""
         dialoge.close();
 

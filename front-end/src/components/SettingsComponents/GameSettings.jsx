@@ -16,29 +16,29 @@ export default function GameSettings() {
 
     useEffect(() => {
         const settings = async () => {
-            const res = await api.get("/v1/game/setting");
-            const data = res.data;
+            try {
+                const res = await api.get("/v1/game/setting");
+                const data = res.data;
 
-            setGameSetting({
-                premove: isTrue(data.preMove),
-                auto_Queen: isTrue(data.autoQueen),
-                sound_effects: isTrue(data.soundEffect),
-                legalMoves: isTrue(data.legalMoves),
-                animation: isTrue(data.animation),
-                theme: Number(data.theme)
-            })
-            setMyPremove(isTrue(data.preMove));
-            setMyAuto(isTrue(data.autoQueen));
-            setSounds(isTrue(data.soundEffect));
-            setLegal(isTrue(data.legalMoves));
-            setAnimat(isTrue(data.animation));
-            setTheme(Number(data.theme));
+                setGameSetting({
+                    premove: isTrue(data.preMove),
+                    auto_Queen: isTrue(data.autoQueen),
+                    sound_effects: isTrue(data.soundEffect),
+                    legalMoves: isTrue(data.legalMoves),
+                    animation: isTrue(data.animation),
+                    theme: Number(data.theme)
+                })
+                setMyPremove(isTrue(data.preMove));
+                setMyAuto(isTrue(data.autoQueen));
+                setSounds(isTrue(data.soundEffect));
+                setLegal(isTrue(data.legalMoves));
+                setAnimat(isTrue(data.animation));
+                setTheme(Number(data.theme));
+            } catch (e) {
+                toast.error(e.message);
+            }
         }
-        try {
-            settings();
-        } catch (e) {
-            toast.error(e.message);
-        }
+        settings();
     }, [premove, auto_Queen, sound_effects, legalMoves, animation])
 
 
@@ -150,22 +150,22 @@ export default function GameSettings() {
                                 animation: animat
                             });
                             const res = async () => {
-                                const res = await api.post("/v1/game/save/setting", {
-                                    autoQueen: myauto, preMove: myPremove,
-                                    soundEffect: sounds, legalMoves: legal, animation: animat,
-                                    theme: Number(theme)
-                                });
-                                if (res.data)
-                                    toast.success(res.data);
-                                else
-                                    toast.error("Something is wrong !");
-                                setIsChange(false);
+                                try {
+                                    const res = await api.post("/v1/game/save/setting", {
+                                        autoQueen: myauto, preMove: myPremove,
+                                        soundEffect: sounds, legalMoves: legal, animation: animat,
+                                        theme: Number(theme)
+                                    });
+                                    if (res.data)
+                                        toast.success(res.data);
+                                    else
+                                        toast.error("Something is wrong !");
+                                    setIsChange(false);
+                                } catch (e) {
+                                    toast.error(e.message);
+                                }
                             }
-                            try {
-                                res();
-                            } catch (e) {
-                                toast.error("Error, pls try again");
-                            }
+                            res();
                         }}
                         disabled={!isChange}
                     >
