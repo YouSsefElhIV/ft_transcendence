@@ -7,7 +7,7 @@ import { setFriendStatus } from "../store/friendsStore";
 import { useNavigate } from "react-router-dom";
 
 
-export function Notification({setAuthenticated}) {
+export function Notification({ setAuthenticated }) {
 
     const { Websocket, connect, session } = useWebsocket();
     const nav = useNavigate();
@@ -41,14 +41,20 @@ export function Notification({setAuthenticated}) {
             setNotificationType(body.type);
             if (body.type === "match") {
                 addSizeOfNotification();
-                toast(body.user + " send you a challeng !", {
+                const toastId = toast(body.user + " send you a challeng !", {
                     position: "top-center", action: {
                         label: "Accept",
-                        onClick: () => accept(body)
+                        onClick: () => {
+                            accept(body);
+                            toast.dismiss(toastId);
+                        }
                     },
                     cancel: {
                         label: "Cancel",
-                        onClick: () => autoCancel(body)
+                        onClick: () => {
+                            autoCancel(body);
+                            toast.dismiss(toastId);
+                        }
                     },
                     duration: 5000,
                     onAutoClose: () => {
@@ -91,7 +97,7 @@ export function Notification({setAuthenticated}) {
             } else if (body.type === "message") {
                 addSizeOfNotification();
                 toast.info(body.message || "You have new message !");
-                return ;
+                return;
 
             } else if (body.type === "Block") {
                 addSizeOfNotification();

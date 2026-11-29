@@ -387,7 +387,7 @@ public class WebSocketController {
                         if (redisUser.equals(username)) {
                             Map<String, String> res = new HashMap<>();
                             res.put("status", "Error");
-                            res.put("message", "You have been banned from offering a draw in this game for 1 minute.");
+                            res.put("message", "Please wait 1 minute before resending the draw offer.");
                             message.convertAndSendToUser(user.getUsername(), "/topic/notification", res);
                             return ;
                         }
