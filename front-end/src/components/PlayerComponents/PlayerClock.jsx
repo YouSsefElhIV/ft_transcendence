@@ -1,71 +1,79 @@
 import { useBoardStore } from "../../store/boardStore";
 import { format } from "../gameComponents/players";
 import { Clock3 } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useGameStore } from "../../store/gameStore";
-
 
 export default function PlayerClock({ color }) {
     const turn = useBoardStore(state => state.turn);
-    const isGhost = useBoardStore(state => state.isGhost);
 
-    const Time = useBoardStore(state => color === "white" ? state.whiteTime : state.blackTime);
-
-    const [Timer, setTimer] = useState(Time);
+    const Time = useBoardStore(state =>
+        color === "white" ? state.whiteTime : state.blackTime
+    );
 
     const GameStatus = useGameStore(state => state.status);
 
-    const end = Date.now() + Time;
+    const [timer, setTimer] = useState(Time);
+    const deadline = useRef(null);
 
-    let timeColor;
+    const active =
+        (color === "white" && turn === "w") ||
+        (color === "black" && turn === "b");
 
-    const ClockIcon = Clock3;
-
-
+    const finished = ["FINISHED", "DRAW", "ABORTED"].includes(GameStatus);
 
     useEffect(() => {
-        if (GameStatus === "FINISHED" || GameStatus === "DRAW" || GameStatus === "ABORTED") {
+        setTimer(Time);
+
+        if (!active || finished) {
+            deadline.current = null;
             return;
         }
-        if (color === "white" && turn === 'b')
-            return;
-        if (color === "black" && turn === 'w')
-            return;
 
-        const interval = setInterval(() => {
-            const timeout = end - Date.now();
-            setTimer(timeout);
-        }, 100);
+        deadline.current = performance.now() + Time;
 
-        return () => clearInterval(interval);
-    }, [GameStatus, color, turn, Time]);
+        const update = () => {
+            const remaining = Math.max(
+                0,
+                deadline.current - performance.now()
+            );
 
+            setTimer(remaining);
+        };
 
+        update();
 
+        const interval = setInterval(update, 100);
 
-    if (color === "white" && turn === 'w') {
-        if (Timer <= 60000)
-            timeColor = "bg-red-600";
-        else
-            timeColor = "bg-[#7a6932]";
+        const onVisibilityChange = () => {
+            if (!document.hidden) {
+                update();
+            }
+        };
 
-    }
-    else if (color === "black" && turn === 'b') {
-        if (Timer <= 60000)
-            timeColor = "bg-red-600";
-        else
-            timeColor = "bg-[#7a6932]";
-    }
+        document.addEventListener("visibilitychange", onVisibilityChange);
 
+        return () => {
+            clearInterval(interval);
+            document.removeEventListener(
+                "visibilitychange",
+                onVisibilityChange
+            );
+        };
+    }, [Time, active, finished]);
 
-
+    const timeColor = active
+        ? timer <= 60000
+            ? "bg-red-600"
+            : "bg-[#7a6932]"
+        : "";
 
     return (
         <div className={`p-1 h-7 sm:h-10 ${timeColor} border-2 border-gray-500 rounded-md items-center flex justify-center text-white gap-1`}>
-            <ClockIcon size={16} className="md:size-7" />
+            <Clock3 size={16} className="md:size-7" />
             <p className="text-white text-sm sm:text-2xl font-mono">
-                {format(Timer)}
+                {format(timer)}
             </p>
         </div>
-    )
+    );
 }
