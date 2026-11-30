@@ -239,11 +239,11 @@ function PlayersChat({ msg, setMsg, id, gameType }) {
   );
 }
 
-function SpectatorsChat({ spectMsg, setSpectMsg, id, gameType, show}) {
+function SpectatorsChat({ spectMsg, setSpectMsg, id, gameType, show }) {
 
-  const { prvMsg } = useInput(
-    `/topic/game/${gameType}/${id}/chat`
-  );
+  const { prvMsg } = show ? useInput(
+    `/topic/game/${gameType}/${id}/chat/spectators`
+  ) : "";
 
   return show ? (
     <GameMessages
@@ -258,15 +258,7 @@ function SpectatorsChat({ spectMsg, setSpectMsg, id, gameType, show}) {
   ) : null;
 }
 
-function GameMessages({
-  id,
-  gameType,
-  messages,
-  setMessages,
-  liveMessage,
-  endpoint,
-  spectatorOnly = false
-}) {
+function GameMessages({ id, gameType, messages, setMessages, liveMessage, endpoint, spectatorOnly = false }) {
   const [isLast, setIsLast] = useState(false);
   const [initialLoading, setInitialLoading] = useState(true);
   const [isFetchingOlder, setIsFetchingOlder] = useState(false);
@@ -418,26 +410,13 @@ function GameMessages({
   };
 
   useEffect(() => {
-    if (
-      !liveMessage ||
-      typeof liveMessage.message !== "string"
-    ) {
-      return;
-    }
-
-    if (
-      spectatorOnly &&
-      liveMessage.type !== "spectators"
-    ) {
+    if (!liveMessage || typeof liveMessage.message !== "string") {
       return;
     }
 
     const container = chatRef.current;
 
-    const wasNearBottom = !container ||
-      container.scrollHeight -
-      container.scrollTop -
-      container.clientHeight < 80;
+    const wasNearBottom = !container || container.scrollHeight - container.scrollTop - container.clientHeight < 80;
 
     shouldScrollBottom.current = wasNearBottom;
 
@@ -462,11 +441,9 @@ function GameMessages({
       return;
 
     if (preserveScroll.current) {
-      const heightDifference =
-        container.scrollHeight - previousScrollHeight.current;
+      const heightDifference = container.scrollHeight - previousScrollHeight.current;
 
-      container.scrollTop =
-        previousScrollTop.current + heightDifference;
+      container.scrollTop = previousScrollTop.current + heightDifference;
 
       preserveScroll.current = false;
       return;
@@ -481,18 +458,12 @@ function GameMessages({
   const handleScroll = (e) => {
     const container = e.currentTarget;
 
-    if (
-      initialLoading ||
-      isFetchingOlder ||
-      loadingOlder.current ||
-      isLast
-    ) {
+    if ( initialLoading ||
+      isFetchingOlder || loadingOlder.current || isLast ) {
       return;
     }
 
-    if (
-      container.scrollHeight <= container.clientHeight + 20
-    ) {
+    if (container.scrollHeight <= container.clientHeight + 20 ) {
       return;
     }
 
