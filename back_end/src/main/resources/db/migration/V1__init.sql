@@ -135,11 +135,11 @@ CREATE TABLE notifications
 );
 
 
-INSERT INTO users (username, email, password, oauth_provider, image, roles) VALUES ('${admin_username}', 
-'${admin_email}', '${admin_password}',
+INSERT INTO users (username, email, password, oauth_provider, image, roles) VALUES ('${ADMIN_USERNAME}', 
+'${ADMIN_EMAIL}', '${ADMIN_PASSWORD_HASH}',
 '2CHESS', 'defaultImage.png', 'ADMIN');
 INSERT INTO player (player_id) VALUES (1);
 INSERT INTO account_status (account_id) VALUES (1);
-INSERT INTO elo (player_id, rating_type, rating_value) VALUES (1, 'blitz', 2000);
-INSERT INTO elo (player_id, rating_type, rating_value) VALUES (1, 'rapid', 2000);
-INSERT INTO elo (player_id, rating_type, rating_value) VALUES (1, 'bullet', 2000);
+INSERT INTO elo (player_id, rating_type, rating_value) VALUES (1, 'blitz', 2664);
+INSERT INTO elo (player_id, rating_type, rating_value) VALUES (1, 'rapid', 2022);
+INSERT INTO elo (player_id, rating_type, rating_value) VALUES (1, 'bullet', 2839);

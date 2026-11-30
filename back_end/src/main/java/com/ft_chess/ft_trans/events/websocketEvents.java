@@ -203,6 +203,7 @@ public class websocketEvents {
         String destination = subscriptionId.remove(accessor.getSessionId() + ":" + accessor.getSubscriptionId());
 
         String specPrefix = "/topic/game/";
+        String matchMakingPrefix = "/private/queue/matchmaking";
         String newDist = accessor.getDestination();
         String username = accessor.getUser().getName();
 
@@ -231,11 +232,81 @@ public class websocketEvents {
                     res.put("count", count.toString());
                     message.convertAndSend("/topic/game/" + gameType + "/" + gameId + "/status", res);
                 }
+            }
+            else if (newDist.contains(matchMakingPrefix) || matchMakingPrefix.equals(newDist)) {
+                Users offlineUser = userRepo.findFirstByUsername(username);
+                if (offlineUser == null)
+                    return ;
+                Long userId = offlineUser.getUserId();
+                for (String type : List.of("rapid", "blitz", "bullet")) {
+                    Set<String> members = redisClient.opsForZSet().range("Matchmaking:" + type, 0, -1);
+                    if (members != null) {
+                        String uidPrefix = userId.toString() + ":";
+                        for (String m : members) {
+                            if (m.startsWith(uidPrefix)) {
+                                redisClient.opsForZSet().remove("Matchmaking:" + type, m);
+                                redisClient.opsForHash().delete("Matchmaking:" + type + ":Time", m);
+                            }
+                        }
+                    }
+                    redisClient.opsForHash().delete("Matchmaking", userId.toString());
 
+                    Object destuser = redisClient.opsForHash().get("Match:" + type, username);
+                    if (destuser != null) {
+                        String challengUser = destuser.toString();
+
+                        Map<String, Object> ret = new HashMap<>();
+                        ret.put("status", "Error");
+                        ret.put("message", "Challenge is Canceled !!!!");
+                        message.convertAndSendToUser(challengUser, "/topic/notification", ret);
+                    }
+
+                }
+            }
+        }       
+
+    }
+
+    @EventListener
+    public void disconnectEvent(SessionDisconnectEvent disconnect) {
+        Principal username = disconnect.getUser();
+
+        if (username == null)
+            return;
+
+        String hashKey = username.getName();
+
+        Users offlineUser = userRepo.findFirstByUsername(hashKey);
+        if (offlineUser == null)
+            return ;
+        Long userId = offlineUser.getUserId();
+        for (String type : List.of("rapid", "blitz", "bullet")) {
+            Set<String> members = redisClient.opsForZSet().range("Matchmaking:" + type, 0, -1);
+            if (members != null) {
+                String uidPrefix = userId.toString() + ":";
+                for (String m : members) {
+                    if (m.startsWith(uidPrefix)) {
+                        redisClient.opsForZSet().remove("Matchmaking:" + type, m);
+                        redisClient.opsForHash().delete("Matchmaking:" + type + ":Time", m);
+                    }
+                }
+            }
+            redisClient.opsForHash().delete("Matchmaking", userId.toString());
+
+            Object destuser = redisClient.opsForHash().get("Match:" + type, hashKey);
+            if (destuser != null) {
+                String challengUser = destuser.toString();
+
+                Map<String, Object> ret = new HashMap<>();
+                ret.put("status", "Error");
+                ret.put("message", "Challenge is Canceled !!!!");
+                message.convertAndSendToUser(challengUser, "/topic/notification", ret);
             }
 
         }
-       
+
+        return;
 
     }
+
 }

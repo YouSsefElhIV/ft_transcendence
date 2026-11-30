@@ -1069,7 +1069,6 @@ public class WebSocketController {
         }
     }
 
-    /* Send notifications to player for playing or rematch */
     @MessageMapping("/notification")
     public void match(Principal principal, Map<String, String> msg) {
         String username = principal.getName();
@@ -1156,6 +1155,11 @@ public class WebSocketController {
             res.put("baseTime", baseTime);
             res.put("additionTime", addtionTime);
             message.convertAndSendToUser(desUser, "/topic/notification", res);
+            Map<String, Object> senderRes = new HashMap<>();
+            senderRes.put("status", "Accept");
+            senderRes.put("message", "You're send a challenge to " + desUser + ".");
+            message.convertAndSendToUser(username, "/topic/notification", senderRes);
+
         } else if ("reject".equals(type)) {
 
             String gameType = msg.get("gameType");
