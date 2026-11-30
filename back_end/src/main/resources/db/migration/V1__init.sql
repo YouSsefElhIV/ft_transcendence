@@ -135,21 +135,11 @@ CREATE TABLE notifications
 );
 
 
-
-INSERT INTO users (username, email, password, oauth_provider, image, roles) VALUES ('Youssef', 
-'YouSsefElhIV@gmail.com', '$2a$12$93WhW2lrxGDswAWhuw3ZMe8qZkhD2nc781KY7OJ789OsUWOCOSfei',
+INSERT INTO users (username, email, password, oauth_provider, image, roles) VALUES ('${admin_username}', 
+'${admin_email}', '${admin_password}',
 '2CHESS', 'defaultImage.png', 'ADMIN');
 INSERT INTO player (player_id) VALUES (1);
 INSERT INTO account_status (account_id) VALUES (1);
-INSERT INTO elo (player_id, rating_type, rating_value) VALUES (1, 'blitz', 2500);
-INSERT INTO elo (player_id, rating_type, rating_value) VALUES (1, 'rapid', 2534);
-INSERT INTO elo (player_id, rating_type, rating_value) VALUES (1, 'bullet', 2322);
-
-INSERT INTO users (username, email, password, oauth_provider, image, roles) VALUES ('zaissi', 
-'***REMOVED***', '$2a$12$tiNnIJ7c8T.c7PAm7qPJh.7aHSLC6XGkzY0.MOIAsvwi8.re6hjzG',
-'2CHESS', 'defaultImage.png', 'ADMIN');
-INSERT INTO player (player_id) VALUES (2);
-INSERT INTO account_status (account_id) VALUES (2);
-INSERT INTO elo (player_id, rating_type, rating_value) VALUES (2, 'blitz', 2664);
-INSERT INTO elo (player_id, rating_type, rating_value) VALUES (2, 'rapid', 2022);
-INSERT INTO elo (player_id, rating_type, rating_value) VALUES (2, 'bullet', 2839);
+INSERT INTO elo (player_id, rating_type, rating_value) VALUES (1, 'blitz', 2000);
+INSERT INTO elo (player_id, rating_type, rating_value) VALUES (1, 'rapid', 2000);
+INSERT INTO elo (player_id, rating_type, rating_value) VALUES (1, 'bullet', 2000);
