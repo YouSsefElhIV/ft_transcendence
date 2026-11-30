@@ -112,6 +112,8 @@ export function Notification({ setAuthenticated }) {
                 setAuthenticated(false);
                 nav('/login');
                 return;
+            } else if (body.status === "Accept") {
+                toast.success(body.message || "Your request has been sent.");
             }
             else if (body.state === "Error") {
                 toast.error(body.message || "Error, pls waite and try again !");
