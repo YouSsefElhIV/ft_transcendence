@@ -136,7 +136,7 @@ public class MyOauth2AuthenticationSuccessHandler implements AuthenticationSucce
                         response.sendError(400, "Provider not supported.");
                         return ;
                     }
-                    if (userRepo.existsByUsername(username)){
+                    if (userRepo.existsByUsernameIgnoreCase(username)){
                         String redisKey = "oauth2-register:" + email;
 
                         template.opsForHash().put(redisKey, "pfp", image);

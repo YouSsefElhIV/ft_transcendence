@@ -151,6 +151,8 @@ public class MyAuthenticationService {
     private boolean generateOtpCode(String username, String email){
         SecureRandom rand = new SecureRandom();
         int otpCode = 100000 + rand.nextInt(900000);
+
+        System.out.println("OTP == " + otpCode);
         
         String redisKey = "register-verification:" + email;
         template.opsForValue().getAndDelete(redisKey);
@@ -186,7 +188,7 @@ public class MyAuthenticationService {
     }
 
     public ResponseEntity<?> sendOtpCode(RegisterRecord req) {
-        if (userRepo.existsByUsername(req.username()))
+        if (userRepo.existsByUsernameIgnoreCase(req.username()))
             return ResponseEntity.status(HttpStatus.CONFLICT).body("Username already used");
         if (userRepo.existsByEmail(req.email()))
             return ResponseEntity.status(HttpStatus.CONFLICT).body("Email already used");
@@ -265,7 +267,7 @@ public class MyAuthenticationService {
         String redisKey = null;
 
         if (type.equals("register-verification:")){
-            if (userRepo.existsByUsername(username))
+            if (userRepo.existsByUsernameIgnoreCase(username))
                 return ResponseEntity.status(HttpStatus.CONFLICT).body("Username already used");
             if (userRepo.existsByEmail(email))
                 return ResponseEntity.status(HttpStatus.CONFLICT).body("Email already used");
@@ -744,7 +746,7 @@ public class MyAuthenticationService {
                 if (email == null || provider == null) // the user in redis doesnt exist or expired, either way that session cookie is usless so just send 401 and even better remove that cookie.
                     return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Invalid request.");
                 
-                if (!userRepo.existsByUsername(username)){
+                if (!userRepo.existsByUsernameIgnoreCase(username)){
                     Users user = new Users();
                     Player player = new Player();
                     AccountStatus accountStatus = new AccountStatus();

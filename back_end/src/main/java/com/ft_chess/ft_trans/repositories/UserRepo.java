@@ -34,6 +34,10 @@ public interface UserRepo extends JpaRepository<Users, Long>{
 
     Optional<Users> getUsersByEmail(String email);
 
+    Optional<Users> getUsersByUsernameIgnoreCase(String username);
+
+    boolean existsByUsernameIgnoreCase(String username);
+
     @Query("""
         select u.username, u.email, u.oauthProvider, u.role, p.joiningDate, a.isSetup, a.isBanned,
         a.suspendTime, MAX(CASE when e.key.ratingType='rapid' then e.ratingValue END) AS rapidElo, MAX(CASE when e.key.ratingType='blitz' then e.ratingValue END) AS blitzElo,
@@ -46,7 +50,7 @@ public interface UserRepo extends JpaRepository<Users, Long>{
         select u.username, u.email, u.oauthProvider, u.role, p.joiningDate, a.isSetup, a.isBanned,
         a.suspendTime, MAX(CASE when e.key.ratingType='rapid' then e.ratingValue END) AS rapidElo, MAX(CASE when e.key.ratingType='blitz' then e.ratingValue END) AS blitzElo,
         MAX(CASE when e.key.ratingType='bullet' then e.ratingValue END) AS bulletElo from Users u JOIN Player p on u.userId=p.playerId JOIN AccountStatus 
-        a on u.userId=a.accountId JOIN Elo e on u.userId=e.key.playerId where u.username LIKE CONCAT('%', :username, '%') ESCAPE '!'
+        a on u.userId=a.accountId JOIN Elo e on u.userId=e.key.playerId where LOWER(u.username) LIKE LOWER(CONCAT('%', :username, '%')) ESCAPE '!'
         GROUP BY u.username, u.email, u.oauthProvider, u.role, p.joiningDate, a.isSetup, a.isBanned, a.suspendTime
     """)
     Page<UserRecord> findUser(@Param("username") String searchFor, Pageable userPage);
@@ -80,14 +84,14 @@ public interface UserRepo extends JpaRepository<Users, Long>{
     FROM users u
     JOIN elo e ON u.user_id = e.player_id
     GROUP BY u.user_id, u.username ) players_found
-    where players_found.username LIKE CONCAT('%', :username, '%') ESCAPE '!'
+    where LOWER(players_found.username) LIKE LOWER(CONCAT('%', :username, '%')) ESCAPE '!'
     ORDER BY players_found.elo DESC
     """, 
         countQuery = """
         SELECT COUNT(DISTINCT u.user_id)
         FROM users u
         JOIN elo e ON u.user_id = e.player_id
-        WHERE u.username LIKE CONCAT('%', :username, '%') ESCAPE '!'
+        WHERE LOWER(u.username) LIKE LOWER(CONCAT('%', :username, '%')) ESCAPE '!'
         """,
         nativeQuery=true)
     Page<PlayerRecord> findPlayer(@Param("username") String searchFor, @Param("ratingType") String ratingType, Pageable userPage);

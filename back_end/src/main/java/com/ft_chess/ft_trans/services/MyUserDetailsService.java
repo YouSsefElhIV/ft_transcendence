@@ -20,7 +20,7 @@ public class MyUserDetailsService implements UserDetailsService {
 
     @Override
     public MyUserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
-        Optional<Users> users = userRepo.getUsersByUsername(username);
+        Optional<Users> users = userRepo.getUsersByUsernameIgnoreCase(username);
         // return users.map(MyUserDetails::new).orElseThrow(() -> new UsernameNotFoundException("Username was not found"));
         return users.map((u) -> new MyUserDetails(u, accountStatusRepo)).orElseThrow(() -> new UsernameNotFoundException("Username was not found"));   // same as the return above.
     }

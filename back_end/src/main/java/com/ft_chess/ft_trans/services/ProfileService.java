@@ -59,7 +59,7 @@ public class ProfileService {
 
     public ResponseEntity<?> getPlayerData(String username, HttpServletRequest request) {
 
-        if (userRepo.existsByUsername(username) == false)
+        if (userRepo.existsByUsernameIgnoreCase(username) == false)
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body("User does not exist");
 
         Cookie[] cookies = request.getCookies();
@@ -116,7 +116,7 @@ public class ProfileService {
 
 	public ResponseEntity<?> getPlayerGames(String username, HttpServletRequest request, int pageNo, int pageSize, String sortByMode, String sortByResult) {
 
-        if (userRepo.existsByUsername(username) == false)
+        if (userRepo.existsByUsernameIgnoreCase(username) == false)
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body("User does not exist");
 
         Users user = userRepo.getUsersByUsername(username).orElseThrow( () -> new UsernameNotFoundException("User nor found"));
@@ -131,7 +131,7 @@ public class ProfileService {
 
     public ResponseEntity<?> getPlayerFriends(String username, HttpServletRequest request, int pageNo, int pageSize) {
 
-        if (userRepo.existsByUsername(username) == false)
+        if (userRepo.existsByUsernameIgnoreCase(username) == false)
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body("User does not exist");
 
         Users user = userRepo.getUsersByUsername(username).orElseThrow( () -> new UsernameNotFoundException("User nor found"));
@@ -270,7 +270,7 @@ public class ProfileService {
                         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("You can't change your username until " + usernameLastUpdated.plusDays(30));
                 }
 
-                if (userRepo.existsByUsername(updateUsername.username()) == true)
+                if (userRepo.existsByUsernameIgnoreCase(updateUsername.username()) == true)
                     return ResponseEntity.status(HttpStatus.CONFLICT).body("Username already taken");
                 
                 user.setUsername(updateUsername.username());
