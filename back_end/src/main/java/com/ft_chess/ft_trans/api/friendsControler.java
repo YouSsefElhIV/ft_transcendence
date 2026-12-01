@@ -184,7 +184,7 @@ public class friendsControler {
                     Map<String, String> res = new HashMap<>();
                     res.put("type", "unblock");
                     res.put("message", "You have unblocked " + username + ".");
-                    message.convertAndSendToUser(userOne.getUsername(), "/topic/notification", res);
+                    message.convertAndSendToUser(userOne.getEmail(), "/topic/notification", res);
                     return ResponseEntity.status(200).body("You unblocked " + username);
                 } else {
 
@@ -192,7 +192,7 @@ public class friendsControler {
                     res.put("type", "Error");
                     
                     res.put("message", "You need to unblocked " + username + " to do any acction with it.");
-                    message.convertAndSendToUser(userOne.getUsername(), "/topic/notification", res);
+                    message.convertAndSendToUser(userOne.getEmail(), "/topic/notification", res);
                     return ResponseEntity.badRequest().body("You need to unblocked " + username + " to do any acction with it.");
                 }
             }
@@ -226,11 +226,11 @@ public class friendsControler {
                 Map<String, String> res = new HashMap<>();
                 res.put("type", "removeFriend");
                 res.put("message", "You have remove " + username + " from your friends.");
-                message.convertAndSendToUser(userOne.getUsername(), "/topic/notification", res);
+                message.convertAndSendToUser(userOne.getEmail(), "/topic/notification", res);
 
                 res.remove("message");
                 res.put("message", userOne.getUsername() + " removed you from his friends list.");
-                message.convertAndSendToUser(username, "/topic/notification", res);
+                message.convertAndSendToUser(userTwo.getEmail(), "/topic/notification", res);
 
                 return ResponseEntity.noContent().build();
             }
@@ -257,7 +257,7 @@ public class friendsControler {
                     Map<String, String> res = new HashMap<>();
                     res.put("type", "addFriend");
                     res.put("message", "You accept a friend request from " + username);
-                    message.convertAndSendToUser(userOne.getUsername(), "/topic/notification", res);
+                    message.convertAndSendToUser(userOne.getEmail(), "/topic/notification", res);
 
                     Notification newNotificationTwo = new Notification();
 
@@ -270,14 +270,14 @@ public class friendsControler {
 
                     res.remove("message");
                     res.put("message", userOne.getUsername() + " accept your request.");
-                    message.convertAndSendToUser(username, "/topic/notification", res);
+                    message.convertAndSendToUser(userTwo.getEmail(), "/topic/notification", res);
 
                     return ResponseEntity.status(200).body("Now You're friend with " + username);
                 } else {
                     Map<String, String> res = new HashMap<>();
                     res.put("status", "Error");
                     res.put("message", "You're unauthorized");
-                    message.convertAndSendToUser(username, "/topic/notification", res);
+                    message.convertAndSendToUser(userTwo.getEmail(), "/topic/notification", res);
                     return ResponseEntity.status(401).body("You're unauthorized");
                 }
             }
@@ -303,7 +303,7 @@ public class friendsControler {
                     Map<String, String> res = new HashMap<>();
                     res.put("type", "rejectFriend");
                     res.put("message", "You reject a friend request from " + username + ".");
-                    message.convertAndSendToUser(userOne.getUsername(), "/topic/notification", res);
+                    message.convertAndSendToUser(userOne.getEmail(), "/topic/notification", res);
 
                     Notification newNotificationTwo = new Notification();
 
@@ -316,14 +316,14 @@ public class friendsControler {
 
                     res.remove("message");
                     res.put("message", userOne.getUsername() + " reject your request.");
-                    message.convertAndSendToUser(username, "/topic/notification", res);
+                    message.convertAndSendToUser(userTwo.getEmail(), "/topic/notification", res);
 
                     return ResponseEntity.status(200).body("You reject " + username + " his request");
                 } else {
                     Map<String, String> res = new HashMap<>();
                     res.put("status", "Error");
                     res.put("message", "You're unauthorized");
-                    message.convertAndSendToUser(username, "/topic/notification", res);
+                    message.convertAndSendToUser(userTwo.getEmail(), "/topic/notification", res);
                     return ResponseEntity.status(401).body("You're unauthorized");
                 }
             }
@@ -353,7 +353,7 @@ public class friendsControler {
                 Map<String, String> res = new HashMap<>();
                 res.put("type", "Block");
                 res.put("message", "You have blocked " + username + ".");
-                message.convertAndSendToUser(userOne.getUsername(), "/topic/notification", res);
+                message.convertAndSendToUser(userOne.getEmail(), "/topic/notification", res);
                 return ResponseEntity.status(200).body("You blocked " + username);
             } else
                 return ResponseEntity.status(404).body("The user is not in your friends");

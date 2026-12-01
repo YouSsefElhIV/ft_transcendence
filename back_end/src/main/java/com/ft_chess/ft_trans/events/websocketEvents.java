@@ -70,16 +70,14 @@ public class websocketEvents {
 
     @EventListener
     public void connectEvent(SessionConnectEvent event) {
-        Principal username = event.getUser();
+        Principal email = event.getUser();
+
         String OnlineKey = "Online:Players";
-        String hashKey = username.getName();
-        Long userId = userRepo.findFirstByUsername(hashKey).getUserId();
+        Users user = userRepo.findFirstByEmail(email.getName());
+        String hashKey = user.getUsername();
+        Long userId = userRepo.findFirstByEmail(hashKey).getUserId();
 
         String OfflineKey = "Offline:Players";
-
-       
-
-        Users user = userRepo.findFirstByUsername(username.getName());
 
         if (redisClient.opsForZSet().score(OnlineKey, hashKey) != null) {
             return;
@@ -110,7 +108,7 @@ public class websocketEvents {
             redisClient.opsForZSet().remove(OfflineKey, offlineHashKey);
             res.clear();
             res.put("status", "connect");
-            res.put("username", username.getName());
+            res.put("username", user.getUsername());
             res.put("player", "black");
             message.convertAndSend("/topic/game/" + blackGame.getGameType() + "/" + blackGame.getGameId() + "/status",
                     res);
@@ -121,7 +119,7 @@ public class websocketEvents {
             redisClient.opsForZSet().remove(OfflineKey, offlineHashKey);
             res.clear();
             res.put("status", "connect");
-            res.put("username", username.getName());
+            res.put("username", user.getUsername());
             res.put("player", "white");
             message.convertAndSend("/topic/game/" + whiteGame.getGameType() + "/" + whiteGame.getGameId() + "/status",
                     res);
@@ -133,11 +131,16 @@ public class websocketEvents {
 
         StompHeaderAccessor accessor = StompHeaderAccessor.wrap(event.getMessage());
         Principal principal = event.getUser();
-        String username = principal.getName();
+        String email = principal.getName();
         String destination = accessor.getDestination();
         String specPrefix = "/topic/game/";
         String prefix = "/topic/online";
         String OnlineKey = "Online:Players";
+
+        Users user = userRepo.findFirstByEmail(email);
+        if (user == null)
+            return ;
+        String username = user.getUsername();
 
         if (destination.contains(prefix)) {
             int start = destination.lastIndexOf("/") + 1;
@@ -205,7 +208,13 @@ public class websocketEvents {
         String specPrefix = "/topic/game/";
         String matchMakingPrefix = "/private/queue/matchmaking";
         String newDist = accessor.getDestination();
-        String username = accessor.getUser().getName();
+        String email = accessor.getUser().getName();
+
+        Users user = userRepo.findFirstByEmail(email);
+        if (user == null)
+            return ;
+        String username = user.getUsername();
+
 
         if (destination != null && newDist != null) {
             if (newDist.contains(specPrefix)) {
@@ -254,11 +263,13 @@ public class websocketEvents {
                     Object destuser = redisClient.opsForHash().get("Match:" + type, username);
                     if (destuser != null) {
                         String challengUser = destuser.toString();
+                        Users challeng = userRepo.findFirstByUsername(destuser.toString());
+                        
 
                         Map<String, Object> ret = new HashMap<>();
                         ret.put("status", "Error");
                         ret.put("message", "Challenge is Canceled !!!!");
-                        message.convertAndSendToUser(challengUser, "/topic/notification", ret);
+                        message.convertAndSendToUser(challeng.getEmail(), "/topic/notification", ret);
                     }
 
                 }
@@ -274,7 +285,12 @@ public class websocketEvents {
         if (username == null)
             return;
 
-        String hashKey = username.getName();
+        String email = username.getName();
+        Users user = userRepo.findFirstByEmail(email);
+        if (user == null)
+            return ;
+        
+        String hashKey = user.getUsername();
 
         Users offlineUser = userRepo.findFirstByUsername(hashKey);
         if (offlineUser == null)
@@ -296,11 +312,12 @@ public class websocketEvents {
             Object destuser = redisClient.opsForHash().get("Match:" + type, hashKey);
             if (destuser != null) {
                 String challengUser = destuser.toString();
+                Users challeng = userRepo.findFirstByUsername(destuser.toString());
 
                 Map<String, Object> ret = new HashMap<>();
                 ret.put("status", "Error");
                 ret.put("message", "Challenge is Canceled !!!!");
-                message.convertAndSendToUser(challengUser, "/topic/notification", ret);
+                message.convertAndSendToUser(challeng.getEmail(), "/topic/notification", ret);
             }
 
         }

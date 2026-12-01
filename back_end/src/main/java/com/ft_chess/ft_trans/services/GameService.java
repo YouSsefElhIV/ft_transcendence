@@ -77,12 +77,12 @@ public class GameService {
         List<Games> playing1 = gameRepo.findAllPlayingGameByPlayerId(playerId);
         List<Games> playing3 = gameRepo.findAllPlayingGameByPlayerId(opponentId);
         if (!playing1.isEmpty() || !playing3.isEmpty()) {
-            String username = userRepo.findFirstByUserId(playerId).getUsername();
-            String opponent = userRepo.findFirstByUserId(opponentId).getUsername();
+            String email = userRepo.findFirstByUserId(playerId).getEmail();
+            String opponent = userRepo.findFirstByUserId(opponentId).getEmail();
             Map<String, String> res = Map.of(
                     "type", "challengeRejected",
                     "reason", "busy");
-            message.convertAndSendToUser(username, "/topic/notification", res);
+            message.convertAndSendToUser(email, "/topic/notification", res);
             message.convertAndSendToUser(opponent, "/topic/notification", res);
             return;
         }
@@ -104,6 +104,9 @@ public class GameService {
         }
         String player = userRepo.findFirstByUserId(playerId).getUsername();
         String opponent = userRepo.findFirstByUserId(opponentId).getUsername();
+
+        String playerEmail = userRepo.findFirstByUserId(playerId).getEmail();
+        String opponentEmail = userRepo.findFirstByUserId(opponentId).getEmail();
 
         if (opponentElo == 0) {
             opponentElo = eloRepo.findByKeyPlayerIdAndKeyRatingType(opponentId, gameType).get().getRatingValue();
@@ -230,8 +233,8 @@ public class GameService {
         response.put("message", "A PLAYER WAS FOUND");
         response.put("id", save.getGameId().toString());
         response.put("type", save.getGameType());
-        message.convertAndSendToUser(player, "/queue/matchmaking", response);
-        message.convertAndSendToUser(opponent, "/queue/matchmaking", response);
+        message.convertAndSendToUser(playerEmail, "/queue/matchmaking", response);
+        message.convertAndSendToUser(opponentEmail, "/queue/matchmaking", response);
 
     }
 

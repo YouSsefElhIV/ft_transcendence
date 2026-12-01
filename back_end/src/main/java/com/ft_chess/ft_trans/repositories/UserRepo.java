@@ -32,6 +32,8 @@ public interface UserRepo extends JpaRepository<Users, Long>{
 
     Users findFirstByUserId(Long userId);
 
+    Users findFirstByEmail(String email);
+
     Optional<Users> getUsersByEmail(String email);
 
     Optional<Users> getUsersByUsernameIgnoreCase(String username);

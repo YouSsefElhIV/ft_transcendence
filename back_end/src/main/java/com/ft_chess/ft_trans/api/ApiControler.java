@@ -181,7 +181,7 @@ public class ApiControler {
             res.put("totalGames", String.valueOf(allBlackGames.size() + allWhiteGames.size()));
             res.put("matchMaking", matchMaking);
             res.put("playedGames", randomGames);
-            res.put("online", OnlinePlayers);
+            res.put("online", OnlinePlayers > 0 ? OnlinePlayers : 1);
             res.put("leader", users.getContent());
 
             return ResponseEntity.ok(res);

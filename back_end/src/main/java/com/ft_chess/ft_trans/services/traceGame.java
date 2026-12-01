@@ -433,11 +433,12 @@ public class traceGame {
                     Object destuser = redis.opsForHash().get("Match:" + type, username);
                     if (destuser != null) {
                         String challengUser = destuser.toString();
+                        Users challeng = userRepo.findFirstByUsername(destuser.toString());
 
                         Map<String, Object> ret = new HashMap<>();
                         ret.put("status", "Error");
                         ret.put("message", "Challenge is Canceled !!!!");
-                        message.convertAndSendToUser(challengUser, "/topic/notification", ret);
+                        message.convertAndSendToUser(challeng.getEmail(), "/topic/notification", ret);
                     }
 
                 }

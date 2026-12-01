@@ -293,6 +293,7 @@ function PrivetMessages({ id, username, reciever }) {
     }, [id, connect, page, session]);
 
     useEffect(() => {
+
         window.addEventListener("scroll", () => {
             setIsScroll(true);
         })
@@ -338,7 +339,7 @@ function PrivetMessages({ id, username, reciever }) {
                 onScroll={handleScroll}
             >
                 {
-                    !isScroll && !isFetchingOlder ? (<div className={` w-full  p-2 justify-center items-center ${isLast ? "hidden" : "flex"}`}>
+                    !isScroll && !isFetchingOlder && messages.length >= 15 ? (<div className={` w-full  p-2 justify-center items-center ${isLast ? "hidden" : "flex"}`}>
                         <button
                             onClick={() => {
                                 setPage((prev) => prev + 1);

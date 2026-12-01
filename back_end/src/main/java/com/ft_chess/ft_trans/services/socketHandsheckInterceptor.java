@@ -29,18 +29,6 @@ public class socketHandsheckInterceptor implements HandshakeInterceptor {
                 }
             }
             return found;
-
-            // if (cookies != null) {
-            //     for (Cookie cookie : cookies) {
-
-            //         if ("accessToken".equals(cookie.getName())) {
-            //             String token = cookie.getValue();
-
-            //             attributes.put("accessToken", token);
-            //         }
-            //     }
-            // } else
-            //     return (false);
         } else
             return (false);
     }

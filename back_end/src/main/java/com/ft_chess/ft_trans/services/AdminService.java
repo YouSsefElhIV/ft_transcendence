@@ -85,7 +85,7 @@ public class AdminService {
         res.put("status", "band");
         res.put("message", "You have been banned!");
 
-        message.convertAndSendToUser(user.getUsername(), "/topic/notification", res);
+        message.convertAndSendToUser(user.getEmail(), "/topic/notification", res);
 
         
         return ResponseEntity.status(200).body("User has been banned");
@@ -123,7 +123,7 @@ public class AdminService {
         res.put("status", "band");
         res.put("message", "You have unband!");
 
-        message.convertAndSendToUser(user.getUsername(), "/topic/notification", res);
+        message.convertAndSendToUser(user.getEmail(), "/topic/notification", res);
 
         return ResponseEntity.status(HttpStatus.OK).body("User has been deleted");
     }
@@ -177,7 +177,7 @@ public class AdminService {
         res.put("status", "band");
         res.put("message", "You have been suspend!");
 
-        message.convertAndSendToUser(user.getUsername(), "/topic/notification", res);
+        message.convertAndSendToUser(user.getEmail(), "/topic/notification", res);
 
         return ResponseEntity.status(HttpStatus.OK).body("User has been suspended");
     }

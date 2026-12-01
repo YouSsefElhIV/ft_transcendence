@@ -1,5 +1,6 @@
 package com.ft_chess.ft_trans.config;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.messaging.simp.config.ChannelRegistration;
 import org.springframework.messaging.simp.config.MessageBrokerRegistry;
@@ -9,6 +10,7 @@ import org.springframework.web.socket.config.annotation.WebSocketMessageBrokerCo
 
 import com.ft_chess.ft_trans.services.socketHandsheckInterceptor;
 import com.ft_chess.ft_trans.services.webSocketGard;
+
 
 import lombok.RequiredArgsConstructor;
 
@@ -20,11 +22,12 @@ public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
     private final webSocketGard gard;
     private final scheduleConfig schedule;
 
+    @Value("${cors.allowed-origins}")
+    private String allowedOrigins;
+
     @Override
     public void registerStompEndpoints(StompEndpointRegistry registry) {
-        registry.addEndpoint("/ws").setAllowedOriginPatterns("https://localhost:*",
-            "https://2Chess.ma",
-            "https://www.2Chess.ma").addInterceptors(new socketHandsheckInterceptor());
+        registry.addEndpoint("/ws").setAllowedOriginPatterns(allowedOrigins.split(",")).addInterceptors(new socketHandsheckInterceptor());
     }
 
     @Override
