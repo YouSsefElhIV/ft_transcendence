@@ -385,7 +385,7 @@ There is also a leaderboar that list top players from each rating type (rapid, b
 
 **Objective: OAuth.0**
 
-Implement remote authentication with OAuth 2.0 (Google, GitHub, 42, etc.).
+Implement remote authentication with OAuth 2.0.
 
 **Implementation:**
 
@@ -537,6 +537,10 @@ The application requires environment variables for configuration.
 | `REFRESH_EXPIRATION_DATE` | refresh token live span ( 7 days ) |
 | `LONGER_REFRESH_EXPIRATION_DATE` | refresh token live span with remember me ( 30 days ) |
 | `DOMAIN_NAME` | Application domain name |
+| `ADMIN_USERNAME` | the username of the admin/first user inserted into the database |
+| `ADMIN_EMAIL` | the email of the admin/first user inserted into the database |
+| `ADMIN_PASSWORD` | the password of the admin/first user inserted into the database |
+| `CORS_ALLOWED_ORIGINS` | Allowed origins for Cross-Origin Resource Sharing (CORS) |
 
 ---
 
@@ -602,7 +606,6 @@ ft_transcendence/
 |
 ├── back_end
 │   ├── Dockerfile
-│   ├── HELP.md
 │   ├── images
 │   │   └── defaultImage.png
 │   ├── mvnw
@@ -895,6 +898,7 @@ ft_transcendence/
 │   │   ├── utils
 │   │   │   └── audio.jsx
 │   │   └── WebSocket
+│   │       ├── Heartbeart.jsx
 │   │       ├── matchMaking.jsx
 │   │       ├── notification.jsx
 │   │       ├── websocketContext.jsx
@@ -905,7 +909,6 @@ ft_transcendence/
 ├── nginx
 │   ├── Dockerfile
 │   └── run.sh
-├── package-lock.json
 ├── README.md
 ├── redis
 │   ├── Dockerfile
