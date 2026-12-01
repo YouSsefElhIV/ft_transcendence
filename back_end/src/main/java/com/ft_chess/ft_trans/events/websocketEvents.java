@@ -74,8 +74,10 @@ public class websocketEvents {
 
         String OnlineKey = "Online:Players";
         Users user = userRepo.findFirstByEmail(email.getName());
+        if (user == null)
+            return ;
         String hashKey = user.getUsername();
-        Long userId = userRepo.findFirstByEmail(hashKey).getUserId();
+        Long userId = user.getUserId();
 
         String OfflineKey = "Offline:Players";
 
