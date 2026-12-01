@@ -419,6 +419,8 @@ public class WebSocketController {
 
             if (game.getBlackId().equals(user.getUserId())) {
                 Users opponent = userRepo.findFirstByUserId(game.getWhiteId());
+                if (opponent == null)
+                    return ;
 
                 if (status.equals("accept") && redis.hasKey(GameKey + ":draw")) {
                     Map<Object, Object> moveRedis = redis.opsForHash().entries(MoveKey);
@@ -522,6 +524,8 @@ public class WebSocketController {
                 }
             } else if (game.getWhiteId().equals(user.getUserId())) {
                 Users opponent = userRepo.findFirstByUserId(game.getBlackId());
+                if (opponent ==  null)
+                    return ;
 
                 if (status.equals("accept") && redis.hasKey(GameKey + ":draw")) {
                     Map<Object, Object> moveRedis = redis.opsForHash().entries(MoveKey);
@@ -630,6 +634,8 @@ public class WebSocketController {
             @DestinationVariable String gameType) {
         String email = principal.getName();
         Users user = userRepo.findFirstByEmail(email);
+        if (user == null)
+            return ;
         Long userId = user.getUserId();
         String destination = "/topic/game/" + gameType + "/" + gameId + "/chat";
 
@@ -865,6 +871,8 @@ public class WebSocketController {
         String status = msg.get("status");
 
         Users user = userRepo.findFirstByEmail(principal.getName());
+        if (user == null)
+            return ;
         String lockKey = "Lock:" + gameType + ":" + gameId;
         RLock lock = redissonClient.getLock(lockKey);
         Boolean acquired = false;
@@ -1109,7 +1117,6 @@ public class WebSocketController {
             message.convertAndSendToUser(email, "/topic/notification", err);
             return;
         }
-        // Users sender = userRepo.findFirstByUsername(username);
 
         if (reciever != null && Sender != null) {
             Optional<Friends> friends = friendsRepo.findFriendsBySenderIdAndRecieverId(reciever.getUserId(),
@@ -1123,7 +1130,6 @@ public class WebSocketController {
             String gameType = msg.get("gameType");
             String hashKey = "Match:" + gameType;
             Map<String, String> res = new HashMap<>();
-            // Users user = userRepo.findFirstByUsername(username);
             if (reciever == null) {
                 Map<String, Object> err = new HashMap<>();
                 err.put("status", "Error");
@@ -1194,7 +1200,6 @@ public class WebSocketController {
 
             String gameType = msg.get("gameType");
             String hashKey = "Match:" + gameType;
-            // Users user = userRepo.findFirstByUsername(username);
             Object userObject = redis.opsForHash().get(hashKey, desUser);
             if (userObject == null) {
                 Map<String, Object> res = new HashMap<>();
@@ -1242,15 +1247,6 @@ public class WebSocketController {
         } else if ("accept".equals(type)) {
             String gameType = msg.get("gameType");
             String hashKey = "Match:" + gameType;
-            // Users user = userRepo.findFirstByUsername(username);
-            // Users desuser = userRepo.findFirstByUsername(desUser);
-            // if (desuser == null) {
-            //     Map<String, Object> err = new HashMap<>();
-            //     err.put("status", "Error");
-            //     err.put("message", "User not exist!");
-            //     message.convertAndSendToUser(username, "/topic/notification", err);
-            //     return;
-            // }
             Object storedRecipient = redis.opsForHash().get(hashKey, desUser);
             if (storedRecipient == null) {
                 Map<String, Object> res = new HashMap<>();
@@ -1428,6 +1424,10 @@ public class WebSocketController {
                 Long roomId = Long.parseLong(idObject.toString());
                 Users reciverUser = userRepo.findFirstByUsername(reciever);
                 Users SenderUser = userRepo.findFirstByEmail(email);
+
+                if (reciverUser == null || SenderUser == null) {
+                    return ;
+                }
 
                 Friends room = friendsRepo.findById(roomId).orElseThrow(() -> new Exception("No friends found"));
                 if (room != null) {

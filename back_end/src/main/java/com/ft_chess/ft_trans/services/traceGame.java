@@ -432,8 +432,9 @@ public class traceGame {
 
                     Object destuser = redis.opsForHash().get("Match:" + type, username);
                     if (destuser != null) {
-                        String challengUser = destuser.toString();
                         Users challeng = userRepo.findFirstByUsername(destuser.toString());
+                        if (challeng == null)
+                            return ;
 
                         Map<String, Object> ret = new HashMap<>();
                         ret.put("status", "Error");

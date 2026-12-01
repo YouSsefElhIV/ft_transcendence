@@ -150,7 +150,7 @@ public class friendsControler {
         Long userId = jwt.extractUserId(cookie);
         Users userOne = userRepo.findFirstByUserId(userId);
         Users userTwo = userRepo.findFirstByUsername(username);
-        if (userTwo == null) {
+        if (userTwo == null || userOne == null) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body("User not found");
         }
         if (userTwo.getUserId().equals(userId)) {

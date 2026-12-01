@@ -131,6 +131,8 @@ public class ApiControler {
             String OnlineKey = "Online:Players";
 
             Users user = userRepo.findFirstByUserId(userId);
+            if (user == null)
+                return ResponseEntity.badRequest().build();
 
             String username = user.getUsername();
             Elo rapid = eloRepo.findByKeyPlayerIdAndKeyRatingType(userId, "rapid")
@@ -145,8 +147,8 @@ public class ApiControler {
 
             Pageable userPage = PageRequest.of(0, 5);
             Page<PlayerRecord> users = userRepo.findAllPlayers("rapid", userPage);
-
-
+            if (users == null)
+                return ResponseEntity.badRequest().build();
 
             for (String mode : List.of("rapid", "bullet", "blitz")) {
                 if (redis.opsForZSet().score("Matchmaking:" + mode, userId.toString()) != null) {
@@ -268,6 +270,8 @@ public class ApiControler {
                     Map<String, Object> newChat = new HashMap<>();
                     Users sender = userRepo.findFirstByUserId(chat.getSenderId());
                     Users resever = userRepo.findFirstByUserId(chat.getReceiverId());
+                    if (sender == null || resever == null)
+                        continue ;
                     newChat.put("senderId", chat.getSenderId());
                     newChat.put("sender", sender.getUsername());
                     newChat.put("receiverId", resever.getUserId());

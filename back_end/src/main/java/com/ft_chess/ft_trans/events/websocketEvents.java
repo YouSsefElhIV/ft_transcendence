@@ -1,5 +1,6 @@
 package com.ft_chess.ft_trans.events;
 
+import com.ft_chess.ft_trans.repositories.ChatRepo;
 import java.security.Principal;
 import java.time.Duration;
 import java.util.List;
@@ -31,12 +32,17 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class websocketEvents {
 
+    private final ChatRepo chatRepo;
     private final UserRepo userRepo;
     private final GameRepo gameRepo;
     private final SimpMessagingTemplate message;
     private final StringRedisTemplate redisClient;
     private Map<String, Integer> count = new ConcurrentHashMap<>();
     private Map<String, String> subscriptionId = new HashMap<>();
+
+    websocketEvents(ChatRepo chatRepo) {
+        this.chatRepo = chatRepo;
+    }
 
     public Integer getCount(String destination) {
         return (count.get(destination));
@@ -264,9 +270,9 @@ public class websocketEvents {
 
                     Object destuser = redisClient.opsForHash().get("Match:" + type, username);
                     if (destuser != null) {
-                        String challengUser = destuser.toString();
                         Users challeng = userRepo.findFirstByUsername(destuser.toString());
-                        
+                        if (challeng == null)
+                            return ;
 
                         Map<String, Object> ret = new HashMap<>();
                         ret.put("status", "Error");
@@ -313,9 +319,9 @@ public class websocketEvents {
 
             Object destuser = redisClient.opsForHash().get("Match:" + type, hashKey);
             if (destuser != null) {
-                String challengUser = destuser.toString();
                 Users challeng = userRepo.findFirstByUsername(destuser.toString());
-
+                if (challeng == null)
+                    return ;
                 Map<String, Object> ret = new HashMap<>();
                 ret.put("status", "Error");
                 ret.put("message", "Challenge is Canceled !!!!");
