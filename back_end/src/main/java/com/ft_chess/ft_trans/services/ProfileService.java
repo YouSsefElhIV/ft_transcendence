@@ -37,6 +37,7 @@ import com.ft_chess.ft_trans.records.ChangeUsernameRecord;
 import com.ft_chess.ft_trans.records.FriendsRecord;
 import com.ft_chess.ft_trans.records.FullPlayerDataRecord;
 import com.ft_chess.ft_trans.records.GamesRecord;
+import com.ft_chess.ft_trans.records.NewUsernameRecord;
 import com.ft_chess.ft_trans.records.PlayerDataRecord;
 import com.ft_chess.ft_trans.records.TwoFaRecord;
 import com.ft_chess.ft_trans.repositories.UserRepo;
@@ -46,6 +47,7 @@ import com.ft_chess.ft_trans.config.AuthenticationConfig.JwtUtils;
 import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.transaction.Transactional;
+import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
 
 @Service
@@ -256,6 +258,8 @@ public class ProfileService {
             if (token != null){
 
                 Users user = userRepo.getUsersByUserId(jwtUtils.extractUserId(token)).orElseThrow( () -> new UsernameNotFoundException("User not found"));
+                if (!user.getOauthProvider().equals("2CHESS"))
+                    return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Invalid request");
                 Player player = playerRepo.findByPlayerId(user.getUserId()).orElseThrow( () -> new UsernameNotFoundException("Player not found"));
 
                 if (!passwordEncoder.matches(updateUsername.password(), user.getPassword()))
@@ -270,9 +274,9 @@ public class ProfileService {
                         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("You can't change your username until " + usernameLastUpdated.plusDays(30));
                 }
 
-                if (userRepo.existsByUsernameIgnoreCase(updateUsername.username()) == true)
+                if (!user.getUsername().equalsIgnoreCase(updateUsername.username()) && userRepo.existsByUsernameIgnoreCase(updateUsername.username()) == true)
                     return ResponseEntity.status(HttpStatus.CONFLICT).body("Username already taken");
-                
+
                 user.setUsername(updateUsername.username());
                 userRepo.save(user);
                 
@@ -465,5 +469,44 @@ public class ProfileService {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Bad request");
     }
 
+    public ResponseEntity<?> oauth2UpdateUsername(HttpServletRequest request, NewUsernameRecord updateUsername) {
+        Cookie[] cookies = request.getCookies();
+        String token = null;
+        if (cookies != null){
+            for (Cookie c: cookies){
+                if (c.getName().equals("accessToken")){
+                    token = c.getValue();
+                    break;
+                }
+            }
+            if (token != null){
 
+                Users user = userRepo.getUsersByUserId(jwtUtils.extractUserId(token)).orElseThrow( () -> new UsernameNotFoundException("User not found"));
+                if (user.getOauthProvider().equals("2CHESS"))
+                    return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Invalid request");
+                Player player = playerRepo.findByPlayerId(user.getUserId()).orElseThrow( () -> new UsernameNotFoundException("Player not found"));
+
+                if (player.getUsernameLastUpdate() != null){
+                    
+                    LocalDateTime currDate = LocalDateTime.now();
+                    LocalDateTime usernameLastUpdated = LocalDateTime.ofInstant(player.getUsernameLastUpdate().toInstant(), ZoneId.systemDefault());
+                    
+                    if (currDate.isBefore(usernameLastUpdated.plusDays(30)))
+                        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("You can't change your username until " + usernameLastUpdated.plusDays(30));
+                }
+
+                if (!user.getUsername().equalsIgnoreCase(updateUsername.username()) && userRepo.existsByUsernameIgnoreCase(updateUsername.username()) == true)
+                    return ResponseEntity.status(HttpStatus.CONFLICT).body("Username already taken");
+                
+                user.setUsername(updateUsername.username());
+                userRepo.save(user);
+                
+                player.setUsernameLastUpdate(new Date());
+                playerRepo.save(player);
+
+                return ResponseEntity.status(HttpStatus.OK).body("Username has been updated");
+            }
+        }
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Bad request");
+    }
 }

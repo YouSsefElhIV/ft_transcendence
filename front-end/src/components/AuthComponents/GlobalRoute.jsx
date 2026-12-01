@@ -8,7 +8,7 @@ import logo from '../../assets/images/logo.png';
 
 function GlobalRoute() {
 
-    const { setAuthenticated, authenticated, setSetup, loading, setLoading, setReseting, reseting, setup, twoFa, setTwoFa, role, setRole, username, setUsername} = useContext(AuthContext)
+    const { setAuthenticated, authenticated, setSetup, loading, setLoading, setReseting, reseting, setup, twoFa, setTwoFa, role, setRole, username, setUsername, provider, setProvider} = useContext(AuthContext)
 
     useEffect(() => {
         async function verify() {
@@ -22,14 +22,16 @@ function GlobalRoute() {
                 setTwoFa(response?.data?.twoFa)
                 setRole(response?.data?.role)
                 setUsername(response?.data?.username)
+                setProvider(response?.data?.provider)
 
             }catch(e){
-
                 setAuthenticated(false)
                 setSetup(false)
                 setReseting(false)
                 setTwoFa(false)
                 setRole("NONE")
+                setUsername("NONE")
+                setProvider("NONE")
             } finally {
                 setLoading(false)
             }
@@ -37,7 +39,7 @@ function GlobalRoute() {
         verify()
     }, [])
 
-    if (authenticated === undefined || setup === undefined || reseting === undefined || twoFa === undefined || role === undefined || username === undefined)
+    if (authenticated === undefined || setup === undefined || reseting === undefined || twoFa === undefined || role === undefined || username === undefined || provider === undefined)
         return (
             <>
                 <div className="h-screen w-full bg-[url('/src/assets/images/background.png')] bg-cover bg-center bg-fixed text-gray-100 font-sans flex flex-col lg:flex-row">

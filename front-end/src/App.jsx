@@ -1,4 +1,4 @@
-import { useState } from 'react'
+ import { useState } from 'react'
 import './App.css'
 import LoginCard from './components/AuthComponents/LoginCard'
 import RegisterCard from './components/AuthComponents/RegisterCard'
@@ -55,7 +55,8 @@ function App() {
   const [reseting, setReseting] = useState()
   const [twoFa, setTwoFa] = useState()
   const [role, setRole] = useState("")
-  const [username, setUsername] = useState("")
+  const [username, setUsername] = useState()
+  const [provider, setProvider] = useState()
   const [image, setImage] = useState(null)
 
   return (
@@ -63,7 +64,8 @@ function App() {
       <BrowserRouter>
 
         <Toaster theme="dark" />
-        <AuthContext.Provider value={{ authenticated, setAuthenticated, setup, setSetup, loading, setLoading, otpTimer, setOtpTimer, reseting, setReseting, twoFa, setTwoFa, role, setRole, username, setUsername, image, setImage }}>
+        <AuthContext.Provider value={{ authenticated, setAuthenticated, setup, setSetup, loading, setLoading, otpTimer, setOtpTimer,
+          reseting, setReseting, twoFa, setTwoFa, role, setRole, username, setUsername, image, setImage, provider, setProvider }}>
           <ErrorContext.Provider value={{ errorTitle, setErrorTitle, errorMessage, setErrorMessage, successMessage, setSuccessMessage }}>
 
 

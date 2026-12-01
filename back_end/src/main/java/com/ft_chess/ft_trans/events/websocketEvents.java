@@ -40,10 +40,6 @@ public class websocketEvents {
     private Map<String, Integer> count = new ConcurrentHashMap<>();
     private Map<String, String> subscriptionId = new HashMap<>();
 
-    websocketEvents(ChatRepo chatRepo) {
-        this.chatRepo = chatRepo;
-    }
-
     public Integer getCount(String destination) {
         return (count.get(destination));
     }

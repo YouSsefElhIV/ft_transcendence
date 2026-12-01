@@ -29,7 +29,7 @@ function LoginCard(){
     const nav = useNavigate()
     
     const {setErrorTitle, setErrorMessage } = useContext(ErrorContext)
-    const { loading, setAuthenticated, setSetup, setLoading, setTwoFa, setRole, setUsername } = useContext(AuthContext)
+    const { loading, setAuthenticated, setSetup, setLoading, setTwoFa, setRole, setUsername, setProvider } = useContext(AuthContext)
     const oauthError = new URLSearchParams(window.location.search).get("error");
 
 
@@ -56,6 +56,7 @@ function LoginCard(){
             setTwoFa(response?.data?.twoFa)
             setRole(response?.data?.role)
             setUsername(response?.data?.username)
+            setProvider(response?.data?.provider)
         }
         } catch (err) {
             if (axios.isAxiosError(err)) {

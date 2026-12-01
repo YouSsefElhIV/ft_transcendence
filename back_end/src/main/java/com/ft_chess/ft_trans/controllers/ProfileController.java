@@ -15,6 +15,7 @@ import org.springframework.web.multipart.MultipartFile;
 import com.ft_chess.ft_trans.records.TwoFaRecord;
 import com.ft_chess.ft_trans.records.UpdatePasswordRecord;
 import com.ft_chess.ft_trans.records.ChangeUsernameRecord;
+import com.ft_chess.ft_trans.records.NewUsernameRecord;
 import com.ft_chess.ft_trans.records.UpdateBioRecord;
 import com.ft_chess.ft_trans.services.ProfileService;
 
@@ -80,6 +81,11 @@ public class ProfileController {
     @PostMapping("/settings/update-username")
     public ResponseEntity<?> updateUsername(HttpServletRequest request, @Valid @RequestBody ChangeUsernameRecord updateUsername){
         return profileService.updateUsername(request, updateUsername);
+    }
+
+    @PostMapping("/settings/oauth2-update-username")
+    public ResponseEntity<?> updateUsername(HttpServletRequest request, @Valid @RequestBody NewUsernameRecord updateUsername){
+        return profileService.oauth2UpdateUsername(request, updateUsername);
     }
 
     @PostMapping("/settings/update-bio")

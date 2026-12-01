@@ -4,8 +4,12 @@ import { useState, useEffect, useContext } from "react";
 import { validateUsername } from "../functions/errorFunc";
 import api from "../AuthComponents/axiosInstance";
 import { toast } from "sonner";
+import { AuthContext } from "../../contexts/AuthContext";
+import { useUserStore } from "../../store/userStore";
 
 export default function ProfileSettings() {
+
+    const { provider, setUsername:setContextUsername } = useContext(AuthContext);
 
     const [username, setUsername] = useState(".");
     const [bio, setBio] = useState(".");
@@ -76,7 +80,10 @@ export default function ProfileSettings() {
                     password
                 })
 
+
             setUsername(newUsername)
+            setContextUsername(newUsername)
+            useUserStore.setState({ username: newUsername})
             toast.success("Username has been updated")
 
         }catch(e){
@@ -93,9 +100,38 @@ export default function ProfileSettings() {
         updateUsername.close()
     };
 
+    const updateUsernameForOauth2 = async () => {
+
+    
+        try{
+            const response = await api.post("/settings/oauth2-update-username",
+                {
+                    username: newUsername
+                })
+
+            setUsername(newUsername)
+            toast.success("Username has been updated")
+
+        }catch(e){
+            if (e?.response?.data === "Wrong password")
+                toast.error("Wrong password")
+            else if (e?.response?.status === 409)
+                toast.error("Username already used")
+            else if (e?.response?.data.includes("You can't change your username until"))
+                toast.error(e?.response?.data.split('T')[0])
+            else
+                toast.error("Failed to update the username")
+        }
+    };
+
     const updateUsernameDialogue = () => {
-        const dialog = document.getElementById("updateUsername")
-        dialog.showModal();
+        if (provider === "2CHESS"){
+            const dialog = document.getElementById("updateUsername")
+            dialog.showModal();
+        }
+        else{
+            updateUsernameForOauth2()
+        }
     }
 
     const validateImage = (file) => {

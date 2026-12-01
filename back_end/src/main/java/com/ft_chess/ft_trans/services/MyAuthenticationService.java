@@ -79,9 +79,6 @@ public class MyAuthenticationService {
         try{
             Authentication auth = authManager.authenticate(new UsernamePasswordAuthenticationToken(req.email(), req.password()));
             final UserDetails userDetails = (UserDetails) auth.getPrincipal();
-            System.out.println("i have userDetails == " + userDetails);
-            System.out.println("i have userDetails.email() == " + userDetails.getUsername());
-            System.out.println("i have userDetails.password() == " + userDetails.getPassword());
             Users user = userRepo.getUsersByEmail(userDetails.getUsername()).orElseThrow( () -> new UsernameNotFoundException("User not found"));
 
             if (!user.getOauthProvider().equals("2CHESS"))
@@ -109,7 +106,7 @@ public class MyAuthenticationService {
             }
             else{
                 String token = jwtUtils.generateToken(user.getUserId());
-                String refreshToken = jwtUtils.generateRefreshToken(userDetails.getUsername(), req.rememberMe());
+                String refreshToken = jwtUtils.generateRefreshToken(user.getUsername(), req.rememberMe());
         
                 Tokens refresh = new Tokens();
                 refresh.setCreatedAt(jwtUtils.extractIssueDate(refreshToken));
@@ -525,8 +522,6 @@ public class MyAuthenticationService {
             .sameSite("Lax")
             .build();
 
-            System.out.println("REFRESH WA SUCCESSFUL.............................................");
-
         return ResponseEntity.ok()
             .header(HttpHeaders.SET_COOKIE, accessCookie.toString())
             .header(HttpHeaders.SET_COOKIE, refreshCookie.toString())
@@ -555,12 +550,8 @@ public class MyAuthenticationService {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         String email = auth.getName();
         Users user = userRepo.getUsersByEmail(email).orElseThrow(() -> new UsernameNotFoundException("User not found"));
-
-        System.out.println("i have the user == " + user.getUsername() + " " + user.getEmail());
-
         AccountStatus acc = accountStatusRepo.getAccountStatusByAccountId(user.getUserId()).orElseThrow(() -> new UsernameNotFoundException("User not found"));
 
-        System.out.println("ALL GOOD 1");
         if (acc.isBanned() || ( acc.getSuspendTime() != null && new Date().before(acc.getSuspendTime()) )){
             ResponseCookie accessCookie = ResponseCookie.from("accessToken", "")
                 .httpOnly(true)
@@ -577,22 +568,15 @@ public class MyAuthenticationService {
                 .sameSite("Lax")
                 .build();
 
-                System.out.println("FOR SOME REASONG HE IS BANNED OR SUS ??????");
-
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).header(HttpHeaders.SET_COOKIE, accessCookie.toString()).header(HttpHeaders.SET_COOKIE, refreshCookie.toString()).body("Unauthorized login attempt");
         }
-        System.out.println("ALL GOOD 2222");
         boolean isSetUp = acc.isSetup();
-        System.out.println("GOOD 33333");
         
         boolean reseting = resetStatus(req);
-        System.out.println("GOOD 44444");
         
         boolean twoFa = twoFaStatus(req);
-        System.out.println("GOOD 5555555");
         
         String userRole = user.getRole();
-        System.out.println("GOOD 6666666666, creating the damned object");
         
         
         Map<String, Object> res = new HashMap<>();
@@ -602,7 +586,7 @@ public class MyAuthenticationService {
         res.put("twoFa", twoFa);
         res.put("role", userRole);
         res.put("username", user.getUsername());
-        System.out.println("GOOD 77777777777777 object created just return 200");
+        res.put("provider", user.getOauthProvider());
 
         return ResponseEntity.status(200).body(res);
     }
