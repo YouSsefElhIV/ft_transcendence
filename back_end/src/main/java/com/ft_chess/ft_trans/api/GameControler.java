@@ -87,6 +87,9 @@ public class GameControler {
         Map<String, String> res = new HashMap<>();
         try {
             Long gameId = Long.parseLong(entity.getId());
+            if (gameId == null) {
+                return  ResponseEntity.badRequest().build();
+            }
 
             
 
@@ -118,6 +121,8 @@ public class GameControler {
                 } else {
                     startGame game = new startGame();
                     Games theGame = games.get();
+                    if (theGame == null)
+                        return ResponseEntity.badRequest().build();
                     
 
                     List<Moves> allMoves = moveRepo.findByGameIdOrderByMoveId(gameId);
@@ -126,6 +131,8 @@ public class GameControler {
 
                     if (allMoves != null && !allMoves.isEmpty()) {
                         Moves lastMove = allMoves.get(allMoves.size() - 1);
+                        if (lastMove == null)
+                            return ResponseEntity.badRequest().build();
                         game.setBelo(
                                 String.valueOf((int) eloRepo.findByKeyPlayerIdAndKeyRatingType(theGame.getBlackId(),
                                         theGame.getGameType()).get().getRatingValue()));
@@ -139,7 +146,11 @@ public class GameControler {
                             game.setBtime(lastMove.getBlackTime().toString());
                             game.setWtime(lastMove.getWhiteTime().toString());
                         }
-                        game.setBusername(userRepo.findFirstByUserId(theGame.getBlackId()).getUsername());
+                        Users blackUser = userRepo.findFirstByUserId(theGame.getBlackId());
+                        if (blackUser == null)
+                            return ResponseEntity.badRequest().build();
+                        
+                        game.setBusername(blackUser.getUsername());
                         game.setFen(lastMove.getFen());
                         game.setFrom(lastMove.getMoveFrom());
                         game.setGame_type(theGame.getGameType());
