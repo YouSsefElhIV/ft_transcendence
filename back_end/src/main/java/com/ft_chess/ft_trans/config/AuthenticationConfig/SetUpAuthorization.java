@@ -30,8 +30,8 @@ public class SetUpAuthorization{
         if (auth.getAuthorities().stream().anyMatch( match -> match.getAuthority().equals("RESET_AUTHORITY") || match.getAuthority().equals("2FA_AUTHORITY")))
             return new AuthorizationDecision(false);
 
-        String username = auth.getName();
-        Users user = userRepo.getUsersByUsername(username).orElseThrow(() -> new UsernameNotFoundException("Username not found"));
+        String email = auth.getName();
+        Users user = userRepo.getUsersByEmail(email).orElseThrow(() -> new UsernameNotFoundException("User not found"));
 
         AccountStatus acc = accountStatusRepo.getAccountStatusByAccountId(user.getUserId()).orElseThrow(() -> new UsernameNotFoundException("User not found"));
         boolean isSetUp = acc.isSetup();
@@ -47,8 +47,8 @@ public class SetUpAuthorization{
         if (auth.getAuthorities().stream().anyMatch( match -> match.getAuthority().equals("RESET_AUTHORITY") || match.getAuthority().equals("2FA_AUTHORITY")))
             return new AuthorizationDecision(false);
 
-        String username = auth.getName();
-        Users user = userRepo.getUsersByUsername(username).orElseThrow(() -> new UsernameNotFoundException("Username not found"));
+        String email = auth.getName();
+        Users user = userRepo.getUsersByEmail(email).orElseThrow(() -> new UsernameNotFoundException("User not found"));
     
         AccountStatus acc = accountStatusRepo.getAccountStatusByAccountId(user.getUserId()).orElseThrow(() -> new UsernameNotFoundException("User not found"));
         boolean isSetUp = acc.isSetup();

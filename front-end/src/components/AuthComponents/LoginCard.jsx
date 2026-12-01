@@ -7,7 +7,7 @@ import TopCard from '../ui-components/TopCard'
 import LoginAlternative from '../ui-components/LoginAlternative'
 import googleImg from '../../assets/images/google.png'
 import intraImg from '../../assets/images/intra.svg'
-import { KeySquare, User, Eye, EyeClosed, ArrowRight, LoaderCircle} from "lucide-react"
+import { KeySquare, Mail, Eye, EyeClosed, ArrowRight, LoaderCircle} from "lucide-react"
 import { useContext, useEffect, useEffectEvent, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { ErrorContext } from '../../contexts/ErrorContext'
@@ -21,9 +21,9 @@ import { toast } from 'sonner'
 function LoginCard(){
 
     const [show, setShow] = useState(false);
-    const [emptyUsername, setEmptyUsername] = useState(false);
+    const [emptyEmail, setEmptyEmail] = useState(false);
     const [emptyPassword, setEmptyPassword] = useState(false);
-    const [loginUsername, setLoginUsername] = useState("");
+    const [loginEmail, setLoginEmail] = useState("");
     const [password, setPassword] = useState("");
     const [timerId, setTimerId] = useState(null)
     const nav = useNavigate()
@@ -35,20 +35,19 @@ function LoginCard(){
 
     const login = async () => {
       try {
-        setEmptyUsername(false)
+        setEmptyEmail(false)
         setEmptyPassword(false)
-        if (loginUsername.length == 0)
-            setEmptyUsername(true)
+        if (loginEmail.length == 0)
+            setEmptyEmail(true)
         if (password.length == 0)
             setEmptyPassword(true)
-        if (loginUsername.length > 0 && password.length > 0){
+        if (loginEmail.length > 0 && password.length > 0){
             setLoading(true)
             await api.post("/login",
-                {
-                username: loginUsername,
+            {
+                email: loginEmail,
                 password: password,
-                }
-            );
+            });
 
             const response = await api.get("/verify")
 
@@ -61,7 +60,7 @@ function LoginCard(){
         } catch (err) {
             if (axios.isAxiosError(err)) {
                 if (err.response?.status === 401 && err.response?.data === "Bad credentials"){
-                    errorFunc("Invalid credentials", "The Username or Password you  entered is wrong Please try again.", setErrorTitle, setErrorMessage, timerId, setTimerId)
+                    errorFunc("Invalid credentials", "The Email or Password you  entered is wrong Please try again.", setErrorTitle, setErrorMessage, timerId, setTimerId)
                 }
                 else if (err.response?.status === 401 && err.response?.data === "You are banned"){
                     errorFunc("cannot login", "You are banned, for more info please contact us", setErrorTitle, setErrorMessage, timerId, setTimerId)
@@ -96,11 +95,11 @@ function LoginCard(){
             <TopCard title="Welcome back" subtitle="Sign in to continue"/>
 
             <div className='w-full'>
-                <MyLabel text="Username"/>
+                <MyLabel text="Email"/>
                 <div className='relative mt-1 w-full'>
-                    <Input empty={emptyUsername} placeholder="Username" type="text" onChange={(e) => {setLoginUsername(e.currentTarget.value)}} />
-                    <User color="#F5F5F5" className='absolute left-7 lg:left-10 top-6 lg:top-7 -translate-y-1/2 lg:h-[35%] h-[25%]'/>
-                    {emptyUsername && <ErrorComponent text="Filed should not be empty" />}
+                    <Input empty={emptyEmail} placeholder="Email" type="text" onChange={(e) => {setLoginEmail(e.currentTarget.value)}} />
+                    <Mail color="#F5F5F5" className='absolute left-7 lg:left-10 top-6 lg:top-7 -translate-y-1/2 lg:h-[35%] h-[25%]'/>
+                    {emptyEmail && <ErrorComponent text="Filed should not be empty" />}
                 </div>
                 <MyLabel text="Password"/>
                 <div className='relative mt-1 w-full'>
