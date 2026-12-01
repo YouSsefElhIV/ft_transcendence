@@ -316,7 +316,7 @@ A complete notification system for all creation, update, and deletion actions.
 
 **Implementation:**
 
-We use Websocket to notificat users when every action is impemented like challenging, deletion matchmaking ....
+We notify the user on every actions in real time (friends requests, challenge requests, updating the profile data, banning a user, deleting a user, suspending a user, creating a game...)
 
 ### Module 6 — [Web, minor] mandatory
 
@@ -346,7 +346,7 @@ Implement advanced search functionality with filters, sorting, and pagination.
 
 **Implementation:**
 
-We used pagination to orinize the huge data for a better performence and implemented dvanced search functionality with filters and sorting by sorting the data by data, name.. ascending and descinding
+We used pagination to orinize the huge data for a better performence and implemented advanced search functionality with filters and sorting by sorting the data by data, name.. ascending and descinding
 
 **Value:**
 
@@ -414,7 +414,7 @@ Admins can also change on the user's data if needed.
 
 ### Module 12 — [User Management, minor] mandatory
 
-**Objective: FA**
+**Objective: 2FA**
 
 Implement a complete 2FA (Two-Factor Authentication) system for the users.
 
