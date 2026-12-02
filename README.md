@@ -316,7 +316,7 @@ A complete notification system for all creation, update, and deletion actions.
 
 **Implementation:**
 
-We use Websocket to notificat users when every action is impemented like challenging, deletion matchmaking ....
+We notify the user on every actions in real time (friends requests, challenge requests, updating the profile data, banning a user, deleting a user, suspending a user, creating a game...)
 
 ### Module 6 — [Web, minor] mandatory
 
@@ -346,7 +346,7 @@ Implement advanced search functionality with filters, sorting, and pagination.
 
 **Implementation:**
 
-We used pagination to orinize the huge data for a better performence and implemented dvanced search functionality with filters and sorting by sorting the data by data, name.. ascending and descinding
+We used pagination to orinize the huge data for a better performence and implemented advanced search functionality with filters and sorting by sorting the data by data, name.. ascending and descinding
 
 **Value:**
 
@@ -385,7 +385,7 @@ There is also a leaderboar that list top players from each rating type (rapid, b
 
 **Objective: OAuth.0**
 
-Implement remote authentication with OAuth 2.0 (Google, GitHub, 42, etc.).
+Implement remote authentication with OAuth 2.0.
 
 **Implementation:**
 
@@ -414,7 +414,7 @@ Admins can also change on the user's data if needed.
 
 ### Module 12 — [User Management, minor] mandatory
 
-**Objective: FA**
+**Objective: 2FA**
 
 Implement a complete 2FA (Two-Factor Authentication) system for the users.
 
@@ -537,6 +537,10 @@ The application requires environment variables for configuration.
 | `REFRESH_EXPIRATION_DATE` | refresh token live span ( 7 days ) |
 | `LONGER_REFRESH_EXPIRATION_DATE` | refresh token live span with remember me ( 30 days ) |
 | `DOMAIN_NAME` | Application domain name |
+| `ADMIN_USERNAME` | the username of the admin/first user inserted into the database |
+| `ADMIN_EMAIL` | the email of the admin/first user inserted into the database |
+| `ADMIN_PASSWORD` | the password of the admin/first user inserted into the database |
+| `CORS_ALLOWED_ORIGINS` | Allowed origins for Cross-Origin Resource Sharing (CORS) |
 
 ---
 
@@ -602,7 +606,6 @@ ft_transcendence/
 |
 ├── back_end
 │   ├── Dockerfile
-│   ├── HELP.md
 │   ├── images
 │   │   └── defaultImage.png
 │   ├── mvnw
@@ -895,6 +898,7 @@ ft_transcendence/
 │   │   ├── utils
 │   │   │   └── audio.jsx
 │   │   └── WebSocket
+│   │       ├── Heartbeart.jsx
 │   │       ├── matchMaking.jsx
 │   │       ├── notification.jsx
 │   │       ├── websocketContext.jsx
@@ -905,7 +909,6 @@ ft_transcendence/
 ├── nginx
 │   ├── Dockerfile
 │   └── run.sh
-├── package-lock.json
 ├── README.md
 ├── redis
 │   ├── Dockerfile
