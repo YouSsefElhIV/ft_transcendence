@@ -74,7 +74,7 @@ public class MatchmakingService {
 
                 opponentQueue.removeIf(opp -> {
                     String uid = opp.getValue().split(":")[0];
-                    String uname = userRepo.findFirstByUserId(Long.parseLong(uid)).getUsername();
+                    String uname = userRepo.findFirstByUserId(Long.parseLong(uid)).getEmail();
                     return redisClient.opsForZSet().score("Online:Players", uname) == null;
                 });
 
@@ -204,10 +204,10 @@ public class MatchmakingService {
                 Long baseTimeMills = Long.parseLong(split[1]);
                 Long additionTimeMills = Long.parseLong(split[2]);
                 playerId = split[0];
-                String username = userRepo.findFirstByUserId(Long.parseLong(playerId)).getUsername();
+                String email = userRepo.findFirstByUserId(Long.parseLong(playerId)).getEmail();
 
                 double playerElo = player.getScore();
-                if (redisClient.opsForZSet().score("Online:Players", username) == null)
+                if (redisClient.opsForZSet().score("Online:Players", email) == null)
                     continue;
                 if (match.contains(playerId))
                     continue;
@@ -344,11 +344,11 @@ public class MatchmakingService {
                 Long baseTimeMills = Long.parseLong(split[1]);
                 Long additionTimeMills = Long.parseLong(split[2]);
                 playerId = split[0];
-                String username = userRepo.findFirstByUserId(Long.parseLong(playerId)).getUsername();
+                String email = userRepo.findFirstByUserId(Long.parseLong(playerId)).getEmail();
 
                 double playerElo = player.getScore();
 
-                if (redisClient.opsForZSet().score("Online:Players", username) == null)
+                if (redisClient.opsForZSet().score("Online:Players", email) == null)
                     continue;
 
                 if (match.contains(playerId))

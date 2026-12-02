@@ -372,24 +372,24 @@ public class traceGame {
         List<TypedTuple<String>> list = new ArrayList<>(queue);
 
         for (TypedTuple<String> player : list) {
-            String username = player.getValue();
+            String email = player.getValue();
             long time = player.getScore().longValue();
             long now = System.currentTimeMillis();
-            String sessionKey = "session:" + username;
+            String sessionKey = "session:" + email;
 
-            Users user = userRepo.findFirstByUsername(username);
+            Users user = userRepo.findFirstByEmail(email);
             if (user == null)
                 continue ;
 
             long timeout = now - time;
 
             if (timeout >= 30000) {
-                redis.opsForZSet().remove(OnlinePlayers, username);
+                redis.opsForZSet().remove(OnlinePlayers, email);
                 String value = redis.opsForValue().get(sessionKey);
                 Map<String, String> res = new HashMap<>();
 
                 res.put("status", "offline");
-                message.convertAndSend("/topic/online/" + username, res);
+                message.convertAndSend("/topic/online/" + user.getUsername(), res);
 
 
                 Map<String, Object> count = new HashMap<>();
@@ -400,7 +400,7 @@ public class traceGame {
                     String[] gameInfo = value.split(":");
                     String SpctitorKey = "spctatore:" + gameInfo[0] + ":" + gameInfo[1];
 
-                    Long size = redis.opsForSet().remove(SpctitorKey, username);
+                    Long size = redis.opsForSet().remove(SpctitorKey, email);
 
                     Map<String, String> ret = new HashMap<>();
 
@@ -413,10 +413,10 @@ public class traceGame {
                 }
             
 
-                Users offlineUser = userRepo.findFirstByUsername(username);
-                if (offlineUser == null)
-                    return ;
-                Long userId = offlineUser.getUserId();
+                // Users offlineUser = userRepo.findFirstByUsername(username);
+                // if (offlineUser == null)
+                //     return ;
+                Long userId = user.getUserId();
                 for (String type : List.of("rapid", "blitz", "bullet")) {
                     Set<String> members = redis.opsForZSet().range("Matchmaking:" + type, 0, -1);
                     if (members != null) {
@@ -430,9 +430,9 @@ public class traceGame {
                     }
                     redis.opsForHash().delete("Matchmaking", userId.toString());
 
-                    Object destuser = redis.opsForHash().get("Match:" + type, username);
+                    Object destuser = redis.opsForHash().get("Match:" + type, email);
                     if (destuser != null) {
-                        Users challeng = userRepo.findFirstByUsername(destuser.toString());
+                        Users challeng = userRepo.findFirstByEmail(destuser.toString());
                         if (challeng == null)
                             return ;
 
@@ -455,7 +455,7 @@ public class traceGame {
                     res.clear();
                     res.put("status", "disconnect");
                     res.put("status", "disconnect");
-                    res.put("username", username);
+                    res.put("username", user.getUsername());
                     res.put("player", "black");
                     message.convertAndSend("/topic/game/" + blackGame.getGameType() + "/" + blackGame.getGameId() + "/status",
                             res);
@@ -468,7 +468,7 @@ public class traceGame {
                     res.clear();
                     res.put("status", "disconnect");
                     res.put("status", "disconnect");
-                    res.put("username", username);
+                    res.put("username", user.getUsername());
                     res.put("player", "white");
                     message.convertAndSend("/topic/game/" + whiteGame.getGameType() + "/" + whiteGame.getGameId() + "/status",
                             res);

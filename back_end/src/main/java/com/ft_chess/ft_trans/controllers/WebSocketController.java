@@ -716,7 +716,7 @@ public class WebSocketController {
         String type = msg.get("gameType").toString();
         String hashKey = "Match:" + type;
 
-        Object desUser = redis.opsForHash().get(hashKey, username);
+        Object desUser = redis.opsForHash().get(hashKey, email);
         if (desUser != null) {
             Map<String, Object> res = new HashMap<>();
             res.put("status", "Error");
@@ -1146,7 +1146,7 @@ public class WebSocketController {
                 return;
             }
 
-            Object isAlereadySendMatchObject = redis.opsForHash().get(hashKey, username);
+            Object isAlereadySendMatchObject = redis.opsForHash().get(hashKey, email);
             if (isAlereadySendMatchObject != null) {
                 Map<String, Object> err = new HashMap<>();
                 err.put("status", "Error");
@@ -1154,7 +1154,7 @@ public class WebSocketController {
                 message.convertAndSendToUser(email, "/topic/notification", err);
                 return;
             }
-            Object isAleadyObject = redis.opsForHash().get(hashKey, desUser);
+            Object isAleadyObject = redis.opsForHash().get(hashKey, reciever.getEmail());
             if (isAleadyObject != null) {
                 Map<String, Object> err = new HashMap<>();
                 err.put("status", "Error");
@@ -1178,9 +1178,9 @@ public class WebSocketController {
                 return;
             }
 
-            redis.opsForHash().delete(hashKey, username);
+            redis.opsForHash().delete(hashKey, email);
 
-            redis.opsForHash().put(hashKey, username, desUser);
+            redis.opsForHash().put(hashKey, email, reciever.getEmail());
 
             redis.expire("Match:" + gameType, Duration.ofSeconds(30));
 
@@ -1208,7 +1208,7 @@ public class WebSocketController {
 
             String gameType = msg.get("gameType");
             String hashKey = "Match:" + gameType;
-            Object userObject = redis.opsForHash().get(hashKey, desUser);
+            Object userObject = redis.opsForHash().get(hashKey, reciever.getEmail());
             if (userObject == null) {
                 Map<String, Object> res = new HashMap<>();
                 res.put("status", "Error");
@@ -1223,7 +1223,7 @@ public class WebSocketController {
                 message.convertAndSendToUser(email, "/topic/notification", err);
                 return;
             }
-            if (!userObject.toString().equals(username)) {
+            if (!userObject.toString().equals(email)) {
                 Map<String, Object> res = new HashMap<>();
                 res.put("status", "Error");
                 res.put("message", "This challenge was not addressed to you");
@@ -1246,7 +1246,7 @@ public class WebSocketController {
                 return;
             }
 
-            redis.opsForHash().delete(hashKey, desUser);
+            redis.opsForHash().delete(hashKey, reciever.getEmail());
             Map<String, String> response = new HashMap<>();
             response.put("status", "CANCEL");
             response.put("message", "Rematch");
@@ -1255,7 +1255,7 @@ public class WebSocketController {
         } else if ("accept".equals(type)) {
             String gameType = msg.get("gameType");
             String hashKey = "Match:" + gameType;
-            Object storedRecipient = redis.opsForHash().get(hashKey, desUser);
+            Object storedRecipient = redis.opsForHash().get(hashKey, reciever.getEmail());
             if (storedRecipient == null) {
                 Map<String, Object> res = new HashMap<>();
                 res.put("status", "Error");
@@ -1263,7 +1263,7 @@ public class WebSocketController {
                 message.convertAndSendToUser(email, "/topic/notification", res);
                 return;
             }
-            if (!storedRecipient.toString().equals(username)) {
+            if (!storedRecipient.toString().equals(email)) {
                 Map<String, Object> res = new HashMap<>();
                 res.put("status", "Error");
                 res.put("message", "This challenge was not addressed to you");
@@ -1293,7 +1293,7 @@ public class WebSocketController {
                 return;
             }
 
-            if (redis.opsForHash().get(hashKey, desUser) == null) {
+            if (redis.opsForHash().get(hashKey, reciever.getEmail()) == null) {
                 Map<String, Object> res = new HashMap<>();
                 res.put("status", "Error");
                 res.put("Message", "Challenge is Canceled !!!!");
@@ -1309,7 +1309,7 @@ public class WebSocketController {
             if (!redis.opsForValue().setIfAbsent(acceptKey, "1", Duration.ofSeconds(5)))
                 return;
 
-            redis.opsForHash().delete(hashKey, desUser);
+            redis.opsForHash().delete(hashKey, reciever.getEmail());
             long playerId = reciever.getUserId();
             long opponentId = Sender.getUserId();
 
@@ -1322,10 +1322,10 @@ public class WebSocketController {
         } else if ("cancel".equals(type)) {
             String gameType = msg.get("gameType");
             String hashKey = "Match:" + gameType;
-            Object storedRecipient = redis.opsForHash().get(hashKey, username);
+            Object storedRecipient = redis.opsForHash().get(hashKey, email);
             if (storedRecipient == null)
                 return;
-            redis.opsForHash().delete(hashKey, username);
+            redis.opsForHash().delete(hashKey, email);
             Map<String, String> response = new HashMap<>();
             response.put("status", "CANCEL");
             response.put("message", "Rematch");

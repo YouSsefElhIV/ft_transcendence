@@ -98,7 +98,7 @@ public class websocketEvents {
             Map<String, String> res = new HashMap<>();
 
             res.put("status", "online");
-            message.convertAndSend("/topic/online/" + hashKey, res);
+            message.convertAndSend("/topic/online/" + user.getUsername(), res);
         }
         List<Games> blackPlayerGames = gameRepo.findByBlackIdAndStatus(userId, "PLAYING");
         List<Games> whitePlayerGames = gameRepo.findByWhiteIdAndStatus(userId, "PLAYING");
@@ -183,7 +183,7 @@ public class websocketEvents {
                 if (username.equals(Wuser) || username.equals(Buser))
                     return;
                 String SpctitorKey = "spctatore:" + gameType + ":" + gameId;
-                redisClient.opsForSet().add(SpctitorKey, username);
+                redisClient.opsForSet().add(SpctitorKey, user.getEmail());
 
                 Long count = redisClient.opsForSet().size(SpctitorKey);
 
@@ -235,7 +235,7 @@ public class websocketEvents {
                         return;
                     String SpctitorKey = "spctatore:" + gameType + ":" + gameId;
                    
-                    Long count = redisClient.opsForSet().remove(SpctitorKey, username);
+                    Long count = redisClient.opsForSet().remove(SpctitorKey, user.getEmail());
                     Map<String, String> res = new HashMap<>();
 
                     res.put("status", "spectators");
@@ -261,9 +261,9 @@ public class websocketEvents {
                     }
                     redisClient.opsForHash().delete("Matchmaking", userId.toString());
 
-                    Object destuser = redisClient.opsForHash().get("Match:" + type, username);
+                    Object destuser = redisClient.opsForHash().get("Match:" + type, user.getEmail());
                     if (destuser != null) {
-                        Users challeng = userRepo.findFirstByUsername(destuser.toString());
+                        Users challeng = userRepo.findFirstByEmail(destuser.toString());
                         if (challeng == null)
                             return ;
 
@@ -310,9 +310,9 @@ public class websocketEvents {
             }
             redisClient.opsForHash().delete("Matchmaking", userId.toString());
 
-            Object destuser = redisClient.opsForHash().get("Match:" + type, hashKey);
+            Object destuser = redisClient.opsForHash().get("Match:" + type, user.getEmail());
             if (destuser != null) {
-                Users challeng = userRepo.findFirstByUsername(destuser.toString());
+                Users challeng = userRepo.findFirstByEmail(destuser.toString());
                 if (challeng == null)
                     return ;
                 Map<String, Object> ret = new HashMap<>();
