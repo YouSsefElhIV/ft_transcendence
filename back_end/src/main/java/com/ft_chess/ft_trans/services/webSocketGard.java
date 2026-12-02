@@ -1,5 +1,8 @@
 package com.ft_chess.ft_trans.services;
 
+import java.util.Map;
+
+import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.messaging.Message;
 import org.springframework.messaging.MessageChannel;
 import org.springframework.messaging.MessagingException;
@@ -8,53 +11,76 @@ import org.springframework.messaging.simp.stomp.StompHeaderAccessor;
 import org.springframework.messaging.support.ChannelInterceptor;
 import org.springframework.messaging.support.MessageHeaderAccessor;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Component;
 
 import com.ft_chess.ft_trans.config.AuthenticationConfig.JwtUtils;
+import com.ft_chess.ft_trans.entities.Games;
+import com.ft_chess.ft_trans.entities.Users;
+import com.ft_chess.ft_trans.repositories.GameRepo;
+import com.ft_chess.ft_trans.repositories.UserRepo;
 
 import lombok.RequiredArgsConstructor;
 
 @Component
 @RequiredArgsConstructor
 public class webSocketGard implements ChannelInterceptor {
-    
+
     private final MyUserDetailsService userDetailsService;
     private final JwtUtils jwt;
+    private final StringRedisTemplate redisClient;
+    private final UserRepo userRepo;
+    private final GameRepo gameRepo;
 
     @Override
     public Message<?> preSend(Message<?> message, MessageChannel channel) {
-        StompHeaderAccessor accessor = MessageHeaderAccessor.getAccessor(message, StompHeaderAccessor.class);
+        StompHeaderAccessor acc = MessageHeaderAccessor.getAccessor(message, StompHeaderAccessor.class);
+        if (acc == null)
+            return message;
 
-        if (accessor != null) {
-            if (StompCommand.CONNECT.equals(accessor.getCommand())) {
+        if (StompCommand.CONNECT.equals(acc.getCommand())) {
+            String token = (String) acc.getSessionAttributes().get("accessToken");
+            if (token == null || token.isEmpty())
+                throw new MessagingException("You need Authorization header in CONNECT command !!!!");
+            if (token.startsWith("Bearer "))
+                token = token.substring(7);
+            if (!jwt.validatToken(token))
+                throw new MessagingException("Invalid or expired JWT token!");
 
-              
+            Long userId = jwt.extractUserId(token);
+            MyUserDetails user = userDetailsService.loadUserByUserId(userId);
+            acc.setUser(new UsernamePasswordAuthenticationToken(user, null, user.getAuthorities()));
 
-                String token = (String) accessor.getSessionAttributes().get("accessToken");
-                if (token != null && !token.isEmpty()) {
+        } else if (StompCommand.SUBSCRIBE.equals(acc.getCommand())) {
+            if (acc.getUser() == null)
+                throw new MessagingException("You need to be authenticated to subscribe to a topic!");
 
-                  
-                    if (token.startsWith("Bearer "))
-                        token = token.substring(7);
-                    if (jwt.validatToken(token)) {
-                      
-                      
-                        Long username = jwt.extractUserId(token);
-                        UserDetails user = userDetailsService.loadUserByUserId(username);
-                        Authentication  auth = new UsernamePasswordAuthenticationToken(user,
-                                null, user.getAuthorities());
-                        accessor.setUser(auth);
-                    }
-                    else
-                        throw new MessagingException("Invalid or expired JWT token!");
+            String dest = acc.getDestination();
+            if (dest == null)
+                throw new MessagingException("SUBSCRIBE requires a destination");
+
+            if (dest.endsWith("/chat/spectators")) {
+                String[] p = dest.split("/");
+                if (p.length != 7)
+                    throw new MessagingException("Invalid spectator-chat destination");
+                String gameType = p[3], gameId = p[4];
+
+                Games gameDB = gameRepo.findByGameIdAndType(Long.parseLong(gameId), gameType).orElse(null);
+                if (gameDB == null)
+                    throw new MessagingException("Game not found");
+                if ("PLAYING".equals(gameDB.getStatus()) || "WAITING".equals(gameDB.getStatus())) {
+                    long whiteId = gameDB.getWhiteId();
+                    long blackId = gameDB.getBlackId();
+                    Users me = userRepo.findFirstByEmail(acc.getUser().getName());
+                    if (me == null)
+                        throw new MessagingException("Unknown user");
+                    Long meId = me.getUserId();
+                    if (meId.equals(whiteId) || meId.equals(blackId))
+                        throw new MessagingException("Players cannot subscribe to chat spectators!");
+
                 }
-                else
-                    throw new MessagingException("You need Authorization header in CONNECT command !!!!");
+
             }
         }
-
         return message;
     }
 }

@@ -45,7 +45,7 @@ export default function MatchmakingListener() {
 export function joinMatchmaking(Websocket, connect, type, min, sec) {
   if (!connect)
     return false;
-  if (!["rapid", "blitz", "bullet", "custom"].includes(type))
+  if (!["rapid", "blitz", "bullet"].includes(type))
     return false;
   const data = {
     gameType: type,
