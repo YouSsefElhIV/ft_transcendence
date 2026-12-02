@@ -294,7 +294,7 @@ public class ProfileService {
                 // zaissi add this line to make user doesn't change his username in playing game
 
                 List<Games> playingGames = gameRepo.findAllPlayingGameByPlayerId(user.getUserId());
-                if (playingGames != null || !playingGames.isEmpty()) {
+                if (playingGames != null && !playingGames.isEmpty()) {
                     return ResponseEntity.status(HttpStatus.BAD_REQUEST)
                             .body("You can't change your username and you are in the game.");
                 }
