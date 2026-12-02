@@ -246,7 +246,7 @@ Redis is used for temporary data and authentication-related workflows, including
 
 ## 🧩 Modules of Choice
 
-This section documents the modules implemented following the requirements of ft_transcendence. (23 points)
+This section documents the modules implemented following the requirements of ft_transcendence. (22 points)
 
 ### Module 1 — [Web, major] mandatory
 
@@ -371,18 +371,6 @@ Users can interact with each other more than only from the games which would all
 
 ### Module 9 — [User Management, minor] bonus
 
-**Objective: History**
-
-Game statistics and match history.
-
-**Implementation:**
-
-After a game is finished, the data regarding that game is stored in the database which's used later on the profile by fetching the player's games and displaying them on his profile.
-Using that data we also calculate the win,lose,draw rate of the player.
-There is also a leaderboar that list top players from each rating type (rapid, blitz, bullet).
-
-### Module 10 — [User Management, minor] bonus
-
 **Objective: OAuth.0**
 
 Implement remote authentication with OAuth 2.0.
@@ -400,7 +388,7 @@ With google it was simple, but a bit tricky with intra 42 since they don't use O
 
 Providing the user of varity of ways to use our website for more flexibilty and security.
 
-### Module 11 — [User Management, major] mandatory
+### Module 10 — [User Management, major] mandatory
 
 **Objective: Advanced permissions system:**
 
@@ -412,7 +400,7 @@ I focus on only 2 roles ( user, admin ).
 A user can use the website same as an admin with the difference of an admin panle that only show for admin users where they can monitore, ban, suspend or delete user.
 Admins can also change on the user's data if needed.
 
-### Module 12 — [User Management, minor] mandatory
+### Module 11 — [User Management, minor] mandatory
 
 **Objective: 2FA**
 
@@ -427,7 +415,7 @@ When enabled, the user would need to enter the OTP code received on his email af
 
 Adding another security layer for the user.
 
-### Module 13 — [Gaming and user experience, major] mandatory
+### Module 12 — [Gaming and user experience, major] mandatory
 
 **Objective: Implement a web-based game**
 
@@ -437,7 +425,7 @@ Implement a complete web-based game where users can play against each other.
 
 we made a 2D chess website where players can play against each other in different modes (Rapid, blitz, bullet) in live matches from same or different machines.
 
-### Module 14 — [Gaming and user experience, major] bonus
+### Module 13 — [Gaming and user experience, major] bonus
 
 **Objective: Remote players**
 
@@ -447,7 +435,7 @@ Remote players — Enable two players on separate computers to play the same gam
 
 When a player wants to play a game, they first enter matchmaking. There, we search for all players who want to play the same game type and sort them by Elo rating, with a maximum rating difference of ±200. We then pick the opponent who has waited the longest in the queue, and connect both players to a WebSocket so they can send and receive game events such as moves.
 
-### Module 15 — [Gaming and user experience, minor] bonus
+### Module 14 — [Gaming and user experience, minor] bonus
 
 **Objective:  Game customization options.**
 
@@ -465,7 +453,7 @@ The player can customize on the game by:
 
 The player gets the freedome of customizing his setting for a smooth gameplay and chess experience.
 
-### Module 16 — [User Management, minor] bonus
+### Module 15 — [User Management, minor] bonus
 
 **Objective: spectator mode**
 
