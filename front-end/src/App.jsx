@@ -16,7 +16,7 @@ import HomePage from './components/ui-components/HomePage'
 
 import GlobalRoute from './components/AuthComponents/GlobalRoute'
 import PublicRoute from './components/AuthComponents/PublicRoute'
-import ProtectedRoute, { ProtectedRouteWithoutBar } from './components/AuthComponents/ProtectedRoute'
+import ProtectedRoute from './components/AuthComponents/ProtectedRoute'
 import SetupRoute from './components/AuthComponents/SetupRoute'
 import NewUsername from './components/ui-components/NewUsername'
 import LoginRoute from './components/AuthComponents/LoginRoute'
@@ -107,9 +107,7 @@ function App() {
                     <Route path='/game/:gameType/:gameId' element={<Game />} />
                     <Route path='/chat' element={<ChatPage />} />
                   </Route>
-                  <Route element={<ProtectedRouteWithoutBar />}>
 
-                  </Route>
                   <Route element={<FooterWrapper />} >
                     <Route path="/contact" element={<Contact />} />
                     <Route path="/terms-of-service" element={<TermsOfService />} />

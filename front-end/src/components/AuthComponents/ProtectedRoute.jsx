@@ -15,10 +15,6 @@ function ProtectedRoute() {
 
     if (twoFa)
         return <Navigate to="/login/verify" />
-    if (twoFa)
-        return <Navigate to="/login/verify" />
-    if (twoFa)
-        return <Navigate to="/login/verify" />
 
     if (reseting === true)
         return <Navigate to="/reset" />
@@ -44,37 +40,5 @@ function ProtectedRoute() {
         );
 
 }
-
-
-export function ProtectedRouteWithoutBar() {
-    const { authenticated, setup, reseting, twoFa, role } = useContext(AuthContext)
-
-    if (twoFa)
-        return <Navigate to="/login/verify" />
-
-    if (reseting === true)
-        return <Navigate to="/reset" />
-    else if (!authenticated)
-        return <Navigate to="/login" />
-    else if (authenticated && !setup) {
-        return <Navigate to="/register/setup" />
-    }
-    else if (authenticated && setup && reseting === false)
-        return (
-            <>
-
-                <div className="min-h-screen w-full overflow-auto flex items-center flex-col bg-gradient-to-tr from-[#222e4a] to-[#121829]">
-                    <TopBar />
-
-                    <Outlet />
-
-                    <Footer />
-                </div>
-            </>
-        )
-
-}
-
-
 
 export default ProtectedRoute;

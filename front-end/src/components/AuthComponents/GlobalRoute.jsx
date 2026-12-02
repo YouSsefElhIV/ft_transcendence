@@ -1,5 +1,5 @@
 import { useContext, useEffect } from "react";
-import { Outlet } from "react-router-dom";
+import { Outlet, useLocation } from "react-router-dom";
 import { AuthContext } from "../../contexts/AuthContext";
 import api from './axiosInstance'
 import { setUserName } from "../../store/playerStore";
@@ -9,6 +9,7 @@ import logo from '../../assets/images/logo.png';
 function GlobalRoute() {
 
     const { setAuthenticated, authenticated, setSetup, loading, setLoading, setReseting, reseting, setup, twoFa, setTwoFa, role, setRole, username, setUsername, provider, setProvider} = useContext(AuthContext)
+    const location = useLocation();
 
     useEffect(() => {
         async function verify() {
@@ -37,7 +38,7 @@ function GlobalRoute() {
             }
         }
         verify()
-    }, [])
+    }, [location.pathname])
 
     if (authenticated === undefined || setup === undefined || reseting === undefined || twoFa === undefined || role === undefined || username === undefined || provider === undefined)
         return (
