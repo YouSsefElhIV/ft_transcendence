@@ -70,9 +70,9 @@ public class friendsControler {
         String BulletHashKey = "Match:bullet";
         String BlitzHashKey = "Match:blitz";
 
-        Object RapidUser = redis.opsForHash().get(RapidHashKey, sender.getUsername());
-        Object BulletUser = redis.opsForHash().get(BulletHashKey, sender.getUsername());
-        Object BlitzUser = redis.opsForHash().get(BlitzHashKey, sender.getUsername());
+        Object RapidUser = redis.opsForHash().get(RapidHashKey, sender.getEmail());
+        Object BulletUser = redis.opsForHash().get(BulletHashKey, sender.getEmail());
+        Object BlitzUser = redis.opsForHash().get(BlitzHashKey, sender.getEmail());
         if (RapidUser != null) {
             String User = RapidUser.toString();
             if (User.equals(user)) {
