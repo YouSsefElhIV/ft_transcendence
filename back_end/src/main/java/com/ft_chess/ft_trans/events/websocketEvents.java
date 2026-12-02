@@ -32,17 +32,12 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class websocketEvents {
 
-    private final ChatRepo chatRepo;
     private final UserRepo userRepo;
     private final GameRepo gameRepo;
     private final SimpMessagingTemplate message;
     private final StringRedisTemplate redisClient;
     private Map<String, Integer> count = new ConcurrentHashMap<>();
     private Map<String, String> subscriptionId = new HashMap<>();
-
-    websocketEvents(ChatRepo chatRepo) {
-        this.chatRepo = chatRepo;
-    }
 
     public Integer getCount(String destination) {
         return (count.get(destination));
