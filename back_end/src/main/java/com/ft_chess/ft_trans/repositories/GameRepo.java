@@ -7,6 +7,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
+import org.springframework.web.bind.annotation.PatchMapping;
 
 import com.ft_chess.ft_trans.entities.Games;
 
@@ -46,4 +47,6 @@ public interface GameRepo extends JpaRepository<Games, Long> {
         WHERE g.gameType = :type AND g.gameId = :id
     """)
     Optional<Games> findByGameIdAndType(@Param("id") Long id, @Param("type") String type);
+
+
 }
