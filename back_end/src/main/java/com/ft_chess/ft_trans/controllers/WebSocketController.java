@@ -1126,6 +1126,14 @@ public class WebSocketController {
             }
         }
 
+        if (reciever.getUserId().equals(Sender.getUserId())) {
+            Map<String, Object> err = new HashMap<>();
+            err.put("status", "Error");
+            err.put("message", "You can't do this to yourself.");
+            message.convertAndSendToUser(email, "/topic/notification", err);
+            return;
+        }
+
         if ("match".equals(type)) {
             String gameType = msg.get("gameType");
             String hashKey = "Match:" + gameType;
@@ -1519,7 +1527,7 @@ public class WebSocketController {
         if (username == null)
             return;
 
-        redis.opsForZSet().add(OnlinePlayers, username, System.currentTimeMillis());
+        redis.opsForZSet().add(OnlinePlayers, email, System.currentTimeMillis());
         Long size = redis.opsForZSet().size(OnlinePlayers);
 
         Map<String, Object> count = new HashMap<>();

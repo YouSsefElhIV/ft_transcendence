@@ -32,7 +32,6 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class websocketEvents {
 
-    private final ChatRepo chatRepo;
     private final UserRepo userRepo;
     private final GameRepo gameRepo;
     private final SimpMessagingTemplate message;
@@ -78,7 +77,7 @@ public class websocketEvents {
         Users user = userRepo.findFirstByEmail(email.getName());
         if (user == null)
             return ;
-        String hashKey = user.getUsername();
+        String hashKey = user.getEmail();
         Long userId = user.getUserId();
 
         String OfflineKey = "Offline:Players";
@@ -158,9 +157,7 @@ public class websocketEvents {
             } else {
                 Map<String, String> res = new HashMap<>();
                 if (redisClient.opsForZSet().score(OnlineKey, hashKey) != null) {
-
                     res.put("status", "online");
-
                 } else {
                     res.put("status", "offline");
                 }

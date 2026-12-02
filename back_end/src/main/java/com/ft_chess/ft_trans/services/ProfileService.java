@@ -32,6 +32,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
 import com.ft_chess.ft_trans.entities.Users;
+import com.ft_chess.ft_trans.entities.Games;
 import com.ft_chess.ft_trans.entities.Player;
 import com.ft_chess.ft_trans.records.ChangeUsernameRecord;
 import com.ft_chess.ft_trans.records.FriendsRecord;
@@ -43,6 +44,7 @@ import com.ft_chess.ft_trans.records.TwoFaRecord;
 import com.ft_chess.ft_trans.repositories.UserRepo;
 import com.ft_chess.ft_trans.repositories.PlayerRepo;
 import com.ft_chess.ft_trans.config.AuthenticationConfig.JwtUtils;
+import com.ft_chess.ft_trans.repositories.GameRepo;
 
 import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
@@ -57,6 +59,7 @@ public class ProfileService {
     private final JwtUtils jwtUtils;
     private final PasswordEncoder passwordEncoder;
     private final PlayerRepo playerRepo;
+    private final GameRepo gameRepo;
 
 
     public ResponseEntity<?> getPlayerData(String username, HttpServletRequest request) {
@@ -272,6 +275,14 @@ public class ProfileService {
                     
                     if (currDate.isBefore(usernameLastUpdated.plusDays(30)))
                         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("You can't change your username until " + usernameLastUpdated.plusDays(30));
+
+                    // zaissi add this line to make user doesn't change his username in playing game
+
+                    List<Games> playingGames = gameRepo.findAllPlayingGameByPlayerId(user.getUserId());
+                    if (playingGames != null || !playingGames.isEmpty()) {
+                        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("You can't change your username and you are in the game.");
+                    }
+
                 }
 
                 if (!user.getUsername().equalsIgnoreCase(updateUsername.username()) && userRepo.existsByUsernameIgnoreCase(updateUsername.username()) == true)
@@ -493,6 +504,16 @@ public class ProfileService {
                     
                     if (currDate.isBefore(usernameLastUpdated.plusDays(30)))
                         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("You can't change your username until " + usernameLastUpdated.plusDays(30));
+
+                    // zaissi add this line to make user doesn't change his username in playing game
+
+                    List<Games> playingGames = gameRepo.findAllPlayingGameByPlayerId(user.getUserId());
+                    if (playingGames != null || !playingGames.isEmpty()) {
+                        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("You can't change your username and you are in the game.");
+                    }
+
+
+
                 }
 
                 if (!user.getUsername().equalsIgnoreCase(updateUsername.username()) && userRepo.existsByUsernameIgnoreCase(updateUsername.username()) == true)
