@@ -8,7 +8,7 @@ export function useGetOnline(username) {
     const [result, setResult] = useState(false);
 
     useEffect(() => {
-        if (!connect || username == null)
+        if (!connect || !username)
             return;
         const sub = Websocket.subscribe("/topic/online/" + username, (msg) => {
             const body = JSON.parse(msg.body);
