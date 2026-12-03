@@ -43,6 +43,7 @@ import com.ft_chess.ft_trans.records.PlayerDataRecord;
 import com.ft_chess.ft_trans.records.TwoFaRecord;
 import com.ft_chess.ft_trans.repositories.UserRepo;
 import com.ft_chess.ft_trans.repositories.PlayerRepo;
+import com.ft_chess.ft_trans.repositories.TokenRepo;
 import com.ft_chess.ft_trans.config.AuthenticationConfig.JwtUtils;
 import com.ft_chess.ft_trans.repositories.GameRepo;
 
@@ -59,6 +60,7 @@ public class ProfileService {
     private final PasswordEncoder passwordEncoder;
     private final PlayerRepo playerRepo;
     private final GameRepo gameRepo;
+    private final TokenRepo tokenRepo;
 
     public ResponseEntity<?> getPlayerData(String username, HttpServletRequest request) {
 
@@ -154,6 +156,7 @@ public class ProfileService {
 
     }
 
+    @Transactional
     public ResponseEntity<?> updatePassword(HttpServletRequest request, String currentPassword,
             String password, String confirmPassword) {
 
@@ -185,6 +188,7 @@ public class ProfileService {
 
                     user.setPassword(passwordEncoder.encode(password));
                     userRepo.save(user);
+                    tokenRepo.revokeAllTokens(user.getUserId());
                     return ResponseEntity.status(HttpStatus.OK).body("Password has been changed successfully");
                 } else {
                     return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Incorrect password");
