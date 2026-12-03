@@ -58,6 +58,16 @@ public class webSocketGard implements ChannelInterceptor {
             if (dest == null)
                 throw new MessagingException("SUBSCRIBE requires a destination");
 
+            if (dest != null && (dest.contains("*") || dest.contains("?") 
+                || dest.contains("{") || dest.contains("}"))) {
+                throw new MessagingException("Wildcard subscriptions are forbidden: " + dest);
+            }
+
+            if (dest.matches(".*[*?{}].*") || dest.contains("-user"))
+                throw new MessagingException("Forbidden destination");
+            if (!(dest.startsWith("/private/") || dest.matches("/topic/online(/[^/]+)?") || dest.matches("/topic/game/(rapid|blitz|bullet)/\\d+/(move|status|chat|chat/spectators)")))
+                throw new MessagingException("Forbidden destination");
+
             if (dest.endsWith("/chat/spectators")) {
                 String[] p = dest.split("/");
                 if (p.length != 7)
@@ -80,6 +90,8 @@ public class webSocketGard implements ChannelInterceptor {
                 }
 
             }
+        } else if (StompCommand.SEND.equals(acc.getCommand()) && (acc.getDestination() == null || !acc.getDestination().startsWith("/app/"))) {
+            throw new MessagingException("Forbidden SEND destination");
         }
         return message;
     }
