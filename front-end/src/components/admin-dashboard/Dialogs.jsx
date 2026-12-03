@@ -179,7 +179,10 @@ export default function Dialogs({nameTodelete, setNameTodelete, getPlayers}) {
                 getPlayers()
                 toast.success("User has been suspended")
             }catch(e){
-                toast.error("Failed to suspend, please try again later");
+                if (e?.response?.status === 400 && e?.response?.data === "Invalid suspend time")
+                    toast.error("invalid suspend date, at least 5 minutes")
+                else
+                    toast.error("Failed to suspend, please try again later");
             }
         }
     }

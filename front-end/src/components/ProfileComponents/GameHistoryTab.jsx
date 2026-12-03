@@ -45,7 +45,7 @@ export default function GameHistoryTab( { username } ){
 
         fetchGames()
 
-    }, [mode, result, pageNo])
+    }, [username, mode, result, pageNo])
 
     return (
         <div className="bg-primary border-[1px] border-border_color rounded-md">
