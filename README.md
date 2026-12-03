@@ -172,7 +172,7 @@ Schema migrations are managed with **Flyway** in **PostgreSQL**, while **Redis**
 ## Modules
 
 Point calculation: **Major = 2 points**, **Minor = 1 point**.
-Current total across implemented modules: **21 points** (`6 Major × 2 = 12` + `9 Minor × 1 = 9`).
+Current total across implemented modules: **21 points** (`7 Major × 2 = 14` + `8 Minor × 1 = 8`).
 
 | # | Module | Type | Category | Points | Contributor(s) |
 | :--- | :--- | :--- | :--- | :---: | :--- |
