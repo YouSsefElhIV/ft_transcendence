@@ -4,9 +4,7 @@ import MyLabel from "../ui-components/MyLabel";
 import ErrorComponent from "../ui-components/ErrorComponent";
 import { useEffect, useState } from "react";
 import api from "../AuthComponents/axiosInstance";
-import SuccessPopUp from "../admin-dashboard/SuccessPopUp";
-import ErrorPopUp from "../admin-dashboard/ErrorPopUp";
-import { successFunc, errorFunc } from "../functions/errorFunc";
+import { toast } from "sonner";
 
 
 export default function GeneralSettings( { isOauth2Account }){
@@ -26,11 +24,6 @@ export default function GeneralSettings( { isOauth2Account }){
 
     const [ twoFa, setTwoFa ] = useState(null)
     const [ showTwoFa, setShowTwoFa ] = useState(true)
-
-    const [ successMessage, setSuccessMessage ] = useState("")
-    const [ errorMessage, setErrorMessage ] = useState("")
-    const [ successTimer, setSuccessTimer ] = useState(null)
-    const [ errorTimer, setErrorTimer ] = useState(null)
 
     const isValidPassword = (password) => {
         return password.length >= 8 &&
@@ -64,7 +57,7 @@ export default function GeneralSettings( { isOauth2Account }){
 
         if (currentPassword.length > 0 && currentPassword === newPassword){
             setEmptyNewPassword(true)
-            errorFunc(null, "choose another password", null, setErrorMessage, errorTimer, setErrorTimer)
+            toast.error("choose another password")
         } else if (passwordsValid()){
             try{
                 const response = await api.post("/settings/update-password",{
@@ -84,16 +77,15 @@ export default function GeneralSettings( { isOauth2Account }){
                 input1.value = ""
                 input2.value = ""
                 input3.value = ""
-
-                successFunc("Password has been updated successfully", setSuccessMessage, successTimer, setSuccessTimer)
+                toast.success("Password has been updated successfully")
                 
             }catch(e){
                 if (e?.response?.data === "Same password")
-                    errorFunc(null, "choose another password", null, setErrorMessage, errorTimer, setErrorTimer)
+                    toast.error("choose another password")
                 else if (e?.response?.data === "Incorrect password")
-                    errorFunc(null, "Incorrect password", null, setErrorMessage, errorTimer, setErrorTimer)
+                    toast.error("Incorrect password")
                 else
-                    errorFunc(null, "password failed to update", null, setErrorMessage, errorTimer, setErrorTimer)
+                    toast.error("password failed to update")
             }
         }
         button.disabled = false
@@ -102,7 +94,6 @@ export default function GeneralSettings( { isOauth2Account }){
     const update2Fa = async (value) => {
 
         const dialoge = document.getElementById("twoFaDialoge");
-        const Input = document.getElementById("twoPasswordInput");
         twoPasswordInput.value = ""
         dialoge.close();
 
@@ -115,15 +106,14 @@ export default function GeneralSettings( { isOauth2Account }){
 
             setTwoFa(value)
             if (value === true)
-                successFunc("Two-Factore authentication has been enabled", setSuccessMessage, successTimer, setSuccessTimer)
+                toast.success("Two-Factore authentication has been enabled")
             else if (value === false)
-                successFunc("Two-Factore authentication has been disabled", setSuccessMessage, successTimer, setSuccessTimer)
+                toast.success("Two-Factore authentication has been disabled")
         }catch (e){
-            console.log(e)
             if (e?.response?.data === "Invalid password")
-                errorFunc(null, "Wrong password", null, setErrorMessage, errorTimer, setErrorTimer)
+                toast.error("Wrong password")
             else
-                errorFunc(null, "Two-Factore authentication failed to update", null, setErrorMessage, errorTimer, setErrorTimer)
+                toast.error("Two-Factore authentication failed to update")
 
         }
     }
@@ -151,16 +141,13 @@ export default function GeneralSettings( { isOauth2Account }){
         <>
             {/* this is for the password */}
             <div className="p-5 gap-3 flex flex-col">
-                { successMessage && <SuccessPopUp successMessage={ successMessage } /> }
-                { errorMessage && <ErrorPopUp errorMessage={ errorMessage } /> }
-
                 <div className="p-3 rounded-md bg-secondary border-[1px] border-border_color">
 
                     <div className="flex gap-2 items-center">
                     <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#997E25]/15">
                         <Lock size={19} className="text-[#FFC300]" />
                     </div>
-                        <label className="text-text_primary text-[14px] font-bold">Change password</label>
+                        <label className="text-text_primary sm:text-[14px] text-[10px] font-bold">Change password</label>
                     </div>
                     {/* <div className=""> */}
                         <label className="text-text_primary font-light text-[12px] text-nowrap"> Current Password </label>
@@ -207,19 +194,19 @@ export default function GeneralSettings( { isOauth2Account }){
                                     <ShieldLock size={19} className="text-[#FFC300]" />
                                 </div>
                                 <div className="flex flex-col">
-                                    <label className="text-text_primary text-[12px] font-bold">Two-Factore authentication</label>
-                                    <label className="text-text_primary text-[8px] font-extralight">Add an extra layer of protection to your account</label>
+                                    <label className="text-text_primary sm:text-[12px] text-[10px] font-bold">Two-Factore authentication</label>
+                                    <label className="text-text_primary sm:text-[10px] text-[8px] font-extralight">Add an extra layer of protection to your account</label>
                                 </div>
                             </div>
                         </div>
-                        <div className="flex flex-row items-center gap-4 px-4">
+                        <div className="flex flex-row items-center gap-4 sm:px-4 px-0">
                             {
                                 twoFa === true
                                 ?<>
                                 <div className="flex items-center w-full justify-between border-[1px] border-border_color rounded-md px-4 mt-2 bg-primary">
                                     <div className="flex flex-col">
-                                        <label className="text-text_primary text-[12px] text-nowrap">2FA is enabled</label>
-                                        <label className="text-text_primary text-[9px] font-light text-nowrap">Your account has an additional layer of protection.</label>
+                                        <label className="text-text_primary sm:text-[12px] text-[9px] text-nowrap">2FA is enabled</label>
+                                        <label className="text-text_primary sm:text-[9px] text-[7px] font-light  md:text-nowrap">Your account has an additional layer of protection.</label>
                                     </div>
                                     <button className="flex text-[8px] text-error_text border-[1px]
                                     px-4 py-2 rounded-md m-2  hover:bg-error_card_bg border-error_border font-bold hover:text-text_primary" onClick={() => { const dialog = document.getElementById("twoFaDialoge"); dialog.showModal(); } }>Disable</button>
@@ -227,9 +214,9 @@ export default function GeneralSettings( { isOauth2Account }){
                                 </>
                                 :<>
                                 <div className="flex items-center w-full justify-between border-[1px] border-border_color rounded-md px-4 mt-2 bg-primary">
-                                    <div className="flex flex-col">
-                                        <label className="text-text_primary text-[12px] text-nowrap">2FA is disabled</label>
-                                        <label className="text-text_primary text-[9px] text-nowrap">Your account is currently protected by your password only.</label>
+                                    <div className="flex flex-col px-4 mt-2 gap-1">
+                                        <label className="text-text_primary sm:text-[12px] text-[9px] text-nowrap">2FA is disabled</label>
+                                        <label className="text-text_secondary sm:text-[9px] text-[7px] font-light= md:text-nowrap">Your account is currently protected by your password only.</label>
                                     </div>
                                     <button className="flex text-[8px] text-success_text border-[1px] border-success_border
                                     px-4 py-2 rounded-md m-2  hover:bg-success_card_bg font-bold hover:text-text_primary" onClick={() => { const dialog = document.getElementById("twoFaDialoge"); dialog.showModal(); } }>Enable</button>
@@ -240,7 +227,7 @@ export default function GeneralSettings( { isOauth2Account }){
                     </div>
                     </div>
             </div>
-                <dialog id='twoFaDialoge' className='bg-primary mx-auto p-4 rounded-xl border-[1px] border-border_color shadow-2xl backdrop:bg-black/70 max-w-[40%]'>
+                <dialog id='twoFaDialoge' className='bg-primary mx-auto p-4 rounded-xl border-[1px] border-border_color shadow-2xl backdrop:bg-black/70 sm:max-w-[40%] max-w-[80%]'>
                     <div className='flex justify-center items-center flex-col'>
                        <div className="flex gap-2 items-center">
                             <div className={`flex h-10 w-10 items-center justify-center rounded-lg border-[1px] ${twoFa ? "bg-error_bg border-error_border" : "bg-success_card_bg border-success_border"} `}>

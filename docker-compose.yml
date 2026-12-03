@@ -3,8 +3,6 @@ services:
     build: ./front-end/
     container_name: react
     image: react:42
-    # ports:
-    #   - "443:443"
     networks:
       - chess
   
@@ -22,8 +20,6 @@ services:
     image: redis:42
     container_name: redis
     build: ./redis/
-    volumes:
-      - logs:/var/log/redis
     env_file:
       - .env
     networks:
@@ -35,8 +31,6 @@ services:
       - images:/app/uploads/images/
     container_name: spring
     image: spring:42
-    # ports:
-    #   - "8080:8080"
     depends_on:
       - postgres
       - redis
@@ -71,12 +65,6 @@ volumes:
     driver_opts:
       type: none
       device: $HOME/data/db
-      o: bind
-  logs:
-    driver: local
-    driver_opts:
-      type: none
-      device: $HOME/data/logs/
       o: bind
   images:
     driver: local

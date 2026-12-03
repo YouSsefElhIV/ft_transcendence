@@ -4,92 +4,58 @@ import PlayerImage from "../PlayerComponents/PlayerImage";
 import api from '../AuthComponents/axiosInstance';
 import { GetTimeByDayjs, GetTimeForChat } from "../gameComponents/chat";
 import { Send, ArrowLeft, LoaderCircle, MessageCircleMore } from "lucide-react";
-import Input from "../gameComponents/chat/Input";
 import { useWebsocket } from "../../WebSocket/websocketContext";
 import { isTrue } from "../../store/gameSettingStore";
 import { Link } from "react-router-dom";
+import { toast } from "sonner";
 
 export default function ChatPage() {
     const username = useUserStore(state => state.username === "" ? "admin" : state.username);
-    const image = useUserStore(state => state.image);
-    const [messages, setMessages] = useState([]); // [{"friends": "client19", message: "hi", isSender: true, time: timestemp}]
+    const [messages, setMessages] = useState([]);
     const [freind, setFreind] = useState([]);
     const [isFetch, setIsFetch] = useState(true);
     const [isLast, setIsLast] = useState(false);
     const [id, setId] = useState(0);
-    const { Websocket, connect, session } = useWebsocket();
     const [page, setPage] = useState(0);
 
 
     useEffect(() => {
         const getInfo = async () => {
-            const res = await api.get(`/v1/messages?page=${page}`);
-            console.log(res.data);
+            try {
+                const res = await api.get(`/v1/messages?page=${page}`);
 
-            if (page === 0)
-                setMessages(res.data.data ?? []);
-            else {
-                setMessages((prev) => [...prev, ...res.data.data]);
-            }
-
-            setIsFetch(false);
-
-            if (res.data.data && res.data.data.length > 0) {
-                const Firstfriend = {
-                    username: res.data.data[0].username,
-                    image: res.data.data[0].image,
-                    id: res.data.data[0].id
+                if (page === 0)
+                    setMessages(res.data.data ?? []);
+                else {
+                    setMessages((prev) => [...prev, ...res.data.data]);
                 }
-                if (page === 0) {
-                    setFreind(Firstfriend);
-                    setId(Firstfriend.id);
+
+                setIsFetch(false);
+
+                if (res.data.data && res.data.data.length > 0) {
+                    const Firstfriend = {
+                        username: res.data.data[0].username,
+                        image: res.data.data[0].image,
+                        id: res.data.data[0].id
+                    }
+                    if (page === 0) {
+                        setFreind(Firstfriend);
+                        setId(Firstfriend.id);
+                    }
+                    setIsLast(isTrue(res.data.isLast));
                 }
-                setIsLast(isTrue(res.data.isLast));
+            } catch (e) {
+                toast.error(e.message);
             }
         }
-        getInfo()
+        getInfo();
     }, [page])
-
-    useEffect(() => {
-        if (!connect)
-            return;
-        const sub = Websocket.subscribe("/private/topic/chat", (msg) => {
-            const body = JSON.parse(msg.body);
-
-            setMessages(prevMessages => {
-                const existingIndex = prevMessages.findIndex(m => m.id === body.id);
-
-                if (existingIndex !== -1) {
-                    const updatedMessages = [...prevMessages];
-                    const [movedFriend] = updatedMessages.splice(existingIndex, 1);
-
-                    movedFriend.message = body.message;
-                    movedFriend.time = body.time;
-                    // movedFriend.username = body.reciever;
-                    updatedMessages.unshift(movedFriend);
-
-                    return updatedMessages;
-                } else {
-                    return [body, ...prevMessages];
-                }
-            });
-
-        })
-        return () => sub.unsubscribe();
-    }, [connect, session, Websocket])
 
 
     function getFriends(e) {
-        // console.log(e.target);
-
         const { scrollTop, scrollHeight, clientHeight } = e.target;
 
-        console.log("scrollTop => " + scrollTop);
-        console.log("scrollHeight => " + scrollHeight);
-        console.log("clientHeight => " + clientHeight);
-
         if (scrollHeight <= scrollTop + clientHeight) {
-            console.log("Fetch now!!!!!!!!!!!!!!");
             if (!isFetch && !isLast) {
                 setPage(prev => prev + 1);
                 setIsFetch(true);
@@ -118,7 +84,7 @@ export default function ChatPage() {
 
                     </div>
 
-                    <div className="overflow-y-auto flex-1 p-2 space-y-1.5 custom-scrollbar flex gap-2 flex-col scrollbar-thin scrollbar-thumb-golden scrollbar-track-transparent"
+                    <div className="overflow-y-auto flex-1 p-2 space-y-1.5 custom-scrollbar flex gap-2 flex-col scrollbar-thin scrollbar-thumb-golden scrollbar-track-transparent max-h-full"
 
                         onScroll={getFriends}
                     >
@@ -251,6 +217,8 @@ function PrivetMessages({ id, username, reciever }) {
     const chatEndRef = useRef(null);
     const chatContainerRef = useRef(null);
     const prevScrollHeight = useRef(0);
+    const preserveScroll = useRef(false);
+    const [isScroll, setIsScroll] = useState(false);
 
     useEffect(() => {
         setPage(0);
@@ -263,8 +231,10 @@ function PrivetMessages({ id, username, reciever }) {
         if (id == null || id == undefined) return;
 
         let isCancelled = false;
-        if (page === 0) setInitialLoading(true);
-        else setIsFetchingOlder(true);
+        if (page === 0)
+            setInitialLoading(true);
+        else
+            setIsFetchingOlder(true);
 
         const fetchMessages = async () => {
             try {
@@ -276,12 +246,17 @@ function PrivetMessages({ id, username, reciever }) {
                 if (page === 0) {
                     setMessage(reversedMessages);
                 } else {
+                    preserveScroll.current = true;
                     setMessage(prev => [...reversedMessages, ...prev]);
                 }
 
                 setIsLast(isTrue(data.data.isLast));
+                chatContainerRef.current?.scrollTo({
+                    top: chatContainerRef.current.scrollHeight,
+                    behavior: "smooth"
+                });
             } catch (error) {
-                console.error("Failed to fetch messages:", error);
+                toast.error(error.message);
             } finally {
                 if (!isCancelled) {
                     if (page === 0) setInitialLoading(false);
@@ -305,9 +280,7 @@ function PrivetMessages({ id, username, reciever }) {
                             return [...prev, body];
                         });
                     }
-                } catch (e) {
-                    console.error("Failed to parse WebSocket message:", e);
-                }
+                } catch (e) { }
             });
         }
 
@@ -320,17 +293,36 @@ function PrivetMessages({ id, username, reciever }) {
     }, [id, connect, page, session]);
 
     useEffect(() => {
-        if (!chatContainerRef.current) return;
 
-        if (page > 0) {
+        window.addEventListener("scroll", () => {
+            setIsScroll(true);
+        })
+    }, [messages, initialLoading, isFetchingOlder])
+
+    useEffect(() => {
+        if (!chatContainerRef.current || initialLoading)
+            return;
+
+        if (preserveScroll.current) {
             const newScrollHeight = chatContainerRef.current.scrollHeight;
-            chatContainerRef.current.scrollTop = newScrollHeight - prevScrollHeight.current;
-        } else if (page === 0 && !initialLoading && chatEndRef.current) {
-            chatEndRef.current.scrollIntoView({ behavior: "smooth" });
+
+            chatContainerRef.current.scrollTop =
+                newScrollHeight - prevScrollHeight.current;
+
+            preserveScroll.current = false;
+        } else {
+            chatContainerRef.current.scrollTo({
+                top: chatContainerRef.current.scrollHeight,
+                behavior: "smooth"
+            });
         }
-    }, [messages, page, initialLoading]);
+    }, [messages, initialLoading]);
+
     const handleScroll = (e) => {
         const { scrollTop } = e.target;
+        if ( initialLoading || isFetchingOlder || isLast || page === 0 ) {
+            return;
+        }
         if (scrollTop < 100 && !isLast && !isFetchingOlder) {
             prevScrollHeight.current = e.target.scrollHeight;
 
@@ -340,12 +332,21 @@ function PrivetMessages({ id, username, reciever }) {
     };
 
     return (
-        <div className="flex-1 flex flex-col h-full min-h-0 overflow-hidden">
+        <div className="flex-1 flex flex-col h-full min-h-0">
             <div
                 ref={chatContainerRef}
-                className="flex-1 p-3 sm:p-4 overflow-y-visible space-y-3.5 custom-scrollbar scrollbar-thin scrollbar-thumb-golden scrollbar-track-transparent"
+                className="flex-1 p-3 sm:p-4 overflow-y-scroll space-y-3.5 custom-scrollbar scrollbar-thin scrollbar-thumb-golden scrollbar-track-transparent"
                 onScroll={handleScroll}
             >
+                {
+                    !isScroll && !isFetchingOlder && messages.length >= 15 ? (<div className={` w-full  p-2 justify-center items-center ${isLast ? "hidden" : "flex"}`}>
+                        <button
+                            onClick={() => {
+                                setPage((prev) => prev + 1);
+                            }}
+                        >Fetch more</button>
+                    </div>) : (<></>)
+                }
                 {initialLoading ? (
                     <div className="flex items-center justify-center h-full">
                         <p className="font-bold text-amber-500 animate-pulse">Loading messages...</p>

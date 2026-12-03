@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react"
 import { useNavigate } from "react-router-dom"
 import api from "../AuthComponents/axiosInstance"
+import { toast } from "sonner"
 
 
 
@@ -21,8 +22,7 @@ export default function OneGameHistory( { opponentColor, username, result, date,
                 setImage(URL.createObjectURL(imageResponse?.data))
 
             }catch(e){
-                console.log(e)
-                // nav("/home")
+                toast.error(e.message);
             }
         }
         getImage()

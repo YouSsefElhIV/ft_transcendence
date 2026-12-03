@@ -1,14 +1,15 @@
 
-import { SquarePen, User, Check, EyeClosed, Eye, CircleUserRound } from "lucide-react";
+import { SquarePen, User, Check, EyeClosed, Eye, CircleUserRound, Loader } from "lucide-react";
 import { useState, useEffect, useContext } from "react";
 import { validateUsername } from "../functions/errorFunc";
 import api from "../AuthComponents/axiosInstance";
-import SuccessPopUp from "../admin-dashboard/SuccessPopUp";
-import ErrorPopUp from "../admin-dashboard/ErrorPopUp";
-import { ErrorContext } from "../../contexts/ErrorContext";
-// Keep your existing api import as well.
+import { toast } from "sonner";
+import { AuthContext } from "../../contexts/AuthContext";
+import { useUserStore } from "../../store/userStore";
 
 export default function ProfileSettings() {
+
+    const { provider, setUsername:setContextUsername } = useContext(AuthContext);
 
     const [username, setUsername] = useState(".");
     const [bio, setBio] = useState(".");
@@ -24,16 +25,7 @@ export default function ProfileSettings() {
     const [ show, setShow ] = useState(false)
 
     const [ password, setPassword ] = useState("")
-
-    const { successMessage, setSuccessMessage, errorMessage, setErrorMessage } = useContext(ErrorContext)
-
-    const popUpFunc = (msg, setMessage, setOther, timer, setTimer) => {
-                setMessage(msg)
-                setOther("")
-                clearTimeout(timer);
-                setTimer(setTimeout(() => {
-                    setMessage("");
-                }, 4000))}
+    const [ loading, setLoading ] = useState(false)
 
     useEffect(() => {
 
@@ -50,7 +42,7 @@ export default function ProfileSettings() {
                 setEmptyUsername("");
 
             } catch (e) {
-                console.log(e);
+                toast.error("Failed to get the profile data, please try again later");
             }
         };
 
@@ -68,11 +60,10 @@ export default function ProfileSettings() {
                     bio: newBio
                 })
             setBio(newBio)
-            popUpFunc("Bio has been updated", setSuccessMessage, setErrorMessage, timer, setTimer)
+            toast.success("Bio has been updated")
 
         }catch(e){
-            console.log(e)
-            popUpFunc("Failed to update the bio", setErrorMessage, setSuccessMessage, timer, setTimer)
+            toast.error("Failed to update the bio");
         }
 
     };
@@ -89,27 +80,58 @@ export default function ProfileSettings() {
                     password
                 })
 
+
             setUsername(newUsername)
-            popUpFunc("Username has been updated", setSuccessMessage, setErrorMessage, timer, setTimer)
+            setContextUsername(newUsername)
+            useUserStore.setState({ username: newUsername})
+            toast.success("Username has been updated")
 
         }catch(e){
-            setSuccessMessage("")
             if (e?.response?.data === "Wrong password")
-                popUpFunc("Wrong password", setErrorMessage, setSuccessMessage, timer, setTimer)
+                toast.error("Wrong password")
             else if (e?.response?.status === 409)
-                popUpFunc("Username already used", setErrorMessage, setSuccessMessage, timer, setTimer)
+                toast.error("Username already used")
             else if (e?.response?.data.includes("You can't change your username until"))
-                popUpFunc(e?.response?.data.split('T')[0], setErrorMessage, setSuccessMessage, timer, setTimer)
+                toast.error(e?.response?.data.split('T')[0])
             else
-                popUpFunc("Failed to update the username", setErrorMessage, setSuccessMessage, timer, setTimer)
+                toast.error("Failed to update the username")
         }
         passwordInput.value = ""
         updateUsername.close()
     };
 
+    const updateUsernameForOauth2 = async () => {
+
+    
+        try{
+            const response = await api.post("/settings/oauth2-update-username",
+                {
+                    username: newUsername
+                })
+
+            setUsername(newUsername)
+            toast.success("Username has been updated")
+
+        }catch(e){
+            if (e?.response?.data === "Wrong password")
+                toast.error("Wrong password")
+            else if (e?.response?.status === 409)
+                toast.error("Username already used")
+            else if (e?.response?.data.includes("You can't change your username until"))
+                toast.error(e?.response?.data.split('T')[0])
+            else
+                toast.error("Failed to update the username")
+        }
+    };
+
     const updateUsernameDialogue = () => {
-        const dialog = document.getElementById("updateUsername")
-        dialog.showModal();
+        if (provider === "2CHESS"){
+            const dialog = document.getElementById("updateUsername")
+            dialog.showModal();
+        }
+        else{
+            updateUsernameForOauth2()
+        }
     }
 
     const validateImage = (file) => {
@@ -125,42 +147,39 @@ export default function ProfileSettings() {
             setImageError("invalid image: image should be max 5MB")
         }
         else if (file.type !== "image/jpeg" && file.type !== "image/png"){
-            setImageError("invalid image: image should be .png or .jpeg")
+            setImageError("invalid image: image should be .png or .jpeg or jpg")
         }
         else{
             setImageError("")
             updatePicture.disabled = false
         }
-        console.log(imageError)
     }
 
     const updateImage = async () => {
 
         if (image === null)
             return;
-        console.log("image size == " + image.size)
         try{
+            setLoading(true)
             const imageData = new FormData()
 
             imageData.append("image", image)
             const response = await api.post("/settings/update-image", imageData)
 
-            popUpFunc("Picture has been updated", setSuccessMessage, setErrorMessage, timer, setTimer)
+            toast.success("Picture has been updated");
             setImage(null)
             
         }catch(e){
-            console.log(e)
-            console.log("reason == " + e?.response?.data)
-            popUpFunc("Picture failed to update", setErrorMessage, setSuccessMessage, timer, setTimer)
+            toast.error("Picture failed to update: e?.response?.data");
+        }finally{
+            setLoading(false)
         }
     }
 
     return (
         <div className="w-full space-y-6">
-            { successMessage && <SuccessPopUp successMessage={ successMessage } /> }
-            { errorMessage && <ErrorPopUp errorMessage={ errorMessage } /> }
 
-            <dialog id='updateUsername' className='bg-primary mx-auto p-4 rounded-xl border-[1px] border-border_color shadow-2xl backdrop:bg-black/70 max-w-[40%]'>
+            <dialog id='updateUsername'className='bg-primary mx-auto p-4 rounded-xl border-[1px] border-border_color shadow-2xl backdrop:bg-black/70 max-w-[40%]'>
                 <div className='flex justify-center items-center flex-col'>
                     <h1 className={`text-text_primary font-semibold mb:2 flex justify-start text-[clamp(8px,1vw,12px)] ml-1`}>Please enter your password</h1>
                     <div className='w-[85%] border-[1px] border-border_color m-2'></div>
@@ -182,36 +201,49 @@ export default function ProfileSettings() {
             <div className="rounded-md border border-border_color bg-[#16233e85] p-5 sm:p-6 m-4">
 
                 <div className="mb-5 flex items-center gap-3">
-                    <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#997E25]/15">
+                    <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#997E25]/15">
                         <CircleUserRound size={18} className="text-[#FFC300]" />
                     </div>
 
                     <div>
-                        <h3 className="text-sm font-semibold text-text_primary">
+                        <h3 className="sm:text-[14px] text-[10px]  font-semibold text-text_primary">
                             Update profile picture
                         </h3>
-                        <p className="mt-1 text-[11px] text-text_secondary">
+                        <p className="mt-1 sm:text-[11px] text-[9px] text-text_secondary">
                             Update the profile picture on your profile
                         </p>
                     </div>
                 </div>
 
                 <div className="space-y-2">
-                    <input type="file" onChange={(e) => { setImage(e.target.files[0]); validateImage(e.target.files[0]) }} accept="image/png, image/jpeg"
-                        className="w-full rounded-lg border border-border_color bg-[#10182B] px-4 py-3 text-sm text-text_primary outline-none transition-colors placeholder:text-[#777b9b] focus:border-[#997E25]"/>
+                    <input type="file" onChange={(e) => { setImage(e.target.files[0]); validateImage(e.target.files[0]) }} accept="image/png, image/jpeg, image/jpg"
+                        className="w-full rounded-lg border border-border_color bg-[#10182B] px-4 py-3 sm:text-sm text-[10px] text-text_primary outline-none transition-colors placeholder:text-[#777b9b] focus:border-[#997E25]"/>
                     { imageError && <label className="text-error_text text-[8px]"> { imageError } </label>}
                 </div>
 
                 <div className="mt-5 flex justify-end">
-                    <button
-                        id="updatePicture"
-                        onClick={() => updateImage()}
-                        disabled={imageError.length > 0}
-                        className="flex items-center gap-2 rounded-lg border border-[#997E25] bg-[#997E25] px-4 py-2.5 text-[12px] font-semibold text-white transition-all hover:bg-[#FFC300] hover:text-[#10182B] disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-[#997E25] disabled:hover:text-white"
-                    >
-                        <Check size={14} />
-                        Update picture
-                    </button>
+                    {
+                        loading === true ? 
+                        <button
+                            disabled={true}
+                            className="flex text-[clamp(6px,1vw,10px)] text-text_primary font-bold border-[1px] border-border_color 
+                            bg-light_golden p-2 rounded-md m-2 hover:opacity-80 hover:text-primary disabled:opacity-50 disabled:cursor-not-allowed gap-1 disabled:text-text_primary"
+                        >
+                            <Loader size={14} />
+                            loading...
+                        </button>                        
+                        :
+                        <button
+                            id="updatePicture"
+                            onClick={() => updateImage()}
+                            disabled={image === null || imageError.length > 0}
+                            className="flex text-[clamp(6px,1vw,10px)] text-text_primary font-bold border-[1px] border-border_color 
+                            bg-light_golden p-2 rounded-md m-2 hover:opacity-80 hover:text-primary disabled:opacity-50 disabled:cursor-not-allowed gap-1 disabled:text-text_primary"
+                        >
+                            <Check size={14} />
+                            Update picture
+                        </button>
+                    }
                 </div>
 
             </div>
@@ -221,13 +253,13 @@ export default function ProfileSettings() {
 
                 <div className="mb-5 flex items-center gap-3">
                     
-                    <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#997E25]/15">
+                    <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#997E25]/15">
                         <User size={18} className="text-[#FFC300]" />
                     </div>
 
                     <div>
-                        <h3 className="text-sm font-semibold text-text_primary"> Change username </h3>
-                        <p className="mt-1 text-[11px] text-text_secondary"> Update the username displayed on your profile.</p>
+                        <h3 className="sm:text-[14px] text-[10px] font-semibold text-text_primary"> Change username </h3>
+                        <p className="mt-1 sm:text-[11px] text-[9px] text-text_secondary"> Update the username displayed on your profile.</p>
                     </div>
                 </div>
 
@@ -239,7 +271,7 @@ export default function ProfileSettings() {
                             setNewUsername(e.currentTarget.value);
                             validateUsername(e.currentTarget.value, setEmptyUsername);
                         }}
-                        className={`w-full rounded-lg border bg-[#10182B] px-4 py-3 text-sm text-text_primary outline-none transition-colors
+                        className={`w-full rounded-lg border bg-[#10182B] px-4 py-3 sm:text-sm text-[10px] text-text_primary outline-none transition-colors
                         placeholder:text-[#777b9b] focus:border-[#997E25]
                         ${emptyUsername ? "border-red-800" : "border-border_color"}`}/>
 
@@ -248,9 +280,8 @@ export default function ProfileSettings() {
 
                 <div className="mt-5 flex justify-end">
                     <button onClick={updateUsernameDialogue} disabled={ newUsername === username || emptyUsername !== "" }
-                        className="flex items-center gap-2 rounded-lg border border-[#997E25] bg-[#997E25] px-4 py-2.5 text-[12px] font-semibold
-                        text-white transition-all hover:bg-[#FFC300] hover:text-[#10182B] disabled:cursor-not-allowed disabled:opacity-40
-                        disabled:hover:bg-[#997E25] disabled:hover:text-white">
+                        className="flex text-[clamp(6px,1vw,10px)] text-text_primary font-bold border-[1px] border-border_color 
+                        bg-light_golden p-2 rounded-md m-2 hover:opacity-80 hover:text-primary disabled:opacity-50 disabled:cursor-not-allowed gap-1 disabled:text-text_primary">
                         <Check size={14} />
                         Update username
                     </button>
@@ -261,15 +292,15 @@ export default function ProfileSettings() {
             <div className="rounded-md border border-border_color bg-[#16233e85] p-5 sm:p-6 m-4">
 
                 <div className="mb-5 flex items-center gap-3">
-                    <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#997E25]/15">
+                    <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#997E25]/15">
                         <SquarePen size={18} className="text-[#FFC300]" />
                     </div>
 
                     <div>
-                        <h3 className="text-sm font-semibold text-text_primary">
+                        <h3 className="sm:text-[14px] text-[10px] font-semibold text-text_primary">
                             Update bio
                         </h3>
-                        <p className="mt-1 text-[11px] text-text_secondary">
+                        <p className="mt-1 sm:text-[11px] text-[9px] text-text_secondary">
                             Tell other players a little about yourself.
                         </p>
                     </div>
@@ -295,7 +326,8 @@ export default function ProfileSettings() {
                     <button
                         onClick={updateBio}
                         disabled={newBio === bio}
-                        className="flex items-center gap-2 rounded-lg border border-[#997E25] bg-[#997E25] px-4 py-2.5 text-[12px] font-semibold text-white transition-all hover:bg-[#FFC300] hover:text-[#10182B] disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-[#997E25] disabled:hover:text-white"
+                        className="flex text-[clamp(6px,1vw,10px)] text-text_primary font-bold border-[1px] border-border_color 
+                        bg-light_golden p-2 rounded-md m-2 hover:opacity-80 hover:text-primary disabled:opacity-50 disabled:cursor-not-allowed gap-1 disabled:text-text_primary"
                     >
                         <Check size={14} />
                         Update bio

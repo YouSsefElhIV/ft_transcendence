@@ -6,6 +6,7 @@ import SuccessPopUp from "../admin-dashboard/SuccessPopUp"
 import TableHead from "./TableHead"
 import UserRow from "./UserRow"
 import api from "../AuthComponents/axiosInstance"
+import { toast } from "sonner"
 
 
 
@@ -26,16 +27,12 @@ export default function Leaderboard() {
     const getPlayers = async () => {
         try {
             setLoading(true)
-            let findUserCleaned = findUser
-            if (findUser!=  null && findUser.length > 0){
-                findUserCleaned = findUser.replaceAll("%", "!%").replaceAll("_", "!_")
-            }
 
             const response = await api.get(`/get-users`, {
                 params: {
                     pageNo,
                     sortBy: sortBy,
-                    searchFor: findUserCleaned
+                    searchFor: findUser
                 }
             })
 
@@ -48,7 +45,7 @@ export default function Leaderboard() {
                 setCurrPage(response?.data?.number)
     
         } catch (e) {
-            console.log(e)
+            toast.error(e.message);
         } finally {
             setLoading(false)
         }

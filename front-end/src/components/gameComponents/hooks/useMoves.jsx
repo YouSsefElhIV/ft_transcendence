@@ -1,15 +1,13 @@
-import { useState, useEffect } from "react";
+import { useEffect } from "react";
 
 import { resetBoard, setBoard, useBoardStore, setGo } from "../../../store/boardStore";
 import { useGameStore } from "../../../store/gameStore";
 import { Chess } from "chess.js";
 
 export function useMovesHook() {
-    // const [go, setGo] = useState(-1);
     const go = useBoardStore(state => state.go);
     const moves = useBoardStore(state => state.moves);
     const gameStatus = useGameStore(state => state.status);
-    // const [moves, setMoves] = useState([]);
 
   
     useEffect(() => {

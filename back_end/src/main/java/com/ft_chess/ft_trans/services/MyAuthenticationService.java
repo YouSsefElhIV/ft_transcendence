@@ -77,9 +77,9 @@ public class MyAuthenticationService {
     public ResponseEntity<?> login(LoginRecord req){
 
         try{
-            Authentication auth = authManager.authenticate(new UsernamePasswordAuthenticationToken(req.username(), req.password()));
+            Authentication auth = authManager.authenticate(new UsernamePasswordAuthenticationToken(req.email(), req.password()));
             final UserDetails userDetails = (UserDetails) auth.getPrincipal();
-            Users user = userRepo.getUsersByUsername(userDetails.getUsername()).get();
+            Users user = userRepo.getUsersByEmail(userDetails.getUsername()).orElseThrow( () -> new UsernameNotFoundException("User not found"));
 
             if (!user.getOauthProvider().equals("2CHESS"))
                 return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("wrong username or password");
@@ -89,7 +89,7 @@ public class MyAuthenticationService {
                 String token = jwtUtils.generate2FaToken(user.getUserId());
                 ResponseCookie twoFaCookie = ResponseCookie.from("2faToken", token)
                     .httpOnly(true)
-                    .secure(false)      // true in production (HTTPS)
+                    .secure(true)      // true in production (HTTPS)
                     .path("/")
                     .maxAge((jwtUtils.extractExpireDate(token).getTime() - System.currentTimeMillis()) / 1000)
                     .sameSite("Lax")
@@ -106,7 +106,7 @@ public class MyAuthenticationService {
             }
             else{
                 String token = jwtUtils.generateToken(user.getUserId());
-                String refreshToken = jwtUtils.generateRefreshToken(userDetails.getUsername(), req.rememberMe());
+                String refreshToken = jwtUtils.generateRefreshToken(user.getUserId());
         
                 Tokens refresh = new Tokens();
                 refresh.setCreatedAt(jwtUtils.extractIssueDate(refreshToken));
@@ -119,7 +119,7 @@ public class MyAuthenticationService {
         
             ResponseCookie accessCookie = ResponseCookie.from("accessToken", token)
                     .httpOnly(true)
-                    .secure(false)      // true in production (HTTPS)
+                    .secure(true)      // true in production (HTTPS)
                     .path("/")
                     .maxAge((jwtUtils.extractExpireDate(token).getTime() - System.currentTimeMillis()) / 1000)
                     .sameSite("Lax")
@@ -127,7 +127,7 @@ public class MyAuthenticationService {
         
             ResponseCookie refreshCookie = ResponseCookie.from("refreshToken", refreshToken)
                     .httpOnly(true)
-                    .secure(false)      // true in production
+                    .secure(true)      // true in production
                     .path("/")
                     .maxAge((jwtUtils.extractExpireDate(refreshToken).getTime() - System.currentTimeMillis()) / 1000)
                     .sameSite("Lax")
@@ -151,15 +151,14 @@ public class MyAuthenticationService {
     private boolean generateOtpCode(String username, String email){
         SecureRandom rand = new SecureRandom();
         int otpCode = 100000 + rand.nextInt(900000);
-        // deleting the old otp for this email so that only one otp exist per email. 
-        System.out.println("OTP = " + otpCode);
+        
         String redisKey = "register-verification:" + email;
         template.opsForValue().getAndDelete(redisKey);
         template.opsForValue().getAndDelete("attempts:" + redisKey);
 
         // now i need to store it in redis so i can later compair it.
 
-        template.opsForValue().set(redisKey, String.valueOf(otpCode), Duration.ofMinutes(3));
+        template.opsForValue().set(redisKey, passwordEncoder.encode(String.valueOf(otpCode)), Duration.ofMinutes(3));
         template.opsForValue().set("attempts:" + redisKey, String.valueOf(0), Duration.ofMinutes(3));
         template.opsForValue().set("resend:" + redisKey, String.valueOf(0), Duration.ofMinutes(3));
 
@@ -187,7 +186,7 @@ public class MyAuthenticationService {
     }
 
     public ResponseEntity<?> sendOtpCode(RegisterRecord req) {
-        if (userRepo.existsByUsername(req.username()))
+        if (userRepo.existsByUsernameIgnoreCase(req.username()))
             return ResponseEntity.status(HttpStatus.CONFLICT).body("Username already used");
         if (userRepo.existsByEmail(req.email()))
             return ResponseEntity.status(HttpStatus.CONFLICT).body("Email already used");
@@ -201,8 +200,8 @@ public class MyAuthenticationService {
         
         String redisKey = "register:" + req.email(); 
         template.opsForHash().put(redisKey, "username", req.username());
-        template.opsForHash().put(redisKey, "password", req.password());
-
+        template.opsForHash().put(redisKey, "password", passwordEncoder.encode(req.password()));
+        
         template.expire(redisKey, Duration.ofHours(12));
 
         return ResponseEntity.status(HttpStatus.OK).body(Map.of("otpExpiration", template.getExpire("register-verification" + req.email(), TimeUnit.SECONDS)));
@@ -213,11 +212,10 @@ public class MyAuthenticationService {
         String redisKey = type + req.email();
 
         String otp = template.opsForValue().get(redisKey);
-
         
         if (otp == null)
-            return ResponseEntity.badRequest().body("otp expired");
-        else if (otp.equals(String.valueOf(req.code()))){
+            return ResponseEntity.badRequest().body("Invalid/expired otp");
+        else if (passwordEncoder.matches(String.valueOf(req.code()), otp)){
             template.opsForValue().getAndDelete(redisKey);
             template.opsForValue().getAndDelete("attempts:" + redisKey);
             if (type.equals("register-verification:"))
@@ -236,7 +234,7 @@ public class MyAuthenticationService {
                 // make a cookie and return it.
                 ResponseCookie resetCookie = ResponseCookie.from("resetToken", resetToken)
                         .httpOnly(true)
-                        .secure(false)      // true in production (HTTPS)
+                        .secure(true)      // true in production (HTTPS)
                         .path("/")
                         .maxAge((jwtUtils.extractExpireDate(resetToken).getTime() - System.currentTimeMillis()) / 1000)
                         .sameSite("Lax")
@@ -246,7 +244,7 @@ public class MyAuthenticationService {
                 .body(Map.of("message", "token generated successfully"));
             }
         }
-        else if (!otp.equals(String.valueOf(req.code()))){
+        else if (!passwordEncoder.matches(String.valueOf(req.code()), otp)){
             int attempts = Integer.parseInt(template.opsForValue().get("attempts:" + redisKey));
             attempts++;
             if (attempts > 3){
@@ -258,7 +256,7 @@ public class MyAuthenticationService {
             }
         }
 
-        return ResponseEntity.badRequest().body("Invalid otp");
+        return ResponseEntity.badRequest().body("Invalid/expired otp");
     }
 
     public ResponseEntity<?> resendOtp(String username, String email, String type) {
@@ -266,7 +264,7 @@ public class MyAuthenticationService {
         String redisKey = null;
 
         if (type.equals("register-verification:")){
-            if (userRepo.existsByUsername(username))
+            if (userRepo.existsByUsernameIgnoreCase(username))
                 return ResponseEntity.status(HttpStatus.CONFLICT).body("Username already used");
             if (userRepo.existsByEmail(email))
                 return ResponseEntity.status(HttpStatus.CONFLICT).body("Email already used");
@@ -294,6 +292,7 @@ public class MyAuthenticationService {
         
         String redisKey = "register:" + req.email();
         String username = (String) template.opsForHash().get(redisKey, "username");
+        // already hashed so no need to re hash it when storing it below...
         String password = (String) template.opsForHash().get(redisKey, "password");
 
         Users user = new Users();
@@ -302,7 +301,7 @@ public class MyAuthenticationService {
 
         user.setEmail(req.email());
         user.setUsername(username);
-        user.setPassword(passwordEncoder.encode(password));
+        user.setPassword(password);
         user.setOauthProvider("2CHESS");
         user.setImage("defaultImage.png");
         user.setTwoFa(false);
@@ -320,7 +319,7 @@ public class MyAuthenticationService {
         accountStatusRepo.save(accountStatus);
         
         String token = jwtUtils.generateToken(user.getUserId());
-        String refreshToken = jwtUtils.generateRefreshToken(username, false);
+        String refreshToken = jwtUtils.generateRefreshToken(user.getUserId());
 
         Tokens refresh = new Tokens();
         refresh.setCreatedAt(jwtUtils.extractIssueDate(refreshToken));
@@ -333,7 +332,7 @@ public class MyAuthenticationService {
 
     ResponseCookie accessCookie = ResponseCookie.from("accessToken", token)
             .httpOnly(true)
-            .secure(false)      // true in production (HTTPS)
+            .secure(true)      // true in production (HTTPS)
             .path("/")
             .maxAge((jwtUtils.extractExpireDate(token).getTime() - System.currentTimeMillis()) / 1000)
             .sameSite("Lax")
@@ -341,7 +340,7 @@ public class MyAuthenticationService {
 
     ResponseCookie refreshCookie = ResponseCookie.from("refreshToken", refreshToken)
             .httpOnly(true)
-            .secure(false)      // true in production
+            .secure(true)      // true in production
             .path("/")
             .maxAge((jwtUtils.extractExpireDate(refreshToken).getTime() - System.currentTimeMillis()) / 1000)
             .sameSite("Lax")
@@ -415,8 +414,8 @@ public class MyAuthenticationService {
                 }
             }
             if (refreshToken != null && jwtUtils.validatRefreshToken(refreshToken)){
-                String username = jwtUtils.extractUsername(refreshToken);
-                Users user = userRepo.getUsersByUsername(username).orElseThrow(() -> new UsernameNotFoundException("Username not found"));
+                Long userId = jwtUtils.extractUserId(refreshToken);
+                Users user = userRepo.getUsersByUserId(userId).orElseThrow(() -> new UsernameNotFoundException("Username not found"));
                 Tokens refresh = tokenRepo.getTokensByJti(UUID.fromString(jwtUtils.extractJti(refreshToken)))
                     .orElseThrow(() -> new InvalidOneTimeTokenException("Token does not exist"));
         
@@ -430,7 +429,7 @@ public class MyAuthenticationService {
         
         ResponseCookie accessCookie = ResponseCookie.from("accessToken", "")
         .httpOnly(true)
-        .secure(false)      // true in production (HTTPS)
+        .secure(true)      // true in production (HTTPS)
         .path("/")
         .maxAge(0)
         .sameSite("Lax")
@@ -438,7 +437,7 @@ public class MyAuthenticationService {
 
         ResponseCookie refreshCookie = ResponseCookie.from("refreshToken", "")
         .httpOnly(true)
-        .secure(false)      // true in production
+        .secure(true)      // true in production
         .path("/")
         .maxAge(0)
         .sameSite("Lax")
@@ -472,7 +471,7 @@ public class MyAuthenticationService {
         if (acc.isBanned()){
             ResponseCookie refreshCookie = ResponseCookie.from("refreshToken", "")
                 .httpOnly(true)
-                .secure(false)      // true in production
+                .secure(true)      // true in production
                 .path("/")
                 .maxAge(0)
                 .sameSite("Lax")
@@ -482,7 +481,7 @@ public class MyAuthenticationService {
         if (acc.getSuspendTime() != null && new Date().before(acc.getSuspendTime())){
             ResponseCookie refreshCookie = ResponseCookie.from("refreshToken", "")
                 .httpOnly(true)
-                .secure(false)      // true in production
+                .secure(true)      // true in production
                 .path("/")
                 .maxAge(0)
                 .sameSite("Lax")
@@ -496,7 +495,7 @@ public class MyAuthenticationService {
         }
 
         String token = jwtUtils.generateToken(user.getUserId());
-        String refreshToken = jwtUtils.generateRefreshToken(user.getUsername(), false);
+        String refreshToken = jwtUtils.generateRefreshToken(user.getUserId());
         Tokens newRefresh = new Tokens();
         
         newRefresh.setCreatedAt(jwtUtils.extractIssueDate(refreshToken));
@@ -508,7 +507,7 @@ public class MyAuthenticationService {
 
     ResponseCookie accessCookie = ResponseCookie.from("accessToken", token)
             .httpOnly(true)
-            .secure(false)      // true in production (HTTPS)
+            .secure(true)      // true in production (HTTPS)
             .path("/")
             .maxAge((jwtUtils.extractExpireDate(token).getTime() - System.currentTimeMillis()) / 1000)
             .sameSite("Lax")
@@ -516,7 +515,7 @@ public class MyAuthenticationService {
 
     ResponseCookie refreshCookie = ResponseCookie.from("refreshToken", refreshToken)
             .httpOnly(true)
-            .secure(false)      // true in production
+            .secure(true)      // true in production
             .path("/")
             .maxAge((jwtUtils.extractExpireDate(refreshToken).getTime() - System.currentTimeMillis()) / 1000)
             .sameSite("Lax")
@@ -548,22 +547,21 @@ public class MyAuthenticationService {
 
     public ResponseEntity<?> verifyPage(HttpServletRequest req) {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-        String username = auth.getName();
-        Users user = userRepo.getUsersByUsername(username).orElseThrow(() -> new UsernameNotFoundException("Username not found"));
-
+        String email = auth.getName();
+        Users user = userRepo.getUsersByEmail(email).orElseThrow(() -> new UsernameNotFoundException("User not found"));
         AccountStatus acc = accountStatusRepo.getAccountStatusByAccountId(user.getUserId()).orElseThrow(() -> new UsernameNotFoundException("User not found"));
 
         if (acc.isBanned() || ( acc.getSuspendTime() != null && new Date().before(acc.getSuspendTime()) )){
             ResponseCookie accessCookie = ResponseCookie.from("accessToken", "")
                 .httpOnly(true)
-                .secure(false)      // true in production
+                .secure(true)      // true in production
                 .path("/")
                 .maxAge(0)
                 .sameSite("Lax")
                 .build();
             ResponseCookie refreshCookie = ResponseCookie.from("refreshToken", "")
                 .httpOnly(true)
-                .secure(false)      // true in production
+                .secure(true)      // true in production
                 .path("/")
                 .maxAge(0)
                 .sameSite("Lax")
@@ -571,27 +569,25 @@ public class MyAuthenticationService {
 
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).header(HttpHeaders.SET_COOKIE, accessCookie.toString()).header(HttpHeaders.SET_COOKIE, refreshCookie.toString()).body("Unauthorized login attempt");
         }
-        
         boolean isSetUp = acc.isSetup();
-
+        
         boolean reseting = resetStatus(req);
-
+        
         boolean twoFa = twoFaStatus(req);
-
+        
         String userRole = user.getRole();
-
-
+        
+        
         Map<String, Object> res = new HashMap<>();
         res.put("authenticed", true);
         res.put("setup", isSetUp);
         res.put("reseting", reseting);
         res.put("twoFa", twoFa);
         res.put("role", userRole);
-        res.put("username", username);
-        res.put("image", user.getImage());
+        res.put("username", user.getUsername());
+        res.put("provider", user.getOauthProvider());
 
         return ResponseEntity.status(200).body(res);
-        // return ResponseEntity.status(200).body(Map.of("authenticed", true, "setup", isSetUp, "reseting", reseting, "twoFa", twoFa, "role", userRole, "username", username));
     }
 
     public ResponseEntity<?> otpStatus( String email, String type ) {
@@ -608,13 +604,11 @@ public class MyAuthenticationService {
         SecureRandom rand = new SecureRandom();
         int otpCode = 100000 + rand.nextInt(900000);
 
-        System.out.println("OTP = " + otpCode);
-
         String redisKey = "forgot-verification:" + email;
         template.opsForValue().getAndDelete(redisKey);
         template.opsForValue().getAndDelete("attempts:" + redisKey);
 
-        template.opsForValue().set(redisKey, String.valueOf(otpCode), Duration.ofMinutes(3));
+        template.opsForValue().set(redisKey, passwordEncoder.encode(String.valueOf(otpCode)), Duration.ofMinutes(3));
         
         template.opsForValue().set("attempts:" + redisKey, String.valueOf(0), Duration.ofMinutes(3));
         template.opsForValue().set("resend:" + redisKey, String.valueOf(0), Duration.ofMinutes(3));
@@ -645,17 +639,17 @@ public class MyAuthenticationService {
     public ResponseEntity<?> forgotPassword(String email) {
 
         if (!userRepo.existsByEmail(email))
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("User does not exist");
+            return ResponseEntity.status(HttpStatus.OK).body("If the account exists, OTP will be sent to your email.");
 
         Users user = userRepo.getUsersByEmail(email).orElseThrow(() -> new UsernameNotFoundException("User does not exist."));
   
         if (!user.getOauthProvider().equals("2CHESS"))
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Can't reset password for this account.");
+            return ResponseEntity.status(HttpStatus.OK).body("If the account exists, OTP will be sent to your email.");
 
         if (generateForgotOtpCode(email) == false)
             return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).body("Unable to send verification email. Please try again.");
 
-        return ResponseEntity.status(HttpStatus.OK).body(Map.of("otpExpiration", template.getExpire("forgot-verification:" + email, TimeUnit.SECONDS)));
+        return ResponseEntity.status(HttpStatus.OK).body("If the account exists, OTP will be sent to your email");
     }
 
     @Transactional
@@ -674,6 +668,20 @@ public class MyAuthenticationService {
                 if (!newPassword.password().equals(newPassword.confirmPassword()))
                     return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Paswords must match");
                 Users user = userRepo.getUsersByUserId(jwtUtils.extractUserId(resetToken)).orElseThrow(() -> new UsernameNotFoundException("User not found."));
+
+                if (!user.getOauthProvider().equals("2CHESS")){
+                    ResponseCookie resetCookie = ResponseCookie.from("resetToken", "")
+                        .httpOnly(true)
+                        .secure(true)      // true in production
+                        .path("/")
+                        .maxAge(0)
+                        .sameSite("Lax")
+                        .build();    
+
+                    return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                        .header(HttpHeaders.SET_COOKIE, resetCookie.toString())
+                        .body("We couldn't complete your password reset. Please try signing in using your available sign-in method.");
+                }
                 if (newPassword.password().equals(user.getUsername()) || newPassword.password().equals(user.getEmail()))
                     return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Invalid password");
                 String redisKey = "reseting:" + resetToken;
@@ -684,7 +692,7 @@ public class MyAuthenticationService {
                     userRepo.save(user);
                 ResponseCookie resetCookie = ResponseCookie.from("resetToken", "")
                     .httpOnly(true)
-                    .secure(false)      // true in production
+                    .secure(true)      // true in production
                     .path("/")
                     .maxAge(0)
                     .sameSite("Lax")
@@ -726,29 +734,29 @@ public class MyAuthenticationService {
         return false;
     }
 
+    @Transactional
     public ResponseEntity<?> setOauthPassword(HttpServletRequest request, String username) {
 
         Cookie[] cookies = request.getCookies();
-        String email = null;
+        String uuidKey = null;
         if (cookies != null){
             for (Cookie c: cookies){
                 if (c.getName().equals("oauth2Register")){
-                    email = c.getValue();
+                    uuidKey = c.getValue();
                     break;
                 }
             }
 
-            if (email != null){
-                String redisKey = "oauth2-register:" + email;
+            if (uuidKey != null){
+                String redisKey = "oauth2-register:" + uuidKey;
 
-                // String pfp = (String) template.opsForHash().get(redisKey, "pfp"); // this for later to set the profile of the user.
                 String provider = (String) template.opsForHash().get(redisKey, "provider");
+                String email = (String) template.opsForHash().get(redisKey, "email");
 
-                // if (email == null || pfp == null || provider == null) // the user in redis doesnt exist or expired, either way that session cookie is usless so just send 401 and even better remove that cookie.
-                if (email == null || provider == null) // the user in redis doesnt exist or expired, either way that session cookie is usless so just send 401 and even better remove that cookie.
+                if (uuidKey == null || provider == null || email == null) // the user in redis doesnt exist or expired, either way that session cookie is usless so just send 401 and even better remove that cookie.
                     return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Invalid request.");
                 
-                if (!userRepo.existsByUsername(username)){
+                if (!userRepo.existsByUsernameIgnoreCase(username)){
                     Users user = new Users();
                     Player player = new Player();
                     AccountStatus accountStatus = new AccountStatus();
@@ -772,7 +780,7 @@ public class MyAuthenticationService {
                     accountStatus.setBanned(false);
                     accountStatusRepo.save(accountStatus);
                     String token = jwtUtils.generateToken(user.getUserId());
-                    String refreshToken = jwtUtils.generateRefreshToken(username, false);
+                    String refreshToken = jwtUtils.generateRefreshToken(user.getUserId());
             
                     Tokens refresh = new Tokens();
                     refresh.setCreatedAt(jwtUtils.extractIssueDate(refreshToken));
@@ -785,7 +793,7 @@ public class MyAuthenticationService {
             
                     ResponseCookie accessCookie = ResponseCookie.from("accessToken", token)
                             .httpOnly(true)
-                            .secure(false)      // true in production (HTTPS)
+                            .secure(true)      // true in production (HTTPS)
                             .path("/")
                             .maxAge((jwtUtils.extractExpireDate(token).getTime() - System.currentTimeMillis()) / 1000)
                             .sameSite("Lax")
@@ -793,7 +801,7 @@ public class MyAuthenticationService {
                 
                     ResponseCookie refreshCookie = ResponseCookie.from("refreshToken", refreshToken)
                             .httpOnly(true)
-                            .secure(false)      // true in production
+                            .secure(true)      // true in production
                             .path("/")
                             .maxAge((jwtUtils.extractExpireDate(refreshToken).getTime() - System.currentTimeMillis()) / 1000)
                             .sameSite("Lax")
@@ -801,7 +809,7 @@ public class MyAuthenticationService {
 
                     ResponseCookie emailCookie = ResponseCookie.from("oauth2Register", "")
                             .httpOnly(true)
-                            .secure(false)      // true in production
+                            .secure(true)      // true in production
                             .path("/")
                             .maxAge(0)
                             .sameSite("Lax")
@@ -809,13 +817,11 @@ public class MyAuthenticationService {
 
                     ResponseCookie sessionCookie = ResponseCookie.from("JSESSIONID", "")
                             .httpOnly(true)
-                            .secure(false)      // true in production
+                            .secure(true)      // true in production
                             .path("/")
                             .maxAge(0)
                             .sameSite("Lax")
                             .build();
-
-                            System.out.println("i have secured the user and stored him, now returning the cookies...");
             
                     return ResponseEntity.status(HttpStatus.OK)
                         .header(HttpHeaders.SET_COOKIE, accessCookie.toString())
@@ -836,14 +842,13 @@ public class MyAuthenticationService {
         SecureRandom rand = new SecureRandom();
         int otpCode = 100000 + rand.nextInt(900000);
 
-        System.out.println("OTP = " + otpCode);
         String redisKey = "2fa-verification:" + email;
         template.opsForValue().getAndDelete(redisKey);
         template.opsForValue().getAndDelete("attempts:" + redisKey);
 
         // now i need to store it in redis so i can later compair it.
 
-        template.opsForValue().set(redisKey, String.valueOf(otpCode), Duration.ofMinutes(3));
+        template.opsForValue().set(redisKey, passwordEncoder.encode(String.valueOf(otpCode)), Duration.ofMinutes(3));
         template.opsForValue().set("attempts:" + redisKey, String.valueOf(0), Duration.ofMinutes(3));
         template.opsForValue().set("resend:" + redisKey, String.valueOf(0), Duration.ofMinutes(3));
 
@@ -925,14 +930,14 @@ public class MyAuthenticationService {
                     
                     if (otp == null)
                         return ResponseEntity.badRequest().body("otp expired");
-                    else if (otp.equals(String.valueOf(req.code()))){
+                    else if (passwordEncoder.matches(String.valueOf(req.code()), otp)){
                         template.opsForValue().getAndDelete(redisKey);
                         template.opsForValue().getAndDelete("attempts:" + redisKey);
                         // get the user id from the email to give to to the gen token method.
                         
                         // generate the jwt, store it in redis with a ttl to make it one time use, then return it.
                         String accessToken = jwtUtils.generateToken(user.getUserId());
-                        String refreshToken = jwtUtils.generateRefreshToken(user.getUsername(), false);
+                        String refreshToken = jwtUtils.generateRefreshToken(user.getUserId());
 
                         Tokens refresh = new Tokens();
                         refresh.setCreatedAt(jwtUtils.extractIssueDate(refreshToken));
@@ -945,21 +950,21 @@ public class MyAuthenticationService {
                         // make a cookie and return it.
                         ResponseCookie accessCookie = ResponseCookie.from("accessToken", accessToken)
                                 .httpOnly(true)
-                                .secure(false)      // true in production (HTTPS)
+                                .secure(true)      // true in production (HTTPS)
                                 .path("/")
                                 .maxAge((jwtUtils.extractExpireDate(accessToken).getTime() - System.currentTimeMillis()) / 1000)
                                 .sameSite("Lax")
                                 .build();
                         ResponseCookie refreshCookie = ResponseCookie.from("refreshToken", refreshToken)
                                 .httpOnly(true)
-                                .secure(false)      // true in production (HTTPS)
+                                .secure(true)      // true in production (HTTPS)
                                 .path("/")
                                 .maxAge((jwtUtils.extractExpireDate(refreshToken).getTime() - System.currentTimeMillis()) / 1000)
                                 .sameSite("Lax")
                                 .build();
                         ResponseCookie twoFaCookie = ResponseCookie.from("2faToken", "")
                                 .httpOnly(true)
-                                .secure(false)      // true in production (HTTPS)
+                                .secure(true)      // true in production (HTTPS)
                                 .path("/")
                                 .maxAge(0)
                                 .sameSite("Lax")
@@ -976,7 +981,7 @@ public class MyAuthenticationService {
                         .header(HttpHeaders.SET_COOKIE, twoFaCookie.toString())
                         .body(Map.of("setup", isSetUp, "twoFa", twoFa));
                     }
-                    else if (!otp.equals(String.valueOf(req.code()))){
+                    else if (!passwordEncoder.matches(String.valueOf(req.code()), otp)){
                         int attempts = Integer.parseInt(template.opsForValue().get("attempts:" + redisKey));
                         attempts++;
                         if (attempts > 3){
@@ -985,6 +990,7 @@ public class MyAuthenticationService {
                             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Too many attempt");
                         }else{
                             template.opsForValue().increment("attempts:" + redisKey);
+                            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("wrong otp code");
                         }
                     }
             }
@@ -1051,6 +1057,7 @@ public class MyAuthenticationService {
 
         Pageable userPage = PageRequest.of(pageNo, pageSize);
         if (searchFor != null && searchFor.length() > 0){
+            searchFor = searchFor.replaceAll("%", "!%").replaceAll("_", "!_");
             Page<PlayerRecord> users = userRepo.findPlayer(searchFor, sortBy, userPage);
 
             return ResponseEntity.status(200).body(users);

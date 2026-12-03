@@ -1,37 +1,20 @@
-import axios from "axios";
-import { useEffect, useState, useRef } from "react";
+import { useEffect } from "react";
 import { useWebsocket } from "../../../WebSocket/websocketContext";
 import { toast } from "sonner";
 import { useNavigate } from "react-router-dom";
-import { setWhitePlayer, setBlackPlayer, setUserName, setPlayerMessage, setIsBanned, setBlackElo, setWhiteElo } from "../../../store/playerStore";
-import { setBoard, setTime, useBoardStore } from "../../../store/boardStore";
+import { setWhitePlayer, setBlackPlayer, setUserName, setPlayerMessage, setIsBanned } from "../../../store/playerStore";
+import { setBoard, setTime } from "../../../store/boardStore";
 import drawDialog from "../dialog/drawDialog";
-import { setBaseTime, setGame, setGameMessage, setGameStatus, setSpectators, setWinner, useGameStore } from "../../../store/gameStore";
-import { resetStatus, setStatusMessage, setStatusStore, useStatusStore } from "../../../store/StatusStore";
-import { Chess } from "chess.js";
-import { isTrue, setBoardPosition, setGameSetting, useGameSettingStore } from "../../../store/gameSettingStore";
+import { setBaseTime, setGame, setGameMessage, setGameStatus, setSpectators, setWinner } from "../../../store/gameStore";
+import { resetStatus, setStatusStore } from "../../../store/StatusStore";
+import { isTrue, setBoardPosition, setGameSetting, setSqureStyle, useGameSettingStore } from "../../../store/gameSettingStore";
 import api from "../../AuthComponents/axiosInstance";
 
-
-const stat = {
-  status: "",
-  player: "", // "w" or "b"
-  time: "",
-  winner: "",
-};
-
 export default function useGame(gameId, gameType, endRef) {
-
-
   const { Websocket, connect, session } = useWebsocket();
+  const sound_effect = useGameSettingStore(state => state.sound_effect);
+
   const nav = useNavigate();
-  // const status = useStatusStore(state => state.status);
-  // const GameStatus = useGameStore(state => state.status);
-
-
-  // const fen = useBoardStore(state => state.fen);
-  // const whiteTime = useBoardStore(state => state.whiteTime);
-  // const blackTime = useBoardStore(state => state.blackTime);
 
 
   useEffect(() => {
@@ -77,6 +60,7 @@ export default function useGame(gameId, gameType, endRef) {
           blackTime: Number(response.data.btime),
           whiteTime: Number(response.data.wtime),
           go: response.data.moves?.length - 1 || -1,
+          turn: response.data?.fen.split(" ")[1]
         });
 
         const Wplayer = {
@@ -98,21 +82,9 @@ export default function useGame(gameId, gameType, endRef) {
           los: response.data.blose
         }
         if (Wplayer.isYou || Bplayer.isYou && response.data.status != "FINISHED") {
-          const mess = `winne ${Wplayer.isYou ? Wplayer.win : Bplayer.win} / draw ${Wplayer.isYou ? Wplayer.draw : Bplayer.draw} / los ${Wplayer.isYou ? Wplayer.los : Bplayer.los}`
+          const mess = `win ${Wplayer.isYou ? Wplayer.win : Bplayer.win} / draw ${Wplayer.isYou ? Wplayer.draw : Bplayer.draw} / lose ${Wplayer.isYou ? Wplayer.los : Bplayer.los}`
           setPlayerMessage(mess);
         }
-        // if (response.data.playerstatus === "disconnect") {
-
-        //   let newstat = {
-        //     player: response.data.player,
-        //     status: response.data.playerStatus,
-        //     time: response.data.playerTime,
-        //   };
-        //   setStatusStore(newstat);
-        //   localStorage.setItem("status", "disconnect");
-        //   localStorage.setItem("player", response.data.player);
-        //   localStorage.setItem("time", response.data.playerTime);
-        // }
 
         setWhitePlayer(Wplayer);
         setBlackPlayer(Bplayer);
@@ -128,7 +100,6 @@ export default function useGame(gameId, gameType, endRef) {
         const setting = await api.get(
           "/v1/game/setting"
         );
-        // const data = JSON.parse(setting.data);
 
         const data = setting.data;
 
@@ -138,20 +109,30 @@ export default function useGame(gameId, gameType, endRef) {
           auto_Queen: isTrue(data.autoQueen),
           sound_effects: isTrue(data.soundEffect),
           legalMoves: isTrue(data.legalMoves),
-          animation: isTrue(data.animation)
+          animation: isTrue(data.animation),
+          theme: Number(data.theme)
         })
+        if (Number(data.theme) === 1) {
+          setSqureStyle("#4B5A78", "#E8EBF0");
+        } else if (Number(data.theme) === 2) {
+          setSqureStyle("#769656", "#EEEED2");
+        } else if (Number(data.theme) === 3) {
+          setSqureStyle("#B7C0D8", "#E8EDF9");
+        } else if (Number(data.theme) === 4) {
+          setSqureStyle("#B8734C", "#EAD5B7");
+        } else if (Number(data.theme) === 5) {
+          setSqureStyle("#583E26", "#DDB88C")
+        } else {
+          setSqureStyle("#4B5A78", "#E8EBF0");
+        }
       }
       catch (e) {
-        // nav("/zisss");
-        console.log(e);
-
+        toast.error(e.message);
       }
     }
 
     const wait = async () => {
       try {
-        if (localStorage.getItem("status"))
-          setStatusStore("disconnect");
         await login();
         await settings();
       } catch (e) { }
@@ -177,18 +158,21 @@ export default function useGame(gameId, gameType, endRef) {
           setTime("black", body.btime);
           setTime("white", body.wtime);
 
-          localStorage.removeItem("time");
-          localStorage.removeItem("status");
-          localStorage.removeItem("player");
+          if (isTrue(sound_effect)) {
+            play("gameOver");
+          }
 
           endRef.current?.open
             ? endRef.current.close()
-            : endRef.current.show();
+            : endRef.current.showModal();
         }
         if (body.status == "DRAW") {
 
-          setGameStatus("FINISHED"); // old DRAW
+          setGameStatus("FINISHED");
           setGameMessage(body.message);
+          if (isTrue(sound_effect)) {
+            play("gameOver");
+          }
 
           localStorage.removeItem("time");
           localStorage.removeItem("status");
@@ -201,9 +185,6 @@ export default function useGame(gameId, gameType, endRef) {
             time: body.time,
           };
           setStatusStore(newstat);
-          // localStorage.setItem("status", body.status);
-          // localStorage.setItem("time", Date.now().toString());
-          // localStorage.setItem("player", body.player);
         }
         if (body.status == "connected" || body.status == "connect") {
           let newstat = {
@@ -226,12 +207,12 @@ export default function useGame(gameId, gameType, endRef) {
         }
         if (body.status === "ABORTED") {
           resetStatus();
-          // setStatusStore({
-          //   status: body.status,
-          //   message: body.message,
-          // });
           setGameStatus("ABORTED");
           setGameMessage(body.message);
+          
+          if (isTrue(sound_effect)) {
+            play("gameOver");
+          }
         }
         if (body.status == "PLAYING") {
           resetStatus();
@@ -258,6 +239,10 @@ export default function useGame(gameId, gameType, endRef) {
           setIsBanned(true);
           toast.error(body.message);
         }
+        if (body.status === "info") {
+          toast.info(body.message || "The request has been send it!");
+          return;
+        }
       }
     );
     return () => {
@@ -268,8 +253,4 @@ export default function useGame(gameId, gameType, endRef) {
     };
   }, [connect, gameId, gameType, session]);
 
-
-  // return ({
-  //     timeout
-  // })
 }

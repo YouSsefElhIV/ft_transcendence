@@ -10,6 +10,7 @@ import { AuthContext } from '../../contexts/AuthContext'
 import { ErrorContext } from '../../contexts/ErrorContext'
 import api from './axiosInstance'
 import { errorFunc } from '../functions/errorFunc'
+import { toast } from 'sonner'
 
 
 function VerifyEmail(props){
@@ -39,7 +40,7 @@ function VerifyEmail(props){
                 
             }catch(e){
                 if (axios.isAxiosError(e)) {
-                    if (e.response?.status === 400 && (e?.response?.data) === ("Invalid otp")){
+                    if (e.response?.status === 400 && (e?.response?.data) === ("Invalid/expired otp")){
                         setWrongOtp(true);
                         errorFunc("Invalid code", "The code entered is incorrect or expired, please try again or request a new code.", setErrorTitle, setErrorMessage, refTimer, setRefTimer)
                     }
@@ -52,7 +53,7 @@ function VerifyEmail(props){
                         errorFunc("Server unavailable", "Something went wrong Please try again later.", setErrorTitle, setErrorMessage, refTimer, setRefTimer)
                     }
                 } else {
-                    console.error(e);
+                    toast.error(e.message);
                 }
             }finally{
                 setLoading(false)
@@ -86,13 +87,12 @@ function VerifyEmail(props){
                         errorFunc("Server unavailable", "Something went wrong Please try again later.", setErrorTitle, setErrorMessage, refTimer, setRefTimer)
                     }
                 } else {
-                    console.error(e);
+                    toast.error(e.message);
                 }
             }finally{
                 setLoading(false)
             }
         }else if (type == "login"){
-            // 2fa flow
             setLoading(true)
             try{
                 const response = await api.post("/login/verify-otp",
@@ -118,11 +118,16 @@ function VerifyEmail(props){
                         setWrongOtp(true);
                         errorFunc("Too many attempt", "Too many incorrect attempts. Please request a new verification code.", setErrorTitle, setErrorMessage, refTimer, setRefTimer)
                     }
+                    else if (e.response?.status === 401){
+                        setOtpTimer(0);
+                        setWrongOtp(true);
+                        errorFunc("Session expired", "Please start over", setErrorTitle, setErrorMessage, refTimer, setRefTimer)
+                    }
                     else{
                         errorFunc("Server unavailable", "Something went wrong Please try again later.", setErrorTitle, setErrorMessage, refTimer, setRefTimer)
                     }
                 } else {
-                    console.error(e);
+                    toast.error(e.message);
                 }
             }finally{
                 setLoading(false)
@@ -173,7 +178,7 @@ function VerifyEmail(props){
                         errorFunc("Server unavailable", "Something went wrong Please try again later.", setErrorTitle, setErrorMessage, refTimer, setRefTimer)
                     }
                 } else {
-                    console.error(e);
+                    toast.error(e.message);
                 }
         }finally{
             setResendLoading(false)
@@ -212,7 +217,7 @@ function VerifyEmail(props){
                     setOtpTimer(response?.data?.otpExpiration)
                     setResendTimer(response?.data?.resendTimer - 60)
                 }catch(e){
-                    console.log(e)
+                    toast.error(e.message);
                 }
             }
 
@@ -254,6 +259,3 @@ function VerifyEmail(props){
 }
 
 export default VerifyEmail;
-
-// check the title so i can know what to do since thi component would work in 2 cases, to redirect to enter new password
-// and to redirect to the /set-up after registering.

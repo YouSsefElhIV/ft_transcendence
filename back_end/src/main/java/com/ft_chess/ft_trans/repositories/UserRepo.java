@@ -32,7 +32,13 @@ public interface UserRepo extends JpaRepository<Users, Long>{
 
     Users findFirstByUserId(Long userId);
 
+    Users findFirstByEmail(String email);
+
     Optional<Users> getUsersByEmail(String email);
+
+    Optional<Users> getUsersByUsernameIgnoreCase(String username);
+
+    boolean existsByUsernameIgnoreCase(String username);
 
     @Query("""
         select u.username, u.email, u.oauthProvider, u.role, p.joiningDate, a.isSetup, a.isBanned,
@@ -46,7 +52,7 @@ public interface UserRepo extends JpaRepository<Users, Long>{
         select u.username, u.email, u.oauthProvider, u.role, p.joiningDate, a.isSetup, a.isBanned,
         a.suspendTime, MAX(CASE when e.key.ratingType='rapid' then e.ratingValue END) AS rapidElo, MAX(CASE when e.key.ratingType='blitz' then e.ratingValue END) AS blitzElo,
         MAX(CASE when e.key.ratingType='bullet' then e.ratingValue END) AS bulletElo from Users u JOIN Player p on u.userId=p.playerId JOIN AccountStatus 
-        a on u.userId=a.accountId JOIN Elo e on u.userId=e.key.playerId where u.username LIKE CONCAT('%', :username, '%') ESCAPE '!'
+        a on u.userId=a.accountId JOIN Elo e on u.userId=e.key.playerId where LOWER(u.username) LIKE LOWER(CONCAT('%', :username, '%')) ESCAPE '!'
         GROUP BY u.username, u.email, u.oauthProvider, u.role, p.joiningDate, a.isSetup, a.isBanned, a.suspendTime
     """)
     Page<UserRecord> findUser(@Param("username") String searchFor, Pageable userPage);
@@ -71,7 +77,6 @@ public interface UserRepo extends JpaRepository<Users, Long>{
     @Query(value="""
      SELECT * from (
         SELECT u.username AS username,
-        u.image AS image,
         MAX(CASE WHEN e.rating_type = :ratingType
                  THEN e.rating_value END) AS elo,
         ROW_NUMBER() OVER (
@@ -80,15 +85,15 @@ public interface UserRepo extends JpaRepository<Users, Long>{
         ) AS rank
     FROM users u
     JOIN elo e ON u.user_id = e.player_id
-    GROUP BY u.user_id, u.username, u.image ) players_found
-    where players_found.username LIKE CONCAT('%', :username, '%') ESCAPE '!'
+    GROUP BY u.user_id, u.username ) players_found
+    where LOWER(players_found.username) LIKE LOWER(CONCAT('%', :username, '%')) ESCAPE '!'
     ORDER BY players_found.elo DESC
     """, 
         countQuery = """
         SELECT COUNT(DISTINCT u.user_id)
         FROM users u
         JOIN elo e ON u.user_id = e.player_id
-        WHERE u.username LIKE CONCAT('%', :username, '%') ESCAPE '!'
+        WHERE LOWER(u.username) LIKE LOWER(CONCAT('%', :username, '%')) ESCAPE '!'
         """,
         nativeQuery=true)
     Page<PlayerRecord> findPlayer(@Param("username") String searchFor, @Param("ratingType") String ratingType, Pageable userPage);
@@ -122,7 +127,7 @@ public interface UserRepo extends JpaRepository<Users, Long>{
             CASE WHEN white_id=:userId THEN white_elo ELSE black_elo END AS playerElo,
             CASE WHEN white_id=:userId THEN black_elo ELSE white_elo END AS opponentElo
             from games g
-            JOIN users u ON (g.white_id=u.user_id OR black_id=u.user_id)
+            JOIN users u ON (g.white_id=:userId OR g.black_id=:userId)
             WHERE ((:gameResult='all' OR 
                 ((g.white_id=:userId AND :gameResult='win' AND g.result='white win') OR (g.black_id=:userId AND :gameResult='win' AND g.result='black win')
                 OR (g.white_id=:userId AND :gameResult='lost' AND g.result='black win') OR (g.black_id=:userId AND :gameResult='lost' AND g.result='white win')
@@ -163,7 +168,7 @@ public interface UserRepo extends JpaRepository<Users, Long>{
     Page<GamesRecord> getAllPlayersGameWithSorting(@Param("userId") Long userId, @Param("gameMode") String gameMode, @Param("gameResult") String gameResult, Pageable page );
 
 
-    @Query("SELECT u.username FROM Users u WHERE u.username LIKE CONCAT(:search, '%')")
+    @Query("SELECT u.username FROM Users u WHERE LOWER(u.username) LIKE LOWER(CONCAT(:search, '%')) ESCAPE '!'")
     List<String> SearchByUsername(@Param("search") String search);
 
 

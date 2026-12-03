@@ -6,27 +6,26 @@ rm -rif /etc/nginx/sites-available/default /etc/nginx/sites-enabled/default
 ln -s /etc/nginx/sites-available/2Chess.conf /etc/nginx/sites-enabled/2Chess.conf
 
 cat > /etc/nginx/sites-available/2Chess.conf << EOF 
+
 map \$http_upgrade \$connection_upgrade {
     default upgrade;
     ""      close;
 }
 
-map \$request_method \$target {
-    POST    "http://spring:8080";
-    default "http://spring:8080";
-    # default "http://react:5173";
+map \$http_x_forwarded_host \$forwarded_port {
+    default "";
+    "" 4343;
 }
 
 server {
-    # listen 443 ssl;
-    listen 80;
+    listen 443 ssl;
     server_name www.$DOMAIN_NAME $DOMAIN_NAME localhost;
 
     client_max_body_size 6M;
 
 
-    # ssl_certificate /etc/ssl/certs/nginx-selfsigned.crt;
-    # ssl_certificate_key /etc/ssl/private/nginx-selfsigned.key;
+    ssl_certificate /etc/ssl/certs/nginx-selfsigned.crt;
+    ssl_certificate_key /etc/ssl/private/nginx-selfsigned.key;
 
 
     resolver 127.0.0.11;
@@ -36,68 +35,12 @@ server {
     proxy_set_header X-Forwarded-For \$proxy_add_x_forwarded_for;
     proxy_set_header X-Forwarded-Proto \$scheme;
 
-
-
-    # location ~ ^/(api|verify|register|refresh|forgot|otp-status|reset|verify-reset|ws)(/|$) {
-
-    # location / {
-    #     proxy_pass http://react:5173;
-    # }
-
     location / {
-        proxy_pass http://spring:8080;
+        proxy_pass http://react:5173;
     }
-
-    location /login {
-        proxy_pass \$target\$request_uri;
-    }
-
-    location /login/ {
-        proxy_pass http://spring:8080;
-    }
-
-    location /oauth2 {
-        proxy_pass http://spring:8080;
-
-    }
-
     location /api {
         proxy_pass http://spring:8080;
-    }
-
-    location /verify {
-        proxy_pass http://spring:8080;
-    }
-
-    location /logout {
-        proxy_pass http://spring:8080;
-    }
-
-    location /register {
-        proxy_pass http://spring:8080;
-    }
-
-    location /refresh {
-        proxy_pass http://spring:8080;
-    }
-
-    location /forgot {
-        proxy_pass http://spring:8080;
-    }
-
-    location /otp-status {
-        proxy_pass http://spring:8080;
-    }
-
-    location /reset {
-        proxy_pass http://spring:8080;
-    }
-
-    location /verify-reset {
-        proxy_pass http://spring:8080;
-    }
-
-    
+    }    
 
     location /ws {
         proxy_http_version 1.1;
@@ -112,16 +55,38 @@ server {
         proxy_pass http://spring:8080;
     }
 
+    location /oauth2/authorization {
+        proxy_http_version 1.1;
+        proxy_set_header Host \$http_host;
+        proxy_set_header X-Real-IP \$remote_addr;
+        proxy_set_header X-Forwarded-For \$proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto \$scheme;
+        proxy_set_header X-Forwarded-Port \$forwarded_port;
+
+
+        proxy_pass http://spring:8080;
+    }
+    location /login/oauth2 {
+        proxy_http_version 1.1;
+        proxy_set_header Host \$http_host;
+        proxy_set_header X-Real-IP \$remote_addr;
+        proxy_set_header X-Forwarded-For \$proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto \$scheme;
+        proxy_set_header X-Forwarded-Port \$forwarded_port;
+
+        proxy_pass http://spring:8080;
+    }
+
 
 }
 
-# server {
-#     listen 80;
-#     server_name www.$DOMAIN_NAME $DOMAIN_NAME localhost;
+server {
+    listen 80;
+    server_name www.$DOMAIN_NAME $DOMAIN_NAME localhost;
 
-#     return 301 https://\$host:4343\$request_uri;
+    return 301 https://\$host:4343\$request_uri;
     
-# }
+}
 EOF
 
 nginx -t

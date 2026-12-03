@@ -8,7 +8,7 @@ import SingleUser from "./SingleUser"
 
 
 
-export default function UserRow ( { loading, users, setSuccessMessage, getPlayers } ){
+export default function UserRow ( { loading, users, getPlayers } ){
 
     const [ nameTodelete, setNameTodelete ] = useState("")
 
@@ -20,8 +20,8 @@ export default function UserRow ( { loading, users, setSuccessMessage, getPlayer
                         No user found
                     </div>
                 : users.map( (currUser) =>  (
-                    <SingleUser key={currUser.email} currUser={currUser} setSuccessMessage={setSuccessMessage} 
-                    getPlayers={getPlayers} users={users} nameTodelete={ nameTodelete } setNameTodelete={ setNameTodelete }  />
+                    <SingleUser key={currUser.email} currUser={currUser} getPlayers={getPlayers} users={users}
+                    nameTodelete={ nameTodelete } setNameTodelete={ setNameTodelete }  />
                 ))
             }
         </>

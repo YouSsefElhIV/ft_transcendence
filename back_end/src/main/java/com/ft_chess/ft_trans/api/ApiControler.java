@@ -1,28 +1,26 @@
 package com.ft_chess.ft_trans.api;
 
-import com.ft_chess.ft_trans.exceptions.GlobalExceptioonHandler;
 import com.ft_chess.ft_trans.repositories.ChatRepo;
 import com.ft_chess.ft_trans.repositories.EloRepo;
 import com.ft_chess.ft_trans.repositories.FriendsRepo;
 import com.ft_chess.ft_trans.repositories.GameRepo;
-import com.ft_chess.ft_trans.repositories.MoveRepository;
 import com.ft_chess.ft_trans.repositories.NotificationRepo;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import com.ft_chess.ft_trans.records.PlayerRecord;
 
-import com.fasterxml.jackson.databind.cfg.MapperBuilder;
 import com.ft_chess.ft_trans.config.AuthenticationConfig.JwtUtils;
 import com.ft_chess.ft_trans.entities.Chat;
 import com.ft_chess.ft_trans.entities.Elo;
 import com.ft_chess.ft_trans.entities.Friends;
 import com.ft_chess.ft_trans.entities.Games;
-import com.ft_chess.ft_trans.entities.Moves;
 import com.ft_chess.ft_trans.entities.Notification;
 import com.ft_chess.ft_trans.entities.Users;
 import com.ft_chess.ft_trans.repositories.UserRepo;
-import com.ft_chess.ft_trans.services.AdminService;
+import com.ft_chess.ft_trans.services.MyAuthenticationService;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
 
-import jakarta.websocket.server.PathParam;
 import lombok.AllArgsConstructor;
 
 import java.util.ArrayList;
@@ -31,14 +29,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
-import org.apache.commons.lang3.ObjectUtils.Null;
-// import org.springframework.boot.autoconfigure.data.web.SpringDataWebProperties.Pageable;
 import org.springframework.data.domain.Pageable;
-// import org.springframework.data.domain.PageRequest;
-import org.springframework.boot.autoconfigure.security.SecurityProperties.User;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
-import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CookieValue;
@@ -53,7 +46,6 @@ import org.springframework.web.bind.annotation.RequestParam;
 @RequestMapping("/api/v1/")
 public class ApiControler {
 
-    private final GlobalExceptioonHandler globalExceptioonHandler;
     private final ChatRepo chatRepo;
     private final FriendsRepo friendsRepo;
     private final GameRepo gameRepo;
@@ -62,19 +54,17 @@ public class ApiControler {
     private final UserRepo userRepo;
     private final JwtUtils jwt;
     private final StringRedisTemplate redis;
-    private final MoveRepository moveRepo;
-    private final AdminService adminService;
+    MyAuthenticationService myAuthenticationService;
 
     @PostMapping("/search")
-    public ResponseEntity<List<String>> postMethodName(@RequestBody Map<String, String> entity) {
-        // TODO: process POST request
+    public ResponseEntity<List<String>> searchApi(@RequestBody Map<String, String> entity) {
 
         String query = entity.getOrDefault("query", "");
 
         if (query.trim().isEmpty())
             return ResponseEntity.ok(new ArrayList<>());
 
-        String filterQuery = query.trim().replace("%", "");
+        String filterQuery = query.trim().replaceAll("%", "").replaceAll("_", "!_");
 
         if (filterQuery.isEmpty())
             return ResponseEntity.ok(new ArrayList<>());
@@ -83,9 +73,6 @@ public class ApiControler {
 
         return ResponseEntity.ok(res);
 
-        // if (res.isEmpty())
-
-        // return ResponseEntity.status(200).body(res);
     }
 
     @GetMapping("/notification")
@@ -136,7 +123,7 @@ public class ApiControler {
     }
 
     @GetMapping("/user")
-    public Object getMethodName(@CookieValue("accessToken") String cookie) {
+    public Object getHome(@CookieValue("accessToken") String cookie) {
 
         try {
             Long userId = jwt.extractUserId(cookie);
@@ -144,9 +131,10 @@ public class ApiControler {
             String OnlineKey = "Online:Players";
 
             Users user = userRepo.findFirstByUserId(userId);
+            if (user == null)
+                return ResponseEntity.badRequest().build();
 
             String username = user.getUsername();
-            String image = user.getImage();
             Elo rapid = eloRepo.findByKeyPlayerIdAndKeyRatingType(userId, "rapid")
                     .orElseThrow(() -> new Exception("No elo in Rapid"));
             Elo bullet = eloRepo.findByKeyPlayerIdAndKeyRatingType(userId, "bullet")
@@ -157,33 +145,10 @@ public class ApiControler {
             List<Games> allWhiteGames = gameRepo.findByWhiteId(userId);
             String matchMaking = null;
 
-            ResponseEntity<?> leaderBoard = adminService.getUsers(0, 5, "username", null, "DESC");
-
-            // if (redis.opsForZSet().score("Matchmaking:rapid", userId.toString()) != null)
-            // matchMaking = "rapid";
-            // else if (redis.opsForZSet().score("Matchmaking:bullet", userId.toString()) !=
-            // null)
-            // matchMaking = "bullet";
-            // else if (redis.opsForZSet().score("Matchmaking:blitz", userId.toString()) !=
-            // null)
-            // matchMaking = "blitz";
-
-            // List<Elo> leaderBord = eloRepo.findAllOrderByRatingValue();
-            // List<Map<String, Object>> leaderBordList = new ArrayList<>();
-
-            // if (leaderBord != null && !leaderBord.isEmpty()) {
-            // int i = 0;
-            // for (Elo board : leaderBord) {
-            // if (i >= 5)
-            // break ;
-            // Map<String, Object> one = new HashMap<>();
-            // Users user1 = userRepo.findFirstByUserId(board.getKey().getPlayerId());
-            // one.put("user", user1.getUsername());
-            // one.put("rating", board.getRatingValue());
-            // leaderBordList.add(one);
-            // i++;
-            // }
-            // }
+            Pageable userPage = PageRequest.of(0, 5);
+            Page<PlayerRecord> users = userRepo.findAllPlayers("rapid", userPage);
+            if (users == null)
+                return ResponseEntity.badRequest().build();
 
             for (String mode : List.of("rapid", "bullet", "blitz")) {
                 if (redis.opsForZSet().score("Matchmaking:" + mode, userId.toString()) != null) {
@@ -191,8 +156,6 @@ public class ApiControler {
                     break;
                 }
             }
-
-            // Start fitching some random games to watch it !!!!!!!
 
             List<Games> allPlayingGames = gameRepo.findAllByStatus("PLAYING");
             Long OnlinePlayers = redis.opsForZSet().size(OnlineKey);
@@ -202,15 +165,10 @@ public class ApiControler {
                 for (Games playedGame : allPlayingGames) {
                     if (i >= 4)
                         break;
-                    // List<Moves> moves =
-                    // moveRepo.findByGameIdOrderByMoveId(playedGame.getGameId());
-                    // if (moves != null && !moves.isEmpty()) {
-
-                    // }
                     Map<String, Object> game = new HashMap<>();
                     game.put("id", playedGame.getGameId());
                     game.put("type", playedGame.getGameType());
-                    // game.put("fen", )
+                    
                     randomGames.add(game);
                     i++;
                 }
@@ -219,15 +177,14 @@ public class ApiControler {
             Map<String, Object> res = new HashMap<>();
 
             res.put("username", username);
-            res.put("image", image);
             res.put("rapid", String.valueOf(rapid.getRatingValue()));
             res.put("bullet", String.valueOf(bullet.getRatingValue()));
             res.put("blitz", String.valueOf(blitz.getRatingValue()));
             res.put("totalGames", String.valueOf(allBlackGames.size() + allWhiteGames.size()));
             res.put("matchMaking", matchMaking);
             res.put("playedGames", randomGames);
-            res.put("online", OnlinePlayers);
-            res.put("leader", leaderBoard.getBody());
+            res.put("online", OnlinePlayers > 0 ? OnlinePlayers : 1);
+            res.put("leader", users.getContent());
 
             return ResponseEntity.ok(res);
         } catch (Exception e) {
@@ -255,7 +212,7 @@ public class ApiControler {
                     Long id = chat.getId();
                     Optional<Chat> chatOrders = chatRepo.findFirstByRoomIdAndTypeOrderByTimeDesc(id, "friends");
                     String lastMessage = "No Messages";
-                    String time = null;
+                    String time = chat.getUpdateAt().toString();
                     Long friendId = chat.getSenderId().equals(userId) ? chat.getRecieverId() : chat.getSenderId();
                     boolean block = chat.getStatus().equals("block");
                     if (chatOrders != null && !chatOrders.isEmpty() && chatOrders.isPresent()) {
@@ -264,13 +221,12 @@ public class ApiControler {
                         time = lastChat.getTime().toString();
                     }
 
-                    // now I need to test this in front end and see the result ??????
+                    
 
                     object.put("id", id);
                     object.put("message", lastMessage);
                     object.put("time", time);
                     Users friend = userRepo.findFirstByUserId(friendId);
-                    object.put("image", friend != null ? friend.getImage() : null);
                     object.put("username", friend != null ? friend.getUsername() : "Unknown");
                     object.put("black", block);
 
@@ -286,15 +242,15 @@ public class ApiControler {
 
             return ResponseEntity.noContent().build();
         } catch (Exception e) {
-
-            return ResponseEntity.badRequest().build();
+            e.printStackTrace();
+            return ResponseEntity.status(400).body("Something is Wrong in your Request");
 
         }
 
     }
 
     @GetMapping("/messages/{id}")
-    public Object getMethodName(@RequestParam(defaultValue = "0") Integer page, @PathVariable Long id,
+    public Object getMessagesForUser(@RequestParam(defaultValue = "0") @Min(0) @Max(10000) Integer page, @PathVariable @Min(0) @Max(10000) Long id,
             @CookieValue("accessToken") String cookie) {
 
         try {
@@ -314,12 +270,12 @@ public class ApiControler {
                     Map<String, Object> newChat = new HashMap<>();
                     Users sender = userRepo.findFirstByUserId(chat.getSenderId());
                     Users resever = userRepo.findFirstByUserId(chat.getReceiverId());
+                    if (sender == null || resever == null)
+                        continue ;
                     newChat.put("senderId", chat.getSenderId());
                     newChat.put("sender", sender.getUsername());
-                    newChat.put("senderImage", sender.getImage());
                     newChat.put("receiverId", resever.getUserId());
                     newChat.put("receiver", resever.getUsername());
-                    newChat.put("receiverImage", resever.getImage());
                     newChat.put("time", chat.getTime());
                     newChat.put("message", chat.getMessage());
                     add.add(newChat);
@@ -332,10 +288,23 @@ public class ApiControler {
             }
 
         } catch (Exception e) {
-            return ResponseEntity.badRequest().build();
+            return ResponseEntity.status(400).body("Something is Wrong in your Request");
         }
-
-        return new String();
+        return ResponseEntity.noContent().build();
     }
+
+    @GetMapping("/notification/unread")
+    public Object getUnReadNotification(@CookieValue("accessToken") String cookie) {
+
+        Long userId = jwt.extractUserId(cookie);
+
+        try {
+            List<Notification> allUnRead = notificationRepo.findAllUnReadNotificationsByPlayerId(userId);
+            return ResponseEntity.ok().body(allUnRead.size());
+        } catch (Exception e) {
+            return ResponseEntity.status(400).body("Something is Wrong in your Request");
+        }
+    }
+    
 
 }

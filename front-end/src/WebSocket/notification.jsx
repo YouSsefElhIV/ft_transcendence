@@ -2,16 +2,15 @@ import { useEffect } from "react";
 import { useWebsocket } from "./websocketContext";
 import { toast } from "sonner";
 import { addSizeOfNotification, setCancelChallenge, setNotificationType } from "../store/notificationStore";
-import { play } from "../utils/audio";
-import { isTrue, useGameSettingStore } from "../store/gameSettingStore";
 import api from "../components/AuthComponents/axiosInstance";
 import { setFriendStatus } from "../store/friendsStore";
+import { useNavigate } from "react-router-dom";
 
 
-export function Notification() {
+export function Notification({ setAuthenticated }) {
 
     const { Websocket, connect, session } = useWebsocket();
-    const sound_effects = useGameSettingStore(state => state.sound_effects);
+    const nav = useNavigate();
 
     function autoCancel(body) {
         Websocket.publish("/app/notification", {
@@ -38,23 +37,26 @@ export function Notification() {
             return;
 
         const sub = Websocket.subscribe("/private/topic/notification", (msg) => {
-            // console.log(JSON.parse(msg.body));
             const body = JSON.parse(msg.body);
             setNotificationType(body.type);
-            addSizeOfNotification();
-            if (isTrue(sound_effects))
-                play("notificaion");
             if (body.type === "match") {
-                toast(body.user + " send you a challeng !", {
+                addSizeOfNotification();
+                const toastId = toast(body.user + " send you a challeng !", {
                     position: "top-center", action: {
                         label: "Accept",
-                        onClick: () => accept(body)
+                        onClick: () => {
+                            accept(body);
+                            toast.dismiss(toastId);
+                        }
                     },
                     cancel: {
                         label: "Cancel",
-                        onClick: () => autoCancel(body)
+                        onClick: () => {
+                            autoCancel(body);
+                            toast.dismiss(toastId);
+                        }
                     },
-                    duration: 50000,
+                    duration: 5000,
                     onAutoClose: () => {
                         Websocket.publish("/app/notification", {
                             type: "reject",
@@ -70,23 +72,51 @@ export function Notification() {
                 setCancelChallenge(true);
             }
             else if (body.type === "removeFriend") {
-                toast.success("You and " + body.user + " are no longer friends");
+                addSizeOfNotification();
+                toast.info(body.message || "Some Error happend!");
                 setFriendStatus(body.user, "NOT");
             }
             else if (body.type === "addFriend") {
-                toast.success("You and " + body.user + " are friends now!");
+                addSizeOfNotification();
+                toast.info(body.message || "Some Error happend!");
+                setFriendStatus(body.user, "Friends");
+            }
+            else if (body.type === "unblock") {
+                addSizeOfNotification();
+                toast.info(body.message || "Some Error happend!");
                 setFriendStatus(body.user, "Friends");
             }
             else if (body.type === "rejectFriend") {
-                toast.error(body.user + " reject your request");
+                addSizeOfNotification();
+                toast.info(body.message || "Some Error happend!");
                 setFriendStatus(body.user, "NOT");
+            } else if (body.type === "unblock") {
+                addSizeOfNotification();
+                toast.info(body.message || "You have unblocked some user.");
+                return;
+            } else if (body.type === "message") {
+                addSizeOfNotification();
+                toast.info(body.message || "You have new message !");
+                return;
+
+            } else if (body.type === "Block") {
+                addSizeOfNotification();
+                toast.info(body.message || "Some Error happend!");
             }
             if (body.status === "RETRY") {
                 toast.warning("Move rejected, please retry");
                 return;
             }
+            else if (body.status === "band") {
+                toast.error(body.message || "You have been banned!");
+                setAuthenticated(false);
+                nav('/login');
+                return;
+            } else if (body.status === "Accept") {
+                toast.success(body.message || "Your request has been sent.");
+            }
             else if (body.state === "Error") {
-                toast.error(body.message ? body.message : "Error, pls waite and try again !");
+                toast.error(body.message || "Error, pls waite and try again !");
                 return;
             }
             if (body.status === "Not acceptable") {
@@ -94,10 +124,11 @@ export function Notification() {
                 return;
             }
             if (body.status === "Error") {
-                toast.error(body.message || body.Message || "Something went wrong");
+                toast.error(body.message || "Something went wrong");
                 return;
             }
             if (body.type === "friendRequest") {
+                addSizeOfNotification();
                 setFriendStatus(body.user, "pending");
                 toast.info(body.user + " send you a friends Request", {
                     action: {
@@ -138,6 +169,7 @@ export function Notification() {
                     }
                 })
             } else if (body.type === "challengeRejected") {
+                addSizeOfNotification();
                 toast.error("The game is rejected !, One of players is already in game");
             }
         });

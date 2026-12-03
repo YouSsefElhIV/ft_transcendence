@@ -7,13 +7,13 @@ import axios from 'axios';
 import api from './axiosInstance'
 import { AuthContext } from '../../contexts/AuthContext';
 import ErrorPopUp from '../admin-dashboard/ErrorPopUp';
+import { toast } from 'sonner';
 
 
 function LevelInit(){
 
     const [level, setLevel] = useState(5);
-    const { authenticated, setup, setSetup, setAuthenticated, twoFa } = useContext(AuthContext)
-    const nav = useNavigate()
+    const { authenticated, setup, setSetup, setAuthenticated } = useContext(AuthContext)
 
     const setUpAccount = async () => {
         try{
@@ -27,10 +27,9 @@ function LevelInit(){
             if (axios.isAxiosError(e)){
                 if (e.response?.status === 401)
                     setAuthenticated(false)
-                // errorFunc("Invalid request", "The request failed, please try again later.")
             }
             else{
-                console.log(e);
+                toast.error(e.message);
             }
         }
     }

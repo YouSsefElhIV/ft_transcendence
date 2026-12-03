@@ -44,16 +44,22 @@ function NewPasswordCard(){
                 setReseting(false)
                 setAuthenticated(false)
                 nav("/login")
-    
+                
             }catch(e){
-                console.log(e);
-                if (e?.response?.status === 401){
-                    errorFunc("Invalid or expired token", "Your password reset session is invalid or has expired. Please request a new reset link.")
+                if (e?.response?.status === 400 && e?.response?.data === "We couldn't complete your password reset. Please try signing in using your available sign-in method."){
+                    errorFunc("Invalid request", "We couldn't complete your password reset. Please try signing in using your available sign-in method.", setErrorTitle, setErrorMessage, timer, setTimer);
+                    setAuthenticated(false)
+                    setReseting(false)
+                    nav("/login")
+                }
+                else if (e?.response?.status === 401){
+                    errorFunc("Invalid or expired token", "Your password reset session is invalid or has expired. Please request a new reset link.", setErrorTitle, setErrorMessage, timer, setTimer)
+                    setAuthenticated(false)
                     setReseting(false)
                     nav("/login")
                 }
                 else
-                    errorFunc("Server unavailable", "Something went wrong Please try again later.")
+                    errorFunc("Server unavailable", "Something went wrong Please try again later.", setErrorTitle, setErrorMessage, timer, setTimer)
             }
         }
     }

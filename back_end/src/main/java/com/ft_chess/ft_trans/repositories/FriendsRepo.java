@@ -26,8 +26,6 @@ public interface FriendsRepo extends JpaRepository<Friends, Long> {
   Page<Friends> findAllFriendsForUser(
       @Param("id") Long id, Pageable page);
 
-  // Friends findFirstById(Long id);
-
   @Query("""
         SELECT f FROM Friends f WHERE (f.senderId = :userid OR f.recieverId = :userid) AND f.status = :status
       """)

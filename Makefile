@@ -1,8 +1,7 @@
-all: build up
+all: clean build up
 
 build:
 	mkdir -p $(HOME)/data/db
-	mkdir -p $(HOME)/data/logs
 	mkdir -p $(HOME)/data/images
 	docker compose -f ./docker-compose.yml build
 

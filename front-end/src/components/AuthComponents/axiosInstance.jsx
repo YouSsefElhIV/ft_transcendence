@@ -1,12 +1,10 @@
 import axios from 'axios'
 import { useNavigate } from 'react-router-dom';
 import { useContext } from 'react';
-
-// const nav = useNavigate();
+import { toast } from 'sonner';
 
 const api = axios.create({
-    // baseURL: '/',
-    baseURL: 'http://localhost:8080/api', // in prodaction replace it with /
+    baseURL: `${window.location.protocol}//${window.location.host}/api`,
     withCredentials: true,
 })
 
@@ -15,7 +13,7 @@ api.interceptors.response.use(response => { return response },
 
         const failSafe = error?.config
 
-        if (error?.response?.status === 401 && failSafe && !failSafe.retryRequest && !error.config?.url.includes("/login") &&
+        if (error?.response?.status === 401 && error?.response?.data !== "Unauthorized login attempt" && failSafe && !failSafe.retryRequest && !error.config?.url.includes("/login") &&
             !error.config?.url.includes("/register") && !error.config?.url.includes("/refresh")
             && !error.config?.url.includes("/forgot") && !error.config?.url.includes("otp-status")
             && !error.config?.url.includes("/reset") && !error.config?.url.includes("/verify-reset")

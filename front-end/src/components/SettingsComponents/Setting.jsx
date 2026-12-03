@@ -8,6 +8,7 @@ import GeneralSettings from "./GeneralSettings";
 import ProfileSettings from "./ProfileSettings";
 import GameSettings from "./GameSettings";
 import api from "../AuthComponents/axiosInstance";
+import { toast } from "sonner";
 
 
 
@@ -26,7 +27,7 @@ export default function Setting ( ){
                 setIsOauth2Account(response?.data?.isOauth2Account)
     
             }catch(e){
-                console.log(e)
+                toast.error(e.message);
             }
         }
 
@@ -35,7 +36,7 @@ export default function Setting ( ){
 
     return (
         <>
-            <div className="flex w-[80%] h-full m-3 rounded-md border-border_color border-[1px] p-3 bg-primary">
+            <div className="flex sm:w-[80%] w-full h-full m-3 rounded-md border-border_color border-[1px] p-3 bg-primary">
                 <div className={`w-[20%] pt-4 border-r-[1px] border-border_color`}>
                     <SettingsTabs title="Profile settings" tabSelected={tabSelected} setTabSelected={setTabSelected} icon={User} />
                     { !isOauth2Account && <SettingsTabs title="General settings" tabSelected={tabSelected} setTabSelected={setTabSelected} icon={Settings} />}
@@ -45,9 +46,9 @@ export default function Setting ( ){
                 <div className="flex w-[80%] flex-col">
                     <div className={`w-full min-w-[200px] m-2 p-2 border-b-[1px] border-border_color`}>
                         <CardTitle title={tabSelected} ></CardTitle>
-                        {tabSelected === "Profile settings" && <h1 className={`text-text_secondary font-semibold mb:2 lg:mb-5 flex justify-start text-[clamp(10px,1vw,15px)] ml-1`}>Update your profile data</h1>}
-                        {tabSelected === "General settings" && !isOauth2Account && <h1 className={`text-text_secondary font-semibold mb:2 lg:mb-5 flex justify-start text-[clamp(10px,1vw,15px)] ml-1`}>Update your general settings</h1>}
-                        {tabSelected === "Game settings" && <h1 className={`text-text_secondary font-semibold mb:2 lg:mb-5 flex justify-start text-[clamp(10px,1vw,15px)] ml-1`}>Update your game settings for a smooth game</h1>}
+                        {tabSelected === "Profile settings" && <h1 className={`text-text_secondary font-semibold mb:2 lg:mb-5 flex justify-start text-[14px] ml-1`}>Update your profile data</h1>}
+                        {tabSelected === "General settings" && !isOauth2Account && <h1 className={`text-text_secondary font-semibold mb:2 lg:mb-5 flex justify-start text-[14px] ml-1`}>Update your general settings</h1>}
+                        {tabSelected === "Game settings" && <h1 className={`text-text_secondary font-semibold mb:2 lg:mb-5 flex justify-start text-[14px] ml-1`}>Update your game settings for a smooth game</h1>}
                     </div>
                     <div className="flex-1">
                         {tabSelected === "Profile settings" && <ProfileSettings />}

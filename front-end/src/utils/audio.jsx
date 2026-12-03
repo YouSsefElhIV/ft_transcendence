@@ -26,6 +26,6 @@ export const play = (sound) => {
     if (sound) {
         const effect = audio[sound];
         effect.currentTime = 0;
-        effect.play().catch((e) => console.log("Error in playing audio!!! " + e));
+        effect.play().catch(() => {});
     }
 }

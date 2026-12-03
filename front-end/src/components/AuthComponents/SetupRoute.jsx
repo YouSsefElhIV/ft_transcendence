@@ -6,11 +6,13 @@ import { useContext } from 'react';
 
 function SetupRoute(){
 
-    const { authenticated, setup, twoFa } = useContext(AuthContext)
+    const { authenticated, setup, twoFa, reseting } = useContext(AuthContext)
 
 
     if (twoFa)
         return <Navigate to="/login/verify" />
+    if (reseting)
+        return <Navigate to="/reset" />
     if (!authenticated)
         return <Navigate to="/login" />
     if (authenticated && setup)

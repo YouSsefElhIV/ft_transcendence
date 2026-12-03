@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 
-export const useGameStore = create((set) => ({
+export const useGameStore = create(() => ({
     id: 0,
     gameType: "",
     time: "",
@@ -9,8 +9,8 @@ export const useGameStore = create((set) => ({
     spectators: 0,
     player: "",
     message: "",
-    baseTime: 0, // sec
-    additionTime: 0, // sec
+    baseTime: 0,
+    additionTime: 0,
 
 }))
 
@@ -36,7 +36,7 @@ export function setGameMessage(msg) {
 
 export function setBaseTime(min, sec) {
     useGameStore.setState({
-        baseTime: min, // sec
-        additionTime: sec, // sec
+        baseTime: min,
+        additionTime: sec,
     })
 }

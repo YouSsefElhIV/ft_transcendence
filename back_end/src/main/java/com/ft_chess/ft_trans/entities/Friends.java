@@ -10,6 +10,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import lombok.Getter;
 import lombok.Setter;
+import org.hibernate.annotations.UpdateTimestamp;
 
 @Entity
 @Getter 
@@ -31,6 +32,7 @@ public class Friends  {
     private String status;
 
     @Column (name = "update_at")
+    @UpdateTimestamp
     private Timestamp updateAt;
 
     @Column (name="who_block")

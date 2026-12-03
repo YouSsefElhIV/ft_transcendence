@@ -5,6 +5,7 @@ import SearchBar from "../admin-dashboard/SearchBar";
 import { useEffect, useState } from "react";
 import PaginationButtons from "../admin-dashboard/PaginationButtons";
 import api from "../AuthComponents/axiosInstance";
+import { toast } from "sonner";
 
 
 export default function FriendsTab( { username } ){
@@ -35,7 +36,7 @@ export default function FriendsTab( { username } ){
                     setCurrPage(response?.data?.number)
 
             }catch(e){
-                console.log(e)
+                toast.error(e.message);
             }
 
         }
