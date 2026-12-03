@@ -6,6 +6,7 @@ import org.springframework.transaction.annotation.Transactional;
 import com.ft_chess.ft_trans.entities.Friends;
 import com.ft_chess.ft_trans.repositories.FriendsRepo;
 import com.ft_chess.ft_trans.repositories.UserRepo;
+import com.ft_chess.ft_trans.entities.Users;
 
 import lombok.AllArgsConstructor;
 
@@ -204,7 +205,13 @@ public class MatchmakingService {
                 Long baseTimeMills = Long.parseLong(split[1]);
                 Long additionTimeMills = Long.parseLong(split[2]);
                 playerId = split[0];
-                String email = userRepo.findFirstByUserId(Long.parseLong(playerId)).getEmail();
+                Users u = userRepo.findFirstByUserId(Long.parseLong(playerId));
+                if (u == null) {
+                    redisClient.opsForZSet().remove("Matchmaking:bullet", key);
+                    redisClient.opsForHash().delete("Matchmaking:bullet:Time", key);
+                    continue;
+                }
+                String email = u.getEmail();
 
                 double playerElo = player.getScore();
                 if (redisClient.opsForZSet().score("Online:Players", email) == null)
@@ -344,7 +351,13 @@ public class MatchmakingService {
                 Long baseTimeMills = Long.parseLong(split[1]);
                 Long additionTimeMills = Long.parseLong(split[2]);
                 playerId = split[0];
-                String email = userRepo.findFirstByUserId(Long.parseLong(playerId)).getEmail();
+                Users u = userRepo.findFirstByUserId(Long.parseLong(playerId));
+                if (u == null) {
+                    redisClient.opsForZSet().remove("Matchmaking:blitz", key);
+                    redisClient.opsForHash().delete("Matchmaking:blitz:Time", key);
+                    continue;
+                }
+                String email = u.getEmail();
 
                 double playerElo = player.getScore();
 

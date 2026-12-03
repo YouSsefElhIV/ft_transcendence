@@ -190,176 +190,88 @@ public class traceGame {
     }
 
     @Scheduled(fixedDelay = 1000)
-    @Transactional
     public void gameStatus() {
-        List<Games> allGames = gameRepo.findByStatus("PLAYING");
-        if (allGames == null || allGames.isEmpty())
-            return;
-        for (Games game : allGames) {
-          
-          
-
-            String GameKey = "Games:" + game.getGameType() + ":" + game.getGameId();
-            String MoveKey = "Moves:" + game.getGameType() + ":" + game.getGameId();
-            String MoveHistoryKey = MoveKey + ":SAN";
-            String lockKey = "Lock:" + game.getGameType() + ":" + game.getGameId();
-            RLock lock = redissonClient.getLock(lockKey);
-            boolean acquired = false;
-
-            Map<Object, Object> redisMoves = redis.opsForHash().entries(MoveKey);
-
-            if (redisMoves == null || redisMoves.isEmpty())
-                continue;
-
-          
-          
-            String turn = redisMoves.get("FEN").toString().split(" ")[1];
-
-          
-          
-            Long diff = System.currentTimeMillis() - Long.parseLong(redisMoves.get("time").toString());
-            String Winner = null;
-            Long remind;
-
-          
-            if ("b".equals(turn)) {
-                Winner = "white";
-                remind = Long.parseLong(redisMoves.get("blackTime").toString()) - diff;
-            } else {
-                Winner = "black";
-                remind = Long.parseLong(redisMoves.get("whiteTime").toString()) - diff;
-            }
-            if (remind <= 0) {
-              
-              
-              
-              
-              
-
-                try {
-                    acquired = lock.tryLock(500, TimeUnit.MILLISECONDS);
-                    if (Boolean.FALSE.equals(acquired))
-                        continue;
-                    remind = (long) 0;
-                    game.setStatus("FINISHED");
-                    Moves lastMove = moveRepo.findTopByGameIdOrderByMoveIdDesc(game.getGameId());
-                  
-                  
-                  
-                  
-                    Map<String, String> response = new HashMap<>();
-                    if ("white".equals(Winner)) {
-                        game.setResult("white win");
-                        game.setMessage("Time depleted. White wins.");
-                        game.setBlackTime((long) 0);
-                        game.setWhiteTime(Long.parseLong(redisMoves.get("whiteTime").toString()));
-
-                        lastMove.setBlackTime(remind);
-
-                        response.put("message", "Time depleted. White wins.");
-
-                        response.put("wtime", redisMoves.get("whiteTime").toString());
-                        response.put("btime", "0");
-
-                      
-                      
-                    } else {
-                        game.setResult("black win");
-                        game.setMessage("Clock frozen. Black emerges victorious.");
-
-                        game.setWhiteTime((long) 0);
-                        game.setBlackTime(Long.parseLong(redisMoves.get("blackTime").toString()));
-
-                        lastMove.setWhiteTime(remind);
-
-                        response.put("message", "Clock frozen. Black emerges victorious.");
-
-                        response.put("btime", lastMove.getBlackTime().toString());
-                        response.put("wtime", remind.toString());
-                      
-                      
-                    }
-                    response.put("status", "FINISHED");
-                    response.put("id", game.getGameId().toString());
-                    response.put("winner", redis.opsForHash().get(GameKey, Winner).toString());
-
-                    message.convertAndSend("/topic/game/" + game.getGameType() + "/" + game.getGameId() + "/status",
-                            response);
-                    gameRepo.save(game);
-                    moveRepo.save(lastMove);
-
-                    redis.unlink(GameKey);
-                    redis.unlink(MoveKey);
-                    redis.unlink(MoveHistoryKey);
-                    redis.unlink("Games:" + game.getGameType() + ":" + game.getGameId() + ":moveCount");
-                } catch (Exception e) {
-                    e.printStackTrace();
-                } finally {
-                    if (acquired && lock.isHeldByCurrentThread())
-                        lock.unlock();
-                }
+        List<Games> playing = gameRepo.findByStatus("PLAYING");
+        if (playing == null || playing.isEmpty()) return;
+        for (Games hint : playing) {
+            try {
+                processTimeout(hint.getGameId(), hint.getGameType());
+            } catch (Exception e) {
+                e.printStackTrace();
             }
         }
     }
 
-    @Scheduled(fixedDelay = 1000)
     @Transactional
-    public void endGameIfNoMove() {
+    public void processTimeout(Long gameId, String gameType) {
+        String GameKey   = "Games:" + gameType + ":" + gameId;
+        String MoveKey   = "Moves:" + gameType + ":" + gameId;
+        String HistoryKey = MoveKey + ":SAN";
+        String lockKey   = "Lock:" + gameType + ":" + gameId;
+        RLock lock = redissonClient.getLock(lockKey);
+        boolean acquired = false;
 
-        List<Games> allWiatingGames = gameRepo.findByStatus("WAITING");
-        if (allWiatingGames != null && !allWiatingGames.isEmpty()) {
-            for (int i = 0; i < allWiatingGames.size(); i++) {
-                Games wiatingGame = allWiatingGames.get(i);
-                if (!wiatingGame.getStatus().equals("WAITING")) {
-                    continue;
-                }
-                Long gameId = wiatingGame.getGameId();
+        try {
+            acquired = lock.tryLock(500, TimeUnit.MILLISECONDS);
+            if (!acquired)
+                return;
 
-                LocalDateTime starTime = wiatingGame.getTimeStamp();
-                Long timout = Duration.between(starTime, LocalDateTime.now()).toSeconds();
-                String gameType = wiatingGame.getGameType();
+            Map<Object, Object> redisMoves = redis.opsForHash().entries(MoveKey);
+            if (redisMoves == null || redisMoves.isEmpty()) return;
 
-                String lockKey = "Lock:" + gameType + ":" + gameId;
-                RLock lock = redissonClient.getLock(lockKey);
-                boolean acquired = false;
+            Games game = gameRepo.findByGameIdAndType(gameId, gameType).orElse(null);
+            if (game == null || !"PLAYING".equals(game.getStatus())) return;
 
-              
-              
-              
-              
+            String turn = redisMoves.get("FEN").toString().split(" ")[1];
+            long diff = System.currentTimeMillis() - Long.parseLong(redisMoves.get("time").toString());
+            String winner = "b".equals(turn) ? "white" : "black";
+            long remain = "b".equals(turn)
+                    ? Long.parseLong(redisMoves.get("blackTime").toString()) - diff
+                    : Long.parseLong(redisMoves.get("whiteTime").toString()) - diff;
+            if (remain > 0) return;
 
-                try {
-                    acquired = lock.tryLock(500, TimeUnit.MILLISECONDS);
-                    if (Boolean.FALSE.equals(acquired))
-                        continue;
-                    if (timout >= 10) {
-                        Map<String, String> res = new HashMap<>();
-                        Long resTime = Math.abs(timout - 40);
-
-                        res.put("status", "autoAbort");
-                        res.put("time", resTime.toString());
-                        message.convertAndSend("/topic/game/" + gameType + "/" + gameId + "/status", res);
-                    }
-                    if (timout >= 40) {
-                        Map<String, String> res = new HashMap<>();
-                        res.put("status", "ABORTED");
-                        res.put("message", "The game is Aborted");
-                        message.convertAndSend("/topic/game/" + gameType + "/" + gameId + "/status", res);
-                        gameRepo.deleteById(gameId);
-                      
-                        redis.unlink("Games:" + gameType + ":" + gameId);
-                        redis.unlink("Moves:" + gameType + ":" + gameId);
-                        redis.unlink("Moves:" + gameType + ":" + gameId + ":SAN");
-                      
-                        redis.unlink("Games:" + gameType + ":" + gameId + ":moveCount");
-                    }
-                } catch (Exception e) {
-                    e.printStackTrace();
-                } finally {
-                    if (acquired && lock.isHeldByCurrentThread())
-                        lock.unlock();
-                }
+            Object winnerId = redis.opsForHash().get(GameKey, winner);
+            Moves lastMove  = moveRepo.findTopByGameIdOrderByMoveIdDesc(gameId);
+            if (winnerId == null || lastMove == null) {
+                return;
             }
+
+            game.setStatus("FINISHED");
+            long whiteTime = "white".equals(winner)
+                    ? Long.parseLong(redisMoves.get("whiteTime").toString()) : 0L;
+            long blackTime = "black".equals(winner)
+                    ? Long.parseLong(redisMoves.get("blackTime").toString()) : 0L;
+            game.setWhiteTime(whiteTime);
+            game.setBlackTime(blackTime);
+            if ("white".equals(winner)) {
+                game.setResult("white win");
+                game.setMessage("Time depleted. White wins.");
+                lastMove.setBlackTime(0L);
+            } else {
+                game.setResult("black win");
+                game.setMessage("Clock frozen. Black emerges victorious.");
+                lastMove.setWhiteTime(0L);
+            }
+            gameRepo.save(game);
+            moveRepo.save(lastMove);
+
+            Map<String, String> response = new HashMap<>();
+            response.put("status", "FINISHED");
+            response.put("id", gameId.toString());
+            response.put("winner", winnerId.toString());
+            response.put("message", game.getMessage());
+            response.put("wtime", Long.toString(whiteTime));
+            response.put("btime", Long.toString(blackTime));
+            message.convertAndSend("/topic/game/" + gameType + "/" + gameId + "/status", response);
+
+            redis.unlink(GameKey);
+            redis.unlink(MoveKey);
+            redis.unlink(HistoryKey);
+            redis.unlink(GameKey + ":moveCount");
+        } catch (Exception e) {
+            e.printStackTrace();
+        } finally {
+            if (acquired && lock.isHeldByCurrentThread()) lock.unlock();
         }
     }
 
@@ -413,9 +325,6 @@ public class traceGame {
                 }
             
 
-                // Users offlineUser = userRepo.findFirstByUsername(username);
-                // if (offlineUser == null)
-                //     return ;
                 Long userId = user.getUserId();
                 for (String type : List.of("rapid", "blitz", "bullet")) {
                     Set<String> members = redis.opsForZSet().range("Matchmaking:" + type, 0, -1);

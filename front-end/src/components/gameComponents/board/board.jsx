@@ -127,7 +127,8 @@ export default function Board() {
         if (!promotionPiece)
             return;
         if (!piece) {
-            setPromotionPiece(null);
+            if (isPremove && !useBoardStore.getState().premoves.length)
+                setPromotionPiece(null);
             return;
         }
         const { from, to } = promotionPiece;

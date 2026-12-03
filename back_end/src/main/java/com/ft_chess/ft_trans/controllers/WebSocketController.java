@@ -76,7 +76,6 @@ public class WebSocketController {
             if (user == null)
                 return;
             String username = user.getUsername();
-
             acquired = lock.tryLock(500, TimeUnit.MILLISECONDS);
             if (!acquired) {
 
@@ -282,6 +281,7 @@ public class WebSocketController {
 
                     redis.opsForHash().putAll(MoveKey, moveRedis);
                     List<String> MoveHistory = redis.opsForList().range(MoveKey + ":SAN", 0, -1);
+                    redis.delete(GameKey + ":draw");
 
                     Side t = "white".equals(turn) ? Side.WHITE : Side.BLACK;
                     String newFen = moveData.get("fen");
@@ -499,11 +499,12 @@ public class WebSocketController {
                 }
 
                 if (status.equals("reject")) {
-                    String all = msg.get("all");
+                    // String all = msg.get("all");
 
-                    if ("yes".equals(all)) {
-                        redis.opsForHash().put(GameKey, "draw", all);
-                    }
+                    // if ("yes".equals(all)) {
+                    //     redis.opsForHash().put(GameKey, "draw", all);
+                    // }
+                    redis.delete(GameKey + ":draw");
 
                     Map<String, String> res = new HashMap<>();
                     res.put("status", "reject");
@@ -1119,7 +1120,9 @@ public class WebSocketController {
         String addtionTime = msg.get("additionTime");
         String gameType = msg.get("gameType");
 
-        if (addtionTime == null || baseTime == null || gameType == null) {
+        boolean needsTime = "match".equals(type) || "accept".equals(type);
+
+        if (gameType == null || (needsTime && (baseTime == null || addtionTime == null))) {
             Map<String, Object> res = new HashMap<>();
             res.put("status", "Error");
             res.put("Message", "Something is Wrong !!!");
@@ -1595,12 +1598,32 @@ public class WebSocketController {
         if (user == null)
             return;
 
+        
+
         String username = user.getUsername();
 
         if (username == null)
             return;
 
         redis.opsForZSet().add(OnlinePlayers, email, System.currentTimeMillis());
+
+        Long userId = user.getUserId();
+
+        for (Games g : gameRepo.findAllPlayingGameByPlayerId(userId)) {
+            String color = g.getWhiteId().equals(userId) ? "white" : "black";
+            String offlineKey = color + ":" + g.getGameId() + ":" + g.getGameType();
+
+            Long removed = redis.opsForZSet().remove("Offline:Players", offlineKey);
+            if (removed != null && removed > 0) {
+                Map<String, String> back = new HashMap<>();
+                back.put("status", "connected");
+                back.put("username", user.getUsername());
+                back.put("player", color);
+                message.convertAndSend(
+                    "/topic/game/" + g.getGameType() + "/" + g.getGameId() + "/status", back);
+            }
+        }
+
         Long size = redis.opsForZSet().size(OnlinePlayers);
 
         Map<String, Object> count = new HashMap<>();
