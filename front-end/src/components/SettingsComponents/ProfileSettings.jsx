@@ -110,6 +110,8 @@ export default function ProfileSettings() {
                 })
 
             setUsername(newUsername)
+            setContextUsername(newUsername)
+            useUserStore.setState({ username: newUsername})
             toast.success("Username has been updated")
 
         }catch(e){
@@ -170,7 +172,7 @@ export default function ProfileSettings() {
             setImage(null)
             
         }catch(e){
-            toast.error("Picture failed to update: e?.response?.data");
+            toast.error("Picture failed to update");
         }finally{
             setLoading(false)
         }

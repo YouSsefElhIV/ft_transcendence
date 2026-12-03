@@ -11,6 +11,7 @@ import UserRow from './UserRow'
 import PaginationButtons from './PaginationButtons'
 import PanelTitle from './PanelTitle'
 import { toast } from 'sonner'
+import { useNavigate } from "react-router-dom"
 
 
 export default function AdminPanel() {
@@ -26,6 +27,8 @@ export default function AdminPanel() {
     const [currPage, setCurrPage] = useState(0)
 
     const [loading, setLoading] = useState(false)
+
+    const nav = useNavigate()
 
     const getPlayers = async () => {
 
@@ -50,6 +53,7 @@ export default function AdminPanel() {
 
         } catch (e) {
             toast.error("Failed to load, please try again later");
+            nav("/home")
         } finally {
             setLoading(false)
         }

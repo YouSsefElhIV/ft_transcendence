@@ -204,7 +204,7 @@ public class MyAuthenticationService {
         
         template.expire(redisKey, Duration.ofHours(12));
 
-        return ResponseEntity.status(HttpStatus.OK).body(Map.of("otpExpiration", template.getExpire("register-verification" + req.email(), TimeUnit.SECONDS)));
+        return ResponseEntity.status(HttpStatus.OK).body(Map.of("otpExpiration", template.getExpire("register-verification:" + req.email(), TimeUnit.SECONDS)));
     }
 
     public ResponseEntity<?> verifyOtpCode(OtpRecord req, String type){
@@ -298,6 +298,11 @@ public class MyAuthenticationService {
         Users user = new Users();
         Player player = new Player();
         AccountStatus accountStatus = new AccountStatus();
+
+        if (userRepo.existsByUsernameIgnoreCase(username))
+            return ResponseEntity.status(HttpStatus.CONFLICT).body("Username already used");
+        if (userRepo.existsByEmail(req.email()))
+            return ResponseEntity.status(HttpStatus.CONFLICT).body("email already used");
 
         user.setEmail(req.email());
         user.setUsername(username);

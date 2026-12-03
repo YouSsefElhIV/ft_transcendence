@@ -83,6 +83,18 @@ function VerifyEmail(props){
                         setWrongOtp(true);
                         errorFunc("Too many attempt", "Too many incorrect attempts. Please request a new verification code.", setErrorTitle, setErrorMessage, refTimer, setRefTimer)
                     }
+                    else if (e?.response?.status === 403 && e?.response?.data === "Username already used"){
+                        setOtpTimer(0);
+                        setWrongOtp(true);
+                        errorFunc("Conflict", "Username already used", setErrorTitle, setErrorMessage, refTimer, setRefTimer)
+                        nav("/register")
+                    }
+                    else if (e?.response?.status === 403 && e?.response?.data === "email already used"){
+                        setOtpTimer(0);
+                        setWrongOtp(true);
+                        errorFunc("Conflict", "Email already used", setErrorTitle, setErrorMessage, refTimer, setRefTimer)
+                        nav("/register")
+                    }
                     else{
                         errorFunc("Server unavailable", "Something went wrong Please try again later.", setErrorTitle, setErrorMessage, refTimer, setRefTimer)
                     }

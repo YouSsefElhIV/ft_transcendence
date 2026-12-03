@@ -48,16 +48,34 @@ public class JwtFilter extends OncePerRequestFilter {
         try{
             if (jwt != null && jwtUtils.validatToken(jwt)){
                 final MyUserDetails userDetails = userDetailsService.loadUserByUserId(jwtUtils.extractUserId(jwt));
+
+                if (!userDetails.isEnabled() || !userDetails.isAccountNonLocked()){
+                    response.sendError(403, "Account blocked");
+                    return;
+                }
+
                 UsernamePasswordAuthenticationToken autheToken = 
                 new UsernamePasswordAuthenticationToken(userDetails, null, userDetails.getAuthorities());
                 SecurityContextHolder.getContext().setAuthentication(autheToken);
             }else if (resetToken!= null && jwtUtils.validatResetToken(resetToken)){
                 final MyUserDetails userDetails = userDetailsService.loadUserByUserId(jwtUtils.extractUserId(resetToken));
+
+                if (!userDetails.isEnabled() || !userDetails.isAccountNonLocked()){
+                    response.sendError(403, "Account blocked");
+                    return;
+                }
+
                 UsernamePasswordAuthenticationToken autheToken = 
                 new UsernamePasswordAuthenticationToken(userDetails, null, List.of(new SimpleGrantedAuthority("RESET_AUTHORITY")));
                 SecurityContextHolder.getContext().setAuthentication(autheToken);
             }else if (twoFaToken != null && jwtUtils.validat2FaToken(twoFaToken)){
                 final MyUserDetails userDetails = userDetailsService.loadUserByUserId(jwtUtils.extractUserId(twoFaToken));
+
+                if (!userDetails.isEnabled() || !userDetails.isAccountNonLocked()){
+                    response.sendError(403, "Account blocked");
+                    return;
+                }
+
                 UsernamePasswordAuthenticationToken autheToken = 
                     new UsernamePasswordAuthenticationToken(userDetails, null, List.of(new SimpleGrantedAuthority("2FA_AUTHORITY")));
                 SecurityContextHolder.getContext().setAuthentication(autheToken);
