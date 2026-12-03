@@ -71,11 +71,11 @@ public class AdminService {
 
     public ResponseEntity<?> banUser(UsernameRecord req){
 
-        String requestOwnerUsername = SecurityContextHolder.getContext().getAuthentication().getName();
-        if (requestOwnerUsername.equals(req.username()))
+        String requestOwnerEmail = SecurityContextHolder.getContext().getAuthentication().getName();
+        if (requestOwnerEmail.equals(req.email()))
             return ResponseEntity.status(HttpStatus.FORBIDDEN).body("You can't ban yourself");
         
-        Users user = userRepo.getUsersByUsername(req.username()).orElseThrow( () -> new UsernameNotFoundException("User not found"));
+        Users user = userRepo.getUsersByEmail(req.email()).orElseThrow( () -> new UsernameNotFoundException("User not found"));
         AccountStatus userAccount = accountStatusRepo.getAccountStatusByAccountId(user.getUserId()).orElseThrow( () -> new UsernameNotFoundException("User not found"));
 
         userAccount.setBanned(true);
@@ -93,11 +93,11 @@ public class AdminService {
 
     public ResponseEntity<?> unBanUser(UsernameRecord req){
 
-        String requestOwnerUsername = SecurityContextHolder.getContext().getAuthentication().getName();
-        if (requestOwnerUsername.equals(req.username()))
-            return ResponseEntity.status(HttpStatus.FORBIDDEN).body("You can't unban yourself");
-
-        Users user = userRepo.getUsersByUsername(req.username()).orElseThrow( () -> new UsernameNotFoundException("User not found"));
+        String requestOwnerEmail = SecurityContextHolder.getContext().getAuthentication().getName();
+        if (requestOwnerEmail.equals(req.email()))
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).body("You can't ban yourself");
+        
+        Users user = userRepo.getUsersByEmail(req.email()).orElseThrow( () -> new UsernameNotFoundException("User not found"));
 
         AccountStatus userAccount = accountStatusRepo.getAccountStatusByAccountId(user.getUserId()).orElseThrow( () -> new UsernameNotFoundException("User not found"));
 
@@ -109,11 +109,11 @@ public class AdminService {
 
     public ResponseEntity<?> deleteUser(UsernameRecord req) {
 
-        String requestOwnerUsername = SecurityContextHolder.getContext().getAuthentication().getName();
-        if (requestOwnerUsername.equals(req.username()))
-            return ResponseEntity.status(HttpStatus.FORBIDDEN).body("You can't delete yourself");
-
-        Users user = userRepo.getUsersByUsername(req.username()).orElseThrow(() -> new UsernameNotFoundException("User not found"));
+        String requestOwnerEmail = SecurityContextHolder.getContext().getAuthentication().getName();
+        if (requestOwnerEmail.equals(req.email()))
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).body("You can't ban yourself");
+        
+        Users user = userRepo.getUsersByEmail(req.email()).orElseThrow( () -> new UsernameNotFoundException("User not found"));
 
         userRepo.deleteById(user.getUserId());
 
@@ -130,11 +130,11 @@ public class AdminService {
 
     public ResponseEntity<?> grantAdmin(UsernameRecord req) {
 
-        String requestOwnerUsername = SecurityContextHolder.getContext().getAuthentication().getName();
-        if (requestOwnerUsername.equals(req.username()))
-            return ResponseEntity.status(HttpStatus.FORBIDDEN).body("You can't promote yourself");
-
-        Users user = userRepo.getUsersByUsername(req.username()).orElseThrow(() -> new UsernameNotFoundException("User not found"));
+        String requestOwnerEmail = SecurityContextHolder.getContext().getAuthentication().getName();
+        if (requestOwnerEmail.equals(req.email()))
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).body("You can't ban yourself");
+        
+        Users user = userRepo.getUsersByEmail(req.email()).orElseThrow( () -> new UsernameNotFoundException("User not found"));
 
         user.setRole("ADMIN");
         userRepo.save(user);
@@ -143,11 +143,11 @@ public class AdminService {
 
     public ResponseEntity<?> revokeAdmin(UsernameRecord req) {
 
-        String requestOwnerUsername = SecurityContextHolder.getContext().getAuthentication().getName();
-        if (requestOwnerUsername.equals(req.username()))
-            return ResponseEntity.status(HttpStatus.FORBIDDEN).body("You can't demote yourself");
-
-        Users user = userRepo.getUsersByUsername(req.username()).orElseThrow(() -> new UsernameNotFoundException("User not found"));
+        String requestOwnerEmail = SecurityContextHolder.getContext().getAuthentication().getName();
+        if (requestOwnerEmail.equals(req.email()))
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).body("You can't ban yourself");
+        
+        Users user = userRepo.getUsersByEmail(req.email()).orElseThrow( () -> new UsernameNotFoundException("User not found"));
 
         user.setRole("USER");
         userRepo.save(user);
@@ -156,11 +156,11 @@ public class AdminService {
 
     public ResponseEntity<?> suspendUser(SuspendRecord req) {
 
-        String requestOwnerUsername = SecurityContextHolder.getContext().getAuthentication().getName();
-        if (requestOwnerUsername.equals(req.username()))
-            return ResponseEntity.status(HttpStatus.FORBIDDEN).body("You can't suspend yourself");
-
-        Users user = userRepo.getUsersByUsername(req.username()).orElseThrow(() -> new UsernameNotFoundException("User not found"));
+        String requestOwnerEmail = SecurityContextHolder.getContext().getAuthentication().getName();
+        Users user = userRepo.getUsersByUsername(req.username()).orElseThrow( () -> new UsernameNotFoundException("User not found"));
+        if (requestOwnerEmail.equals(user.getEmail()))
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).body("You can't ban yourself");
+        
         AccountStatus userAccount = accountStatusRepo.getAccountStatusByAccountId(user.getUserId()).orElseThrow( () -> new UsernameNotFoundException("User not found"));
         Date currDate = new Date();
 
@@ -184,11 +184,11 @@ public class AdminService {
 
     public ResponseEntity<?> unSuspendUser(UsernameRecord req) {
 
-        String requestOwnerUsername = SecurityContextHolder.getContext().getAuthentication().getName();
-        if (requestOwnerUsername.equals(req.username()))
-            return ResponseEntity.status(HttpStatus.FORBIDDEN).body("You can't unsuspend yourself");
-
-        Users user = userRepo.getUsersByUsername(req.username()).orElseThrow(() -> new UsernameNotFoundException("User not found"));
+        String requestOwnerEmail = SecurityContextHolder.getContext().getAuthentication().getName();
+        if (requestOwnerEmail.equals(req.email()))
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).body("You can't ban yourself");
+        
+        Users user = userRepo.getUsersByEmail(req.email()).orElseThrow( () -> new UsernameNotFoundException("User not found"));
         AccountStatus userAccount = accountStatusRepo.getAccountStatusByAccountId(user.getUserId()).orElseThrow( () -> new UsernameNotFoundException("User not found"));
         
         userAccount.setSuspendTime(null);
