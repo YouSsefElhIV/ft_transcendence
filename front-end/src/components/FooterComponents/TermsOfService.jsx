@@ -41,13 +41,9 @@ Please review this section and the "PROHIBITED ACTIVITIES" section carefully pri
 
 Submissions: By directly sending us any question, comment, suggestion, idea, feedback, or other information about the Services ("Submissions"), you agree to assign to us all intellectual property rights in such Submission. You agree that we shall own this Submission and be entitled to its unrestricted use and dissemination for any lawful purpose, commercial or otherwise, without acknowledgment or compensation to you.
 
-Contributions: The Services may invite you to chat, contribute to, or participate in blogs, message boards, online forums, and other functionality during which you may create, submit, post, display, transmit, publish, distribute, or broadcast content and materials to us or through the Services, including but not limited to text, writings, video, audio, photographs, music, graphics, comments, reviews, rating suggestions, personal information, or other material ("Contributions"). Any Submission that is publicly posted shall also be treated as a Contribution.
-
 You understand that Contributions may be viewable by other users of the Services.
 
 When you post Contributions, you grant us a license (including use of your name, trademarks, and logos): By posting any Contributions, you grant us an unrestricted, unlimited, irrevocable, perpetual, non-exclusive, transferable, royalty-free, fully-paid, worldwide right, and license to use, copy, reproduce, distribute, sell, resell, publish, broadcast, retitle, store, publicly perform, publicly display, reformat, translate, excerpt (in whole or in part), and exploit your Contributions (including, without limitation, your image, name, and voice) for any purpose, commercial, advertising, or otherwise, to prepare derivative works of, or incorporate into other works, your Contributions, and to sublicense the licenses granted in this section. Our use and distribution may occur in any media formats and through any media channels.
-
-This license includes our use of your name, company name, and franchise name, as applicable, and any of the trademarks, service marks, trade names, logos, and personal and commercial images you provide.
 
 You are responsible for what you post or upload: By sending us Submissions and/or posting Contributions through any part of the Services or making Contributions accessible through the Services by linking your account through the Services to any of your social networking accounts, you:
 • Confirm that you have read and agree with our "PROHIBITED ACTIVITIES" and will not post, send, publish, upload, or transmit through the Services any Submission nor post any Contribution that is illegal, harassing, hateful, harmful, defamatory, obscene, bullying, abusive, discriminatory, threatening to any person or group, sexually explicit, false, inaccurate, deceitful, or misleading.
@@ -118,7 +114,7 @@ Additional prohibited behavior on 2Chess includes:
     },
     {
         title: "User Generated Contributions",
-        content: `The Services may invite you to chat, contribute to, or participate in blogs, message boards, online forums, and other functionality, and may provide you with the opportunity to create, submit, post, display, transmit, perform, publish, distribute, or broadcast content and materials to us or on the Services, including text, writings, video, audio, photographs, graphics, comments, suggestions, personal information, or other material (collectively, "Contributions").
+        content: `The Services may invite you to chat, play, invite... (collectively, "Contributions").
 
 Contributions may be viewable by other users of the Services and through third-party websites. As such, any Contributions you transmit may be treated as non-confidential and non-proprietary.
 
@@ -143,8 +139,6 @@ Any use of the Services in violation of the foregoing violates these Legal Terms
     {
         title: "Contribution License",
         content: `By posting your Contributions to any part of the Services, you automatically grant, and represent and warrant that you have the right to grant, to us an unrestricted, unlimited, irrevocable, perpetual, non-exclusive, transferable, royalty-free, fully-paid, worldwide right and license to host, use, copy, reproduce, disclose, sell, resell, publish, broadcast, retitle, archive, store, cache, publicly perform, publicly display, reformat, translate, transmit, excerpt, and distribute such Contributions for any purpose, commercial, advertising, or otherwise, and to prepare derivative works of, or incorporate into other works, such Contributions, and grant and authorize sublicenses of the foregoing.
-
-This license applies to any form, media, or technology now known or hereafter developed, and includes our use of your name, company name, franchise name, trademarks, service marks, trade names, logos, and personal and commercial images you provide.
 
 We do not assert any ownership over your Contributions. You retain full ownership of all your Contributions and any intellectual property rights or other proprietary rights associated with them.
 
@@ -327,7 +321,6 @@ You hereby waive any and all defenses you may have based on the electronic form 
 2Chess
 Morocco
 
-Phone: 0669438723
 Email: 2chess.support@gmail.com`
     }
 ];
@@ -361,13 +354,13 @@ export default function TermsOfService() {
                     </h2>
 
                     <div className="text-sm sm:text-base leading-7 text-text_secondary whitespace-pre-line break-words">
-                        {`We are 2Chess ("Company," "we," "us," or "our"), a company registered in Morocco at Casablanca.
+                        {`We are 2Chess ("Company," "we," "us," or "our"), an online chess platform developed in Morocco as part of the 42 ft_transcendence curriculum.
 
 We operate the website 2Chess.com (the "Site"), as well as any other related products and services that refer or link to these legal terms (the "Legal Terms") (collectively, the "Services").
 
 We provide a chess platform to play and enjoy the chess game.
 
-You can contact us by phone at 0669438723 or by email at 2chess.support@gmail.com.
+You can contact us by email at 2chess.support@gmail.com.
 
 These Legal Terms constitute a legally binding agreement made between you, whether personally or on behalf of an entity ("you"), and 2Chess, concerning your access to and use of the Services.
 

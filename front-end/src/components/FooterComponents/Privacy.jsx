@@ -313,7 +313,7 @@ export default function Privacy() {
                     <PolicyText>
                         We may provide you with the option to register with
                         us using your existing social media account details,
-                        such as Facebook, X, or another social media account.
+                        such as Google, Intra, or another social media account.
                         If you choose to register this way, we will collect
                         certain profile information from that provider, as
                         described in the section "How Do We Handle Your
@@ -477,11 +477,6 @@ export default function Privacy() {
                         other websites.
                     </PolicyText>
 
-                    <PolicyText>
-                        Specific information about how we use such
-                        technologies and how you can refuse certain
-                        cookies is set out in our Cookie Notice.
-                    </PolicyText>
                 </PolicySection>
 
                 <PolicySection number={5} title="How Do We Handle Your Social Logins?">
@@ -493,8 +488,8 @@ export default function Privacy() {
 
                     <PolicyText>
                         Our Services offer you the ability to register
-                        and log in using third-party social media account
-                        details, such as Facebook or X. When you choose
+                        and log in using third-party account
+                        details, such as Google and Intra 42. When you choose
                         this option, we receive certain profile information
                         from your social media provider.
                     </PolicyText>
