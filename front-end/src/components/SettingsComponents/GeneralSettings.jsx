@@ -28,7 +28,7 @@ export default function GeneralSettings( { isOauth2Account }){
     const isValidPassword = (password) => {
         return password.length >= 8 &&
                password.length <= 64 &&
-               /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*()_+\-=?/]).*[a-zA-Z\d!@#$%^&*()_\-+=?/]+$/.test(password);
+               /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*()_+\-=?/])[a-zA-Z\d!@#$%^&*()_+\-=?/]+$/.test(password);
     };
     const passwordsValid = () => {
         return isValidPassword(currentPassword) &&

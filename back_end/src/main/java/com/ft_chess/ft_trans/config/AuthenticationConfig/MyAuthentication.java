@@ -130,7 +130,7 @@ public class MyAuthentication {
     }
 
     @GetMapping("/get-users")
-    public ResponseEntity<?> getUsers(@RequestParam(defaultValue="0", required=false) @Min(0) @Max(10000) int pageNo, @RequestParam(defaultValue="20", required=false) @Min(0) @Max(10000) int pageSize,
+    public ResponseEntity<?> getUsers(@RequestParam(defaultValue="0", required=false) @Min(0) @Max(10000) int pageNo, @RequestParam(defaultValue="20", required=false) @Min(1) @Max(100) int pageSize,
                                         @RequestParam(required=false, defaultValue="rapid") String sortBy, @RequestParam(required=false) String searchFor){
         return myAuthenticationService.getUsers(pageNo, pageSize, sortBy, searchFor);
     }

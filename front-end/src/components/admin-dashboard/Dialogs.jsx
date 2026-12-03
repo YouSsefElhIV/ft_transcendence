@@ -246,8 +246,8 @@ export default function Dialogs({nameTodelete, setNameTodelete, getPlayers}) {
                     <Trash strokeWidth={1} className='text-error_text bg-error_bg/50 lg:md sm:rounded-xl-2 lg:m-2 mr-1 2xl:w-[45px] w-[25px] h-[25px] 2xl:h-[40px]  rounded-md p-1 2xl:p-2 ' />
                     <h1 className={`text-text_primary font-semibold mb:2 flex justify-start text-[clamp(8px,1vw,12px)] ml-1`}> delete user</h1>
                 </div>
-                <div className='w-[85%] border-[1px] border-border_color m-2'></div>
-                <h1 className={`text-text_secondary font-semibold mb:2 lg:mb-5 flex justify-start text-[clamp(5px,1vw,10px)] ml-1`}> This action is unreversable. The user will be deleted from the database </h1>
+                <div className='w-[95%] sm:max-w-md m-auto border-[1px] border-border_color m-auto'></div>
+                <h1 className={`text-text_secondary font-semibold mb:2 lg:mb-5 flex justify-start text-sm sm:text-base ml-1`}> This action is unreversable. The user will be deleted from the database </h1>
                 <div className='flex flex-row justify-end gap-2 w-full'>
                 <button className='flex items-center justify-center hover:brightness-125 border-[1px] border-border_color p-1 lg:p-2 text-[clamp(8px,1vw,12px)] rounded-lg lg:rounded-xl text-text_primary' onClick={() => {const deleteDialog = document.getElementById("deleteDialog");deleteDialog.close()}}>Cancel</button>
                 <button className='flex items-center justify-center hover:brightness-125 border-[1px] p-1 lg:p-2 text-[clamp(8px,1vw,12px)] rounded-lg lg:rounded-xl bg-error_card_bg border-error_border text-error_text' onClick={() => deleteUser(nameTodelete)}>delete</button>
@@ -262,8 +262,8 @@ export default function Dialogs({nameTodelete, setNameTodelete, getPlayers}) {
                     <ChevronsUp strokeWidth={1} className='text-gray-400 bg-secondary lg:mt-2 lg:m-2 mr-1 2xl:w-[45px] w-[25px] h-[25px] 2xl:h-[40px]  rounded-md p-1 2xl:p-2 ' />
                     <h1 className={`text-text_primary font-semibold text-[clamp(8px,1vw,12px)]`}>Grant privileges</h1>
                 </div>
-                <div className='w-[85%] border-[1px] border-border_color m-2'></div>
-                <h1 className={`text-text_secondary font-semibold mb:2 lg:mb-5 flex justify-start text-[clamp(5px,1vw,10px)] ml-1`}> this user will be able to execute admin actions </h1>
+                <div className='w-[95%] sm:max-w-md m-auto border-[1px] border-border_color m-auto'></div>
+                <h1 className={`text-text_secondary font-semibold mb:2 lg:mb-5 flex justify-start text-sm sm:text-base ml-1`}> this user will be able to execute admin actions </h1>
                 <div className='flex flex-row justify-end gap-2 w-full'>
                 <button className='flex items-center hover:brightness-125 justify-center border-[1px] border-border_color p-1 lg:p-2 text-[clamp(8px,1vw,12px)] rounded-lg lg:rounded-xl text-text_primary' onClick={() => {const updateDialog = document.getElementById("promoteDialog");updateDialog.close()}}>Cancel</button>
                 <button className='flex items-center hover:brightness-125 justify-center border-[1px] p-1 lg:p-2 text-[clamp(8px,1vw,12px)] rounded-lg lg:rounded-xl bg-success_card_bg border-success_border text-success_text' onClick={() => promoteUser(nameTodelete, "promoteDialog")}>Confirm</button>
@@ -278,8 +278,8 @@ export default function Dialogs({nameTodelete, setNameTodelete, getPlayers}) {
                     <Ban strokeWidth={1} className='text-error_text lg:mt-2 lg:m-2 2xl:w-[45px] w-[25px] h-[25px] 2xl:h-[40px] rounded-md p-1 2xl:p-2 ' />
                     <h1 className={`text-text_primary font-semibold mb:2 flex justify-start text-[clamp(8px,1vw,12px)] ml-1`}> Ban user</h1>
                 </div>
-                <div className='w-[85%] border-[1px] border-border_color m-2'></div>
-                <h1 className={`text-text_secondary font-semibold mb:2 lg:mb-5 flex justify-start text-[clamp(5px,1vw,10px)] ml-1`}> this user will no longer be able to login </h1>
+                <div className='w-[95%] sm:max-w-md m-auto border-[1px] border-border_color m-auto'></div>
+                <h1 className={`text-text_secondary font-semibold mb:2 lg:mb-5 flex justify-start text-sm sm:text-base ml-1`}> this user will no longer be able to login </h1>
                 <div className='flex flex-row justify-end gap-2 w-full'>
                 <button className='flex items-center hover:brightness-125 justify-center border-[1px] border-border_color p-1 lg:p-2 text-[clamp(8px,1vw,12px)] rounded-lg lg:rounded-xl text-text_primary' onClick={() => {const banDialog = document.getElementById("banDialog");banDialog.close()}}>Cancel</button>
                 <button className='flex items-center hover:brightness-125 justify-center border-[1px] p-1 lg:p-2 text-[clamp(8px,1vw,12px)] rounded-lg lg:rounded-xl bg-error_card_bg border-error_border text-error_text' onClick={() => banUser(nameTodelete, "banDialog")}>Confirm</button>
@@ -293,7 +293,7 @@ export default function Dialogs({nameTodelete, setNameTodelete, getPlayers}) {
                     <Ban strokeWidth={1} className='text-error_text lg:mt-2 lg:m-2 mr-1 2xl:w-[45px] w-[25px] h-[25px] 2xl:h-[40px] rounded-md p-1 2xl:p-2 ' />
                     <h1 className={`text-text_primary font-semibold mb:2 flex justify-start text-[clamp(8px,1vw,12px)] ml-1`}> Unban user</h1>
                 </div>
-                <div className='w-[85%] border-[1px] border-border_color m-2'></div>
+                <div className='w-[95%] sm:max-w-md m-auto border-[1px] border-border_color m-auto'></div>
                 <div className='flex flex-row justify-end w-full gap-2 mt-2'>
                 <button className='flex items-center hover:brightness-125 justify-center border-[1px] border-border_color p-1 lg:p-2 text-[clamp(8px,1vw,12px)] rounded-lg lg:rounded-xl text-text_primary' onClick={() => {const unBanDialog = document.getElementById("unBanDialog");unBanDialog.close()}}>Cancel</button>
                 <button className='flex items-center hover:brightness-125 justify-center border-[1px] p-1 lg:p-2 text-[clamp(8px,1vw,12px)] rounded-lg lg:rounded-xl bg-error_card_bg border-error_border text-error_text' onClick={() => unBanUser(nameTodelete, "unBanDialog")}>Confirm</button>
@@ -308,8 +308,8 @@ export default function Dialogs({nameTodelete, setNameTodelete, getPlayers}) {
                     <ChevronsDown strokeWidth={1} className='text-gray-400 bg-secondary lg:mt-2 lg:m-2 mr-1 2xl:w-[45px] w-[25px] h-[25px] 2xl:h-[40px]  rounded-md p-1 2xl:p-2' />
                     <h1 className={`text-text_primary font-semibold mb:2 flex justify-start text-[clamp(8px,1vw,12px)] ml-1`}> revoke privileges</h1>
                 </div>
-                <div className='w-[85%] border-[1px] border-border_color m-2'></div>
-                <h1 className={`text-text_secondary font-semibold mb:2 lg:mb-5 flex justify-start text-[clamp(5px,1vw,10px)] ml-1`}> this user will no longer be able to execute admin actions </h1>
+                <div className='w-[95%] sm:max-w-md m-auto border-[1px] border-border_color m-auto'></div>
+                <h1 className={`text-text_secondary font-semibold mb:2 lg:mb-5 flex justify-start text-sm sm:text-base ml-1`}> this user will no longer be able to execute admin actions </h1>
                 <div className='flex flex-row justify-end gap-2 w-full'>
                 <button className='flex items-center hover:brightness-125 justify-center border-[1px] border-border_color p-1 lg:p-2 text-[clamp(8px,1vw,12px)] rounded-lg lg:rounded-xl text-text_primary' onClick={() => {const updateDialog = document.getElementById("demoteDialog");updateDialog.close()}}>Cancel</button>
                 <button className='flex items-center hover:brightness-125 justify-center border-[1px] p-1 lg:p-2 text-[clamp(8px,1vw,12px)] rounded-lg lg:rounded-xl bg-success_card_bg border-success_border text-success_text' onClick={() => demoteUser(nameTodelete, "demoteDialog")}>Confirm</button>
@@ -323,7 +323,7 @@ export default function Dialogs({nameTodelete, setNameTodelete, getPlayers}) {
                     <TimerOff strokeWidth={1} className='text-golden lg:mt-2 lg:m-2 2xl:w-[45px] w-[25px] h-[25px] 2xl:h-[40px]  rounded-md p-1 2xl:p-2 ' />
                     <h1 className={`text-text_primary font-semibold mb:2 flex justify-start text-[clamp(8px,1vw,12px)] ml-1`}> unsuspend user</h1>
                 </div>
-                <div className='w-[85%] border-[1px] border-border_color m-2'></div>
+                <div className='w-[95%] sm:max-w-md m-auto border-[1px] border-border_color m-auto'></div>
                 <div className='flex flex-row justify-end gap-2 w-full mt-4'>
                     <button className='flex items-center hover:brightness-125 justify-center border-[1px] border-border_color p-1 lg:p-2 text-[clamp(8px,1vw,12px)] rounded-lg lg:rounded-xl text-text_primary' onClick={() => {const updateDialog = document.getElementById("unSuspendDialog");updateDialog.close()}}>Cancel</button>
                     <button className='flex items-center hover:brightness-125 justify-center border-[1px] p-1 lg:p-2 text-[clamp(8px,1vw,12px)] rounded-lg lg:rounded-xl bg-success_card_bg border-success_border text-success_text' onClick={() => unSuspendUser(nameTodelete, "unSuspendDialog")}>Confirm</button>
@@ -340,7 +340,7 @@ export default function Dialogs({nameTodelete, setNameTodelete, getPlayers}) {
                     <h1 className={`text-text_primary font-semibold mb:2 flex justify-start text-[clamp(8px,1vw,12px)] ml-1`}> Update {`${ nameTodelete } `} ratings </h1>
                 </div>
                 
-                <div className='w-[85%] border-[1px] border-border_color m-2'></div>
+                <div className='w-[95%] sm:max-w-md m-auto border-[1px] border-border_color m-auto'></div>
                 
                 <div className='flex justify-between w-[80%] items-center rounded-md min-h-12'>
                     <h1 className={`text-text_secondary font-bold mb-2 text-xs sm:text-sm ml-1 flex items-center justify-center`}> Rapid: </h1>
@@ -375,8 +375,8 @@ export default function Dialogs({nameTodelete, setNameTodelete, getPlayers}) {
                     <h1 className={`text-text_primary font-semibold mb:2 flex justify-start text-[clamp(8px,1vw,12px)] ml-1`}> Suspend user</h1>
 
                 </div>
-                <div className='w-[85%] border-[1px] border-border_color m-2'></div>
-                <h1 className={`text-text_secondary font-semibold mb:2 lg:mb-5 flex justify-start text-[clamp(5px,1vw,10px)] ml-1`}> This user won't be able to access his account until the suspension expire </h1>
+                <div className='w-[95%] sm:max-w-md m-auto border-[1px] border-border_color m-auto'></div>
+                <h1 className={`text-text_secondary font-semibold mb:2 lg:mb-5 flex justify-start text-sm sm:text-base ml-1`}> This user won't be able to access his account until the suspension expire </h1>
                 <div className='flex flex-row justify-around w-full mt-6'>
                 <div className='flex flex-col w-full'>
                     <h1 className={`text-text_secondary font-bold mb-2 flex justify-start text-[clamp(8px,1vw,12px)] ml-1`}> Suspension duration: </h1>

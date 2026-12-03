@@ -138,9 +138,9 @@ function VerifyEmail(props){
     const resendCode = async () => {
 
         if ( props.type !== "login" && !sessionStorage.getItem("email")){
-            errorFunc("Error", "Please retry")
+            errorFunc("Error", "Please retry", setErrorTitle, setErrorMessage, refTimer, setRefTimer)
             if (props.type === "register")
-                nav("/register")
+                nav("/login")
             else
                 nav("/forgot")
         }
@@ -160,17 +160,18 @@ function VerifyEmail(props){
 
         }catch(e){
                 if (axios.isAxiosError(e)) {
-                    if (e.response?.status === 400 && (e?.response?.data) === ("You can't request for a new code yet.")){
+                    if (e?.response?.status === 400 && (e?.response?.data) === ("You can't request for a new code yet.")){
                         setWrongOtp(true);
                         errorFunc("Error", "You can't request for a new code yet.", setErrorTitle, setErrorMessage, refTimer, setRefTimer)
                     }
-                    else if (e.response?.status === 400 && (e?.response?.data) === ("Invalid username")){
+                    else if (e?.response?.status === 400 && (e?.response?.data) === ("Invalid username")){
                         errorFunc("Invalid username", "The username you entered is not valid please try again.", setErrorTitle, setErrorMessage, refTimer, setRefTimer)
                         sessionStorage.removeItem("email")
-                        sessionStorage.removeItem("username")
+                        if (sessionStorage.getItem("username"))
+                            sessionStorage.removeItem("username")
                         nav("/register")
                     }
-                    else if (e.response?.status === 400 && (e?.response?.data) !== ("You can't request for a new code yet.")){
+                    else if (e?.response?.status === 400 && (e?.response?.data) !== ("You can't request for a new code yet.")){
                         setWrongOtp(true);
                         errorFunc("Invalid code", "The code entered is incorrect or expired, please try again or request a new code.", setErrorTitle, setErrorMessage, refTimer, setRefTimer)
                     }

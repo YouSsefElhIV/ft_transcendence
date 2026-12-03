@@ -77,8 +77,8 @@ public class MyAuthenticationService {
     public ResponseEntity<?> login(LoginRecord req){
 
         try{
-            Authentication auth = authManager.authenticate(new UsernamePasswordAuthenticationToken(req.email(), req.password()));
-            final UserDetails userDetails = (UserDetails) auth.getPrincipal();
+            Authentication auth = authManager.authenticate(new UsernamePasswordAuthenticationToken(req.email().toLowerCase(), req.password()));
+            final MyUserDetails userDetails = (MyUserDetails) auth.getPrincipal();
             Users user = userRepo.getUsersByEmail(userDetails.getUsername()).orElseThrow( () -> new UsernameNotFoundException("User not found"));
 
             if (!user.getOauthProvider().equals("2CHESS"))
@@ -188,7 +188,7 @@ public class MyAuthenticationService {
     public ResponseEntity<?> sendOtpCode(RegisterRecord req) {
         if (userRepo.existsByUsernameIgnoreCase(req.username()))
             return ResponseEntity.status(HttpStatus.CONFLICT).body("Username already used");
-        if (userRepo.existsByEmail(req.email()))
+        if (userRepo.existsByEmailIgnoreCase(req.email()))
             return ResponseEntity.status(HttpStatus.CONFLICT).body("Email already used");
         if (!req.password().equals(req.confirmPassword()))
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Passwords does not match");
@@ -266,7 +266,7 @@ public class MyAuthenticationService {
         if (type.equals("register-verification:")){
             if (userRepo.existsByUsernameIgnoreCase(username))
                 return ResponseEntity.status(HttpStatus.CONFLICT).body("Username already used");
-            if (userRepo.existsByEmail(email))
+            if (userRepo.existsByEmailIgnoreCase(email))
                 return ResponseEntity.status(HttpStatus.CONFLICT).body("Email already used");
         }
 
@@ -638,7 +638,7 @@ public class MyAuthenticationService {
     
     public ResponseEntity<?> forgotPassword(String email) {
 
-        if (!userRepo.existsByEmail(email))
+        if (!userRepo.existsByEmailIgnoreCase(email))
             return ResponseEntity.status(HttpStatus.OK).body("If the account exists, OTP will be sent to your email.");
 
         Users user = userRepo.getUsersByEmail(email).orElseThrow(() -> new UsernameNotFoundException("User does not exist."));
@@ -1055,6 +1055,8 @@ public class MyAuthenticationService {
 
     public ResponseEntity<?> getUsers(int pageNo, int pageSize, String sortBy, String searchFor) {
 
+        if (!sortBy.equals("rapid") && !sortBy.equals("blitz") && !sortBy.equals("bullet"))
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Invalid sortBy");
         Pageable userPage = PageRequest.of(pageNo, pageSize);
         if (searchFor != null && searchFor.length() > 0){
             searchFor = searchFor.replaceAll("%", "!%").replaceAll("_", "!_");

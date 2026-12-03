@@ -15,6 +15,9 @@ import com.ft_chess.ft_trans.records.PlayerDataRecord;
 import com.ft_chess.ft_trans.records.PlayerRecord;
 import com.ft_chess.ft_trans.records.UserRecord;
 
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
+
 
 
 
@@ -231,5 +234,7 @@ public interface UserRepo extends JpaRepository<Users, Long>{
             """,
             nativeQuery=true)
     List<GamesRecord> getPlayerGamesByMode(Long userId, @Param("totalGames") int totalGames, @Param("gameMode") String gameMode);
+
+   boolean existsByEmailIgnoreCase(String email);
 
 }

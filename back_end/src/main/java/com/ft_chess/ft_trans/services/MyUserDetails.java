@@ -32,11 +32,11 @@ public class MyUserDetails implements UserDetails {
 
     @Override
     public String getUsername() {
-        return user.getEmail();
+        return user.getEmail().toLowerCase();
     }
 
     public String getEmail() {
-        return user.getEmail();
+        return user.getEmail().toLowerCase();
     }
 
     @Override

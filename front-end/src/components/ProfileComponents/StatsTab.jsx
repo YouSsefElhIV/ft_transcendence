@@ -13,9 +13,9 @@ export default function StatsTab ( { playerData }){
         ) },
         (currElement, i) => ({
             number: i + 1,
-            rapid: playerData.rapidGames[i]?.opponentElo ?? null,
-            blitz: playerData.blitzGames[i]?.opponentElo ?? null,
-            bullet: playerData.bulletGames[i]?.opponentElo ?? null
+            rapid: playerData.rapidGames[i]?.playerElo ?? null,
+            blitz: playerData.blitzGames[i]?.playerElo ?? null,
+            bullet: playerData.bulletGames[i]?.playerElo ?? null
         })
     );
 

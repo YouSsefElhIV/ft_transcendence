@@ -10,7 +10,7 @@ public class ValidUsernameCheck implements ConstraintValidator<ValidUsername, St
         
         if (value == null || value.isEmpty()) // non null || empty
             return false;
-        if (value.length() < 3 || value.length() > 20) // between 2 and 21.
+        if (value.length() < 3 || value.length() > 20)
             return false;
 
         if ( !(value.charAt(0) >= 'a' && value.charAt(0) <= 'z') && !(value.charAt(0) >= 'A' && value.charAt(0) <= 'Z'))
@@ -25,9 +25,6 @@ public class ValidUsernameCheck implements ConstraintValidator<ValidUsername, St
                 && c != '-' && c != '_')
                     return false;
         }
-
-        if (value.equalsIgnoreCase("admin") || value.equalsIgnoreCase("support") || value.equalsIgnoreCase("root"))
-            return false;
 
         return true;
     }
