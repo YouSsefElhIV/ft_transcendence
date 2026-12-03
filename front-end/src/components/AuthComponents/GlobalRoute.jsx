@@ -5,6 +5,7 @@ import api from './axiosInstance'
 import { setUserName } from "../../store/playerStore";
 import { setImage } from "../../store/userStore";
 import logo from '../../assets/images/logo.png';
+import { toast } from 'sonner'
 
 function GlobalRoute() {
 
@@ -26,6 +27,9 @@ function GlobalRoute() {
                 setProvider(response?.data?.provider)
 
             }catch(e){
+
+                if (e.response?.data === "Unauthorized login attempt")
+                    toast.error("you are banned/suspended, for more information contact our support");
                 setAuthenticated(false)
                 setSetup(false)
                 setReseting(false)

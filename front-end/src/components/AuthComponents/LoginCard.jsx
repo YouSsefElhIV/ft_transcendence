@@ -110,11 +110,7 @@ function LoginCard(){
                     {show && <Eye color="#F5F5F5" className='absolute right-7 lg:right-10 top-6 lg:top-7 -translate-y-1/2 h-[35%]' onClick={()=> setShow(!show)}/>}
                     {emptyPassword && <ErrorComponent text="Field should not be empty." />}
                 </div>
-                <div className='flex justify-between mr-4 mb-5 lg:mb-8'>
-                    <div className='flex items-center ml-4 gap-2'>
-                        <input type="checkbox" className='size-4 xl:size-6 cursor-pointer appearance-none border-[#A0A0A0] border-2 checked:appearance-auto rounded-sm xl:rounded-md'/>
-                        <label className={`text-text_secondary font-medium text-[clamp(12px,1.2vw,16px)]`} > Remember me </label>
-                    </div>
+                <div className='flex justify-end mr-4 mb-5 lg:mb-8'>
                     <Link to='/forgot' className={`text-text_secondary font-medium text-[clamp(12px,1.2vw,16px)]`}>forgot password?</Link>
                 </div>
                 <div className='flex justify-center mt-3 mb-5 lg:mb-16'>

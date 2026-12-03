@@ -121,7 +121,7 @@ public class AdminService {
         Map<String, String> res = new HashMap<>();
 
         res.put("status", "band");
-        res.put("message", "You have unband!");
+        res.put("message", "Your account has been terminated.");
 
         message.convertAndSendToUser(user.getEmail(), "/topic/notification", res);
 

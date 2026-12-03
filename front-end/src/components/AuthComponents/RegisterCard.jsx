@@ -69,7 +69,7 @@ function RegisterCard(props){
                     else if (e.response?.status === 409 && e.response?.data === "Username already used")
                         setEmptyUsername("Username already in use")
                     else if (err.response?.status === 503)
-                        errorFunc("Service unavailable", "Unable to send verification email. Please try again.", setErrorTitle, setErrorMessage, timerId, setTimerId)
+                        errorFunc("Service unavailable", "Unable to send verification email. Please try again.", setErrorTitle, setErrorMessage, timer, setTimer)
                     else
                         errorFunc("Server unavailable", "Something went wrong Please try again later.", setErrorTitle, setErrorMessage, timer, setTimer)
                 }

@@ -40,7 +40,7 @@ function VerifyEmail(props){
                 
             }catch(e){
                 if (axios.isAxiosError(e)) {
-                    if (e.response?.status === 400 && (e?.response?.data) === ("Invalid otp")){
+                    if (e.response?.status === 400 && (e?.response?.data) === ("Invalid/expired otp")){
                         setWrongOtp(true);
                         errorFunc("Invalid code", "The code entered is incorrect or expired, please try again or request a new code.", setErrorTitle, setErrorMessage, refTimer, setRefTimer)
                     }
@@ -259,6 +259,3 @@ function VerifyEmail(props){
 }
 
 export default VerifyEmail;
-
-// check the title so i can know what to do since thi component would work in 2 cases, to redirect to enter new password
-// and to redirect to the /set-up after registering.

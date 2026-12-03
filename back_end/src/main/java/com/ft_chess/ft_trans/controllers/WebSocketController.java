@@ -42,7 +42,6 @@ import org.redisson.api.RLock;
 
 import jakarta.transaction.Transactional;
 import lombok.AllArgsConstructor;
-import lombok.val;
 
 @Controller
 @AllArgsConstructor

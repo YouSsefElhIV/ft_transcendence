@@ -28,11 +28,7 @@ function ForgotPasswordCard() {
                 sessionStorage.setItem("email", email);
                 nav("/forgot/verify");
             } catch (e) {
-                if (e?.status === 404)
-                    errorFunc("Invalid input", "User does not exist", setErrorTitle, setErrorMessage, timerId, setTimerId);
-                else if (e?.status === 400)
-                    errorFunc("Invalid input", "Can't reset password for this account.", setErrorTitle, setErrorMessage, timerId, setTimerId);
-                else if (err.response?.status === 503)
+                if (e.response?.status === 503)
                     errorFunc("Service unavailable", "Unable to send verification email. Please try again.", setErrorTitle, setErrorMessage, timerId, setTimerId)
                 else
                     errorFunc("Server unavailable", "Something went wrong. Please try again later.", setErrorTitle, setErrorMessage, timerId, setTimerId);

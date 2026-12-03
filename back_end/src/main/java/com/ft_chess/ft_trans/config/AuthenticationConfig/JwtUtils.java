@@ -35,9 +35,6 @@ public class JwtUtils {
     @Value("${jwt.refresh_expiration}")
     private Long jwtRefreshExpiration;
 
-    @Value("${jwt.longer_refresh_expiration}")
-    private Long jwtLongerRefreshExpiration;
-
 
     @Value("${jwt.expiration}")
     private Long jwtExpiration;
@@ -86,20 +83,17 @@ public class JwtUtils {
         return (String)(claims.get("TYPE"));
     }
 
-    public String generateRefreshToken(String username, boolean rememberMe){
+    public String generateRefreshToken(Long userId){
         Map<String, Object> claims = new HashMap<>();
 
         UUID jti = UUID.randomUUID();
-        claims.put("REMEMBER_ME", rememberMe);
         claims.put("TYPE", "REFRESH_TOKEN");
         Long expTime = jwtRefreshExpiration;
-        if (rememberMe)
-            expTime = jwtLongerRefreshExpiration;
         String token = Jwts
         .builder()
         .setClaims(claims)
         .setIssuedAt(new Date(System.currentTimeMillis()))
-        .setSubject(username)
+        .setSubject(String.valueOf(userId))
         .setExpiration(new Date(System.currentTimeMillis() + expTime))
         .setId(jti.toString())
         .signWith(key)
@@ -111,7 +105,7 @@ public class JwtUtils {
     public boolean validatRefreshToken(String token){
         try{
             Jwts.parserBuilder().setSigningKey(key).build().parseClaimsJws(token);
-            Users user = userRepo.getUsersByUsername(extractUsername(token)).orElseThrow(() -> new UsernameNotFoundException("Username not found"));
+            Users user = userRepo.getUsersByUserId(extractUserId(token)).orElseThrow(() -> new UsernameNotFoundException("Username not found"));
             Tokens refresh = tokenRepo.getTokensByJti((UUID.fromString(extractJti(token)))).orElseThrow(() -> new EntityNotFoundException("Token Invalid"));
             if (!extractType(token).equals("REFRESH_TOKEN") || !refresh.getUserId().equals(user.getUserId()) || refresh.isRevoked() == true)
                 return false;
@@ -142,15 +136,6 @@ public class JwtUtils {
         return Long.parseLong(userId);
     }
 
-    public String extractUsername(String token){
-        return Jwts.parserBuilder()
-        .setSigningKey(key)
-        .build()
-        .parseClaimsJws(token)
-        .getBody()
-        .getSubject();
-    }
-
     public Date extractIssueDate(String token){
         return Jwts.parserBuilder()
         .setSigningKey(key)
@@ -167,11 +152,6 @@ public class JwtUtils {
         .parseClaimsJws(token)
         .getBody()
         .getExpiration();
-    }
-
-    public boolean extractRememberMe(String token){
-        Map<String, Object> claims = Jwts.parserBuilder().setSigningKey(key).build().parseClaimsJws(token).getBody();
-        return (boolean)(claims.get("REMEMBER_ME"));
     }
 
     public String generateResetToken(Long userId){

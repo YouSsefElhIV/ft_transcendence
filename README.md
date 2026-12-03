@@ -523,7 +523,6 @@ The application requires environment variables for configuration.
 | `MAIL_PASSWORD` | Email account password used for SMTP authentication |
 | `EXPIRATION_DATE` | Access token live span ( 5 min ) |
 | `REFRESH_EXPIRATION_DATE` | refresh token live span ( 7 days ) |
-| `LONGER_REFRESH_EXPIRATION_DATE` | refresh token live span with remember me ( 30 days ) |
 | `DOMAIN_NAME` | Application domain name |
 | `ADMIN_USERNAME` | the username of the admin/first user inserted into the database |
 | `ADMIN_EMAIL` | the email of the admin/first user inserted into the database |

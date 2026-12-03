@@ -331,7 +331,8 @@ export default function Dialogs({nameTodelete, setNameTodelete, getPlayers}) {
             </div>
         </dialog>
 
-        <dialog id='modifyDialog' className='bg-primary m-auto p-4 rounded-xl border-[1px] border-golden shadow-2xl backdrop:bg-black/70'>
+        <dialog id='modifyDialog' className='bg-primary m-auto p-4 sm:p-6 rounded-xl border border-golden
+         shadow-2xl backdrop:bg-black/70 w-[90%] sm:w-[75%] md:w-[60%] lg:w-[45%] max-w-[500px] max-h-[90dvh] overflow-y-auto'>
             <div className='flex justify-center items-center flex-col'>
                 <div className='flex items-center'>
                     <Pen strokeWidth={1} className='text-gray-400 bg-secondary lg:mt-2 lg:m-2 mr-1 2xl:w-[45px] w-[25px] 
@@ -341,27 +342,27 @@ export default function Dialogs({nameTodelete, setNameTodelete, getPlayers}) {
                 
                 <div className='w-[85%] border-[1px] border-border_color m-2'></div>
                 
-                <div className='flex justify-between w-[80%] items-center rounded-md h-[6vh] 2xl:h-[3vh]'>
-                    <h1 className={`text-text_secondary font-bold mb-2 text-[clamp(8px,1vw,12px)] ml-1 flex items-center justify-center`}> Rapid: </h1>
-                    <input type="text" className='flex items-center justify-center bg-secondary border-[1px] border-border_color text-text_secondary [&::-webkit-calendar-picker-indicator]:invert rounded-lg text-center 2xl:w-[30%] w-[40%] lg:h-8 h-6 text-[clamp(5px,1vw,8px)] p-2' 
+                <div className='flex justify-between w-[80%] items-center rounded-md min-h-12'>
+                    <h1 className={`text-text_secondary font-bold mb-2 text-xs sm:text-sm ml-1 flex items-center justify-center`}> Rapid: </h1>
+                    <input type="text" className='flex items-center justify-center bg-secondary border-[1px] border-border_color text-text_secondary [&::-webkit-calendar-picker-indicator]:invert rounded-lg text-center w-[70%] sm:w-[40%] h-9 text-xs sm:text-sm p-2' 
                     defaultValue={ 0 } onChange={ (e) => parseElo(e.currentTarget.value, "rapid") } />
                 </div>
 
-                <div className='flex justify-between w-[80%] items-center rounded-md h-[6vh] 2xl:h-[3vh]'>
-                    <h1 className={`text-text_secondary font-bold mb-2 text-[clamp(8px,1vw,12px)] ml-1 flex items-center justify-center`}> Blitz: </h1>
-                    <input type="text" className='flex items-center justify-center bg-secondary border-[1px] border-border_color text-text_secondary [&::-webkit-calendar-picker-indicator]:invert rounded-lg text-center 2xl:w-[30%] w-[40%] lg:h-8 h-6 text-[clamp(5px,1vw,8px)] p-2' 
+                <div className='flex justify-between w-[80%] items-center rounded-md min-h-12'>
+                    <h1 className={`text-text_secondary font-bold mb-2 text-xs sm:text-sm ml-1 flex items-center justify-center`}> Blitz: </h1>
+                    <input type="text" className='flex items-center justify-center bg-secondary border-[1px] border-border_color text-text_secondary [&::-webkit-calendar-picker-indicator]:invert rounded-lg text-center w-[70%] sm:w-[40%] h-9 text-xs sm:text-sm p-2' 
                     defaultValue={ 0 } onChange={ (e) => parseElo(e.currentTarget.value, "blitz") } />
                 </div>
 
-                <div className='flex justify-between w-[80%] items-center rounded-md h-[6vh] 2xl:h-[3vh]'>
-                    <h1 className={`text-text_secondary font-bold mb-2 text-[clamp(8px,1vw,12px)] ml-1 flex items-center justify-center`}> Bullet: </h1>
-                    <input type="text" className='flex items-center justify-center bg-secondary border-[1px] border-border_color text-text_secondary [&::-webkit-calendar-picker-indicator]:invert rounded-lg text-center 2xl:w-[30%] w-[40%] lg:h-8 h-6 text-[clamp(5px,1vw,8px)] p-2' 
+                <div className='flex justify-between w-[80%] items-center rounded-md min-h-12'>
+                    <h1 className={`text-text_secondary font-bold mb-2 text-xs sm:text-sm ml-1 flex items-center justify-center`}> Bullet: </h1>
+                    <input type="text" className='flex items-center justify-center bg-secondary border-[1px] border-border_color text-text_secondary [&::-webkit-calendar-picker-indicator]:invert rounded-lg text-center w-[70%] sm:w-[40%] h-9 text-xs sm:text-sm p-2' 
                     defaultValue={ 0 } onChange={ (e) => parseElo(e.currentTarget.value, "bullet") } />
                 </div>
 
                 <div className='flex flex-row justify-around w-full mt-6'>
-                    <button className='flex items-center hover:brightness-125 justify-center border-[1px] border-border_color p-1 lg:p-2 text-[clamp(8px,1vw,12px)] rounded-lg lg:rounded-xl text-text_primary' onClick={() => {const modifyDialog = document.getElementById("modifyDialog");modifyDialog.close()}}>Cancel</button>
-                    <button disabled={ ( invalidElo.rapid === true || invalidElo.blitz === true || invalidElo.bullet === true ) ? true : false } className={`hover:brightness-125 flex items-center justify-center border-[1px] p-1 lg:p-2 lg:pl-4 lg:pr-4 text-[clamp(8px,1vw,12px)] rounded-lg lg:rounded-xl 
+                    <button className='flex items-center hover:brightness-125 justify-center border-[1px] border-border_color px-3 py-2 text-[clamp(8px,1vw,12px)] rounded-lg lg:rounded-xl text-text_primary' onClick={() => {const modifyDialog = document.getElementById("modifyDialog");modifyDialog.close()}}>Cancel</button>
+                    <button disabled={ ( invalidElo.rapid === true || invalidElo.blitz === true || invalidElo.bullet === true ) ? true : false } className={`hover:brightness-125 flex items-center justify-center border-[1px] p-1 px-3 py-2 text-[clamp(8px,1vw,12px)] rounded-lg lg:rounded-xl 
                         bg-success_card_bg border-success_border text-success_text ${( invalidElo.rapid === true || invalidElo.blitz === true || invalidElo.bullet === true ) ? "opacity-50 cursor-not-allowed" : ""}`} onClick={() => modifyElo(nameTodelete, "modifyDialog")}>Save</button>
                 </div>
             </div>

@@ -26,7 +26,7 @@ public class ValidUsernameCheck implements ConstraintValidator<ValidUsername, St
                     return false;
         }
 
-        if (value.toLowerCase().equals("admin") || value.toLowerCase().equals("support") || value.toLowerCase().equals("root"))
+        if (value.equalsIgnoreCase("admin") || value.equalsIgnoreCase("support") || value.equalsIgnoreCase("root"))
             return false;
 
         return true;

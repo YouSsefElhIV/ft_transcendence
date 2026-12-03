@@ -1,6 +1,5 @@
 package com.ft_chess.ft_trans.events;
 
-import com.ft_chess.ft_trans.repositories.ChatRepo;
 import java.security.Principal;
 import java.time.Duration;
 import java.util.List;

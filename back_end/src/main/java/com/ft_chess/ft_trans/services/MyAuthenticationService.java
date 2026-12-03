@@ -106,7 +106,7 @@ public class MyAuthenticationService {
             }
             else{
                 String token = jwtUtils.generateToken(user.getUserId());
-                String refreshToken = jwtUtils.generateRefreshToken(user.getUsername(), req.rememberMe());
+                String refreshToken = jwtUtils.generateRefreshToken(user.getUserId());
         
                 Tokens refresh = new Tokens();
                 refresh.setCreatedAt(jwtUtils.extractIssueDate(refreshToken));
@@ -151,6 +151,8 @@ public class MyAuthenticationService {
     private boolean generateOtpCode(String username, String email){
         SecureRandom rand = new SecureRandom();
         int otpCode = 100000 + rand.nextInt(900000);
+
+        System.out.println("OTP= " + otpCode);
         
         String redisKey = "register-verification:" + email;
         template.opsForValue().getAndDelete(redisKey);
@@ -212,10 +214,9 @@ public class MyAuthenticationService {
         String redisKey = type + req.email();
 
         String otp = template.opsForValue().get(redisKey);
-
         
         if (otp == null)
-            return ResponseEntity.badRequest().body("otp expired");
+            return ResponseEntity.badRequest().body("Invalid/expired otp");
         else if (passwordEncoder.matches(String.valueOf(req.code()), otp)){
             template.opsForValue().getAndDelete(redisKey);
             template.opsForValue().getAndDelete("attempts:" + redisKey);
@@ -257,7 +258,7 @@ public class MyAuthenticationService {
             }
         }
 
-        return ResponseEntity.badRequest().body("Invalid otp");
+        return ResponseEntity.badRequest().body("Invalid/expired otp");
     }
 
     public ResponseEntity<?> resendOtp(String username, String email, String type) {
@@ -320,7 +321,7 @@ public class MyAuthenticationService {
         accountStatusRepo.save(accountStatus);
         
         String token = jwtUtils.generateToken(user.getUserId());
-        String refreshToken = jwtUtils.generateRefreshToken(username, false);
+        String refreshToken = jwtUtils.generateRefreshToken(user.getUserId());
 
         Tokens refresh = new Tokens();
         refresh.setCreatedAt(jwtUtils.extractIssueDate(refreshToken));
@@ -415,8 +416,8 @@ public class MyAuthenticationService {
                 }
             }
             if (refreshToken != null && jwtUtils.validatRefreshToken(refreshToken)){
-                String username = jwtUtils.extractUsername(refreshToken);
-                Users user = userRepo.getUsersByUsername(username).orElseThrow(() -> new UsernameNotFoundException("Username not found"));
+                Long userId = jwtUtils.extractUserId(refreshToken);
+                Users user = userRepo.getUsersByUserId(userId).orElseThrow(() -> new UsernameNotFoundException("Username not found"));
                 Tokens refresh = tokenRepo.getTokensByJti(UUID.fromString(jwtUtils.extractJti(refreshToken)))
                     .orElseThrow(() -> new InvalidOneTimeTokenException("Token does not exist"));
         
@@ -496,7 +497,7 @@ public class MyAuthenticationService {
         }
 
         String token = jwtUtils.generateToken(user.getUserId());
-        String refreshToken = jwtUtils.generateRefreshToken(user.getUsername(), false);
+        String refreshToken = jwtUtils.generateRefreshToken(user.getUserId());
         Tokens newRefresh = new Tokens();
         
         newRefresh.setCreatedAt(jwtUtils.extractIssueDate(refreshToken));
@@ -604,6 +605,7 @@ public class MyAuthenticationService {
     private boolean generateForgotOtpCode(String email){
         SecureRandom rand = new SecureRandom();
         int otpCode = 100000 + rand.nextInt(900000);
+        System.out.println("OTP= " + otpCode);
 
         String redisKey = "forgot-verification:" + email;
         template.opsForValue().getAndDelete(redisKey);
@@ -640,17 +642,17 @@ public class MyAuthenticationService {
     public ResponseEntity<?> forgotPassword(String email) {
 
         if (!userRepo.existsByEmail(email))
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("User does not exist");
+            return ResponseEntity.status(HttpStatus.OK).body("If the account exists, OTP will be sent to your email.");
 
         Users user = userRepo.getUsersByEmail(email).orElseThrow(() -> new UsernameNotFoundException("User does not exist."));
   
         if (!user.getOauthProvider().equals("2CHESS"))
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Can't reset password for this account.");
+            return ResponseEntity.status(HttpStatus.OK).body("If the account exists, OTP will be sent to your email.");
 
         if (generateForgotOtpCode(email) == false)
             return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).body("Unable to send verification email. Please try again.");
 
-        return ResponseEntity.status(HttpStatus.OK).body(Map.of("otpExpiration", template.getExpire("forgot-verification:" + email, TimeUnit.SECONDS)));
+        return ResponseEntity.status(HttpStatus.OK).body("If the account exists, OTP will be sent to your email");
     }
 
     @Transactional
@@ -669,6 +671,20 @@ public class MyAuthenticationService {
                 if (!newPassword.password().equals(newPassword.confirmPassword()))
                     return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Paswords must match");
                 Users user = userRepo.getUsersByUserId(jwtUtils.extractUserId(resetToken)).orElseThrow(() -> new UsernameNotFoundException("User not found."));
+
+                if (!user.getOauthProvider().equals("2CHESS")){
+                    ResponseCookie resetCookie = ResponseCookie.from("resetToken", "")
+                        .httpOnly(true)
+                        .secure(true)      // true in production
+                        .path("/")
+                        .maxAge(0)
+                        .sameSite("Lax")
+                        .build();    
+
+                    return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                        .header(HttpHeaders.SET_COOKIE, resetCookie.toString())
+                        .body("We couldn't complete your password reset. Please try signing in using your available sign-in method.");
+                }
                 if (newPassword.password().equals(user.getUsername()) || newPassword.password().equals(user.getEmail()))
                     return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Invalid password");
                 String redisKey = "reseting:" + resetToken;
@@ -721,26 +737,26 @@ public class MyAuthenticationService {
         return false;
     }
 
+    @Transactional
     public ResponseEntity<?> setOauthPassword(HttpServletRequest request, String username) {
 
         Cookie[] cookies = request.getCookies();
-        String email = null;
+        String uuidKey = null;
         if (cookies != null){
             for (Cookie c: cookies){
                 if (c.getName().equals("oauth2Register")){
-                    email = c.getValue();
+                    uuidKey = c.getValue();
                     break;
                 }
             }
 
-            if (email != null){
-                String redisKey = "oauth2-register:" + email;
+            if (uuidKey != null){
+                String redisKey = "oauth2-register:" + uuidKey;
 
-                // String pfp = (String) template.opsForHash().get(redisKey, "pfp"); // this for later to set the profile of the user.
                 String provider = (String) template.opsForHash().get(redisKey, "provider");
+                String email = (String) template.opsForHash().get(redisKey, "email");
 
-                // if (email == null || pfp == null || provider == null) // the user in redis doesnt exist or expired, either way that session cookie is usless so just send 401 and even better remove that cookie.
-                if (email == null || provider == null) // the user in redis doesnt exist or expired, either way that session cookie is usless so just send 401 and even better remove that cookie.
+                if (uuidKey == null || provider == null || email == null) // the user in redis doesnt exist or expired, either way that session cookie is usless so just send 401 and even better remove that cookie.
                     return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Invalid request.");
                 
                 if (!userRepo.existsByUsernameIgnoreCase(username)){
@@ -767,7 +783,7 @@ public class MyAuthenticationService {
                     accountStatus.setBanned(false);
                     accountStatusRepo.save(accountStatus);
                     String token = jwtUtils.generateToken(user.getUserId());
-                    String refreshToken = jwtUtils.generateRefreshToken(username, false);
+                    String refreshToken = jwtUtils.generateRefreshToken(user.getUserId());
             
                     Tokens refresh = new Tokens();
                     refresh.setCreatedAt(jwtUtils.extractIssueDate(refreshToken));
@@ -828,6 +844,7 @@ public class MyAuthenticationService {
     private boolean generate2FaOtpCode(String username, String email){
         SecureRandom rand = new SecureRandom();
         int otpCode = 100000 + rand.nextInt(900000);
+        System.out.println("OTP= " + otpCode);
 
         String redisKey = "2fa-verification:" + email;
         template.opsForValue().getAndDelete(redisKey);
@@ -924,7 +941,7 @@ public class MyAuthenticationService {
                         
                         // generate the jwt, store it in redis with a ttl to make it one time use, then return it.
                         String accessToken = jwtUtils.generateToken(user.getUserId());
-                        String refreshToken = jwtUtils.generateRefreshToken(user.getUsername(), false);
+                        String refreshToken = jwtUtils.generateRefreshToken(user.getUserId());
 
                         Tokens refresh = new Tokens();
                         refresh.setCreatedAt(jwtUtils.extractIssueDate(refreshToken));
