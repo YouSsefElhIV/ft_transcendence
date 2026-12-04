@@ -42,7 +42,7 @@ public class AdminService {
 
     public ResponseEntity<?> getUsers(int pageNo, int pageSize, String sortBy, String searchFor, String sortDirection){
 
-        Sort sort = null;
+        Sort sort = Sort.unsorted();
         Map<String, String> sortByMap = Map.of(
             "username", "u.username",
             "joiningDate", "p.joiningDate",

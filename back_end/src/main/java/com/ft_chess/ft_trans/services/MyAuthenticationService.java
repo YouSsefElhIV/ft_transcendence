@@ -214,7 +214,7 @@ public class MyAuthenticationService {
         String redisKey = type + req.email();
 
         String otp = template.opsForValue().get(redisKey);
-        
+
         if (otp == null)
             return ResponseEntity.badRequest().body("Invalid/expired otp");
         else if (passwordEncoder.matches(String.valueOf(req.code()), otp)){
@@ -247,14 +247,12 @@ public class MyAuthenticationService {
             }
         }
         else if (!passwordEncoder.matches(String.valueOf(req.code()), otp)){
-            int attempts = Integer.parseInt(template.opsForValue().get("attempts:" + redisKey));
-            attempts++;
+            Long attempts = template.opsForValue().increment("attempts:" + redisKey);
+
             if (attempts > 3){
                 template.opsForValue().getAndDelete(redisKey);
                 template.opsForValue().getAndDelete("attempts:" + redisKey);
                 return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Too many attempt");
-            }else{
-                template.opsForValue().increment("attempts:" + redisKey);
             }
         }
 
@@ -651,6 +649,7 @@ public class MyAuthenticationService {
     
     public ResponseEntity<?> forgotPassword(String email) {
 
+        email = email.trim().toLowerCase();
         if (!userRepo.existsByEmailIgnoreCase(email))
             return ResponseEntity.status(HttpStatus.OK).body("If the account exists, OTP will be sent to your email.");
 
@@ -995,14 +994,13 @@ public class MyAuthenticationService {
                         .body(Map.of("setup", isSetUp, "twoFa", twoFa));
                     }
                     else if (!passwordEncoder.matches(String.valueOf(req.code()), otp)){
-                        int attempts = Integer.parseInt(template.opsForValue().get("attempts:" + redisKey));
-                        attempts++;
+                        Long attempts = template.opsForValue().increment("attempts:" + redisKey);
+
                         if (attempts > 3){
                             template.opsForValue().getAndDelete(redisKey);
                             template.opsForValue().getAndDelete("attempts:" + redisKey);
                             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Too many attempt");
                         }else{
-                            template.opsForValue().increment("attempts:" + redisKey);
                             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("wrong otp code");
                         }
                     }
