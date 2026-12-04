@@ -49,4 +49,10 @@ public interface GameRepo extends JpaRepository<Games, Long> {
     Optional<Games> findByGameIdAndType(@Param("id") Long id, @Param("type") String type);
 
 
+    @Query("""
+        SELECT g FROM Games g
+        WHERE g.status IN ('PLAYING', 'WAITING')
+    """)
+
+    List<Games> findAllNotFinshGames();
 }

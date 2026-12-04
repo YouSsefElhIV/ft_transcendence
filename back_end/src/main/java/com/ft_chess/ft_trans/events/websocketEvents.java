@@ -186,7 +186,7 @@ public class websocketEvents {
 
                 Long count = redisClient.opsForSet().size(SpctitorKey);
 
-                String sessionKey = "session:" + username;
+                String sessionKey = "session:" + email;
                 redisClient.opsForValue().set(sessionKey, gameType + ":" + gameId, Duration.ofMinutes(130));
                 Map<String, String> res = new HashMap<>();
 

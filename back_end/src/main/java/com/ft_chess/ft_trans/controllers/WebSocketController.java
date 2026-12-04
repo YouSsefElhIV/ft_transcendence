@@ -1432,17 +1432,19 @@ public class WebSocketController {
             return;
         }
 
-        String lockId = UUID.randomUUID().toString();
-        boolean locked = redis.opsForValue()
-                .setIfAbsent("Lock:friends", lockId, Duration.ofSeconds(10));
-
-        if (Boolean.FALSE.equals(locked)) {
-            res.put("status", "Error");
-            res.put("message", "Server is busy, pls wait and try again!");
-            message.convertAndSendToUser(SenderEmail, "/topic/notification", res);
-            return;
-        }
+        Long minUserId = Math.min(Sender.getUserId(), Reciver.getUserId());
+        Long maxUserId = Math.max(Sender.getUserId(), Reciver.getUserId());
+        String lockKey = "Lock:Friends:" + minUserId + ":" + maxUserId;
+        RLock lock = redissonClient.getLock(lockKey);
+        boolean acquired = false;
         try {
+            acquired = lock.tryLock(2, 10, TimeUnit.SECONDS);
+            if (!acquired) {
+                res.put("status", "Error");
+                res.put("message", "Server is busy, pls wait and try again!");
+                message.convertAndSendToUser(SenderEmail, "/topic/notification", res);
+                return;
+            }
 
             Optional<Friends> friendsOne = friendsRepo.findBySenderIdAndRecieverId(Sender.getUserId(),
                     Reciver.getUserId());
@@ -1481,9 +1483,17 @@ public class WebSocketController {
             res.put("user", Sender.getUsername());
             res.put("message", newNotification.getMessage());
             message.convertAndSendToUser(Reciver.getEmail(), "/topic/notification", res);
+        } catch (Exception e) {
+            e.printStackTrace();
+            Map<String, String> response = new HashMap<>();
+            response.put("status", "Error");
+            response.put("massage", "Something is worng !");
+            message.convertAndSendToUser(principal.getName(), "/topic/notification", response);
+            return;
         } finally {
-            if (lockId.equals(redis.opsForValue().get("Lock:friends")))
-                redis.unlink("Lock:friends");
+            if (acquired && lock.isHeldByCurrentThread()) {
+                lock.unlock();
+            }
         }
     }
 
