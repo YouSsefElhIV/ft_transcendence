@@ -191,8 +191,9 @@ public class traceGame {
 
     @Scheduled(fixedDelay = 1000)
     public void gameStatus() {
-        List<Games> playing = gameRepo.findByStatus("PLAYING");
-        if (playing == null || playing.isEmpty()) return;
+        List<Games> playing = gameRepo.findAllNotFinshGames();
+        if (playing == null || playing.isEmpty())
+            return;
         for (Games hint : playing) {
             try {
                 processTimeout(hint.getGameId(), hint.getGameType());
@@ -217,10 +218,12 @@ public class traceGame {
                 return;
 
             Map<Object, Object> redisMoves = redis.opsForHash().entries(MoveKey);
-            if (redisMoves == null || redisMoves.isEmpty()) return;
+            if (redisMoves == null || redisMoves.isEmpty())
+                return;
 
             Games game = gameRepo.findByGameIdAndType(gameId, gameType).orElse(null);
-            if (game == null || !"PLAYING".equals(game.getStatus())) return;
+            if (game == null || "FINISHED".equals(game.getStatus()))
+                return;
 
             String turn = redisMoves.get("FEN").toString().split(" ")[1];
             long diff = System.currentTimeMillis() - Long.parseLong(redisMoves.get("time").toString());
