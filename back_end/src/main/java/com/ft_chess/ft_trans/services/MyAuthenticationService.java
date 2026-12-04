@@ -188,30 +188,35 @@ public class MyAuthenticationService {
     }
 
     public ResponseEntity<?> sendOtpCode(RegisterRecord req) {
+
+        String email = req.email().trim().toLowerCase(Locale.ROOT);
+
         if (userRepo.existsByUsernameIgnoreCase(req.username()))
             return ResponseEntity.status(HttpStatus.CONFLICT).body("Username already used");
-        if (userRepo.existsByEmailIgnoreCase(req.email()))
+        if (userRepo.existsByEmailIgnoreCase(email))
             return ResponseEntity.status(HttpStatus.CONFLICT).body("Email already used");
         if (!req.password().equals(req.confirmPassword()))
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Passwords does not match");
         if (req.accept() == false)
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Please accept the term of user");
 
-        if (generateOtpCode(req.username(), req.email()) == false)
+        if (generateOtpCode(req.username(), email) == false)
             return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).body("Unable to send verification email. Please try again.");
         
-        String redisKey = "register:" + req.email(); 
+        String redisKey = "register:" + email; 
         template.opsForHash().put(redisKey, "username", req.username());
         template.opsForHash().put(redisKey, "password", passwordEncoder.encode(req.password()));
         
         template.expire(redisKey, Duration.ofHours(12));
 
-        return ResponseEntity.status(HttpStatus.OK).body(Map.of("otpExpiration", template.getExpire("register-verification:" + req.email(), TimeUnit.SECONDS)));
+        return ResponseEntity.status(HttpStatus.OK).body(Map.of("otpExpiration", template.getExpire("register-verification:" + email, TimeUnit.SECONDS)));
     }
 
     public ResponseEntity<?> verifyOtpCode(OtpRecord req, String type){
 
-        String redisKey = type + req.email();
+        String email = req.email().trim().toLowerCase(Locale.ROOT);
+
+        String redisKey = type + email;
 
         String otp = template.opsForValue().get(redisKey);
 
@@ -224,7 +229,7 @@ public class MyAuthenticationService {
                 return register(req);
             else if (type.equals("forgot-verification:")){
                 // get the user id from the email to give to to the gen token method.
-                Users user = userRepo.getUsersByEmail(req.email()).orElseThrow(() -> new UsernameNotFoundException("User does not exist"));
+                Users user = userRepo.getUsersByEmail(email).orElseThrow(() -> new UsernameNotFoundException("User does not exist"));
                 
                 // generate the jwt, store it in redis with a ttl to make it one time use, then return it.
                 String resetToken = jwtUtils.generateResetToken(user.getUserId());
@@ -263,6 +268,8 @@ public class MyAuthenticationService {
 
         String redisKey = null;
 
+        email = email.trim().toLowerCase(Locale.ROOT);
+
         if (type.equals("register-verification:") && !template.hasKey(type + email))
             return ResponseEntity.badRequest().body("No pending registration");
 
@@ -291,7 +298,9 @@ public class MyAuthenticationService {
     @Transactional
     public ResponseEntity<?> register(OtpRecord req){
         
-        String redisKey = "register:" + req.email();
+        String email = req.email().trim().toLowerCase(Locale.ROOT);
+
+        String redisKey = "register:" + email;
         String username = (String) template.opsForHash().get(redisKey, "username");
         // already hashed so no need to re hash it when storing it below...
         String password = (String) template.opsForHash().get(redisKey, "password");
@@ -303,7 +312,6 @@ public class MyAuthenticationService {
         if (userRepo.existsByUsernameIgnoreCase(username))
             return ResponseEntity.status(HttpStatus.CONFLICT).body("Username already used");
         
-        String email = req.email().trim().toLowerCase(Locale.ROOT);
 
         if (userRepo.existsByEmailIgnoreCase(email))
             return ResponseEntity.status(HttpStatus.CONFLICT).body("email already used");
@@ -606,6 +614,8 @@ public class MyAuthenticationService {
 
     public ResponseEntity<?> otpStatus( String email, String type ) {
 
+        email = email.trim().toLowerCase(Locale.ROOT);
+    
         String redisKey = type + email;
 
         return ResponseEntity.status(HttpStatus.OK)
@@ -652,7 +662,7 @@ public class MyAuthenticationService {
     
     public ResponseEntity<?> forgotPassword(String email) {
 
-        email = email.trim().toLowerCase();
+        email = email.trim().toLowerCase(Locale.ROOT);
         if (!userRepo.existsByEmailIgnoreCase(email))
             return ResponseEntity.status(HttpStatus.OK).body("If the account exists, OTP will be sent to your email.");
 
