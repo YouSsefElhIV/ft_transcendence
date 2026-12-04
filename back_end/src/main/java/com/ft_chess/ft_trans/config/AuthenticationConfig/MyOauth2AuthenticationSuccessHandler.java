@@ -117,7 +117,7 @@ public class MyOauth2AuthenticationSuccessHandler implements AuthenticationSucce
                 String email = null;
                 if (provider.getAuthorizedClientRegistrationId().equals("google")){
                     OidcUser oidc = (OidcUser) authentication.getPrincipal();
-                    email = oidc.getEmail();
+                    email = oidc.getEmail().trim().toLowerCase();
                     
                 }else if (provider.getAuthorizedClientRegistrationId().equals("intra")){
                     OAuth2User oidc = (OAuth2User) authentication.getPrincipal();

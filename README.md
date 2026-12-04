@@ -6,18 +6,18 @@
 
 - [Description](#-description)
 - [Team Information](#-team-information)
-- [Project Management](#-project-management)
-- [Technical Stack](#-technical-stack)
-- [Architecture](#-architecture)
-- [Database Schema](#-database-schema)
-- [Features List](#-features-list)
-- [Modules](#-modules)
-- [Individual Contributions](#-individual-contributions)
-- [Instructions](#-instructions)
-- [Environment Variables](#-environment-variables)
-- [Running the Project](#-running-the-project)
+- [Project Management](#project-management)
+- [Technical Stack](#technical-stack)
+- [Architecture](#architecture)
+- [Database Schema](#database-schema)
+- [Features List](#features-list)
+- [Modules](#modules)
+- [Individual Contributions](#individual-contributions)
+- [Instructions](#instructions)
+- [Environment Variables](#environment-variables)
+- [Running the Project](#running-the-project)
 - [Security](#-security)
-- [Resources](#-resources)
+- [Resources](#resources)
 - [License](#-license)
 
 ---
@@ -61,7 +61,7 @@ We organized development around core `ft_transcendence` milestones, feature depe
 
 ---
 
-## Technology Stack
+## Technical Stack
 
 ### Frontend
 
@@ -138,11 +138,19 @@ Schema migrations are managed with **Flyway** in **PostgreSQL**, while **Redis**
 
 ### Core Tables & Relationships
 
-- **`users`**: Stores account identity and security state (`id`, `username`, `email`, `password_hash`, `role` [`USER` / `ADMIN`], `oauth_provider`, `two_factor_enabled`, `is_banned`, `suspended_until`, `created_at`). Has a 1:1 profile relationship and 1:N relationships with games, friendships, messages, and notifications.
-- **`user_profiles` / `player_ratings`**: Stores customizable profile fields (`user_id` FK, `bio`, `avatar_url`, `wins`, `losses`, `draws`) and mode-specific ratings (`bullet_rating`, `blitz_rating`, `rapid_rating`).
-- **`games` & `game_moves`**: Tracks matches (`id`, `white_player_id` FK, `black_player_id` FK, `time_control` [`BULLET` / `BLITZ` / `RAPID`], `status`, `result`, `pgn`/`fen`, `created_at`) and ordered move records (`id`, `game_id` FK, `move_number`, `san`/`uci`, `played_at`).
-- **`friendships`**: Tracks friend relationships and pending/accepted states (`id`, `requester_id` FK, `addressee_id` FK, `status`, `created_at`).
-- **`messages` & `notifications`**: Stores chat messages (`id`, `sender_id` FK, `recipient_id` FK or `game_id` FK, `content`, `sent_at`) and user notifications (`id`, `recipient_id` FK, `type`, `payload`, `is_read`, `created_at`).
+The schema is defined in `back_end/src/main/resources/db/migration/V1__init.sql`.
+
+- **`users`**: Account identity and security (`user_id`, `username` UNIQUE, `email` UNIQUE, `password` [bcrypt hash, nullable for OAuth accounts], `oauth_provider` [`2CHESS` / `google` / `intra`], `image`, `two_fa`, `roles` [`USER` / `ADMIN`]).
+- **`account_status`** (1:1 with `users`): Account state (`is_setup`, `is_banned`, `suspend_time`).
+- **`player`** (1:1 with `users`): Public profile data (`bio`, `joining_date`, `username_last_update`).
+- **`elo`** (N:1 with `player`): One rating per mode (`rating_type` [`bullet` / `blitz` / `rapid`], `rating_value`). Wins, losses and draws are computed from `games`, not stored.
+- **`game_setting`** (1:1 with `player`): Board preferences (`auto_queen`, `pre_move`, `sound_effect`, `legal_move`, `animation`, `theme` 1–5).
+- **`games`**: Matches (`white_id` / `black_id` FK → `users`, `white_elo`, `black_elo`, `game_type`, `status` [`WAITING` / `PLAYING` / `FINISHED`], `result`, `reason`, `message`, `initial_time`, `increment`, remaining clocks, Elo expectation fields).
+- **`moves`** (N:1 with `games`): Ordered moves (`move_number`, `move_from`, `move_to`, `san`, `uci`, `fen`, clocks, captured pieces, `player_id`).
+- **`friends`**: Friend relationships between two users (`sender_id`, `reciever_id`, `status` [`pending` / `friends` / `block`], `who_block`, `update_at`).
+- **`chat`**: Messages for friend, game and spectator chats (`type` [`friends` / `game` / `spectators`], `room_id`, `sender_id`, `receiver_id`, `message`, `time`).
+- **`notifications`**: Per-player notifications (`player_id`, `type`, `message`, `sender`, `is_read`, `time`).
+- **`tokens`**: Refresh-token registry used for rotation and revocation (`jti`, `user_id`, `revoked`, `created_at`, `expires_at`).
 
 ---
 
@@ -165,14 +173,15 @@ Schema migrations are managed with **Flyway** in **PostgreSQL**, while **Redis**
 - **Friends, Chat & Notifications (`zaissi`):** Add/remove friends, accept/decline requests, exchange chat messages, and receive real-time notifications.
 
 ### Administration
-- **Admin Dashboard & Moderation (`yel-haya`):** Administrative view to inspect users, update user details, and suspend, ban, or delete accounts.
+- **Admin Dashboard & Moderation (`yel-haya`):** Administrative view to search, sort and inspect users, update their ratings, grant or revoke the `ADMIN` role, and suspend, ban, or delete accounts.
 
 ---
 
 ## Modules
 
 Point calculation: **Major = 2 points**, **Minor = 1 point**.
-Current total across implemented modules: **21 points** (`7 Major × 2 = 14` + `8 Minor × 1 = 8`).
+Current total across implemented modules: **22 points** (`7 Major × 2 = 14` + `8 Minor × 1 = 8`).
+Modules marked *(Bonus)* are the ones we count beyond the 14 required points (`15` core + `7` bonus). Per Chapter VII of the subject, at most 5 bonus points can be counted.
 
 | # | Module | Type | Category | Points | Contributor(s) |
 | :--- | :--- | :--- | :--- | :---: | :--- |
@@ -190,7 +199,7 @@ Current total across implemented modules: **21 points** (`7 Major × 2 = 14` + `
 | 12 | Implement a web-based game | Major | Gaming & UX | 2 | `zaissi` |
 | 13 | Remote players | Major | Gaming & UX (Bonus) | 2 | `zaissi` |
 | 14 | Game customization options | Minor | Gaming & UX (Bonus) | 1 | `zaissi` |
-| 15 | Spectator mode | Minor | User Management / Gaming (Bonus) | 1 | `zaissi` |
+| 15 | Spectator mode | Minor | Gaming & UX (Bonus) | 1 | `zaissi` |
 
 ### Module Details & Implementation
 
@@ -269,17 +278,17 @@ cp .env.example .env
 | `REDIS_PORT` | Redis port |
 | `JWT_SECRET` | Secret key used to sign JWT tokens |
 | `OAUTH2_GOOGLE_CLIENT_ID` | Google OAuth2 client ID |
-| `OAUTH2_GOOGLE_SECRET` | Google OAuth2 client secret |
+| `OAUTH2_GOOGLE_CLIENT_SECRET` | Google OAuth2 client secret |
 | `OAUTH2_INTRA_CLIENT_ID` | 42 Intra OAuth2 client ID |
-| `OAUTH2_INTRA_SECRET` | 42 Intra OAuth2 client secret |
+| `OAUTH2_INTRA_CLIENT_SECRET` | 42 Intra OAuth2 client secret |
 | `MAIL_USERNAME` | SMTP sender email address |
 | `MAIL_PASSWORD` | SMTP sender password or app password |
 | `EXPIRATION_DATE` | Access token lifetime (e.g., 5 minutes) |
 | `REFRESH_EXPIRATION_DATE` | Refresh token lifetime (e.g., 7 days) |
 | `DOMAIN_NAME` | Application domain name |
 | `ADMIN_USERNAME` | Initial administrator username |
-| `ADMIN_EMAIL` | Initial administrator email |
-| `ADMIN_PASSWORD` | Initial administrator password |
+| `ADMIN_EMAIL` | Initial administrator email (use lowercase) |
+| `ADMIN_PASSWORD` | Initial administrator password, given as a **bcrypt hash** (it is inserted as-is by the Flyway migration) |
 | `CORS_ALLOWED_ORIGINS` | Allowed CORS origins |
 
 ---
@@ -302,8 +311,11 @@ docker compose logs -f
 ### Stop and Clean Up
 
 ```bash
-make clean
+make down     # stop and remove the containers
+make clean    # stop the containers and remove the built images
 ```
+
+`make` runs `clean`, `build` and `up`. Database files and uploaded avatars are kept in `$HOME/data`.
 
 ### Accessing the Application
 

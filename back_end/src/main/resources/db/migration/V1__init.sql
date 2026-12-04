@@ -2,7 +2,7 @@ CREATE TABLE users
 (
     user_id  bigserial   primary key,
     username    varchar(40) NOT NULL UNIQUE,
-    email       varchar(70) NOT NULL UNIQUE,
+    email       varchar(70) NOT NULL,
     password    varchar(120),
     oauth_provider varchar(20) NOT NULL DEFAULT '2CHESS' CHECK ( (oauth_provider = '2CHESS' AND password IS NOT NULL) OR (oauth_provider IN ('2CHESS', 'google', 'intra')) ),
     image       TEXT NOT NULL DEFAULT 'defaultImage.png',
@@ -134,6 +134,7 @@ CREATE TABLE notifications
     sender          VARCHAR(40) NOT NULL
 );
 
+CREATE UNIQUE INDEX IF NOT EXISTS email_lower ON users (LOWER(email));
 
 INSERT INTO users (username, email, password, oauth_provider, image, roles) VALUES ('${ADMIN_USERNAME}','${ADMIN_EMAIL}', '${ADMIN_PASSWORD}','2CHESS', 'defaultImage.png', 'ADMIN');
 INSERT INTO player (player_id) VALUES (1);

@@ -2,6 +2,7 @@ package com.ft_chess.ft_trans.services;
 
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -12,6 +13,7 @@ import java.security.SecureRandom;
 import java.time.Duration;
 import java.util.Date;
 import java.util.HashMap;
+import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.TimeUnit;
@@ -288,8 +290,6 @@ public class MyAuthenticationService {
     @Transactional
     public ResponseEntity<?> register(OtpRecord req){
         
-        // i changed the logic, now i gotta retreive the info from redis using the email as key from otpRecord.
-        
         String redisKey = "register:" + req.email();
         String username = (String) template.opsForHash().get(redisKey, "username");
         // already hashed so no need to re hash it when storing it below...
@@ -301,17 +301,25 @@ public class MyAuthenticationService {
 
         if (userRepo.existsByUsernameIgnoreCase(username))
             return ResponseEntity.status(HttpStatus.CONFLICT).body("Username already used");
-        if (userRepo.existsByEmail(req.email()))
+        
+        String email = req.email().trim().toLowerCase(Locale.ROOT);
+
+        if (userRepo.existsByEmailIgnoreCase(email))
             return ResponseEntity.status(HttpStatus.CONFLICT).body("email already used");
 
-        user.setEmail(req.email());
+        user.setEmail(email);
         user.setUsername(username);
         user.setPassword(password);
         user.setOauthProvider("2CHESS");
         user.setImage("defaultImage.png");
         user.setTwoFa(false);
         user.setRole("USER");
-        userRepo.save(user);
+
+        try {
+            userRepo.saveAndFlush(user);
+        } catch (DataIntegrityViolationException e) {
+            return ResponseEntity.status(HttpStatus.CONFLICT).body("Username or email already used");
+        }
 
         player.setPlayerId(user.getUserId());
         player.setJoiningDate(new Date(System.currentTimeMillis()));
