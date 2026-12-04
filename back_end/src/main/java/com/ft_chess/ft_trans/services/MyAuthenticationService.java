@@ -263,6 +263,9 @@ public class MyAuthenticationService {
 
         String redisKey = null;
 
+        if (type.equals("register-verification:") && !template.hasKey(type + email))
+            return ResponseEntity.badRequest().body("No pending registration");
+
         if (type.equals("register-verification:")){
             if (userRepo.existsByUsernameIgnoreCase(username))
                 return ResponseEntity.status(HttpStatus.CONFLICT).body("Username already used");
@@ -1046,6 +1049,9 @@ public class MyAuthenticationService {
                 String email = jwtUtils.extractEmail(token);
 
                 redisKey = "2fa-verification:" + email;
+
+                if (!template.hasKey(redisKey))
+                    return ResponseEntity.badRequest().body("No pending registration");
                 
                 Long ttl = template.getExpire("resend:" + redisKey);
 
