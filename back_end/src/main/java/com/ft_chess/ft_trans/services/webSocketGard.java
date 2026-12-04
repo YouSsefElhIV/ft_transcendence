@@ -1,5 +1,6 @@
 package com.ft_chess.ft_trans.services;
 
+import java.util.Date;
 import java.util.Map;
 
 import org.springframework.data.redis.core.StringRedisTemplate;
@@ -14,8 +15,10 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.stereotype.Component;
 
 import com.ft_chess.ft_trans.config.AuthenticationConfig.JwtUtils;
+import com.ft_chess.ft_trans.entities.AccountStatus;
 import com.ft_chess.ft_trans.entities.Games;
 import com.ft_chess.ft_trans.entities.Users;
+import com.ft_chess.ft_trans.repositories.AccountStatusRepo;
 import com.ft_chess.ft_trans.repositories.GameRepo;
 import com.ft_chess.ft_trans.repositories.UserRepo;
 
@@ -27,15 +30,29 @@ public class webSocketGard implements ChannelInterceptor {
 
     private final MyUserDetailsService userDetailsService;
     private final JwtUtils jwt;
-    private final StringRedisTemplate redisClient;
     private final UserRepo userRepo;
     private final GameRepo gameRepo;
+    private final AccountStatusRepo accountRepo;
 
     @Override
     public Message<?> preSend(Message<?> message, MessageChannel channel) {
         StompHeaderAccessor acc = MessageHeaderAccessor.getAccessor(message, StompHeaderAccessor.class);
         if (acc == null)
             return message;
+
+        Users u = userRepo.findFirstByEmail(acc.getUser().getName());
+        if (u == null)
+            throw new MessagingException("Unknown user");
+
+        AccountStatus account = accountRepo.getAccountStatusByAccountId(u.getUserId()).orElse(null);
+        if (account == null)
+            throw new MessagingException("Unknown account");
+
+        if (account.isBanned()) 
+            throw new MessagingException("Account is not allowed");
+        if (account.getSuspendTime() != null && new Date().before(account.getSuspendTime())) 
+            throw new MessagingException("Account is not allowed");
+
 
         if (StompCommand.CONNECT.equals(acc.getCommand())) {
             String token = (String) acc.getSessionAttributes().get("accessToken");

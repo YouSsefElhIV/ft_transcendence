@@ -59,6 +59,13 @@ public class MatchmakingService {
                 Long additionTimeMills = Long.parseLong(split[2]);
                 playerId = split[0];
 
+                Users u = userRepo.findFirstByUserId(Long.parseLong(playerId));
+                if (u == null) {
+                    redisClient.opsForZSet().remove("Matchmaking:rapid", key);
+                    redisClient.opsForHash().delete("Matchmaking:rapid:Time", key);
+                    continue;
+                }
+
                 double playerElo = player.getScore();
 
                 if (match.contains(playerId))
