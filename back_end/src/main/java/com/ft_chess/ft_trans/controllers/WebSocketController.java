@@ -502,7 +502,7 @@ public class WebSocketController {
                     // String all = msg.get("all");
 
                     // if ("yes".equals(all)) {
-                    //     redis.opsForHash().put(GameKey, "draw", all);
+                    // redis.opsForHash().put(GameKey, "draw", all);
                     // }
                     redis.delete(GameKey + ":draw");
 
@@ -644,8 +644,13 @@ public class WebSocketController {
 
         String GameKey = "Games:" + gameType + ":" + gameId;
         String messag = msg.get("message");
-        if (messag != null && messag.length() > 50)
+        if (messag == null || messag.isBlank() || messag.length() > 50) {
+            Map<String, String> res = new HashMap<>();
+            res.put("status", "Error");
+            res.put("message", "something is wrong in your chat !");
+            message.convertAndSendToUser(email, "/topic/notification", res);
             return;
+        }
         if (!redis.hasKey(GameKey))
             return;
 
@@ -1130,24 +1135,31 @@ public class WebSocketController {
             return;
         }
 
-        try {
-            if (Integer.valueOf(addtionTime) != 0) {
+        if (needsTime) {
+            try {
+                if (Integer.valueOf(addtionTime) != 0) {
+                    Map<String, Object> res = new HashMap<>();
+                    res.put("status", "Error");
+                    res.put("Message", "Something is Wrong !!!");
+                    message.convertAndSendToUser(email, "/topic/notification", res);
+                    return;
+                }
+                if (!gameService.isTimeControlValid(gameType, Integer.valueOf(baseTime))) {
+                    Map<String, Object> err = new HashMap<>();
+                    err.put("status", "Error");
+                    err.put("message", "Invalid time control");
+                    message.convertAndSendToUser(email, "/topic/notification", err);
+                    return;
+                }
+            } catch (Exception e) {
+                e.printStackTrace();
+
                 Map<String, Object> res = new HashMap<>();
                 res.put("status", "Error");
                 res.put("Message", "Something is Wrong !!!");
                 message.convertAndSendToUser(email, "/topic/notification", res);
                 return;
             }
-            if (!gameService.isTimeControlValid(gameType, Integer.valueOf(baseTime))) {
-                Map<String, Object> err = new HashMap<>();
-                err.put("status", "Error");
-                err.put("message", "Invalid time control");
-                message.convertAndSendToUser(email, "/topic/notification", err);
-                return;
-            }
-        } catch (Exception e) {
-            e.printStackTrace();
-            return;
         }
 
         Users reciever = userRepo.findFirstByUsername(desUser);
@@ -1608,8 +1620,6 @@ public class WebSocketController {
         if (user == null)
             return;
 
-        
-
         String username = user.getUsername();
 
         if (username == null)
@@ -1630,7 +1640,7 @@ public class WebSocketController {
                 back.put("username", user.getUsername());
                 back.put("player", color);
                 message.convertAndSend(
-                    "/topic/game/" + g.getGameType() + "/" + g.getGameId() + "/status", back);
+                        "/topic/game/" + g.getGameType() + "/" + g.getGameId() + "/status", back);
             }
         }
 

@@ -391,4 +391,60 @@ public class traceGame {
         }
     }
 
+     @Scheduled(fixedDelay = 1000)
+    @Transactional
+    public void endGameIfNoMove() {
+
+        List<Games> allWiatingGames = gameRepo.findByStatus("WAITING");
+        if (allWiatingGames != null && !allWiatingGames.isEmpty()) {
+            for (int i = 0; i < allWiatingGames.size(); i++) {
+                Games wiatingGame = allWiatingGames.get(i);
+                if (!wiatingGame.getStatus().equals("WAITING")) {
+                    continue;
+                }
+                Long gameId = wiatingGame.getGameId();
+
+                LocalDateTime starTime = wiatingGame.getTimeStamp();
+                Long timout = Duration.between(starTime, LocalDateTime.now()).toSeconds();
+                String gameType = wiatingGame.getGameType();
+
+                String lockKey = "Lock:" + gameType + ":" + gameId;
+                RLock lock = redissonClient.getLock(lockKey);
+                boolean acquired = false;
+
+                try {
+                    acquired = lock.tryLock(500, TimeUnit.MILLISECONDS);
+                    if (Boolean.FALSE.equals(acquired))
+                        continue;
+                    if (timout >= 10) {
+                        Map<String, String> res = new HashMap<>();
+                        Long resTime = Math.abs(timout - 40);
+
+                        res.put("status", "autoAbort");
+                        res.put("time", resTime.toString());
+                        message.convertAndSend("/topic/game/" + gameType + "/" + gameId + "/status", res);
+                    }
+                    if (timout >= 40) {
+                        Map<String, String> res = new HashMap<>();
+                        res.put("status", "ABORTED");
+                        res.put("message", "The game is Aborted");
+                        message.convertAndSend("/topic/game/" + gameType + "/" + gameId + "/status", res);
+                        gameRepo.deleteById(gameId);
+                      
+                        redis.unlink("Games:" + gameType + ":" + gameId);
+                        redis.unlink("Moves:" + gameType + ":" + gameId);
+                        redis.unlink("Moves:" + gameType + ":" + gameId + ":SAN");
+                      
+                        redis.unlink("Games:" + gameType + ":" + gameId + ":moveCount");
+                    }
+                } catch (Exception e) {
+                    e.printStackTrace();
+                } finally {
+                    if (acquired && lock.isHeldByCurrentThread())
+                        lock.unlock();
+                }
+            }
+        }
+    }
+
 }
